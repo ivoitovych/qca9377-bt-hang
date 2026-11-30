@@ -178,6 +178,14 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > STATUS has every submission row. Nothing was sent between 11-14 and 11-23. What to send, and
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
+> **UPDATE 2026-11-30 (supersedes everything below where they differ).**
+> - **CO-38's kernel fix APPLIED, unchanged,** to bluetooth-next by Luiz Augusto von Dentz as `1ba14ad45de9`. It was
+>   checked in the tree, with the same patch-id. Its BlueZ test (patchwork 15027599) is the maintainer's to apply now.
+> - **U32 registered:** the Shure cannot be set up from GNOME Settings (an LE-only bond, no audio). It was set up with
+>   `bluetoothctl`, BR/EDR only.
+> - **D-6 is now practical:** the `__hci_sched_sco` debug site fills the kernel log about 1 GB an hour while a headset
+>   streams. Switching it off is the operator's word.
+>
 > **UPDATE 2026-11-27, 05:00 UTC (supersedes everything below where they differ).**
 > - **Upstream, read 04:15–04:50 UTC:** on both CO-38 patches only the CI bot has answered. The BlueZ test is
 >   patchwork 15027599, and its 10 checks all passed (STATUS row). Filelight's Noble task is still Triaged. gvfs
