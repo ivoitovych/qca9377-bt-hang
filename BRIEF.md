@@ -183,8 +183,13 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   checked in the tree, with the same patch-id. Its BlueZ test (patchwork 15027599) is the maintainer's to apply now.
 > - **U32 registered:** the Shure cannot be set up from GNOME Settings (an LE-only bond, no audio). It was set up with
 >   `bluetoothctl`, BR/EDR only.
-> - **D-6 is now practical:** the `__hci_sched_sco` debug site fills the kernel log about 1 GB an hour while a headset
->   streams. Switching it off is the operator's word.
+> - **D-6 decided by the operator 2026-12-01: switch off only the flooding debug prints, keep every other one**
+>   (they may be needed for later bugs).
+>   - **Done live 00:41:** the two `__hci_sched_sco` sites are off (189 → 187 enabled sites). `bin/bt-dyndbg`
+>     suppressed `hci_sched_sco`, a name the 7.0 kernels no longer use; it now suppresses `__hci_sched_sco`
+>     (`1ee73eb`).
+>   - **Still to do:** the installed `/usr/local/sbin/bt-dyndbg` is the old copy, so the next boot turns the flood
+>     back on until the tool is deployed. Deploying it is the operator's call.
 >
 > **UPDATE 2026-11-27, 05:00 UTC (supersedes everything below where they differ).**
 > - **Upstream, read 04:15–04:50 UTC:** on both CO-38 patches only the CI bot has answered. The BlueZ test is
