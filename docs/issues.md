@@ -2111,7 +2111,12 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
   - whether the panel's Connection switch, or `bluetoothctl connect`, would bring up A2DP/HFP on the derived key;
   - why the headset accepted LE pairing tonight and refused it on 10-21 outside pairing mode (on 10-21 three clicks in or near pairing mode also went to LE and failed; firmware change not checked).
 
-  **Workaround, given to the operator 01:4x, result not yet known:** Forget the device; headset in pairing mode; `bluetoothctl`: `menu scan`, `transport bredr`, `back`, `scan on`, then `pair`, `trust`, `connect` on its address. A BR/EDR-only discovery makes bluetoothd know the device on BR/EDR only, so `Pair()` picks BR/EDR.
+  **Workaround, confirmed 01:52 (run on the operator's word, headset in pairing mode; `tmp/pair-check-20261130/pair-bredr.sh`, log `pair-bredr-015215.log` next to it):**
+  1. `bluetoothctl remove`, which dropped the LE-only bond;
+  2. `menu scan`, `transport bredr`, `scan on`, which found it at once over BR/EDR as `AddressType public`, `Class 0x240404`, Handsfree, Headset, Audio Sink;
+  3. `pair`, `trust`, `connect`: Paired, Bonded, Trusted, Connected, ServicesResolved.
+
+  **[state]** `wpctl status`: `Shure AONIC 50 [bluez5]` device and sink, the default sink. **[operator]** Settings: "Connected". A BR/EDR-only discovery makes bluetoothd know the device on BR/EDR only, so `Pair()` picks BR/EDR. There is no GUI equivalent.
 
   **Upstream:** BlueZ #2700 (2026-10-22, open, no reply when read 2026-10-28; not re-read tonight) reports a dual-mode headset paired over LE because BlueZ knows only its LE side, and asks whether BlueZ should prefer BR/EDR for classic audio peers. U32 is that situation on this hardware, with a capture. It is evidence for #2700 rather than a new report; whether to add it there is the operator's call.
 
