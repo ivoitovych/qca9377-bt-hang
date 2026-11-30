@@ -7508,7 +7508,8 @@ ddcmds=$(grep -E '^(file|func) ' "$DD/control")
 # exactly why the list has to be asserted rather than reviewed.
 ddmissing=""
 for fn in hci_rx_work hci_send_frame hci_conn_enter_active_mode hci_conn_idle \
-          hci_tx_work btusb_bulk_complete btusb_intr_complete; do
+          hci_tx_work btusb_bulk_complete btusb_intr_complete \
+          __hci_sched_sco; do
     [[ "$ddcmds" == *"func $fn -p"* ]] || ddmissing="$ddmissing $fn"
 done
 [[ -z "$ddmissing" ]] \

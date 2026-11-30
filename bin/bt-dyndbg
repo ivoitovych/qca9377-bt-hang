@@ -78,6 +78,14 @@ NOISY_FUNCS=(
     # The lesson is the same one that produced this list: the only reliable way
     # to find a hot debug site is to count what the log actually contains.
     hci_rx_work hci_send_frame hci_conn_enter_active_mode hci_conn_idle
+    # Third pass, 2026-12-01: the kernels run here since 7.0 name the SCO
+    # scheduler __hci_sched_sco, so "func hci_sched_sco" above matched nothing.
+    # Its two sites ("%s: type %u" on every transmit pass, for both voice link
+    # types, and "skb %p len %d" per voice packet) were 98.7% of kern.log while
+    # a headset streamed A2DP: about 580 lines a second, near 1 GB an hour
+    # counting kern.log and syslog. A name in this list that matches nothing is
+    # silent, so the measurement is what finds the next rename.
+    __hci_sched_sco
 )
 PACKET_FILES=(hci_event.c l2cap_core.c)
 ALL_FILES=(btusb.c hci_core.c hci_sync.c hci_conn.c hci_event.c l2cap_core.c
