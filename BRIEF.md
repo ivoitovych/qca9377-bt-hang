@@ -188,8 +188,9 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   - **Done live 00:41:** the two `__hci_sched_sco` sites are off (189 → 187 enabled sites). `bin/bt-dyndbg`
 >     suppressed `hci_sched_sco`, a name the 7.0 kernels no longer use; it now suppresses `__hci_sched_sco`
 >     (`1ee73eb`).
->   - **Still to do:** the installed `/usr/local/sbin/bt-dyndbg` is the old copy, so the next boot turns the flood
->     back on until the tool is deployed. Deploying it is the operator's call.
+>   - **Installed the same night, on the operator's word:** `/usr/local/sbin/bt-dyndbg` is now the repository's copy
+>     (SHA-256 `2be13be5…`, mode 755). The only change is the new name. The next boot's `bt-dyndbg.service` keeps the
+>     flood off. The old copy is kept in `tmp/log-volume-20261201/`.
 >
 > **UPDATE 2026-11-27, 05:00 UTC (supersedes everything below where they differ).**
 > - **Upstream, read 04:15–04:50 UTC:** on both CO-38 patches only the CI bot has answered. The BlueZ test is
