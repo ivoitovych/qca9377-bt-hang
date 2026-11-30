@@ -2085,6 +2085,40 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
 
   **Evidence:** sanitised from 11:15:30, `evidence/sessions/20261107-113143-momentum4-not-set-up/` (the headset is `AA:BB:CC:00:00:01`, the other headset `AA:BB:CC:00:00:07`). Raw: bluetoothd journal (`journalctl -o short-iso-precise _COMM=bluetoothd --since … --until … --grep …`, windows 2026-11-04 08:00 → 11-06 15:50, 11-06 15:50 → 11-07 09:38:50, 09:41:30 → 09:43:05), the desktop journal (`scripts/user-journal.sh --since "2026-11-07 09:41:00" --until "2026-11-07 09:41:50"`, and 11:15:30 → 11:19:10 with `-g 'gnome-shell|control-center|…'`), the captures `hci-20261106-165649` (09:38:53–09:38:55) and `hci-20261107-110649` (11:16:09–11:16:15, 11:18:02–11:18:06) read with `scripts/capture-window.sh`. Those decodes show the link key, so none is kept.
 
+- **U32 — in pairing mode the Shure AONIC 50 accepts the LE pairing that GNOME Settings starts, and the result is a headset shown as "Connected" and "Paired" that has no audio at all; GNOME Settings offers no way to pair it over BR/EDR, and says nothing** *(observed by the operator 2026-11-30 about 01:34–01:43, read in the HCI capture the same night; BlueZ 5.72 (the CO-03 staged build), GNOME Settings 46, kernel 7.0.0-44; linked to `U13`)*.
+
+  **Why it matters more than U13 did.** In `U13` (2026-10-21) every LE attempt failed and the GUI route worked once the headset had connected over BR/EDR by itself. Here the GUI route *succeeds* into a dead end: a bond over the wrong transport, a "Connected" row, no entry in Sound, and no hint of why. **[operator]** A user without a terminal cannot set the headset up, and nothing on screen tells them what to do. Severity for daily use: the headset is unusable from the GUI.
+
+  **What happened** (local time, 2026-11-30; capture `bt-20261129-212103.btsnoop`, decoded with `btmon -T -r`):
+  - **01:29:52** Bluetooth powered on (it had been powered off at 21:42:26 the evening before). The other headset reconnected with its stored key.
+  - **01:34:03–01:34:05 [capture]** the Shure itself connected over BR/EDR and asked for a link key; the laptop had none (three Link Key Request Negative Replies), and the headset disconnected (reason 0x13). The laptop's BR/EDR bond with it was already gone; when it was lost is not on record here.
+  - **01:34:24 and 01:34:33 [capture]** two clicks in Settings, headset not in pairing mode: `MGMT Pair Device` over LE, our `SMP Pairing Request`, the headset's `Pairing Failed: Pairing not supported (0x05)`, `Pair Device … Authentication Failed (0x05)`. This is `U13` again, silent as before.
+  - **01:40:54 [capture]** the headset in pairing mode; the click again goes over LE (`LE Create Connection`). This time the headset **answers the SMP Pairing Request**:
+    - ours: DisplayYesNo, `Bonding, MITM, SC, CT2`, initiator keys `EncKey Sign LinkKey`, responder keys `EncKey IdKey Sign LinkKey`;
+    - its: NoInputNoOutput, `Bonding, No MITM, SC, CT2`, initiator keys `EncKey LinkKey`, responder keys `EncKey IdKey LinkKey`.
+
+    Both sides agreed to derive a BR/EDR link key from the LE key (cross-transport key derivation, the `LinkKey` bit with CT2).
+  - **01:41:09 [operator, capture]** the "allow pairing?" dialog, answered yes (`MGMT User Confirmation Reply`); LE encryption on; **01:41:10.202** `Pair Device … Status: Success` — bonded over LE.
+  - **01:41:11–01:41:17 [capture]** bluetoothd opened a BR/EDR connection, ran SDP (PSM 1: 13 Service Search Attribute exchanges, the last for PnP Information, all answered), closed the channel at 01:41:15.76 and disconnected the link itself at 01:41:17.92 (HCI `Disconnect`, reason 0x13; `Disconnection Complete` 0x16, local host). **No AVDTP (PSM 25) and no RFCOMM connection was attempted:** no audio profile was ever connected. (Corrected the same night: a first reading told the operator that the headset had kept the BR/EDR channel "authorization pending"; that was the normal pending answer to the SDP channel, which then opened.)
+  - **01:42:46 [operator screenshot]** Settings: Shure AONIC 50, Connection on, Paired Yes, **Type Unknown** (no Class of Device, which only a BR/EDR inquiry or connection supplies to the panel). **01:43:11** Sound: only the laptop's own output. **[state] 01:43:48** `wpctl status`: no Bluetooth device at all; WirePlumber's default sink and source are still configured to the Shure's earlier BR/EDR nodes.
+  - **[capture] The classic side was never discovered:** in the capture from 01:29:52 to 01:43, the Shure appears 30 times in LE advertising reports and 33 times in MGMT Device Found/Connected events, and never in a BR/EDR inquiry result, though GNOME's discovery ran inquiry every 16 s.
+
+  **[source, from U13, not re-read tonight] Why the click goes to LE:** `Pair()` picks the bearer with `select_conn_bearer()`, which returns LE for a device known on LE only; a Flags field of `0x00` in its advertising is read as no Flags, so its BR/EDR side is never learnt from advertising; `PreferredBearer` (5.80) applies only to devices known on both bearers.
+
+  **Not yet known:**
+  - whether bluetoothd stored a BR/EDR link key derived by CTKD (reading the device's storage needs the operator: it holds keys), and whether the headset kept one;
+  - why bluetoothd connected no BR/EDR profile after the SDP. Our reading: a bond made over LE triggers BR/EDR service discovery but not a profile connection; BlueZ source not yet read for this path;
+  - whether the panel's Connection switch, or `bluetoothctl connect`, would bring up A2DP/HFP on the derived key;
+  - why the headset accepted LE pairing tonight and refused it on 10-21 outside pairing mode (on 10-21 three clicks in or near pairing mode also went to LE and failed; firmware change not checked).
+
+  **Workaround, given to the operator 01:4x, result not yet known:** Forget the device; headset in pairing mode; `bluetoothctl`: `menu scan`, `transport bredr`, `back`, `scan on`, then `pair`, `trust`, `connect` on its address. A BR/EDR-only discovery makes bluetoothd know the device on BR/EDR only, so `Pair()` picks BR/EDR.
+
+  **Upstream:** BlueZ #2700 (2026-10-22, open, no reply when read 2026-10-28; not re-read tonight) reports a dual-mode headset paired over LE because BlueZ knows only its LE side, and asks whether BlueZ should prefer BR/EDR for classic audio peers. U32 is that situation on this hardware, with a capture. It is evidence for #2700 rather than a new report; whether to add it there is the operator's call.
+
+  **Owners:** BlueZ (bearer choice for a dual-mode device that advertises Flags `0x00`; and after an LE bond with a derived BR/EDR key, connect the BR/EDR audio profiles or let the user choose) — `CO-27`; GNOME Settings / gnome-bluetooth (no error, no way to choose the transport, "Connected" with no audio) — `CO-42`; Shure's firmware (advertising Flags `0x00` under its public BR/EDR address).
+
+  **Evidence:** raw, on this machine only (the capture carries the pairing exchange): `archive/incidents/20261130-shure-le-bond/` — the capture file as of 01:43, the full decode, the event extract 01:29:50 → 01:43, `SHA256SUMS`; saved by `tmp/pair-check-20261130/save-raw.sh`. The operator's two screenshots (01:42:46 Bluetooth device page, 01:43:11 Sound page) are in the session, not in the repository (they show the address).
+
 ---
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
