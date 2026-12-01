@@ -2124,6 +2124,44 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
 
   **Evidence:** raw, on this machine only (the capture carries the pairing exchange): `archive/incidents/20261130-shure-le-bond/` — the capture file as of 01:43, the full decode, the event extract 01:29:50 → 01:43, `SHA256SUMS`; saved by `tmp/pair-check-20261130/save-raw.sh`. The operator's two screenshots (01:42:46 Bluetooth device page, 01:43:11 Sound page) are in the session, not in the repository (they show the address).
 
+  **Second occurrence, 2026-12-01 (local time), and why the workaround is not reliable** (captures
+  `bt-20261201-001448`, `-044845`, `-045207`, decoded in `tmp/pair-check-20261201/`; the operator's three screenshots
+  04:40–04:41 in the session):
+  1. **00:23:29–00:23:37:** two `MGMT Unpair Device` and `Remove Device`, i.e. Forget Device in Settings, removed the
+     BR/EDR bond made on 11-30. Who clicked is not on record.
+  2. **04:37:58 and 04:38:06:** the headset in pairing mode now **was** heard over BR/EDR too (two Extended Inquiry
+     Results with its name). The 11-30 night never saw that.
+  3. **04:38:11:** the click in Settings still went over LE (`LE Create Connection`, SMP as on 11-30, Pair Device
+     Success 04:38:13). bluetoothd ran SDP over BR/EDR, disconnected at 04:38:18, and connected no profile. Settings
+     showed "Connected", Paired, **Type Headset** (the Class was known this time) and a Sound Settings button, but Sound
+     listed only the laptop's speakers. `Device1`: Connected true, **ServicesResolved false**.
+
+     So knowing the BR/EDR side does not help: the bearer follows whichever transport was heard last. [inferred from
+     the capture; BlueZ's `select_conn_bearer()` compares last-seen times, from U13's source reading]
+  4. **04:46:54 (operator's go):** the `bluetoothctl` workaround removed the LE bond. The 20 s BR/EDR scan did not find
+     the headset, whose pairing mode had ended.
+  5. **04:48:44, pairing mode again:** BR/EDR scan found it, but `pair` went over **LE** again (`LE Create Connection`
+     04:49:28; SDP; local disconnect 04:49:54). GNOME Settings was open and scanning LE every 16 s.
+  6. **04:52:06, Settings closed:** the same again (LE connect 04:52:50). The capture shows why: the "BR/EDR-only"
+     discovery ran as **`Start Discovery` address type 0x07** (BR/EDR + LE), interleaved, three times. Another
+     discovery client (not identified; gnome-shell's Bluetooth menu is a candidate) made bluetoothd merge the filters.
+     bluetoothd heard an LE advertisement at 04:52:50.850 and paired over LE.
+  7. **05:05:17:** a management-level pairing forced to BR/EDR (`btmgmt pair -c 3 -t 0`) after removing the LE bond:
+     **no output, killed by its 45 s timeout (rc 124)**. Whether it sent Pair Device at all is not known (not read in
+     the capture yet). **State at 05:06: the Shure is not paired with the laptop.**
+
+  **What this changes:**
+  - **The 11-30 workaround** (BR/EDR-only discovery, then `pair`) worked by luck. It fails whenever any other client
+    scans LE at the same time, because `bluetoothctl`'s transport filter is merged away.
+  - **On BlueZ 5.72** neither GNOME Settings nor `bluetoothctl` can force BR/EDR. Untested routes: `btmgmt pair -t 0`
+    run interactively, so that it does not hang; stopping all other discovery clients; BlueZ ≥ 5.80's
+    `PreferredBearer`, which works only once the device is known on both bearers.
+  - **Forget Device is a trap for this headset:** it destroys the only working bond.
+  - **Fix status:** `CO-27` (BlueZ) has the analysis and a candidate approach, not a written patch. The approach:
+    count a present Flags field without "BR/EDR Not Supported" as BR/EDR support, and prefer BR/EDR for an audio
+    device; or fall back to BR/EDR when LE pairing gives no BR/EDR profile. BlueZ #2700 asks the same question
+    upstream.
+
 ---
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)

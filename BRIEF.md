@@ -178,6 +178,25 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > STATUS has every submission row. Nothing was sent between 11-14 and 11-23. What to send, and
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
+> **UPDATE 2026-12-01, 05:10 local (supersedes everything below where they differ).**
+> - **The Shure AONIC 50 is UNPAIRED (05:06).**
+>   - **What happened:** U32 recurred after a Forget at 00:23. Pairing over BR/EDR failed three ways tonight: the GUI;
+>     `bluetoothctl` with a BR/EDR-only discovery, twice (another client made the discovery interleaved, so the pair
+>     went to LE); and `btmgmt pair -t 0`, which hung until its 45 s timeout.
+>   - **Detail:** `docs/issues.md` U32, "Second occurrence".
+>   - **Next to try, with the headset in pairing mode and on the operator's word:**
+>     - read the 05:05 capture to see whether btmgmt sent Pair Device;
+>     - run `btmgmt` interactively (`btmgmt`, then `pair -c 3 -t 0 <addr>`);
+>     - or repeat the bluetoothctl route with every other Bluetooth client idle.
+>   - **No BlueZ fix is written yet:** CO-27 has the approach.
+> - **Done since 11-30:**
+>   - the README brought in sync (CO-38 accepted, current direction of 12-01);
+>   - the gvfs !369 revision review document (`reviews/2026-11-30T2344Z-gvfs-369-revision-review.md`);
+>   - D-6: the flooding debug prints off, live and in the installed `bt-dyndbg`.
+> - **Next, by the operator's list of 12-01:** gvfs !369 (his two decisions, then the push and the replies); CO-44's
+>   focused round; U32 evidence on BlueZ #2700, then the CO-27 patch; Filelight; the D-4 log copy before about 12-20;
+>   our own GitHub CI, red since 11-26 from evidence scripts sanitised into broken shell (a correctness fix).
+>
 > **UPDATE 2026-11-30 (supersedes everything below where they differ).**
 > - **CO-38's kernel fix APPLIED, unchanged,** to bluetooth-next by Luiz Augusto von Dentz as `1ba14ad45de9`. It was
 >   checked in the tree, with the same patch-id. Its BlueZ test (patchwork 15027599) is the maintainer's to apply now.

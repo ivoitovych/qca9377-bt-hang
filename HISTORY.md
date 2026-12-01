@@ -5027,6 +5027,34 @@ before on its own.
 - a log copy (D-4) is due before about 12-20;
 - the 74 links of the original fix are 50 mSBC and 24 CVSD, and only mSBC links ever died.
 
+## A fix applied, a headset that cannot be set up, and a flood of our own making (2026-11-27 → 12-01)
+
+**Applied.** On 2026-11-30 the maintainer applied CO-38, the Read Advertising Features fix, to bluetooth-next
+unchanged, as `1ba14ad45de9`. It was checked in the tree, not in patchwork, and by patch-id. Four days earlier both
+halves had been sent. The acknowledgement to Qualcomm went on 11-27 after three review rounds. Each round narrowed one
+sentence: what Zijun Hu's "you may override … as WAR" does and does not say.
+
+**A headset that cannot be set up (U32).**
+- **11-30:** the Shure AONIC 50, set up from GNOME Settings in pairing mode, bonded over LE. The result was "Connected",
+  with no audio. Pairing it over BR/EDR with `bluetoothctl` fixed it.
+- **12-01:** after a Forget, the same happened again, and the workaround failed twice. The "BR/EDR-only" discovery had
+  been merged with another client's into an interleaved one, so the LE advertising was heard last and the pairing went
+  to LE again. A forced BR/EDR pair at the management level hung.
+- **What it shows:** on BlueZ 5.72 this dual-mode headset, which advertises Flags `0x00` on LE, cannot be set up
+  reliably by any route a user has. It is BlueZ #2700 on our hardware. The fix, CO-27, is analysed but not written.
+
+**A flood of our own making.**
+- **The symptom:** free disk fell about 1 GB an hour. 98.7 % of kern.log was one debug print, `__hci_sched_sco`, left
+  on from the BT-1 investigation.
+- **The cause:** our `bt-dyndbg` already switched it off, under its old name `hci_sched_sco`, which the 7.0 kernels no
+  longer use. A suppression list that matches nothing says nothing.
+- **The fix,** on the operator's word: the two sites switched off live, and the fixed tool installed. Every other
+  debug print stays, for bugs still to find.
+
+**Our own CI was red for five days unnoticed.** The publish scan passed on every push, but the repository's GitHub
+checks failed, after evidence scripts were "sanitised" into broken shell on 11-26. It was found only by reading the
+operator's mail.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
