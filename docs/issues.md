@@ -2171,6 +2171,31 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     device; or fall back to BR/EDR when LE pairing gives no BR/EDR profile. BlueZ #2700 asks the same question
     upstream.
 
+- **U33 — GNOME Settings' Sound panel opens the Output Device list with the wrong row highlighted: the current
+  device is not marked, the first row is** *(operator's screenshot 2026-12-02 00:31; Settings 46.7-0ubuntu0.24.04.6,
+  GTK 4.14.5+ds-0ubuntu0.10)*.
+  - **What he saw:** with "Headset - Tronsmart T8" as the output device, the open list highlights "Speakers - Family
+    17h/19h HD Audio Controller" (the first row). No row carries a check mark. The selection itself is right: the
+    button shows the headset.
+  - **The widget:** Settings 46.7 builds the list with GTK 4's deprecated `GtkComboBox`
+    (`panels/sound/cc-device-combo-box.c:21-34`, cell renderers in `cc-device-combo-box.ui`). It marks the active
+    device with `gtk_combo_box_set_active_iter()` (`:117`).
+  - **The mechanism** (GTK 4.14.5 `gtk/deprecated/gtktreepopover.c`, read on GNOME's GitHub mirror):
+    - the popup marks the active row only with the `GTK_STATE_FLAG_SELECTED` state, with no check mark;
+    - the same state follows the pointer and keyboard focus: `enter_cb()` and `enter_focus_cb()` both call
+      `gtk_tree_popover_set_active_item()`, which moves `SELECTED` to the entered row.
+    - So whatever row gets focus or the pointer when the list opens takes the only marker, and the current device
+      loses it.
+  - **Not verified:** that focus lands on the first row at popup. That is in `gtkpopover.c`, not read. The pointer was
+    on the button, above the list, which makes focus the likely cause. [inferred]
+  - **Upstream:** Settings replaced the widget with `AdwComboRow` (`cc-device-combo-row.c`, renamed in `5502d3667`,
+    first in 49.alpha). Its list marks the selected row separately from the hover and focus highlight. [GtkDropDown
+    behaviour from GTK's documentation, not tested here]
+  - **Status:** observed once; cause read in source; fixed upstream only by the widget change in GNOME 49, which is
+    not a backport candidate for 24.04. **Severity low:** it misleads, but loses no setting. **Next:** reproduce
+    with keyboard and mouse (open with Space, open with a click, pointer away from the list), then decide whether a
+    GTK 4 report on the deprecated widget is worth filing.
+
 ---
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
