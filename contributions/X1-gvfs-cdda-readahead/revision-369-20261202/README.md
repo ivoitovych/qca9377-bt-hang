@@ -49,6 +49,18 @@ The programs are version 2 of the 11-27 ones; without options they behave as bef
 
 The 2026-11-27 text said 10.2+2.0.0 for 24.04: that was the pkg-config version, not the package version.
 
+## Open before the push: Track 0 and the hidden track before track 1 (found 2026-12-02)
+
+- **The library's convention:** libcdio-paranoia treats track 0 as the pregap of the first track, from sector 0 to
+  the sector before track 1 (`lib/cdda_interface/toc.c`, `cdda_track_firstsector()` and `cdda_track_lastsector()`).
+  It is how cdparanoia reaches a "hidden track one audio".
+- **Before the fix:** master never lists Track 0, but on such a disc `Track 0.wav` probably plays the hidden audio.
+  [inferred from the source; not tried on such a disc]
+- **After the fix:** Track 0 is refused.
+- **What to settle before the push:** this and the other real-world cases are in the research request
+  `reviews/2026-12-01T2348Z-gvfs-369-real-world-discs-research-request.md`. The X5 durations are registered in
+  `docs/issues.md`.
+
 ## Finding while testing (not fixed here)
 
 With the real `fetch_metadata()`, the durations of listed tracks are wrong on a disc whose track numbers run above its
