@@ -1,0 +1,39 @@
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index 74a75467..f36abfcf 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -465,7 +465,8 @@ get_track_num_from_name (const char *filename)
+   return track_num;
+ }
+ 
+-/* Returns FALSE if libcdio can't tell the track numbers of the disc */
++/* Returns FALSE if libcdio can't tell the track numbers of the disc, or they
++ * are not valid ones: from 1 to 99, which get_track_num_from_name() accepts */
+ static gboolean
+ get_track_range (GVfsBackendCdda *cdda_backend,
+                  track_t *first_track,
+@@ -475,7 +476,10 @@ get_track_range (GVfsBackendCdda *cdda_backend,
+   *last_track = cdio_get_last_track_num (cdda_backend->drive->p_cdio);
+ 
+   return *first_track != CDIO_INVALID_TRACK &&
+-         *last_track != CDIO_INVALID_TRACK;
++         *last_track != CDIO_INVALID_TRACK &&
++         *first_track >= CDIO_CD_MIN_TRACK_NO &&
++         *first_track <= *last_track &&
++         *last_track <= CDIO_CD_MAX_TRACKS;
+ }
+ 
+ /* Only audio tracks between the first and last track number of the disc exist,
+@@ -998,7 +1002,11 @@ do_enumerate (GVfsBackend *backend,
+ 
+   l = NULL;
+   if (!get_track_range (cdda_backend, &first_track, &last_track))
+-    last_track = 0;
++    {
++      /* List nothing if libcdio can't tell the track numbers */
++      first_track = 1;
++      last_track = 0;
++    }
+ 
+   for (n = first_track; n <= last_track; n++)
+     {
