@@ -2148,7 +2148,7 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
      bluetoothd heard an LE advertisement at 04:52:50.850 and paired over LE.
   7. **05:05:17:** a management-level pairing forced to BR/EDR (`btmgmt pair -c 3 -t 0`) after removing the LE bond:
      **no output, killed by its 45 s timeout (rc 124)**. Whether it sent Pair Device at all is not known (not read in
-     the capture yet). **State at 05:06: the Shure is not paired with the laptop.**
+     the capture yet). **State at 05:06: the Shure is not paired with the laptop.** **05:09:57:** btmgmt fed through its shell did send it: `Pairing with … (BR/EDR) failed. status 0x0b (Rejected)`; a following `connect` gave `auth failed … 0x0b (Rejected)` three times and `br-connection-unknown`. Cause of the rejection not yet read (log `tmp/pair-check-20261201/pair-bredr-mgmt2-050957.log`; capture of that minute not decoded). Still unpaired.
 
   **What this changes:**
   - **The 11-30 workaround** (BR/EDR-only discovery, then `pair`) worked by luck. It fails whenever any other client
