@@ -2256,6 +2256,25 @@ in normal use. **Fix:** treat a failed seek as a read error; check first what
 `cdio_paranoia_seek()` returns on failure in libcdio-paranoia (R7 notes that a successful seek
 returns the previous cursor), then a test like MR 2's simulated drive.
 
+## X5 — Off-topic: gvfs cdda gives 0 s durations to tracks numbered above the disc's track count
+
+Found 2026-12-02 while testing the !369 revision of that day with the backend's real `fetch_metadata()` on a
+simulated drive (`contributions/X1-gvfs-cdda-readahead/revision-369-20261202/`, README "Finding while testing",
+`results/tables.md`, `results/*/libcdio-sec-count.txt`).
+- **Seen:** on a disc numbered 5 to 7 (tracks of 10, 20 and 30 s), `xattr::org.gnome.audio.duration` is 0 for
+  tracks 5 and 6, and right for 7, on master and on every revision. On the 1.54.4 code (Ubuntu 24.04) the last track
+  is also 0.
+- **Cause:** `fetch_metadata()` takes durations from libcdio's `cdio_get_track_sec_count()`, which accepts only
+  numbers from 1 to the track count. Checked in libcdio 2.1.0 and 2.2.0.
+- **Not caused by !369:** the same result in all four sources.
+- **Effect:** the duration attribute only; file sizes and reading are right.
+- **Not seen on hardware:** no disc numbered above 1 here. IEC 60908:1999, clause 17.5.1, allows such discs
+  (continued numbering across a multi-disc program).
+- **State:** registered, not reported.
+- **Fix:** in `fetch_metadata()`, compute the duration from `cdio_get_track_lba()` of the track and of the next
+  one. It would be a separate issue and merge request, after !369. Whether libcdio's function should accept real
+  track numbers is a separate question for libcdio.
+
 ---
 
 ## On the wider claim
