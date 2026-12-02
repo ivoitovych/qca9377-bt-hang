@@ -60,6 +60,13 @@ The 2026-11-27 text said 10.2+2.0.0 for 24.04: that was the pkg-config version, 
 - **What to settle before the push:** this and the other real-world cases are in the research request
   `reviews/2026-12-01T2348Z-gvfs-369-real-world-discs-research-request.md`. The X5 durations are registered in
   `docs/issues.md`.
+- **Research, 2026-12-02** (`reviews/2026-12-02T0002Z-gvfs-369-real-world-discs-findings-and-checks.md`, four answers
+  so far):
+  - nothing that GNOME lists today is lost;
+  - Track 0 / HTOA is the one credible loss, through a typed direct open only;
+  - three of four keep refusing it here, and the fourth only if a real-disc test shows master returns the audio.
+- **Proposed:** keep refusing Track 0, add one sentence for the maintainer (in that page, §4), and handle HTOA as X6.
+  The operator decides.
 
 ## Finding while testing (not fixed here)
 

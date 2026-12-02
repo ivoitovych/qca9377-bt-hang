@@ -2275,6 +2275,26 @@ simulated drive (`contributions/X1-gvfs-cdda-readahead/revision-369-20261202/`, 
   one. It would be a separate issue and merge request, after !369. Whether libcdio's function should accept real
   track numbers is a separate question for libcdio.
 
+## X6 — Off-topic: gvfs cdda offers no access to hidden track one audio (HTOA)
+
+Registered 2026-12-02 from the real-world disc research for !369
+(`reviews/2026-12-02T0002Z-gvfs-369-real-world-discs-findings-and-checks.md`).
+- **The audio:** some commercial and home-burned discs hide a recording in the pregap before track 1, for example
+  Blur, *Think Tank*.
+- **The library's convention:** libcdio-paranoia addresses that pregap as track 0 (`toc.c`, checked).
+- **gvfs before !369:** it never lists it. A typed `gio cat` of `Track 0.wav` probably returns it. That is inferred
+  from the source and not tried on such a disc.
+- **gvfs with !369:** Track 0 is refused like any number outside the TOC.
+- **Other desktop layers:** KDE `audiocd:/`, GStreamer and VLC offer no such track either; rippers do.
+- **A real feature would need:**
+  - a length floor, since pregaps of 32–37 frames are common and silent;
+  - a check that the drive returns audio;
+  - a type check that does not trust the pregap blindly, since CD-i Ready discs put data there;
+  - a name that does not read as the first song.
+- **Settling test:** on a known HTOA disc or a K3b-burned CD-R, compare `cd-paranoia 0`, master's `gio cat` of
+  Track 0, and the revision's.
+- **State:** registered; an idea, not reported.
+
 ---
 
 ## On the wider claim
