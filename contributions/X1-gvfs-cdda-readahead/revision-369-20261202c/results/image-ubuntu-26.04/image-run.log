@@ -1,0 +1,264 @@
+=== image pregap, source base
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 00.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: OPENED a bad sector range, 1275 to -401 (not read)
+backend Track 99.wav: OPENED a bad sector range, -401 to -401 (not read)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image pregap, source posted
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image pregap, source rev1127
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image pregap, source rev1202
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image pregap, source rev1202b
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 00.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image pregap, source rev1202c
+TOC: first track 1, last track 2, tracks 2; start sectors: 750 1050 1275 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector 0, last sector 749
+track 1: first sector 750, last sector 1049
+track 2: first sector 1050, last sector 1274
+lowlevel track 0: sectors 0 to 749, 750 read, 0 differ from the image: IDENTICAL
+lowlevel track 1: sectors 750 to 1049, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 1050 to 1274, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 00.wav: opened sectors 0 to 749, header 114 bytes, PCM 1764000 bytes read: IDENTICAL to the image
+backend Track 1.wav: opened sectors 750 to 1049, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 1050 to 1274, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source base
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: OPENED a bad sector range, -402 to -402 (not read)
+backend Track 00.wav: OPENED a bad sector range, -402 to -402 (not read)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: OPENED a bad sector range, 525 to -401 (not read)
+backend Track 99.wav: OPENED a bad sector range, -401 to -401 (not read)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source posted
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source rev1127
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source rev1202
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source rev1202b
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0
+=== image nopregap, source rev1202c
+TOC: first track 1, last track 2, tracks 2; start sectors: 0 300 525 (last is the lead-out)
+audio flag (cdio_cddap_track_audiop): track 0 = 0, track 1 = 1, track 2 = 1
+track 0 (pregap): first sector -402, last sector -402
+track 1: first sector 0, last sector 299
+track 2: first sector 300, last sector 524
+lowlevel track 0: sectors -402 to -402: not readable (error codes from libcdio-paranoia)
+lowlevel track 1: sectors 0 to 299, 300 read, 0 differ from the image: IDENTICAL
+lowlevel track 2: sectors 300 to 524, 225 read, 0 differ from the image: IDENTICAL
+backend Track 0.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 00.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 1.wav: opened sectors 0 to 299, header 114 bytes, PCM 705600 bytes read: IDENTICAL to the image
+backend Track 2.wav: opened sectors 300 to 524, header 114 bytes, PCM 529200 bytes read: IDENTICAL to the image
+backend Track 3.wav: open refused (not found), paranoia initialised 0 time(s)
+backend Track 99.wav: open refused (not found), paranoia initialised 0 time(s)
+listing: Track 1.wav (705714 bytes) Track 2.wav (529314 bytes)
+query_info Track 0.wav: refused
+query_info Track 00.wav: refused
+query_info Track 1.wav: ok, size 705714, duration 4 s
+query_info Track 2.wav: ok, size 529314, duration 3 s
+query_info Track 3.wav: refused
+exit 0

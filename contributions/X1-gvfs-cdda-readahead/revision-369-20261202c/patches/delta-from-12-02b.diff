@@ -1,0 +1,64 @@
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index 894751ad..3c996bf7 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -466,7 +466,7 @@ get_track_num_from_name (const char *filename)
+ }
+ 
+ /* Returns FALSE if libcdio can't tell the track numbers of the disc, or they
+- * are not valid ones: from 1 to 99, which get_track_num_from_name() accepts */
++ * are not valid disc track numbers: from 1 to 99 */
+ static gboolean
+ get_track_range (GVfsBackendCdda *cdda_backend,
+                  track_t *first_track,
+@@ -495,12 +495,19 @@ is_audio_track (GVfsBackendCdda *cdda_backend,
+          cdio_cddap_track_audiop (cdda_backend->drive, track_num);
+ }
+ 
+-/* Track 0 is libcdio-paranoia's pregap before track 1. It is accepted only
+- * when the disc has one, as before; it is not listed */
++/* Track 0 is libcdio-paranoia's initial pregap before the first track. It is
++ * accepted only when the disc has one and valid track numbers, as before; it
++ * is not listed */
+ static gboolean
+ has_pregap (GVfsBackendCdda *cdda_backend)
+ {
+-  lsn_t first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, 0);
++  track_t first_track, last_track;
++  lsn_t first_sector;
++
++  if (!get_track_range (cdda_backend, &first_track, &last_track))
++    return FALSE;
++
++  first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, 0);
+ 
+   return first_sector >= 0 &&
+          cdio_cddap_track_lastsector (cdda_backend->drive, 0) >= first_sector;
+@@ -942,7 +949,6 @@ do_query_info (GVfsBackend *backend,
+ {
+   GVfsBackendCdda *cdda_backend = G_VFS_BACKEND_CDDA (backend);
+   int track_num;
+-  GError *error;
+ 
+   //g_warning ("get_file_info (%s)", filename);
+ 
+@@ -978,15 +984,15 @@ do_query_info (GVfsBackend *backend,
+       track_num = get_track_num_from_name (filename);
+       if (track_num == -1)
+         {
+-          error = g_error_new (G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("No such file"));
+-          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
++                            _("No such file"));
+           return;
+         }
+ 
+       if (! is_audio_track (cdda_backend, track_num))
+         {
+-          error = g_error_new (G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("The file does not exist or isn’t an audio track"));
+-          g_vfs_job_failed_from_error (G_VFS_JOB (job), error);
++          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
++                            _("The file does not exist or isn’t an audio track"));
+           return;
+         }
+ 
