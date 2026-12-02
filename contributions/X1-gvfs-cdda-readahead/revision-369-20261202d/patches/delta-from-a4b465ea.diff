@@ -1,0 +1,27 @@
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index 3c996bf7..5c56bc7b 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -482,8 +482,8 @@ get_track_range (GVfsBackendCdda *cdda_backend,
+          *last_track <= CDIO_CD_MAX_TRACKS;
+ }
+ 
+-/* Only audio tracks between the first and last track number of the disc exist,
+- * the first one need not be 1 */
++/* Only accept audio tracks within the disc's track-number range. The first
++ * track number need not be 1. */
+ static gboolean
+ is_audio_track (GVfsBackendCdda *cdda_backend,
+                 int track_num)
+@@ -495,9 +495,8 @@ is_audio_track (GVfsBackendCdda *cdda_backend,
+          cdio_cddap_track_audiop (cdda_backend->drive, track_num);
+ }
+ 
+-/* Track 0 is libcdio-paranoia's initial pregap before the first track. It is
+- * accepted only when the disc has one and valid track numbers, as before; it
+- * is not listed */
++/* Track 0 is libcdio-paranoia's initial pregap before the first track. It
++ * opens only when the disc has one and valid track numbers; it is not listed */
+ static gboolean
+ has_pregap (GVfsBackendCdda *cdda_backend)
+ {

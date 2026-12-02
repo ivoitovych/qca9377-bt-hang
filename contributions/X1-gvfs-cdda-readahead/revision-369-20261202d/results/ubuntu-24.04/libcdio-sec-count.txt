@@ -1,0 +1,11 @@
+410-*/
+411-unsigned int
+412:cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+413-{
+414-  const track_t u_tracks = cdio_get_num_tracks(p_cdio);
+415-
+416-  if (u_track >=1 && u_track <= u_tracks)
+417-    return ( cdio_get_track_lba(p_cdio, u_track+1)
+418-             - cdio_get_track_lba(p_cdio, u_track) );
+419-  return 0;
+420-}

@@ -1,0 +1,19 @@
+Round-3 (12-02d, commit f11b5795 on branch final2) against 12-02c (a4b465ea): comments and commit message only.
+
+Code diff a4b465ea..f11b5795: two comments in daemon/gvfsbackendcdda.c, nothing else (patches/delta-from-a4b465ea.diff).
+git diff --check cb179822 HEAD: clean. Message lines: none longer than 72.
+
+Simulated-drive matrix (open, invalid disc, sector ranges, Track 0 cases, listing, real metadata, query_info errors):
+  26.04 master tree      : 70 of 70 output blocks identical between 12-02c and 12-02d
+  24.04 tag + Ubuntu src : 140 of 140 output blocks identical (70 per tree)
+  results.tsv rows       : 210 rows compared across the three trees, 12-02c column equals 12-02d column in all
+Image test (BIN/CUE with and without a pregap): 2 of 2 image blocks identical between 12-02c and 12-02d
+  (Track 0 and Track 00 read sectors 0 to 749 identical to the image with a pregap; refused without one).
+
+Builds, --werror, cdda backend only, 0 warnings:
+  master (ubuntu:26.04)                              built, cachemodel probe YES
+  tag 1.54.4 (ubuntu:24.04)                          hunks 1-3 offset -16, hunks 4-7 offset -21, no fuzz
+  Ubuntu 1.54.4-0ubuntu1~24.04.5 (ubuntu:24.04)      same offsets, no fuzz
+  Ubuntu source + !368 cb179822 + this commit        !368 at -16 and -15; this commit hunks 1-7 all at -16, no fuzz
+Laptop binary (not in this package): laptop-test-20261202d/gvfsd-cdda, SHA-256
+  a82e4d2b27c3ea8c9be89864e91d69dcadfc6f46edb995f1bbfd26fc6ef677fa, 123,040 bytes.
