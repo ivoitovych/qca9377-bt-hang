@@ -1,0 +1,9 @@
+test	target	case	source	exit	last line
+open-track0	master	pregap-750_Track-0	base	0	Track 0.wav: read all 1764000 PCM bytes, then EOF
+open-track0	master	pregap-750_Track-00	base	0	Track 00.wav: read all 1764000 PCM bytes, then EOF
+open-track0	master	pregap-1_Track-0	base	0	Track 0.wav: read all 2352 PCM bytes, then EOF
+open-track0	master	no-pregap_Track-0	base	2	Track 0.wav: opened sectors -402 to -402, but it is not an audio track on the disc
+open-track0	master	no-pregap_Track-00	base	2	Track 00.wav: opened sectors -402 to -402, but it is not an audio track on the disc
+open-track0	master	pregap-750_Track-1	base	0	Track 1.wav: read all 3528000 PCM bytes, then EOF
+listing-pregap	master	pregap-750_tracks-1-3	base	0	PASS: listing and query_info agree
+listing-pregap	master	no-pregap_tracks-1-3	base	0	PASS: listing and query_info agree

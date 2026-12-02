@@ -1,0 +1,41 @@
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index f36abfcf..894751ad 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -457,7 +457,7 @@ get_track_num_from_name (const char *filename)
+       /* Parse only the number between "Track " and ".wav" */
+       basename[strlen (basename) - strlen (".wav")] = '\0';
+       if (g_ascii_string_to_unsigned (basename + strlen ("Track "), 10,
+-                                      1, CDIO_CD_MAX_TRACKS, &n, NULL))
++                                      0, CDIO_CD_MAX_TRACKS, &n, NULL))
+         track_num = n;
+     }
+ 
+@@ -495,6 +495,17 @@ is_audio_track (GVfsBackendCdda *cdda_backend,
+          cdio_cddap_track_audiop (cdda_backend->drive, track_num);
+ }
+ 
++/* Track 0 is libcdio-paranoia's pregap before track 1. It is accepted only
++ * when the disc has one, as before; it is not listed */
++static gboolean
++has_pregap (GVfsBackendCdda *cdda_backend)
++{
++  lsn_t first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, 0);
++
++  return first_sector >= 0 &&
++         cdio_cddap_track_lastsector (cdda_backend->drive, 0) >= first_sector;
++}
++
+ typedef struct {
+   cdrom_paranoia_t *paranoia;
+ 
+@@ -652,7 +663,8 @@ do_open_for_read (GVfsBackend *backend,
+ 
+   track_num = get_track_num_from_name (job->filename);
+ 
+-  if (!is_audio_track (cdda_backend, track_num))
++  if (track_num == 0 ? !has_pregap (cdda_backend)
++                     : !is_audio_track (cdda_backend, track_num))
+     {
+       g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                         _("No such file %s on drive %s"), job->filename, cdda_backend->device_path);

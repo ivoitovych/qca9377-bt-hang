@@ -1,0 +1,54 @@
+=== open-track0 master pregap-750_Track-0 base exit 0
+disc: first track answer 1, count answer 3
+  PCM sectors 0 to 749, SHA-256 84fbf409593b9b3ba7bdf7b70e339cbcce522e3954bb80fc44ebc90411b5261a
+Track 0.wav: read all 1764000 PCM bytes, then EOF
+  paranoia initialised 1 time(s), drive read 76 time(s)
+=== open-track0 master pregap-750_Track-00 base exit 0
+disc: first track answer 1, count answer 3
+  PCM sectors 0 to 749, SHA-256 84fbf409593b9b3ba7bdf7b70e339cbcce522e3954bb80fc44ebc90411b5261a
+Track 00.wav: read all 1764000 PCM bytes, then EOF
+  paranoia initialised 1 time(s), drive read 76 time(s)
+=== open-track0 master pregap-1_Track-0 base exit 0
+disc: first track answer 1, count answer 3
+  PCM sectors 0 to 0, SHA-256 f81c4fa3aa1ad49efe00502d9d9a92330a660f1b0325d9184f23bf478e96e22e
+Track 0.wav: read all 2352 PCM bytes, then EOF
+  paranoia initialised 1 time(s), drive read 76 time(s)
+=== open-track0 master no-pregap_Track-0 base exit 2
+disc: first track answer 1, count answer 3
+Track 0.wav: opened sectors -402 to -402, but it is not an audio track on the disc
+  paranoia initialised 1 time(s), drive read 0 time(s)
+=== open-track0 master no-pregap_Track-00 base exit 2
+disc: first track answer 1, count answer 3
+Track 00.wav: opened sectors -402 to -402, but it is not an audio track on the disc
+  paranoia initialised 1 time(s), drive read 0 time(s)
+=== open-track0 master pregap-750_Track-1 base exit 0
+disc: first track answer 1, count answer 3
+  PCM sectors 750 to 2249, SHA-256 ae46729e3ed73c6943898bb760d2e3c0ee8fa03063cda152165331298542944d
+Track 1.wav: read all 3528000 PCM bytes, then EOF
+  paranoia initialised 1 time(s), drive read 151 time(s)
+=== listing-pregap master pregap-750_tracks-1-3 base exit 0
+disc: first track answer 1, count answer 3
+listed: Track 1.wav (3528114 bytes)
+listed: Track 2.wav (3528114 bytes)
+listed: Track 3.wav (3528114 bytes)
+query_info Track 0.wav: refused
+query_info Track 1.wav: ok, title Title 1
+query_info Track 2.wav: ok, title Title 2
+query_info Track 3.wav: ok, title Title 3
+query_info Track 4.wav: refused
+query_info Track 5.wav: refused
+query_info Track 00.wav: refused
+PASS: listing and query_info agree
+=== listing-pregap master no-pregap_tracks-1-3 base exit 0
+disc: first track answer 1, count answer 3
+listed: Track 1.wav (3528114 bytes)
+listed: Track 2.wav (3528114 bytes)
+listed: Track 3.wav (3528114 bytes)
+query_info Track 0.wav: refused
+query_info Track 1.wav: ok, title Title 1
+query_info Track 2.wav: ok, title Title 2
+query_info Track 3.wav: ok, title Title 3
+query_info Track 4.wav: refused
+query_info Track 5.wav: refused
+query_info Track 00.wav: refused
+PASS: listing and query_info agree
