@@ -7,9 +7,12 @@ review. It then gives:
 - the tests;
 - the texts the author will post.
 
-**What is asked of you is one decision: go or no-go for the push, with any blocker.** Two outside rounds and a
-cross-review have already looked at the design. All of them ended with "change a little, then push", and those
-changes are made (§6). Please report only what would stop the push, or a wording error in the texts of §9.
+**What is asked of you:** your verdict on the push, and anything you think should be corrected, in the code, the
+commit message, the tests or the texts of §9.
+- **Earlier rounds:** two outside rounds and a cross-review have looked at this change. They ended with "change a
+  little, then push", and those changes are made (§6).
+- **That is context, not a limit:** if you see something they missed, or disagree with a decision recorded here, say
+  so.
 
 ## 1. Background: why gvfs, and how this bug came up
 
@@ -594,10 +597,9 @@ revision was run there. It differs from this commit only in `has_pregap()`'s ran
 > - with a simulated libcdio driver: discs numbered from above 1, mixed-mode discs, bad ranges and sector ranges;
 > - with a disc image that has a pregap: Track 0 returns the same audio as master.
 
-## 10. The one question
-
-**Go or no-go for the push?**
-- If no-go: name the blocker, with the line or sentence it concerns.
-- Wording fixes to §9 are welcome, but do not block the push.
-- Optional: should the force-push comment end with "If you'd rather not keep an unlisted name, I'll drop it."? Yes or
-  no, one line.
+## 10. Questions
+1. **Is this ready to push?** If not, what should change first?
+2. **Anything you would correct or improve**, large or small: the code, the commit message, the tests, the replies,
+   the force-push comment or the merge-request description. Disagreement with a decision in §6 is welcome too.
+3. **The optional last sentence** of the force-push comment ("If you'd rather not keep an unlisted name, I'll drop
+   it."): include it or not, and why?
