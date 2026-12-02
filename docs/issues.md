@@ -2294,6 +2294,25 @@ Registered 2026-12-02 from the real-world disc research for !369
 - **Settling test:** on a known HTOA disc or a K3b-burned CD-R, compare `cd-paranoia 0`, master's `gio cat` of
   Track 0, and the revision's.
 - **State:** registered; an idea, not reported.
+- **Added 2026-12-02 (!369 round 3):** with a data first track that starts above sector 0, !369 (like master) opens
+  Track 0 over a data pregap.
+  - **Proposed and deferred:** a first-track audio check in `has_pregap()`.
+  - **Proper test:** a BIN/CUE image with a data first track and a non-empty pregap. Does libcdio-paranoia return
+    audio, data or a read failure, and does the first track's flag classify the pregap?
+
+**Addendum to X5 (2026-12-02, !369 round 3):** libcdio ≥ 2.3.0 (a commit of 2025-09-04) also treats track number ==
+track count as the last track, so track 3 of a 2–4 disc runs to the lead-out (double length).
+- This is from source, by an outside reviewer; not measured here.
+- Our duration rows used libcdio 2.2.0 (Ubuntu 26.04) and 2.1.0 (24.04).
+
+## X7 — Off-topic: libcdio-paranoia's `FixupTOC()` tests track formats by table index
+
+Registered 2026-12-02 from !369 round 3 (an outside reviewer's source reading; not checked here yet).
+- **The defect:** `FixupTOC()` calls `cdio_get_track_format(j+1)` with a table index, which assumes numbering from 1.
+- **Effect:** on a CD-Extra disc numbered above 1, it would test the wrong tracks when it trims the last audio track
+  to the first session's end.
+- **Owner:** libcdio-paranoia, not gvfs.
+- **State:** registered; to read in `lib/cdda_interface/common_interface.c` and test with a disc image.
 
 ---
 

@@ -37,6 +37,24 @@
 - **Seen by reviewer 6, outside gvfs:** libcdio-paranoia's `FixupTOC()` calls `cdio_get_track_format(j+1)` with a
   table index, so on a CD-Extra numbered above 1 it tests the wrong tracks. To be registered.
 
+## Cross-review of round 3 (the same five, each after reading the others)
+- **Push with no functional change:** unanimous.
+- **The "I'll drop it" sentence: omit it** (1, 2, 3 and 7). Reviewer 6 leans weakly towards reviewer 3's variant ("I
+  kept this to avoid changing working direct-GIO behavior; I can remove the exception if you consider Track 0
+  unsupported"). **Decided: omit.**
+- **Rerun on the final commit, with all 13 tracks compared with cd-paranoia** (6, 2): the public texts cannot refer to
+  an unposted revision.
+- **Note 4:** master never showed the 5–7 durations, because it listed nothing on such a disc (7, 6). Wording
+  adopted above. **A version note** (6): with libcdio ≥ 2.3.0 (a commit of 2025-09-04), track number == count is
+  taken as the last track, so track 3 of a 2–4 disc gets double length. Our duration rows used libcdio 2.2.0
+  (Ubuntu 26.04) and 2.1.0 (24.04), which do not have this; added to X5.
+- **Force-push comment:**
+  - −402 is libcdio-paranoia's, and has been there since 2013, so naming it is safe (6);
+  - end the Track 0 paragraph with the measured result (7). Adopted above.
+- **The first-track audio check in `has_pregap()`** (6's own round-3 proposal): withdrawn by reviewer 6. Deferred
+  by all, with a disc-image experiment as the proper test; recorded under X6.
+- **libcdio-paranoia `FixupTOC()` numbering** (6): registered as X7.
+
 ## The texts to post (after the rerun on the final build)
 
 > **Note 1.** Done. Both the first and the last track number are now checked against CDIO_INVALID_TRACK, and the
@@ -59,9 +77,9 @@
 > from the corresponding track entries. A disc numbered 1 to 3 behaves as before. I have no physical disc whose first
 > track is above 1, so that case is tested with a simulated drive only.
 >
-> Separate and not changed here: libcdio's cdio_get_track_sec_count() works from the track count, not the track
-> numbers, so durations can still be wrong on a disc numbered above 1. On a simulated disc numbered 5 to 7, tracks 5
-> and 6 get 0 s; master computed the same values but did not show those tracks by name.
+> Separate and not changed here: cdio_get_track_sec_count() checks the track number against the track count, so
+> durations can still be wrong on a disc numbered above 1. On a simulated disc numbered 5 to 7, tracks 5 and 6 get
+> 0 s. Master computed the same values but never showed them, because it listed nothing on such a disc.
 
 **Force-push comment:**
 > Force-pushed: rebased on current master, and the commit now covers the four review notes.
@@ -71,7 +89,8 @@
 > refused it; this revision returns the same audio as master. As on master, Track 0 is not listed and query_info
 > refuses it. It opens only when the disc's track numbers are valid and it has a pregap. The audio-track check is not
 > used for it because libcdio's Linux driver rejects track numbers below the first track. Without a pregap it is now
-> refused, instead of passing libcdio-paranoia's negative error code on as a sector.
+> refused, instead of passing libcdio-paranoia's -402 on as a sector. On the test image, this revision returned the
+> same 1,764,000 bytes of pregap audio as master; the posted patch refused that name.
 >
 > Retested on the original USB drive and 13-track disc: invalid names fail at once, the listing is unchanged, and all
 > 13 tracks read identically to a direct cd-paranoia read.
