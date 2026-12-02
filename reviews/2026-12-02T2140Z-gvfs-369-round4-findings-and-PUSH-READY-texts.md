@@ -46,6 +46,20 @@
 (`f11b5795`, on `cb179822`). It goes to branch `cdda-refuse-invalid-tracks` of the fork `ivoitovych/gvfs`, which is
 !369's source branch.
 
+**Prepared 2026-12-02** in a new clone, `/root/exp/gvfs-369-push`, outside the project:
+- **Remotes:** `upstream` = GNOME/gvfs over https; `fork` = the fork `ivoitovych/gvfs` over SSH (GNOME GitLab's SSH
+  host), for the push. The fork's current branch head was fetched read-only (`610794dc`).
+- **The branch:** `cdda-refuse-invalid-tracks` holds the final commit `5b722652` on GNOME master `926dd3c`, authored
+  by the operator.
+- **Checked:**
+  - the patch-id equals the reviewed patch (`d2fbc533…`);
+  - the message is the agreed text;
+  - only `daemon/gvfsbackendcdda.c` changes, 91 insertions and 26 deletions;
+  - `git diff --check` is clean;
+  - master's only change since `cb179822` is one translation file under `po/`.
+- **Left to the operator:** from that directory, `git push --force-with-lease fork cdda-refuse-invalid-tracks`
+  (root's SSH key), then the posts.
+
 **Steps, in the operator's gvfs clone** (adjust the remote names to that clone: `upstream` = GNOME/gvfs, `fork` =
 ivoitovych/gvfs):
 1. `git fetch upstream`
