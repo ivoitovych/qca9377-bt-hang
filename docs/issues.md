@@ -2300,9 +2300,11 @@ Registered 2026-12-02 from the real-world disc research for !369
   - **Proper test:** a BIN/CUE image with a data first track and a non-empty pregap. Does libcdio-paranoia return
     audio, data or a read failure, and does the first track's flag classify the pregap?
 
-**Addendum to X5 (2026-12-02, !369 round 3):** libcdio ≥ 2.3.0 (a commit of 2025-09-04) also treats track number ==
-track count as the last track, so track 3 of a 2–4 disc runs to the lead-out (double length).
-- This is from source, by an outside reviewer; not measured here.
+**Addendum to X5 (2026-12-02, !369 rounds 3–4):** from libcdio 2.3.0 on (commit `a790e8c2`, 2025-09-04), the track
+whose number equals the track count is taken as the last track and runs to the lead-out.
+- **Example:** on a 2–4 disc of equal tracks, track 3 gets double length.
+- **Still the same:** numbers above the count still give 0 s.
+- **Source:** read in the source by two outside reviewers; not measured here.
 - Our duration rows used libcdio 2.2.0 (Ubuntu 26.04) and 2.1.0 (24.04).
 
 ## X7 — Off-topic: libcdio-paranoia's `FixupTOC()` tests track formats by table index
