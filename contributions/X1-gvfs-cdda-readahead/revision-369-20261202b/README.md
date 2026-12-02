@@ -29,9 +29,15 @@ away anything that works today; showing Track 0 in the listing would be a separa
   too, at that error code when the disc has no pregap before track 1". With the exception, the old sentence was no
   longer true for every disc. The code is unchanged. The binaries and build logs are kept in the private local backup
   of 2026-12-02.
+- **Real drive, 2026-12-02 (`results/real-drive-20261202/`).**
+  - **The build:** Ubuntu's 1.54.4-0ubuntu1~24.04.5 + !368 + this commit, installed on the laptop by the usual
+    divert. It replaced the posted build, which is kept as `gvfsd-cdda.prev`.
+  - **The 13-track disc** (no pregap):
+    - every bad name is refused at once;
+    - tracks 1, 01 and 13 read identically to the posted build and to a direct `cd-paranoia` read;
+    - the listing is identical.
+  - **The commit message's last paragraph** now also holds for this build.
 - **Still for the operator:**
-  - the last paragraph ("With this change, Track 0, 14, 99, 257 and 1junk fail at once …") describes the posted build
-    on the real drive. Either rerun this build on the laptop's drive, or reword it;
   - the replies are to be updated for the exception. Their round-2 text is in the round-2 review request.
 
 ## Tests
