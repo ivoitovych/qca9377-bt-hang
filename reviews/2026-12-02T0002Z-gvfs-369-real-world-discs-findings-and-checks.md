@@ -1,9 +1,28 @@
 # gvfs !369: research on real-world discs — findings, our checks and the decision it supports (2026-12-02)
 
-The request is `reviews/2026-12-01T2348Z-gvfs-369-real-world-discs-research-request.md`. Four answers so far:
-reviewers 1, 2, 6, and one extra answer (written by a reviewer other than 3, marked "3′" here). Reviewer 7 is still
-working. The full answers are stored privately; this page keeps findings only. Their claims are opinions with
-sources. What we checked ourselves is marked **checked**.
+The request is `reviews/2026-12-01T2348Z-gvfs-369-real-world-discs-research-request.md`.
+- **Answers:** six. Reviewers 1, 2, 3, 6 and 7 answered, plus one extra answer, marked "3′" here. 3′ was first
+  relayed as reviewer 3 by mistake.
+- **Storage:** the full answers are kept privately; this page keeps findings only.
+- **Status of the claims:** they are opinions with sources. What we checked ourselves is marked **checked**.
+
+**Update after reviewers 3 and 7 (same day):**
+- **Reviewer 7 tested the read path on a disc image.** It ran libcdio-paranoia 10.2+2.0.2 on a BIN/CUE image with
+  10 s of known samples before track 1. Track 0 gave sectors 0–749. Through gvfs's own paranoia mode, seek and read
+  calls, all 1,764,000 pregap bytes came back identical.
+  - **What it establishes:** below gvfs, on an image, the hidden audio comes back. Not checked by us; there was no
+    `gio cat` and no physical drive.
+  - **The same reviewer's data-only image:** `cdio_cddap_open()` returned −403, so a disc whose only track is
+    flagged data does not mount.
+- **Peter Gabriel, *OVO*, disc 2** (reviewer 7, from a MetaBrainz thread): audio track 1 in session 1, then data
+  track 2 and audio track 3 in session 2. The fix's per-track rule keeps track 3. A "stop at the first data track"
+  rule would lose it.
+- **Reviewer 3** adds a python-discid test fixture for Korn, *See You on the Other Side*, with pre-gap audio (track 1
+  at sector 5475). It also points to the Lunar fixture (first 2, last 11).
+- **Track 0:** all five reviewers, and 3′ unless a disc test says otherwise, keep refusing it in !369.
+  - **Reviewers 2, 3 and 7** ask that the cost be stated to the maintainer, not hidden. Reviewer 7: "I would not tell
+    the maintainer that nobody loses access."
+  - **The proposed sentence in §4 is reworded to say so.**
 
 ## 1. Where all four agree
 - **Nothing the GNOME listing shows today is lost.** No reviewer found a disc whose listed tracks the fix takes away
@@ -72,6 +91,8 @@ sources. What we checked ourselves is marked **checked**.
 | 2 | keep refusing, and say so (option C) | a separate feature with a real-disc test |
 | 6 | keep refusing | a separate change: a length floor, a drive check, and the type taken from the subchannel (CD-i Ready) |
 | 3′ | keep a guarded direct Track 0 only if a real-disc test shows master returns the audio; otherwise separate | enumeration as a separate change |
+| 3 | keep refusing, and document HTOA as a known compatibility exception | an intentional feature, perhaps `Track 0.wav`, only when the pregap is well defined and readable |
+| 7 | keep refusing, and acknowledge the direct-URI cost | offer the pregap only with evidence that it is audio (CD-i Ready and i-trax put data there) and that the drive reads it |
 
 **Our reading:** keep refusing Track 0 in !369, say so to the maintainer in one sentence, and register HTOA access as
 its own item (X6). It was never listed or stat-able, and no desktop layer offers it. A guarded exception would add a
@@ -82,12 +103,15 @@ Reviewer 3′'s real-disc test stays the way to settle it. With a known HTOA dis
 2. `gio cat` of Track 0 on master and on the revision;
 3. compare the PCM.
 
-**Proposed sentence for the force-push comment or the note-4 reply:**
-> Track 0, which libcdio-paranoia uses for the pregap before track 1 (where some discs hide a recording), is refused
-> like any other number outside the TOC. It was never listed. Exposing such a hidden track would be a separate change.
+**Proposed sentence for the force-push comment or the note-4 reply** (reworded after reviewers 3 and 7, to state the
+cost):
+> Track 0 is now refused like any other number outside the TOC. libcdio-paranoia uses track 0 for the pregap before
+> track 1, where some discs hide a recording, so on a drive that can read the pregap this removes an unlisted way to
+> reach that recording by typing its name. It was never listed; offering it on purpose would be a separate change.
 
 ## 5. Not settled here
-- Reviewer 7's answer.
+- Reviewer 7's image test, not reproduced by us. It could be repeated in a container with a BIN/CUE image: the same
+  10 s pregap, track 0 through the backend's read calls on master, and refused on the revision.
 - The 11–20 disc's title and pressing; the reviewers name different releases.
 - libcdio master's new TOC checks (`59bfac5`).
 - Whether query_info refuses Track 0 on master.
