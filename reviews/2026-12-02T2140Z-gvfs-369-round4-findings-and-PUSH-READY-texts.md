@@ -23,6 +23,23 @@
 - **Optional, not taken:** "libcdio returns negative error codes" in the sector-check comment could say "Sector
   lookups …" (2). Reviewer 2 says not to amend the tested commit for it.
 
+## Round 5 (last recheck): all five say push, zero changes
+- **The request:** `reviews/2026-12-02T2200Z-gvfs-369-last-recheck-round5-selfcontained.md`. The answers are stored
+  privately.
+- **Verdict:** push `f11b5795` and post the texts below exactly as written. No code, message, text or test change.
+  Two reviewers advise against a round 6.
+- **The rebase** (reviewers 3, 6 and 7 checked the GNOME mirror): master is one commit past `cb179822`, `926dd3c`
+  "Update Catalan (Valencian) translation", touching only that translation file under `po/`. `daemon/gvfsbackendcdda.c` is still
+  the pre-patch blob `cb5f648e`. A new hash; no retest needed.
+- **Check after the rebase** (reviewer 2): `git range-diff cb179822..f11b5795 upstream/master..HEAD` shows the patch
+  unchanged, and `git diff --check upstream/master..HEAD` is clean.
+- **Packet-only nits** (round-5 document; nothing posted changes):
+  - §5 points to §6 d for Track 0; it is §6 e.
+  - §5's "listing and file info change only on discs numbered above 1" is too broad: on a normal disc, `gio info`
+    also changes for `Track 1junk.wav`, and the message for `Track 14.wav`.
+  - §6 b's example holds for a well-formed number within 0..99 (`Track 14`). `Track 100.wav` fails parsing with "No
+    such file".
+
 ## The push
 
 **What to push:** the single commit in `contributions/X1-gvfs-cdda-readahead/revision-369-20261202d/patches/squashed-0001-cdda-Refuse-to-open-invalid-and-non-audio-tracks.patch`
@@ -36,6 +53,7 @@ ivoitovych/gvfs):
 3. `git reset --hard upstream/master`
 4. `git am <path>/squashed-0001-cdda-Refuse-to-open-invalid-and-non-audio-tracks.patch`
 5. `git show --stat HEAD`. Expect one commit by you, `daemon/gvfsbackendcdda.c` only, 91 insertions and 26 deletions.
+   Then `git diff --check upstream/master..HEAD`, which should print nothing.
 6. `git push --force-with-lease fork cdda-refuse-invalid-tracks`
 
 If upstream master has moved past `cb179822`, step 3 bases the commit on the new tip. Reviewer 6 found the patch
