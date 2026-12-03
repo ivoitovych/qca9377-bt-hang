@@ -49,9 +49,22 @@ Recent detail may be shortened. Settled state is never dropped.
   controller (12 deaths, `EX-033`…`EX-053`, §2). Cause: `13d3:3503` was missing from btusb's
   device table, so the controller ran its ROM firmware. The upstream entry **`dc16388d45ec`
   (Tibor Harcsa, not ours)** gives it `BTUSB_QCA_ROME`, which loads the QCA rampatch and NVM
-  (boot log: `QCA: patch rome 0x302 build 0x3e8`). E1 (that firmware setup only) and E3 (the
-  exact upstream entry) ran 74 links with 0 timeouts (§3). What the ROM firmware does wrong is
-  not known and not claimed (§4).
+  (boot log: `QCA: patch rome 0x302 build 0x3e8`). E1 (the ROME path without the wideband flag
+  and the reset callback) and E3 (the exact upstream entry) ran 74 links with 0 timeouts (§3):
+  **50 mSBC and 24 CVSD** (E1 43 + 15, `EX-058`; E3 7 + 9, `EX-057`), on one laptop and three
+  headsets. All 12 deaths were mSBC, so the figure that matters is 50 mSBC links.
+  - **What E1 proves and what it does not.** `BTUSB_QCA_ROME` sets six things at probe (the
+    firmware setup, shutdown, `set_bdaddr`, reset, the simultaneous-discovery quirk, the
+    reset-resume check), and E1 removed only the reset callback (`EX-058`, corrected 10-29). So
+    "the missing entry is the cause" is established. "The ROM firmware is the cause" is the best
+    reading, not isolated.
+  - **What the ROM firmware does wrong** is not known and not claimed (§4).
+  - **Qualcomm (Zijun Hu, 2026-11-26)** says the Rome 3.2 rampatch and NVM are not the intended
+    files for this part: "you may override … as WAR". They are a workaround in Qualcomm's view;
+    the measured result stands (STATUS, the CO-25 row).
+  - **Since 7.0.0-43** the trial rows show `sco_sent 0`. Row 12's recomputation found 2 links with
+    0 timeouts (`evidence/trials/E3/trial-12/NOTE-row-recomputed-2026-11-22.md`). So mSBC
+    behaviour on the stock kernels is not measured systematically.
 - **E3 and kernel updates.** E3 was btusb with that entry, built for one kernel ABI into
   `/lib/modules/<krel>/updates/`. It is **retired** since `7.0.0-43`, whose stock btusb has the
   entry. The check stays as a safeguard: before a new kernel boots, run
@@ -142,7 +155,7 @@ Recent detail may be shortened. Settled state is never dropped.
     and has **no row** in `evidence/trials/results.tsv` (row 3 there is a later boot, 10-30 on `-42`,
     that reused the number and the directory); its result was recovered from the journal on 10-30:
     63 links, 0 timeouts (`evidence/trials/E3/trial-03/RESULT-boot-257d1599-from-journal.md`;
-    corrected 2026-11-15). The desktop capture runs again since 10-23 22:12:30 (STATUS). **Number reuse and `failed` rows (added 2026-11-16):** E3 #5 and #11 also reused a trial number (`evidence/trials/E3/trial-05/NOTE-two-uses-of-this-number.md`, `evidence/trials/E3/trial-11/NOTE-two-trials-one-number.md`); that reuse is recorded in those note files only, not in `results.tsv`. E3 #3 to #11 all carry the verdict `failed` with 0 links in `results.tsv`; notes for #3, #4 and #5 say what that means, and #6, #7, #8, #10 and #11 have none, so their `failed` is not explained in the repository. The trial reports (`tools/lib/trial-summary.awk`, `tools/lib/trial-sco-table.awk`) exclude a `failed` row with BT-1 not observed and name it, so none of these counts as a survival.
+    corrected 2026-11-15). The desktop capture runs again since 10-23 22:12:30 (STATUS). **Number reuse and `failed` rows (added 2026-11-16):** E3 #5 and #11 also reused a trial number (`evidence/trials/E3/trial-05/NOTE-two-uses-of-this-number.md`, `evidence/trials/E3/trial-11/NOTE-two-trials-one-number.md`); that reuse is recorded in those note files only, not in `results.tsv`. E3 #3 to #11 all carry the verdict `failed` with 0 links in `results.tsv`; notes for #3, #4 and #5 say what that means, and #6, #7, #8, #10 and #11 have none, so their `failed` is not explained in the repository. **Corrected 2026-12-03:** #6, #7, #8, #10 and #11 do have notes (`trial-NN/NOTE-failed-verdict-read-2026-11-16.txt`). Their `failed` is the closer's label for a probe that ran after the services had stopped at shutdown, not a hang; #11 is a BT-16 boot. #9 has no note: its row says `bt1_status confirmed` with `sco_sent 0`, and the register classes that event as BT-17 (`results/incident-2026-11-12-1803/`), not BT-1. Rows 11 to 13 and trial 14 ran the stock `7.0.0-43` btusb under the label E3 (`evidence/trials/E3/NOTE-label-E3-after-2026-11-12.md`). No row shows BT-1 recurring. The trial reports (`tools/lib/trial-summary.awk`, `tools/lib/trial-sco-table.awk`) exclude a `failed` row with BT-1 not observed and name it, so none of these counts as a survival.
   - Only the operator touches the machine's Bluetooth or kernel.
   - **Raw HCI captures are archived** into `archive/bt-trace/` (git-ignored) by `scripts/bt-trace-archive.py`; since 2026-11-13 the persistent `bt-raw-archive.timer` runs it (STATUS, the machine section; corrected 2026-11-16), where before it was a transient timer that every reboot removed. The 10-11 to 10-30 history: paused from 2026-10-11 to 10-29 (captures from 10-09 06:46 to 10-18 14:14 were lost to bt-trace's free-space floor meanwhile); restarted 10-29 on the operator's word with a 20 GB budget, and again on 10-30 after the `-42` reboot (`docs/tooling-index.md` has the command). Rules: §7, "Evidence".
 - **Open investigations:** `U10`, the Tronsmart T8 silent on SBC-XQ (waiting on the operator's test-sound check); `U13`/`U18` and `U16`, BlueZ defects with the laptop's headsets, needing reproducers and patches; ~~CO-04's independent fix for the mesh use-after-free~~ (overtaken by `1d7a52778858`, 2026-11-23); on 6.12.114 an iso-tester stall with a lockdep warning, not analysed (STATUS, BT-11; BT-12 to BT-15 are released, queued upstream or not ours, STATUS); since 11-05 BT-16 (three start-up failures) and BT-17 to BT-25 (btusb resume and the MGMT status; STATUS rows, hand-off below) (`docs/issues.md`).
@@ -207,10 +220,13 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   12-02b build.
 > - **Our GitHub CI**, red since 11-26: fixed in `d4a9315`. CO-38's gaps-evidence scripts had `<work area>`
 >   placeholders, now `${WORK:?…}`, and a `grep -q` pipeline. **`checks` is green on `d4a9315`** (all 9 jobs);
->   `access-audit` was still running then: check it once.
+>   **`access-audit` still fails** (checked 2026-12-03 03:45 CET, run 47013420294). These are the same five accesses
+>   STATUS "Repository health" records since 11-23 (failing since at least 11-16), so it is not new. A fix is in
+>   progress on branch `fix/access-audit-20261203`.
 > - **Actions storage warning (90 % of 0.5 GB):** caused by the PRIVATE repo `brigade-test-task` (~7.7 GB of
 >   artifacts), not this public repo. It is the operator's other project: nothing done.
-> - **Next, by priority (operator 12-03):**
+> - **Next, by priority (PROPOSED 12-03, in answer to the operator's question "what do we have next in the priority
+>   list?"; he leans to the kernel contributions but has not chosen the order. Corrected 2026-12-03 04:40 CET):**
 >   1. CO-44 (kernel, closest to send: one focused round, then his sign-off);
 >   2. CO-02 v2 (SCO reuse; v1 silent 5 weeks);
 >   3. CO-27 for U32;

@@ -39,6 +39,28 @@ subtitle: What the outside reviews of the Bluetooth Submissions Review ask for, 
 | D13 | **CO-23/37: one six-mail series or two series.** | R6, R7: one final stack (R7 applied all six in order to the named BlueZ revision). R3: two independent series; rebase the tests so each stands alone (a textual conflict is not a semantic dependency). | Two series: CO-37's fixes already apply and pass without CO-23 (measured 11-02); only its test needs rebasing onto master's test file. |
 | D14 | **CO-04: keep or split the queue-drain change.** | R6: keep, one sentence in the message. R2, R3: split it out unless it is needed for the new invariant. | Check first whether the invariant needs it (F-04); if not, restore the old head-only behaviour and send the drain separately. |
 
+## State of D1–D14 on 2026-12-03
+
+Reconciled 2026-12-03 against the records named. None of these was answered by number by the operator: a search of
+his messages for the ids found none. "Carried out" means his own later action settled it.
+
+| # | State | Why (record) |
+|---|---|---|
+| D1 | **open, timing superseded** | The plan to post v2 together with the mismatch patch is history. v2 is now patch 1 plus the non-sleeping patch 2, with the mismatch patch later and alone (`contributions/README.md`, "CO-02 v2"). The label "v2" stands. |
+| D2 | **open** | The mismatch patch (`review-fixes-20261115/patches/standalone-3/`) still needs the -EBUSY split and the in-flight test (F-19, F-80) before it goes. |
+| D3 | **open** | CO-23/37 route (list or advisory): undecided. |
+| D4 | **moot** | CO-04 is overtaken by the maintainer's `1d7a52778858` (STATUS, 2026-11-23). |
+| D5 | **moot** | CO-12 is overtaken by Cen Zhang's `d7e77168da` (STATUS, 2026-11-23). |
+| D6 | **open, diverged** | The 5.72 bundle (`ubuntu-bluez-5.72-0ubuntu5.9-bundle/`) merges CO-03, CO-11a, CO-37's backports and CO-40 into one upload. That goes against the recommendation here, and the operator has not decided. |
+| D7 | **open** | CO-22 is held since 2026-11-26 (Qualcomm's answer; STATUS, the CO-25 row). |
+| D8 | **open** | CO-21 is not sent. |
+| D9 | **standing guide** | Applied in every package since. |
+| D10 | **moot** | Qualcomm replied 2026-10-29 and 2026-11-26; the operator's acknowledgement went 2026-11-27. |
+| D11 | **open** | CO-36 is PipeWire's; the operator writes it. |
+| D12 | **CO-38: carried out; CO-12: moot** | The operator sent CO-38 with `Cc: stable` on 2026-11-26, and it was applied with the tag kept (`1ba14ad45de9`). CO-12 is overtaken. |
+| D13 | **open** | Follows D3. |
+| D14 | **moot** | CO-04 is overtaken (D4). |
+
 # Follow-ups by item
 
 Columns: **From** (who asked), **Checked** (what I verified), **Kind**, **State** (all *open* unless

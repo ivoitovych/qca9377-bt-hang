@@ -2155,6 +2155,20 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
   - **05:12:51:** bluetoothd's own `pair` was `AuthenticationRejected`.
   - **Reading [inferred, not checked in the capture]:** the kernel-level pairing left a key in the headset that
     bluetoothd did not keep, so later authentication is refused, as in U29.
+  - **Checked in the captures 2026-12-03** (`bt-20261201-050517`, `bt-20261201-051030`; decoded with
+    `tmp/pair-check-20261201/decode-file.sh`, text git-ignored):
+    - **05:10:00 and 05:10:32–33:** `Pair Device` over BR/EDR. The headset answered `Simple Pairing Complete:
+      Pairing Not Allowed (0x18)` each time: it was not in pairing mode, as the operator said.
+    - **05:10:45:** when `bluetoothctl` closed its management socket, the adapter's **Bondable was switched off**
+      (`MGMT Set Bondable: Disabled`, from the other management socket; that bluetoothd sent it is inferred).
+    - **05:11:53, the "Paired" attempt:** with Bondable off, the laptop's IO Capability Reply asked for **"No Bonding –
+      MITM not required"**. The headset asked for "General Bonding". Pairing succeeded, but the new link key came with
+      **`Store hint: No`**, so bluetoothd was told not to keep it. `Pair Device` reported Success.
+    - **So the key-mismatch reading is now supported by the capture on the laptop's side.** The laptop discarded the
+      key, and the headset, which asked for bonding, most likely kept it [inferred]. That explains `Paired: no` and the
+      later rejections.
+    - **For the next attempt:** pair only while something keeps the adapter bondable (bluetoothd's own `pair` from a
+      `bluetoothctl` session that stays open). Do not use `btmgmt` after the client has closed.
   - **Next:** a fresh pairing mode, then one clean pair with nothing else scanning. Read captures
     `bt-20261201-05*` first.
   - **State at 05:13:** unpaired.
