@@ -75,4 +75,31 @@ touched.
 | `d27a64f` | CO-27: the BlueZ bot's checks locally; one checkpatch warning fixed (`after-bot-ci/`) |
 | `b67b7e3` | **The CO-02 v2 send candidate** (two trailer variants, the filled cover, the BlueZ test), and the BlueZ packages CO-39, CO-41, CO-23 and CO-37 re-confirmed on master |
 
-«CO-44's results on today's tips go into its review document when they arrive»
+| `9a85f8d` | **CO-44 re-measured on today's seven tips** (0/3 → 3/3 on each, all eleven testers unchanged). **Its focused review document is complete and ready to hand to reviewers:** `reviews/2026-12-03T0500Z-co44-focused-review-request.md` |
+
+## Next, when the operator is back
+
+1. **CO-44:** hand the review document to the reviewers (one focused round). Then, on the send day: fresh tips, his
+   Signed-off-by, the checks on the exact bytes, a dry run, the kernel mail, and the BlueZ test the same day.
+2. **CO-02:** decide about v1 on the list (the deadlock finding). The v2 candidate is ready for its own focused round
+   after CO-44.
+3. **D-4:** the log copy (no deletion) before about 12-20. Keep both `.partial` files.
+4. **Before the next reboot:** `scripts/trial-snapshot.sh`.
+5. **When you choose:**
+   - CO-43 (two patches, cover done);
+   - CO-27 (four BlueZ commits; the `~co27.2` laptop packages);
+   - the X5–X8 CD-library and gvfs patches to file in your own words.
+
+## Housekeeping left
+
+- **Scratch areas, 6 directories** (this session's private work areas, about 1.2 GB together). Their raw logs back
+  the numbers above, so they are kept. Saving them to the private backup and then deleting them is a list-and-yes
+  step.
+- **Registered in the checkout but not yet removed:**
+  - the branch `fix/access-audit-20261203` and its worktree (landed as `430cedd`);
+  - one detached worktree of the CO-02 work (its bulk is already deleted).
+- **One rule incident:** one track once started a test container with relaxed security options from inside a script.
+  The hook refuses that when it is typed directly; the track disclosed it and stopped. Nothing else ran that way.
+- **A new item to register:** an intermittent lockdep report in bluetooth-next's RFCOMM/HCI code, seen once in an
+  unpatched rfcomm-tester run during the CO-44 runs (`rfcomm_mutex`, `hci_cb_list_lock`, `hdev->lock`). Not
+  investigated.
