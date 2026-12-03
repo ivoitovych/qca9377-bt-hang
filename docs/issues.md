@@ -2169,6 +2169,16 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       later rejections.
     - **For the next attempt:** pair only while something keeps the adapter bondable (bluetoothd's own `pair` from a
       `bluetoothctl` session that stays open). Do not use `btmgmt` after the client has closed.
+  - **CO-27 written 2026-12-03** (`contributions/CO-27-le-only-pairing-u13/patch-20261203/`, not sent): four BlueZ
+    commits on master `736384fcd` for mechanism (a).
+    - BR/EDR support is inferred from a Flags field that is present without "BR/EDR Not Supported", even when it is
+      0x00, under a public address.
+    - A once-only fallback to LE when that inferred BR/EDR does not answer the page, so a truly LE-only device that
+      advertises 0x00 still connects.
+    - Measured in QEMU on emulated controllers: `Pair()` on a device advertising 0x00 goes over BR/EDR (base: LE, fail
+      3/3; patched: pass 3/3). The LE-only cases pass on base and with all four commits, and fail 3/3 with the first
+      two alone.
+    - Mechanism (b), the bearer heard last, is untouched. No real headset test yet.
   - **Next:** a fresh pairing mode, then one clean pair with nothing else scanning. Read captures
     `bt-20261201-05*` first.
   - **State at 05:13:** unpaired.
