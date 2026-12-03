@@ -1,0 +1,139 @@
+From e509bfab12e4255bcb72f9565f227deef189e442 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 05:11:46 +0100
+Subject: [PATCH 4/4] test-functional: Add tests for LE-only devices that
+ advertise Flags 0x00
+
+Advertise Flags 0x00 from a host that is not connectable over BR/EDR,
+and check that Connect() and Pair() still succeed, over LE, instead of
+failing with a page timeout or getting no reply.
+---
+ doc/functional-bearer.rst      | 39 ++++++++++++++++++++++
+ test/functional/test_bearer.py | 60 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 99 insertions(+)
+
+diff --git a/doc/functional-bearer.rst b/doc/functional-bearer.rst
+index f69f343bd..955701e12 100644
+--- a/doc/functional-bearer.rst
++++ b/doc/functional-bearer.rst
+@@ -230,3 +230,42 @@ test_bearer_pair_flags_zero
+ :Notes: Without the BR/EDR bearer host0 pairs over LE, and the key for
+ 	BR/EDR is derived from the LE key, so ``Paired`` alone does not tell
+ 	the transports apart.
++
++test_bearer_connect_le_only_flags_zero
++--------------------------------------
++
++:Setup: As in test_bearer_bredr_from_flags, except that host1 is not
++	connectable over BR/EDR, as a device that only supports LE is,
++	while its advertising has Flags ``0x00``.
++
++:Steps:
++	1. host0 discovers host1 over LE.
++	2. host0 calls ``org.bluez.Device1.Connect``.
++	3. host0 reads ``Connected`` on both bearers.
++
++:Expected:
++	1. ``Connect`` replies.
++	2. ``Connected`` is true on the LE bearer and not true on the BR/EDR
++	   bearer.
++
++:Notes: host0 takes host1 for a dual-mode device because of the Flags
++	and pages it first. The page times out, as host1 is not
++	connectable over BR/EDR, and the connection then goes over LE.
++
++test_bearer_pair_le_only_flags_zero
++-----------------------------------
++
++:Setup: As in test_bearer_pair_flags_zero, except that host1 is not
++	connectable over BR/EDR.
++
++:Steps:
++	1. host0 discovers host1 over LE and calls
++	   ``org.bluez.Device1.Pair``.
++	2. Both agents confirm the passkey.
++
++:Expected:
++	1. ``Pair`` replies.
++	2. ``Paired`` and ``Connected`` are true on the LE bearer of host0.
++
++:Notes: As in test_bearer_connect_le_only_flags_zero, the pairing goes
++	over LE after a page timeout.
+diff --git a/test/functional/test_bearer.py b/test/functional/test_bearer.py
+index ea5081581..f835785fb 100644
+--- a/test/functional/test_bearer.py
++++ b/test/functional/test_bearer.py
+@@ -492,6 +492,34 @@ def test_bearer_bredr_from_flags(hosts, flags, bredr):
+     assert paired is (False if bredr else None)
+ 
+ 
++# host1 is not connectable over BR/EDR, as a device that only supports LE
++# is, but advertises Flags 0x00, so host0 takes it for a dual-mode device
++@host_config(
++    [
++        Bluetoothd(conf="[General]\nFilterDiscoverable = false\n"),
++        Agent(),
++        Bearers(),
++    ],
++    [],
++)
++def test_bearer_connect_le_only_flags_zero(hosts):
++    host0, host1 = hosts
++
++    host1.call(advertise, "020100" + NAME)
++    start_discovery(host0)
++    wait_until(host0.agent.has_device, host1.bdaddr)
++    wait_until(
++        lambda: host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connectable") is True
++    )
++
++    # Connect succeeds over LE, after a page timeout if host0 tries BR/EDR
++    host0.agent.device_method(host1.bdaddr, "Connect")
++    host0.agent.expect("org.bluez.Device1.Connect:reply")
++
++    assert host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connected") is True
++    assert host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Connected") is not True
++
++
+ @host_config(
+     [
+         Bluetoothd(conf="[General]\nFilterDiscoverable = false\n"),
+@@ -525,3 +553,35 @@ def test_bearer_pair_flags_zero(hosts):
+     assert host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Paired") is True
+     assert host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Connected") is True
+     assert host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connected") is False
++
++
++@host_config(
++    [
++        Bluetoothd(conf="[General]\nFilterDiscoverable = false\n"),
++        Agent(),
++        Bearers(),
++    ],
++    [Agent()],
++)
++def test_bearer_pair_le_only_flags_zero(hosts):
++    host0, host1 = hosts
++
++    host1.agent.adapter_set("Pairable", True)
++    host1.call(btmgmt, "connectable", "off")
++    host1.call(advertise, "020100" + NAME)
++    start_discovery(host0)
++    wait_until(host0.agent.has_device, host1.bdaddr)
++    wait_until(
++        lambda: host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connectable") is True
++    )
++
++    # Pair succeeds over LE, after a page timeout if host0 tries BR/EDR
++    host0.agent.device_method(host1.bdaddr, "Pair")
++    host0.agent.expect("org.bluez.Agent1.RequestConfirmation")
++    host0.agent.reply()
++    host1.agent.expect("org.bluez.Agent1.RequestConfirmation")
++    host1.agent.reply()
++    host0.agent.expect("org.bluez.Device1.Pair:reply")
++
++    assert host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Paired") is True
++    assert host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connected") is True
+-- 
+2.43.0
+

@@ -1,0 +1,225 @@
+From a48f3025ade34439cbeb62b8750fd4f766e91a85 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 05:11:44 +0100
+Subject: [PATCH 3/4] device: Fall back to LE when inferred BR/EDR support is
+ unreachable
+
+BR/EDR support learnt only from LE advertising Flags is a guess. If
+the device only supports LE, a Connect() or Pair() that goes over BR/EDR
+ends with a page timeout and no LE attempt follows. Pair() fails with
+Page Timeout, and Connect() gets no reply because the temporary device
+is removed while the request is pending.
+
+Remember that the BR/EDR bearer was only inferred, and clear that when
+the device is seen, connected or bonded over BR/EDR. On a connect
+failure over BR/EDR of such a device, take over a pending Pair(), or a
+Connect() that is browsing services, over LE, once. After that the
+advertising no longer infers BR/EDR support for the device.
+---
+ src/adapter.c |  17 ++++++---
+ src/device.c  | 103 ++++++++++++++++++++++++++++++++++++++++++++++++--
+ src/device.h  |   2 +
+ 3 files changed, 114 insertions(+), 8 deletions(-)
+
+diff --git a/src/adapter.c b/src/adapter.c
+index 6b432e73f..5e2fa3152 100644
+--- a/src/adapter.c
++++ b/src/adapter.c
+@@ -7832,11 +7832,8 @@ void btd_adapter_device_found(struct btd_adapter *adapter,
+ 	 * Page Timeout and takes the working LE link down with it.
+ 	 */
+ 	if (bdaddr_type == BDADDR_LE_PUBLIC && eir_data.flags_present &&
+-					!(eir_data.flags & EIR_BREDR_UNSUP)) {
+-		device_set_bredr_support(dev);
+-		/* Update last seen for BR/EDR in case its flag is set */
+-		device_update_last_seen(dev, BDADDR_BREDR, !not_connectable);
+-	}
++					!(eir_data.flags & EIR_BREDR_UNSUP))
++		device_infer_bredr_support(dev, !not_connectable);
+ 
+ 	if (eir_data.name != NULL && eir_data.name_complete)
+ 		device_store_cached_name(dev, eir_data.name);
+@@ -8949,6 +8946,11 @@ static void bonding_attempt_complete(struct btd_adapter *adapter,
+ 	else
+ 		device = btd_adapter_find_device(adapter, bdaddr, addr_type);
+ 
++	/* A BR/EDR attempt to a device only guessed to be dual-mode uses LE */
++	if (status == MGMT_STATUS_CONNECT_FAILED && addr_type == BDADDR_BREDR &&
++			device && device_bredr_inferred_failed(device))
++		return;
++
+ 	if (status == MGMT_STATUS_AUTH_FAILED && adapter->pincode_requested) {
+ 		/* On failure, issue a bonding_retry if possible. */
+ 		if (device != NULL) {
+@@ -10257,6 +10259,11 @@ static void connect_failed_callback(uint16_t index, uint16_t length,
+ 	if (device) {
+ 		conn_fail_notify(device, ev->status);
+ 
++		if (ev->status == MGMT_STATUS_CONNECT_FAILED &&
++				ev->addr.type == BDADDR_BREDR &&
++				device_bredr_inferred_failed(device))
++			return;
++
+ 		/* If the device is in a bonding process cancel any auth request
+ 		 * sent to the agent before proceeding, but keep the bonding
+ 		 * request structure. */
+diff --git a/src/device.c b/src/device.c
+index 720b4af69..bf8e617d7 100644
+--- a/src/device.c
++++ b/src/device.c
+@@ -94,6 +94,14 @@ struct bonding_req {
+ 	guint retry_timer;
+ 	struct timespec attempt_start_time;
+ 	long last_attempt_duration_ms;
++	bool bredr_failed;	/* BR/EDR attempt failed, LE took over */
++};
++
++/* Whether the BR/EDR bearer is only a guess made from LE advertising */
++enum {
++	BREDR_NOT_INFERRED,
++	BREDR_INFERRED,
++	BREDR_INFERRED_FAILED,
+ };
+ 
+ typedef enum {
+@@ -275,6 +283,7 @@ struct btd_device {
+ 	struct btd_gatt_client *client_dbus;
+ 
+ 	uint8_t prefer_bearer;
++	uint8_t bredr_infer;
+ 	struct bearer_state bredr_state;
+ 	struct bearer_state le_state;
+ 
+@@ -5426,7 +5435,7 @@ void device_set_le_support(struct btd_device *device, uint8_t bdaddr_type)
+ 	store_device_info(device);
+ }
+ 
+-void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
++static void update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
+ 							bool connectable)
+ {
+ 	struct bearer_state *state;
+@@ -5455,6 +5464,92 @@ void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
+ 	set_temporary_timer(device, btd_opts.tmpto);
+ }
+ 
++void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
++							bool connectable)
++{
++	/* Seen over BR/EDR, so it is no longer only a guess */
++	if (bdaddr_type == BDADDR_BREDR)
++		device->bredr_infer = BREDR_NOT_INFERRED;
++
++	update_last_seen(device, bdaddr_type, connectable);
++}
++
++/* BR/EDR support learnt from LE advertising only: nothing seen over BR/EDR */
++void device_infer_bredr_support(struct btd_device *device, bool connectable)
++{
++	if (device->bredr_infer == BREDR_INFERRED_FAILED)
++		return;
++
++	if (!device->bredr) {
++		device_set_bredr_support(device);
++		if (!device->bredr)
++			return;
++
++		device->bredr_infer = BREDR_INFERRED;
++	}
++
++	/* Update last seen for BR/EDR in case its flag is set */
++	update_last_seen(device, BDADDR_BREDR, connectable);
++}
++
++/*
++ * A BR/EDR attempt failed to reach the device. If BR/EDR support was only
++ * inferred, give up on it and let the pending Connect() or Pair() go over LE.
++ * Returns true if the failure was taken care of.
++ */
++bool device_bredr_inferred_failed(struct btd_device *device)
++{
++	struct bonding_req *bonding = device->bonding;
++	DBusMessage *msg;
++	int err;
++
++	/* The second failure report of the same Pair() */
++	if (bonding && bonding->bredr_failed)
++		return true;
++
++	if (device->bredr_infer != BREDR_INFERRED || !device->le ||
++			device->le_state.connected || device->att_io ||
++			device->att)
++		return false;
++
++	if (bonding && bonding->bdaddr_type == BDADDR_BREDR) {
++		device_resume_auto_connect(device);
++
++		bonding->bdaddr_type = device->bdaddr_type;
++		err = device_connect_le(device);
++		if (err < 0)
++			return false;
++
++		bonding->bredr_failed = true;
++	} else if (!bonding && device->browse && device->browse->msg &&
++			dbus_message_is_method_call(device->browse->msg,
++						DEVICE_INTERFACE, "Connect")) {
++		msg = dbus_message_ref(device->browse->msg);
++		device_cancel_browse(device, BDADDR_BREDR);
++
++		device_resume_auto_connect(device);
++
++		err = device_connect_le(device);
++		if (err < 0) {
++			g_dbus_send_message(dbus_conn,
++						btd_error_failed(msg,
++							strerror(-err)));
++			dbus_message_unref(msg);
++		} else {
++			device->connect = msg;
++		}
++	} else {
++		return false;
++	}
++
++	DBG("BR/EDR not reachable, falling back to LE");
++
++	device->bredr_infer = BREDR_INFERRED_FAILED;
++	device->bredr_state.last_seen = 0;
++
++	return true;
++}
++
+ void btd_device_set_connectable(struct btd_device *device, bool connectable)
+ {
+ 	device_update_last_seen(device, device->bdaddr_type, connectable);
+@@ -7210,10 +7305,12 @@ void device_set_bonded(struct btd_device *device, uint8_t bdaddr_type)
+ 
+ 	state->bonded = true;
+ 
+-	if (bdaddr_type == BDADDR_BREDR)
++	if (bdaddr_type == BDADDR_BREDR) {
++		device->bredr_infer = BREDR_NOT_INFERRED;
+ 		btd_bearer_bonded(device->bredr);
+-	else
++	} else {
+ 		btd_bearer_bonded(device->le);
++	}
+ 
+ 	btd_device_set_temporary(device, false);
+ 
+diff --git a/src/device.h b/src/device.h
+index 4527c16d1..aaaa241a2 100644
+--- a/src/device.h
++++ b/src/device.h
+@@ -41,6 +41,8 @@ void device_set_bredr_support(struct btd_device *device);
+ void device_set_le_support(struct btd_device *device, uint8_t bdaddr_type);
+ void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
+ 							bool connectable);
++void device_infer_bredr_support(struct btd_device *device, bool connectable);
++bool device_bredr_inferred_failed(struct btd_device *device);
+ void device_merge_duplicate(struct btd_device *dev, struct btd_device *dup);
+ uint32_t btd_device_get_class(struct btd_device *device);
+ uint16_t btd_device_get_vendor(struct btd_device *device);
+-- 
+2.43.0
+

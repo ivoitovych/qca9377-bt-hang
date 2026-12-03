@@ -48,6 +48,26 @@ has no public-address restriction, so `9965f36c6` must come first. Commit 3 is n
 - `make check` passes 37/37, and checkpatch is clean on all four.
 - **Checked on copy:** the `v6-*` and `setv6-*` pytest summaries agree with this table.
 
+## The BlueZ list bot's checks, locally (2026-12-03, base `736384fcd` vs base plus the four commits)
+
+| check | base | patched |
+|---|---|---|
+| BuildEll, BluezMake, MakeDistcheck, CheckSmatch | pass | pass |
+| MakeCheck | 43/43 | 43/43 |
+| GitLint | — | pass |
+| CheckPatch | — | **one warning:** an 81-column comment in commit 3, fixed in `after-bot-ci/` |
+| TestFunctional | 4 failed | 4 failed |
+
+- **TestFunctional:**
+  - the same three fail on both sides (`le_conn_params`, `le_conn_update`, `test_hog`);
+  - the fourth is a BASS transport-acquire case on each side, in code the patches do not touch (read as flaky, not
+    rerun);
+  - the seven new cases pass.
+- **Not run:** CheckValgrind, bluezmakeextell, IncrementalBuild and ScanBuild.
+- black passes on both trees.
+- **`after-bot-ci/` is the series to use.** Commit 3's comment is shortened; commits 3 and 4 get new hashes, and
+  CheckPatch and GitLint pass on it.
+
 ## Limits
 
 - The fallback covers `Pair()` and a service-browsing `Connect()`, on status 0x04 only. It does not cover

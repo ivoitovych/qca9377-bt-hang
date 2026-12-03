@@ -1,0 +1,194 @@
+From f67205ba2b2123c8da53193644f2795c00ffde0a Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 04:45:43 +0100
+Subject: [PATCH 2/4] test-functional: Add tests for BR/EDR support from
+ advertising Flags
+
+Advertise raw AD data from a dual-mode host and check that the device
+object gets a BR/EDR bearer for a Flags field with no bits set or
+without BR/EDR Not Supported, and none for BR/EDR Not Supported or for
+no Flags field.
+
+Also check that Pair() on a device that advertises Flags 0x00 and is
+connectable over BR/EDR pairs over BR/EDR.
+---
+ doc/functional-bearer.rst      | 49 ++++++++++++++++++
+ test/functional/test_bearer.py | 91 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 140 insertions(+)
+
+diff --git a/doc/functional-bearer.rst b/doc/functional-bearer.rst
+index 8331a2a6d..f69f343bd 100644
+--- a/doc/functional-bearer.rst
++++ b/doc/functional-bearer.rst
+@@ -181,3 +181,52 @@ test_bearer_bredr_pair
+ :Notes: The ACL link is terminated a short time after the profiles are
+ 	disconnected, so the ``Disconnected`` signal follows the reply to
+ 	``Disconnect``.
++
++test_bearer_bredr_from_flags
++----------------------------
++
++:Setup: host0 runs **bluetoothd(8)** with ``FilterDiscoverable =
++	false`` and an agent. host1 has a dual-mode controller and no
++	daemon, and advertises raw AD data with **btmgmt(1)**, connectable,
++	from its public address.
++
++:Steps:
++	1. host1 advertises a short name preceded by a Flags field of
++	   ``0x00``, ``0x18``, ``0x06`` (BR/EDR Not Supported), or by no Flags
++	   field.
++	2. host0 calls ``org.bluez.Adapter1.StartDiscovery`` and waits for
++	   the device object and for ``Connectable`` on its LE bearer.
++	3. host0 reads ``Paired`` on the BR/EDR bearer.
++
++:Expected: The BR/EDR bearer is present, with ``Paired`` false, for
++	Flags ``0x00`` and ``0x18``, and not present for Flags ``0x06`` and
++	for no Flags field.
++
++:Notes: A Flags field without BR/EDR Not Supported tells that the device
++	supports BR/EDR, whether or not any other bit is set. host1 is not
++	discoverable over BR/EDR, so the advertising is all host0 can learn
++	the BR/EDR side from.
++
++test_bearer_pair_flags_zero
++---------------------------
++
++:Setup: host0 as in test_bearer_bredr_from_flags. host1 runs **bluetoothd(8)** and
++	an agent, is connectable over BR/EDR but not discoverable, and
++	advertises as in test_bearer_bredr_from_flags with Flags ``0x00``.
++
++:Steps:
++	1. host0 discovers host1 over LE and calls
++	   ``org.bluez.Device1.Pair``.
++	2. Both agents confirm the passkey.
++	3. host0 reads ``Paired`` and ``Connected`` on the BR/EDR bearer and
++	   ``Connected`` on the LE bearer.
++
++:Expected:
++	1. ``Pair`` replies.
++	2. The pairing went over BR/EDR: ``Paired`` and ``Connected`` are
++	   true on the BR/EDR bearer, and ``Connected`` is false on the LE
++	   bearer.
++
++:Notes: Without the BR/EDR bearer host0 pairs over LE, and the key for
++	BR/EDR is derived from the LE key, so ``Paired`` alone does not tell
++	the transports apart.
+diff --git a/test/functional/test_bearer.py b/test/functional/test_bearer.py
+index 3f1033b35..ea5081581 100644
+--- a/test/functional/test_bearer.py
++++ b/test/functional/test_bearer.py
+@@ -8,6 +8,7 @@ interfaces of the device object it has for the other.
+ """
+ 
+ import logging
++import subprocess
+ 
+ import dbus
+ import pytest
+@@ -17,9 +18,11 @@ from pytest_bluezenv import (
+     Bluetoothd,
+     EventPluginMixin,
+     HostPlugin,
++    find_exe,
+     get_dbus,
+     host_config,
+     mainloop_wrap,
++    run,
+     wait_until,
+ )
+ 
+@@ -434,3 +437,91 @@ def test_bearer_bredr_pair(hosts):
+         assert host.bearers.get(remote.bdaddr, BREDR_INTERFACE, "Role") is None
+ 
+     disconnect(host0, host1, BREDR_INTERFACE)
++
++
++def btmgmt(*args):
++    return run(
++        [find_exe("tools", "btmgmt"), "--index", "0", *args],
++        stdout=subprocess.PIPE,
++        stdin=subprocess.DEVNULL,
++        encoding="utf-8",
++        check=True,
++    )
++
++
++def advertise(data):
++    """Advertise the raw AD data, connectable, from the public address"""
++    btmgmt("le", "on")
++    btmgmt("add-adv", "-d", data, "-c", "1")
++
++
++# A short name, preceded by the Flags field when there is one
++NAME = "050954657374"
++
++
++@host_config(
++    [
++        Bluetoothd(conf="[General]\nFilterDiscoverable = false\n"),
++        Agent(),
++        Bearers(),
++    ],
++    [],
++)
++@pytest.mark.parametrize(
++    "flags, bredr",
++    [
++        ("020100", True),  # present, no bit set: BR/EDR is not denied
++        ("020118", True),
++        ("020106", False),  # BR/EDR Not Supported
++        ("", False),  # no Flags field says nothing about BR/EDR
++    ],
++    ids=["flags-0x00", "flags-0x18", "flags-0x06", "no-flags"],
++)
++def test_bearer_bredr_from_flags(hosts, flags, bredr):
++    host0, host1 = hosts
++
++    host1.call(advertise, flags + NAME)
++    start_discovery(host0)
++    wait_until(host0.agent.has_device, host1.bdaddr)
++    wait_until(
++        lambda: host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connectable") is True
++    )
++
++    # Paired is on every bearer interface that exists
++    paired = host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Paired")
++    assert paired is (False if bredr else None)
++
++
++@host_config(
++    [
++        Bluetoothd(conf="[General]\nFilterDiscoverable = false\n"),
++        Agent(),
++        Bearers(),
++    ],
++    [Agent()],
++)
++def test_bearer_pair_flags_zero(hosts):
++    host0, host1 = hosts
++
++    # Connectable over BR/EDR, but not discoverable, so that host0 learns
++    # nothing about BR/EDR from an inquiry
++    host1.agent.adapter_set("Pairable", True)
++    host1.call(btmgmt, "connectable", "on")
++    host1.call(advertise, "020100" + NAME)
++    start_discovery(host0)
++    wait_until(host0.agent.has_device, host1.bdaddr)
++    wait_until(
++        lambda: host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connectable") is True
++    )
++
++    host0.agent.device_method(host1.bdaddr, "Pair")
++    host0.agent.expect("org.bluez.Agent1.RequestConfirmation")
++    host0.agent.reply()
++    host1.agent.expect("org.bluez.Agent1.RequestConfirmation")
++    host1.agent.reply()
++    host0.agent.expect("org.bluez.Device1.Pair:reply")
++
++    # The pairing went over BR/EDR: that link is up and there is no LE link
++    assert host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Paired") is True
++    assert host0.bearers.get(host1.bdaddr, BREDR_INTERFACE, "Connected") is True
++    assert host0.bearers.get(host1.bdaddr, LE_INTERFACE, "Connected") is False
+-- 
+2.43.0
+
