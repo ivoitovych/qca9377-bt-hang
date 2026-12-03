@@ -88,8 +88,11 @@ it; now that the fix is in bluetooth-next, when to apply it is the maintainer's 
 **Outside Bluetooth** ([`contributions/X1-gvfs-cdda-readahead/`](contributions/X1-gvfs-cdda-readahead/README.md)):
 - **Merged:** GNOME gvfs "cdda: Limit paranoia read-ahead to avoid playback stalls", which ends an audio CD's
   3-second stall every 16 seconds. Merged on 2026-11-26 as `cb179822b576`, closing issue #893.
-- **In review:** its sibling "cdda: Refuse to open invalid and non-audio tracks" (!369). The four review points are
-  answered in a local revision, built and tested on a simulated drive, not yet pushed.
+- **In review:** its sibling "cdda: Refuse to open invalid and non-audio tracks" (!369). The revision answering the
+  four review points was force-pushed on 2026-12-03 and is waiting for the maintainer.
+  - **Tested:** on a simulated drive, a disc image and the laptop's real drive (all 13 tracks identical to
+    cd-paranoia).
+  - **Track 0** (a hidden track before track 1) still opens as before.
 
 ## The QCA9377 result
 
@@ -238,8 +241,8 @@ upstreamed (CO-25, below).
   3 seconds every 16 seconds on this laptop. Two fixes were submitted to gvfs on 2026-11-07
   ([`contributions/X1-gvfs-cdda-readahead/`](contributions/X1-gvfs-cdda-readahead/README.md)):
   - [!368](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/368) was **merged on 2026-11-26**;
-  - [!369](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369) was reviewed the same day. A revision for its
-    four points is ready locally.
+  - [!369](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369) was reviewed the same day. The revision answering
+    its four points was force-pushed on 2026-12-03, after six outside review rounds; it waits for the maintainer.
 - **Testing as a sub-project:** [`bt-test-suites/`](bt-test-suites/README.md) holds a design for generated,
   randomised and whole-stack testing of Linux Bluetooth, derived from the defects found here. Design only so far.
 - **Delivery of the accepted changes** into kernel and BlueZ releases and into Ubuntu:

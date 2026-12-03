@@ -5055,6 +5055,42 @@ sentence: what Zijun Hu's "you may override … as WAR" does and does not say.
 checks failed, after evidence scripts were "sanitised" into broken shell on 11-26. It was found only by reading the
 operator's mail.
 
+## Five review rounds for a CD fix, and the listener who must not lose a song (2026-12-01 → 12-03)
+
+**The fix.** gvfs !369 refuses CD track names that are not on the disc. On master, `Track 99.wav` wedged the drive
+for five minutes and `Track 257.wav` played track 1. The maintainer's review (11-26) asked for four things. Answering
+the fourth, "if the first track need not be 1, fix listing and metadata too", turned a ten-line fix into a small
+redesign.
+
+**The research that changed the patch.**
+- **The operator's question:** could a stricter check hurt a happy listener whose odd CD plays today? Two outside
+  research rounds answered it.
+- **What exists:** discs numbered above 1 are real (a 1991 Messiaen set, disc 2 = tracks 11–20). Odd numbering (gaps,
+  duplicates) was never found, and Linux could not present it anyway.
+- **The one real loss:** "hidden track one audio". libcdio-paranoia's track 0 is the pregap before the first track,
+  and master returned it for a typed `Track 0.wav`. A disc-image test proved it byte for byte, and the posted patch
+  had refused it.
+- **The operator's rule:** a fix must not take away what works; widening is a separate change. So the revision
+  keeps Track 0, narrowly: only with a pregap and valid track numbers, unlisted.
+
+**The rounds.**
+- **Six outside rounds and three cross-reviews,** each with a self-contained document, because reviewer sessions
+  cannot be continued.
+- **Their catches:** a range check that Track 0 bypassed; a wrong reason for skipping the audio flag; "as before",
+  which implied master checked ranges; a real-drive claim borrowed from an earlier build (so the final build was run
+  on all 13 tracks); and the doubled image result.
+
+**Two lessons.**
+- **Our own:** all five reviewers approved a *replacement* MR description that would have deleted the posted test
+  program's link and test list. The operator caught it: append, never replace.
+- **The automated check:** the comments, read back in the operator's browser through GitLab's API and compared by
+  hash, showed one reply (note 4) was never posted. No visual check had noticed.
+
+**Also in these days:**
+- BlueZ #2700 died to a stale bot;
+- our CI had been red for a week over placeholder paths that a publication clean-up had made invalid shell;
+- the Shure headset (U32) defeated every pairing route on BlueZ 5.72.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*

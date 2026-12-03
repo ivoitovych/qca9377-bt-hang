@@ -178,6 +178,48 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > STATUS has every submission row. Nothing was sent between 11-14 and 11-23. What to send, and
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
+> **UPDATE 2026-12-03, 02:45 local (supersedes everything below where they differ).**
+> - **gvfs !369: done on our side; waiting for the maintainer, Ondrej Holy.**
+>   - **Pushed:** the operator force-pushed `5b722652` (= reviewed `f11b5795`, rebased on GNOME master `926dd3c`) to
+>     `cdda-refuse-invalid-tracks`, from the clean clone `/root/exp/gvfs-369-push`. CI pipeline 1157530 is a
+>     success.
+>   - **Posted:** 4 replies in the review threads, the force-push comment (a general comment), and an APPENDED
+>     update to the MR description. The description was not replaced: the operator's rule, see memory
+>     `revised-mr-append-not-replace`.
+>   - **Verified** in his browser: all texts identical to the approved ones (`tmp/gvfs-369-port/mr369-check.js` +
+>     `expected-hashes.py`). Package `contributions/X1-gvfs-cdda-readahead/revision-369-20261202d/`; texts in
+>     `reviews/2026-12-03T0000Z-gvfs-369-texts-to-paste.md`.
+>   - **What the revision contains:** the 4 review notes, plus range bounds 1..99, a narrow Track 0 exception
+>     (`has_pregap()`: the initial pregap opens as on master when the track numbers are valid; unlisted; query_info
+>     refuses it), and `do_query_info()` leak fixes.
+>   - **Reviews:** 6 outside rounds + research + 3 cross-reviews, all stored privately and summarised in
+>     `reviews/2026-12-0[1-3]*gvfs-369*`.
+>   - **Tests:** a 210-row simulated matrix, a BIN/CUE pregap image, all 13 tracks of the real disc
+>     PCM-identical to cd-paranoia, and the originally attached program unmodified (7/7 rows).
+>   - **No "re-request review" for an outside contributor** (no project role); Ondrej was notified by the comments.
+>     If there is no reply in about 2 weeks (≈12-17), one short ping comment.
+> - **Registered:** X5 (0 s durations, libcdio `cdio_get_track_sec_count()`; from 2.3.0 also wrong lengths), X6
+>   (HTOA / Track 0 as a feature; data-first pregap), X7 (libcdio-paranoia `FixupTOC()` indexes by table position);
+>   U33 (Settings' Sound device list highlights the first row).
+> - **U32 (Shure LE-only bond):** BlueZ #2700 was closed by the stale bot on 11-27 ("not planned"), so no upstream
+>   tracker remains. The Shure is still unpaired. CO-27 (our BlueZ patch) is the way forward.
+> - **The laptop's gvfsd-cdda** is the final !369 build (Ubuntu + !368 + `f11b5795`, `2ffffbc7…`); `.prev` is the
+>   12-02b build.
+> - **Our GitHub CI**, red since 11-26: fixed in `d4a9315`. CO-38's gaps-evidence scripts had `<work area>`
+>   placeholders, now `${WORK:?…}`, and a `grep -q` pipeline. Verify the run went green.
+> - **Actions storage warning (90 % of 0.5 GB):** caused by the PRIVATE repo `brigade-test-task` (~7.7 GB of
+>   artifacts), not this public repo. It is the operator's other project: nothing done.
+> - **Next, by priority (operator 12-03):**
+>   1. CO-44 (kernel, closest to send: one focused round, then his sign-off);
+>   2. CO-02 v2 (SCO reuse; v1 silent 5 weeks);
+>   3. CO-27 for U32;
+>   4. CO-43;
+>   5. the D-4 log copy before ≈12-20;
+>   6. Filelight, CO-11, CO-46 filings.
+>
+>   **The operator's design rule** for every fix: do not take away behaviour that works today; widening is a
+>   separate change (memory `fixes-must-not-restrict-working-behaviour`).
+>
 > **UPDATE 2026-12-01, 05:10 local (supersedes everything below where they differ).**
 > - **The Shure AONIC 50 is UNPAIRED (05:06).**
 >   - **What happened:** U32 recurred after a Forget at 00:23. Pairing over BR/EDR failed three ways tonight: the GUI;
