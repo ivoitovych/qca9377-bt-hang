@@ -1,0 +1,193 @@
+From a38f6bfddc2bf37c43e22520f5aa9c85f7137506 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 04:58:17 +0100
+Subject: [PATCH] track: cdio_get_track_sec_count() takes the disc's track
+ numbers
+
+cdio_get_track_sec_count() checked its track argument against the
+number of tracks, and took the track equal to that number as the last
+one. The other track functions take the numbers the disc gives, from
+cdio_get_first_track_num() to cdio_get_last_track_num(), and discs need
+not start at track 1: a later disc of a multi-disc set may continue the
+numbering of the first (IEC 60908, clause 17.5.1), and the image drivers
+accept CUE sheets and TOC files that start at any number from 1 to 99.
+
+On a disc numbered 11 to 13, every track got 0 sectors. On a disc
+numbered 2 to 4, track 3 got the sectors up to the lead-out, so too
+many, and track 4 got 0. Programs that show track durations from it,
+such as gvfs's cdda backend for file managers and players, showed 0 s
+for those tracks.
+
+Compare the argument with the first and last track numbers instead, and
+take the last track number as the one that runs to the lead-out.
+
+Test: track.c writes small BIN/CUE images numbered from 1, 11 and 2, and
+one with a data track first numbered from 11, and checks each track's
+count and that numbers outside the disc give 0.
+---
+ lib/driver/track.c  |  14 ++++--
+ test/driver/track.c | 102 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 112 insertions(+), 4 deletions(-)
+
+diff --git a/lib/driver/track.c b/lib/driver/track.c
+index bb9c56fd..7c3e5741 100644
+--- a/lib/driver/track.c
++++ b/lib/driver/track.c
+@@ -405,16 +405,22 @@ cdio_get_track_preemphasis(const CdIo *p_cdio, track_t u_track)
+ /**
+   Return the number of sectors between this track an the next.  This
+   includes any pregap sectors before the start of the next track.
+-  Tracks start at 1.
++  The track number is the number the disc gives the track, from the
++  first track number to the last track number; it does not start at 1
++  on every disc. For the last track the count runs to the lead-out.
+   0 is returned if there is an error.
+ */
+ unsigned int
+ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+ {
+-  const track_t u_tracks = cdio_get_num_tracks(p_cdio);
++  const track_t u_first = cdio_get_first_track_num(p_cdio);
++  const track_t u_last = cdio_get_last_track_num(p_cdio);
+   lba_t start_lba, next_lba;
+ 
+-  if (u_track < 1 || u_track > u_tracks)
++  /* Track numbers need not start at 1, so compare with the first and
++     last track numbers and not with the number of tracks. */
++  if (u_first == CDIO_INVALID_TRACK || u_last == CDIO_INVALID_TRACK ||
++      u_track < u_first || u_track > u_last)
+     return 0;
+ 
+   start_lba = cdio_get_track_lba(p_cdio, u_track);
+@@ -422,7 +428,7 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+     return 0;
+ 
+   /* For the last track, use the leadout track to calculate sector count */
+-  if (u_track == u_tracks) {
++  if (u_track == u_last) {
+     next_lba = cdio_get_track_lba(p_cdio, CDIO_CDROM_LEADOUT_TRACK);
+   } else {
+     next_lba = cdio_get_track_lba(p_cdio, u_track + 1);
+diff --git a/test/driver/track.c b/test/driver/track.c
+index 7a2cf791..a80d9f94 100644
+--- a/test/driver/track.c
++++ b/test/driver/track.c
+@@ -60,6 +60,94 @@ log_handler (cdio_log_level_t level, const char message[])
+   }
+ }
+ 
++/* Write a BIN/CUE pair with the given track numbers and sector counts
++   to the current directory, open it, and check that
++   cdio_get_track_sec_count() returns each track's count when the
++   track numbers are first_track, first_track + 1, ... */
++static int
++check_sec_count(const char *name, track_t first_track, int data_first)
++{
++  /* Sector counts of the three tracks, each longer than the 150 sector
++     pregap the driver expects before a track */
++  static const unsigned int counts[3] = { 300, 450, 600 };
++  const unsigned int starts[2] = { counts[0], counts[0] + counts[1] };
++  char cue_name[64], bin_name[64];
++  unsigned char sector[CDIO_CD_FRAMESIZE_RAW];
++  FILE *cue, *bin;
++  CdIo_t *p_cdio;
++  unsigned int i;
++  int ret = 0;
++
++  snprintf(cue_name, sizeof(cue_name), "%s.cue", name);
++  snprintf(bin_name, sizeof(bin_name), "%s.bin", name);
++
++  bin = fopen(bin_name, "wb");
++  if (!bin) {
++    printf("Can't create %s\n", bin_name);
++    return 1;
++  }
++  memset(sector, 0, sizeof(sector));
++  for (i = 0; i < counts[0] + counts[1] + counts[2]; i++)
++    fwrite(sector, sizeof(sector), 1, bin);
++  fclose(bin);
++
++  cue = fopen(cue_name, "w");
++  if (!cue) {
++    printf("Can't create %s\n", cue_name);
++    remove(bin_name);
++    return 1;
++  }
++  fprintf(cue, "FILE \"%s\" BINARY\n", bin_name);
++  fprintf(cue, "  TRACK %02d %s\n", first_track,
++          data_first ? "MODE1/2352" : "AUDIO");
++  fprintf(cue, "    INDEX 01 00:00:00\n");
++  fprintf(cue, "  TRACK %02d AUDIO\n", first_track + 1);
++  fprintf(cue, "    INDEX 01 00:%02u:%02u\n",
++          starts[0] / CDIO_CD_FRAMES_PER_SEC,
++          starts[0] % CDIO_CD_FRAMES_PER_SEC);
++  fprintf(cue, "  TRACK %02d AUDIO\n", first_track + 2);
++  fprintf(cue, "    INDEX 01 00:%02u:%02u\n",
++          starts[1] / CDIO_CD_FRAMES_PER_SEC,
++          starts[1] % CDIO_CD_FRAMES_PER_SEC);
++  fclose(cue);
++
++  p_cdio = cdio_open(cue_name, DRIVER_BINCUE);
++  remove(cue_name);
++  if (!p_cdio) {
++    printf("Can't open %s\n", cue_name);
++    remove(bin_name);
++    return 1;
++  }
++
++  if (cdio_get_first_track_num(p_cdio) != first_track
++      || cdio_get_num_tracks(p_cdio) != 3) {
++    printf("%s: first track %d with %d tracks, expected %d with 3\n", name,
++           cdio_get_first_track_num(p_cdio), cdio_get_num_tracks(p_cdio),
++           first_track);
++    ret = 1;
++  }
++  for (i = 0; i < 3; i++) {
++    const track_t t = first_track + i;
++    const unsigned int got = cdio_get_track_sec_count(p_cdio, t);
++    if (got != counts[i]) {
++      printf("%s: track %d has %u sectors, cdio_get_track_sec_count() gave %u\n",
++             name, t, counts[i], got);
++      ret = 1;
++    }
++  }
++  /* Numbers outside the disc's first to last track give 0 */
++  if (cdio_get_track_sec_count(p_cdio, first_track - 1) != 0
++      || cdio_get_track_sec_count(p_cdio, first_track + 3) != 0) {
++    printf("%s: a track number outside the disc should give 0 sectors\n",
++           name);
++    ret = 1;
++  }
++
++  cdio_destroy(p_cdio);
++  remove(bin_name);
++  return ret;
++}
++
+ int
+ main(int argc, const char *argv[])
+ {
+@@ -69,6 +157,20 @@ main(int argc, const char *argv[])
+ 
+   cdio_log_set_handler (log_handler);
+ 
++  if (cdio_have_driver(DRIVER_BINCUE)) {
++    int bad = 0;
++    /* Numbered from 1, as most discs are: the control */
++    bad |= check_sec_count("track-sec-count-1", 1, 0);
++    /* Numbered from 11: every number is above the track count */
++    bad |= check_sec_count("track-sec-count-11", 11, 0);
++    /* Numbered from 2: track 3 has the number of the track count */
++    bad |= check_sec_count("track-sec-count-2", 2, 0);
++    /* A data track first, numbered from 11 */
++    bad |= check_sec_count("track-sec-count-data-11", 11, 1);
++    if (bad)
++      return 5;
++  }
++
+   if (cdio_have_driver(DRIVER_BINCUE)) {
+       cdObj = cdio_open(DATA_DIR "/cdda.cue", DRIVER_UNKNOWN);
+   } else if (cdio_have_driver(DRIVER_CDRDAO)) {
+-- 
+2.43.0
+

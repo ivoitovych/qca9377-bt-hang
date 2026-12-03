@@ -1,0 +1,239 @@
+From eabda5f5b256599da8e8f622570d0463b930b4d4 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 04:58:17 +0100
+Subject: [PATCH] FixupTOC: give libcdio the track numbers, not table indices
+
+FixupTOC() asks libcdio for the format of the tracks around the end of
+the first session of a CD-Extra disc, with cdio_get_track_format(j+1)
+and (j), where j is an index into disc_toc[]. That is the track number
+only when the disc is numbered from 1. Other discs, such as a later
+disc of a multi-disc set that continues the numbering, give libcdio a
+number the disc does not have, so the audio part of the first session
+is not found and audio_last_sector stays unset: the last audio track
+then runs on into the second session's lead-in and data.
+
+Use the track numbers that cddap_readtoc() stores in disc_toc[].bTrack.
+The block is reindented as git clang-format, which the lint job runs on
+changed lines, asks.
+
+The image drivers cannot report a last session, so the new test builds
+a copy of common_interface.c with the two libcdio calls the CD-Extra
+code makes replaced by fakes that describe a CD-Extra disc, and checks
+it numbered from 1 and from 11.
+---
+ lib/cdda_interface/common_interface.c |  36 +++++----
+ test/cdda_interface/.gitignore        |   2 +
+ test/cdda_interface/Makefile.am       |  17 +++-
+ test/cdda_interface/fixup_toc.c       | 109 ++++++++++++++++++++++++++
+ 4 files changed, 146 insertions(+), 18 deletions(-)
+ create mode 100644 test/cdda_interface/fixup_toc.c
+
+diff --git a/lib/cdda_interface/common_interface.c b/lib/cdda_interface/common_interface.c
+index ce1abb7..2b7c774 100644
+--- a/lib/cdda_interface/common_interface.c
++++ b/lib/cdda_interface/common_interface.c
+@@ -245,23 +245,27 @@ FixupTOC(cdrom_drive_t *d, track_t i_tracks)
+        * the last audio track 
+        * Thus the need to fix the length of the the audio data portion to 
+        * not cross the lead-out of this session */
++      /* disc_toc[] is indexed from 0, but track numbers need not start
++         at 1, so give libcdio the track numbers that disc_toc[] records. */
+       for (j = i_tracks-1; j > 1; j--) {
+-	if (cdio_get_track_format(d->p_cdio, j+1) != TRACK_FORMAT_AUDIO && 
+-	    cdio_get_track_format(d->p_cdio, j) == TRACK_FORMAT_AUDIO) {
+-	  /* First session lead-out is 1:30
+-	   * Lead-ins are 1:00
+-	   * Every session's first track have a 0:02 pregap
+-	   *
+-	   * That makes a control data section of (90+60+2)*75 sectors in the 
+-	   * last audio track */
+-	  const int gap = ((90+60+2) * CDIO_CD_FRAMES_PER_SEC);
+-	  
+-	  if ((last_ses_lsn - gap >= d->disc_toc[j-1].dwStartSector) &&
+-	      (last_ses_lsn - gap < d->disc_toc[j].dwStartSector)) {
+-	    d->audio_last_sector = last_ses_lsn - gap - 1;
+-	    break;
+-	  }
+-	}
++        if (cdio_get_track_format(d->p_cdio, d->disc_toc[j].bTrack) !=
++                TRACK_FORMAT_AUDIO &&
++            cdio_get_track_format(d->p_cdio, d->disc_toc[j - 1].bTrack) ==
++                TRACK_FORMAT_AUDIO) {
++          /* First session lead-out is 1:30
++           * Lead-ins are 1:00
++           * Every session's first track have a 0:02 pregap
++           *
++           * That makes a control data section of (90+60+2)*75 sectors in the
++           * last audio track */
++          const int gap = ((90 + 60 + 2) * CDIO_CD_FRAMES_PER_SEC);
++
++          if ((last_ses_lsn - gap >= d->disc_toc[j - 1].dwStartSector) &&
++              (last_ses_lsn - gap < d->disc_toc[j].dwStartSector)) {
++            d->audio_last_sector = last_ses_lsn - gap - 1;
++            break;
++          }
++        }
+       }
+       return 1;
+     }
+diff --git a/test/cdda_interface/.gitignore b/test/cdda_interface/.gitignore
+index 2d981d7..dee21ff 100644
+--- a/test/cdda_interface/.gitignore
++++ b/test/cdda_interface/.gitignore
+@@ -5,3 +5,5 @@
+ /toc
+ /toc-toc.o
+ /toc.c
++/fixup_toc
++/fixup_toc-*.o
+diff --git a/test/cdda_interface/Makefile.am b/test/cdda_interface/Makefile.am
+index 8ba0f69..13c72e3 100644
+--- a/test/cdda_interface/Makefile.am
++++ b/test/cdda_interface/Makefile.am
+@@ -9,13 +9,26 @@ toc_SOURCES      = toc.c
+ toc_LDADD        = $(LIBCDIO_PARANOIA_LIBS) $(LIBCDIO_CDDA_LIBS) $(LIBCDIO_LIBS) $(LTLIBICONV)
+ toc_CFLAGS       = -DDATA_DIR=\"$(DATA_DIR)\"
+ 
++# FixupTOC() is not exported, and the image drivers cannot report a last
++# session. So the test builds its own copy of common_interface.c, with the
++# two libcdio calls the CD-Extra code makes renamed to the test's fakes.
++fixup_toc_SOURCES  = fixup_toc.c \
++	$(top_srcdir)/lib/cdda_interface/common_interface.c \
++	$(top_srcdir)/lib/cdda_interface/smallft.c \
++	$(top_srcdir)/lib/cdda_interface/utils.c
++fixup_toc_CPPFLAGS = $(AM_CPPFLAGS) \
++	-I$(top_srcdir)/lib/cdda_interface \
++	-Dcdio_get_last_session=fake_cdio_get_last_session \
++	-Dcdio_get_track_format=fake_cdio_get_track_format
++fixup_toc_LDADD    = $(LIBCDIO_CDDA_LIBS) $(LIBCDIO_LIBS) $(LTLIBICONV) -lm
++
+ check_PROGRAMS   = \
+-	toc
++	toc fixup_toc
+ 
+ TESTS = $(check_PROGRAMS)
+ 
+ EXTRA_DIST = \
+-	toc.c.in
++	toc.c.in fixup_toc.c
+ 
+ MOSTLYCLEANFILES = \
+ 	$(check_PROGRAMS) \
+diff --git a/test/cdda_interface/fixup_toc.c b/test/cdda_interface/fixup_toc.c
+new file mode 100644
+index 0000000..6a43f56
+--- /dev/null
++++ b/test/cdda_interface/fixup_toc.c
+@@ -0,0 +1,109 @@
++/*
++  Copyright (C) 2026 libcdio-paranoia contributors
++
++  This program is free software: you can redistribute it and/or modify
++  it under the terms of the GNU General Public License as published by
++  the Free Software Foundation, either version 3 of the License, or
++  (at your option) any later version.
++
++  This program is distributed in the hope that it will be useful,
++  but WITHOUT ANY WARRANTY; without even the implied warranty of
++  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++  GNU General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
++  along with this program.  If not, see <http://www.gnu.org/licenses/>.
++*/
++
++/*
++   Regression test for FixupTOC() in lib/cdda_interface/common_interface.c
++
++   The image drivers cannot report a last session, so FixupTOC()'s
++   CD-Extra code is out of reach of a BIN/CUE image. This test builds
++   the Makefile.am's copy of common_interface.c with
++   cdio_get_last_session and cdio_get_track_format renamed to the
++   fake_* functions below, which describe a CD-Extra disc: two audio
++   tracks and a data track in a second session, numbered from first_track.
++*/
++
++#ifdef HAVE_CONFIG_H
++#include "config.h"
++#define __CDIO_CONFIG_H__ 1
++#endif
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++#include "common_interface.h"
++#include <cdio/cdio.h>
++#include <cdio/paranoia/cdda.h>
++
++/* The disc: the audio tracks start at lsn 0 and 20000, the first
++   session's audio ends at lsn 49999, then the lead-out, lead-in and
++   pregap of the second session (150 s, as FixupTOC assumes) pass
++   before the data track starts at 61400. */
++#define AUDIO1_START 0
++#define AUDIO2_START 20000
++#define AUDIO_END 49999
++#define DATA_START (AUDIO_END + 1 + (90 + 60 + 2) * CDIO_CD_FRAMES_PER_SEC)
++
++static track_t fake_first_track;
++
++driver_return_code_t fake_cdio_get_last_session(CdIo_t *p_cdio,
++                                                lsn_t *i_last_session) {
++  *i_last_session = DATA_START;
++  return DRIVER_OP_SUCCESS;
++}
++
++/* Like libcdio, give an error format to a number the disc lacks */
++track_format_t fake_cdio_get_track_format(const CdIo_t *p_cdio,
++                                          track_t i_track) {
++  if (i_track == fake_first_track || i_track == fake_first_track + 1)
++    return TRACK_FORMAT_AUDIO;
++  if (i_track == fake_first_track + 2)
++    return TRACK_FORMAT_DATA;
++  return TRACK_FORMAT_ERROR;
++}
++
++static int check_cd_extra(const char *name, track_t first_track) {
++  cdrom_drive_t *d = calloc(1, sizeof(cdrom_drive_t));
++  int ret = 0;
++  int rc;
++
++  if (!d)
++    return 1;
++  fake_first_track = first_track;
++  d->tracks = 3;
++  d->disc_toc[0].bTrack = first_track;
++  d->disc_toc[0].dwStartSector = AUDIO1_START;
++  d->disc_toc[1].bTrack = first_track + 1;
++  d->disc_toc[1].dwStartSector = AUDIO2_START;
++  d->disc_toc[2].bTrack = first_track + 2;
++  d->disc_toc[2].dwStartSector = DATA_START;
++  d->disc_toc[3].bTrack = first_track + 3; /* lead-out, as cddap_readtoc() */
++  d->disc_toc[3].dwStartSector = DATA_START + 5 * CDIO_CD_FRAMES_PER_SEC;
++
++  rc = FixupTOC(d, d->tracks + 1);
++  if (rc != 1) {
++    printf("%s: FixupTOC() returned %d, expected 1 for a CD-Extra\n", name, rc);
++    ret = 1;
++  }
++  if (d->audio_last_sector != AUDIO_END) {
++    printf("%s: audio_last_sector is %d, expected %d\n", name,
++           d->audio_last_sector, AUDIO_END);
++    ret = 1;
++  }
++  free(d);
++  return ret;
++}
++
++int main(int argc, const char *argv[]) {
++  /* Numbered from 1, as most discs are: the control */
++  if (check_cd_extra("numbered from 1", 1))
++    return 1;
++  /* Numbered from 11, as on a later disc of a multi-disc set */
++  if (check_cd_extra("numbered from 11", 11))
++    return 2;
++  return 0;
++}
+-- 
+2.43.0
+

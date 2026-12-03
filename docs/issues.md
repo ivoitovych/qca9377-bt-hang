@@ -2321,6 +2321,12 @@ whose number equals the track count is taken as the last track and runs to the l
 - **Source:** read in the source by two outside reviewers; not measured here.
 - Our duration rows used libcdio 2.2.0 (Ubuntu 26.04) and 2.1.0 (24.04).
 
+**2026-12-03: measured and fixed (not filed).** On BIN/CUE images, libcdio master and Ubuntu 24.04's 2.1.0 give 0
+sectors for every track of a disc numbered 11–13 or 5–7. On a 2–4 disc, master gives 750, 3750, 0 (the doubled
+middle track is the addendum's effect, now measured) and 2.1.0 gives 750, 1500, 0. Not fixed upstream (libcdio master
+`09b62abc0e3c`, no issue or PR). A patch with a regression test is in `contributions/X5-X7-libcdio-track-numbering/`
+(`make check`: the new test fails without the fix and passes with it; nothing else changes).
+
 ## X7 — Off-topic: libcdio-paranoia's `FixupTOC()` tests track formats by table index
 
 Registered 2026-12-02 from !369 round 3 (an outside reviewer's source reading; not checked here yet).
@@ -2329,6 +2335,16 @@ Registered 2026-12-02 from !369 round 3 (an outside reviewer's source reading; n
   to the first session's end.
 - **Owner:** libcdio-paranoia, not gvfs.
 - **State:** registered; to read in `lib/cdda_interface/common_interface.c` and test with a disc image.
+- **2026-12-03: confirmed and fixed (not filed).** BIN/CUE images cannot reach this code (no last-session support in
+  the image drivers), so a unit test compiles `common_interface.c` with fakes for the two libcdio calls: an audio,
+  audio, data disc with a second session.
+  - Numbered from 1: right.
+  - Numbered from 11: `audio_last_sector` stays invalid (-45301 instead of 49999), on master `4ca4784e58bf` and on
+    Ubuntu 24.04's source alike.
+  - No upstream issue or PR.
+  - Patch and test: `contributions/X5-X7-libcdio-track-numbering/`. `make check`: the new test fails without the fix
+    and passes with it.
+  - No real two-session disc was tested.
 
 ---
 
