@@ -413,6 +413,30 @@ also the CO-02 series' `bluetooth.ko` (the two lines below are about that period
 
 **The kernel update of 2026-10-08, resolved.** Ubuntu's `7.0.0-38` stock btusb lacks the 13d3:3503 entry: `scripts/btusb-has-device.py` reports ABSENT on the stock btusb of `-34` and of `-38`, FOUND on E3, and FOUND on the control `0cf3:e300` in stock `-38`. The `-38` changelog has no QCA9377 line. E3 was built for `-38` and placed in `updates/` on 10-10, before the first boot of `-38`. The same check applies to every later kernel update: until a stock btusb carries the entry, each new kernel needs E3 rebuilt before it boots.
 
+## Evidence storage (changed 2026-12-03 on the operator's word)
+
+Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recovery/`.
+- **D-4 done, as a copy:** the rotated text logs (`syslog.2.gz`, `kern.log.2.gz`, `syslog.1`, `kern.log.1`, covering
+  2026-11-15 to 11-29) are stored in `/root/bt-journal-archive/text-logs/` (zstd -19 --long=27, decompress-verified,
+  `MANIFEST.tsv`).
+  - They fill every gap in the journal-file archive: 11-16 18:39 to 11-20 15:03, 11-24 15:09 to 11-26 05:24, and
+    11-26 05:41 to 11-29.
+  - The current `syslog`/`kern.log` (from 11-29) needs the same copy after its next weekly rotation.
+  - The two `.partial` exports are kept: they are the only journal copies of those boots.
+- **Raw captures deleted** from `/var/log/bt-health/{trace,capture}`: 474 files, 35.7 GB. Each was proven identical
+  to its archived `.zst` before deletion: the raw file's SHA-256 against the manifest, and the archive decompressed
+  and compared again (log `delete-verified-raw-apply-20261203T155503.tsv`). The two live captures were left.
+- **Journal exports recompressed** (`/root/bt-journal-archive/boot-*.export.zst`, zstd -19 --long=27, which a plain
+  `zstd -d` still reads): 79 files, 3.50 GB to 2.24 GB. Each was replaced only after its content SHA-256 matched
+  (`/root/bt-journal-archive/RECOMPRESS.tsv`).
+- **Low-probability captures moved to the Windows partition**, `BACKUP/qca9377-bt-evidence/{bt-trace,hci-capture}/`:
+  1,045 files, 34.1 GB.
+  - Chosen as: no tracked project file names them; dated 2026-10-01 or later; older than 14 days.
+  - Copied, SHA-256 compared on both sides, then deleted locally.
+  - **Where each file is now:** `archive/OFFLOADED.tsv` (original path, SHA-256, new path).
+  - It is the same SSD, so this is not a second copy.
+  - Free space after all of this: Linux 134 GB (from 70), Windows 48 GB.
+
 ## Repository health
 
 **2026-11-23: the access-audit workflow fails on every push to `main`** (since at least 2026-11-16;
