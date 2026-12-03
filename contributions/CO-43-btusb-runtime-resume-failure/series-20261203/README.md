@@ -15,8 +15,8 @@ packet of deferred TX URBs" (`0aed540213bb`, 2026-11-30), is now in bluetooth-ne
 - `0002-…Drop-deferred-URBs-under-txlock-on-a.patch`: the rebased 3/3. Our helper becomes `btusb_free_deferred()`, and
   the message adds that the free may now run with interrupts disabled, as it already does at the end of
   `play_deferred()`.
-- `0000-cover-letter-DRAFT.txt`: a draft. Still to do: the line count and diffstat placeholders, "four CPUs" (these
-  runs used three), and the test notes below `---` of patch 2.
+- `0000-cover-letter-DRAFT.txt`: a draft. Still to do: the line count and diffstat placeholders and the test notes below `---` of patch 2.
+  ("Four CPUs" in the draft is right.)
 - `evidence-qemu-20261203/`: the specs and summaries of the three test kernels.
 
 **Is upstream's `kfree_skb()` in `btusb_free_deferred()` safe?** Yes, by reading (bluetooth-next `738af1958d2e`):
@@ -32,7 +32,8 @@ Our old `dev_kfree_skb_any()` would only defer the free to a softirq. No defect.
 - `btusb_main.o` at W=1 on tip + both patches: no warning.
 
 **QEMU** (the 11-23 harness: an emulated `13d3:3503` over usbip, the real btusb, kmemleak, KASAN and lockdep,
-debug-only fault injection; 3 runs per case, 3 CPUs per guest):
+debug-only fault injection; 3 runs per case, 4 CPUs per guest. Corrected 2026-12-03: an earlier line said 3; the
+guest logs say "Brought up 1 node, 4 CPUs", because the requested 3 was not passed through to the wrapper):
 
 | case | tip | tip + 1 | tip + 1 + 2 |
 |---|---|---|---|
