@@ -1,0 +1,81 @@
+From 98ef590fe508856a43e9d2c981e6ebc5f671a564 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 06:52:59 +0100
+Subject: [PATCH v2 0/2] Bluetooth: hci_conn: fix SCO connection reuse
+
+An HFP codec change can leave a headset silent. PipeWire closes its
+SCO socket and connects another one to the same headset at once.
+hci_connect_sco() hands the new socket the connection that is being
+disconnected, so connect() reports success although no setup command
+is sent, and the new socket is closed with ECONNABORTED when the old
+link's Disconnection Complete arrives.
+
+Patch 1 corrects hold ownership when a SCO connection whose link is
+up is reused: the second connect() correctly returns EBUSY, but also
+drops the first socket's hold and disconnects its working link.
+
+Patch 2 refuses a connection that is being disconnected with
+-ECONNABORTED, and also one whose disconnect worker is already
+running, without waiting for it.
+
+This v2 supersedes the three-patch series sent without a version on
+2026-10-27.
+
+Testing: bluetooth-next 738af1958d2e, QEMU, 4 CPUs, KASAN and
+lockdep, BlueZ master 736384fcdc45 with the sco-tester reconnect
+test posted separately, 3 runs each:
+
+  sco-tester, 33 cases  without the patches 31 pass; with patches 1
+                        and 2 all 33 pass. The cases that pass only
+                        with the patches are "Reconnect During
+                        Disconnect" and "Connect Twice"
+  l2cap-tester (152)    152 pass without and with the patches
+  mgmt-tester (529)     529 pass with the patches in every run that
+                        finished
+  iso-tester (213)      213 pass with the patches in two of three
+                        runs; in the third "ISO Broadcaster
+                        Receiver2 - Success" timed out
+
+The race patch 2 closes was reproduced with a debug-only change that
+parks hci_conn_timeout() after it has seen no holder, for a link set
+up by the remote device (two debug-only cases, not posted): without
+the patches both fail, with patches 1 and 2 connect() fails with
+-ECONNABORTED instead of being reported connected and closed later
+(3 of 3 runs).
+
+These patches were not run on the laptop where the bug was found.
+
+PipeWire retries ECONNABORTED at once, while the old link is still
+going down, so a codec change is still not seamless: audio returns
+about five seconds later. A prototype that defers the new connect()
+until the old link is gone exists; it changes connect() semantics, so
+I can post it as an RFC.
+
+For stable, patch 2 depends on patch 1 and must not be backported
+without it. Patch 1 applies alone on 6.6.y and 6.12.y; patch 2 is for
+trees with e6720779ae61, which is in v6.13 and later (of the stable
+trees, 6.18.y and 7.3.y).
+
+Changes in v2 (v1: https://lore.kernel.org/linux-bluetooth/20261027165009.2401154-1-yaroslav.voytovych@gmail.com/):
+- v1 patches 2 and 3 are one patch, so that no commit leaves the
+  race open. Its second abort_reason check does not sleep: it refuses
+  a connection whose disconnect worker is running instead of waiting
+  for it. v1's patch 3 waited in cancel_delayed_work_sync() with
+  hdev->lock held; on trees without f99caa0d2467 ("Bluetooth:
+  hci_sync: invoke destroy callbacks outside lock") that wait can
+  deadlock with hci_cmd_sync_clear() (reproduced with debug delays
+  on bluetooth-next da3cc02587c6, 3 of 3 runs).
+- Rebased on bluetooth-next 738af1958d2e.
+
+Iaroslav Voitovych (2):
+  Bluetooth: hci_conn: hold a reused SCO connection for its caller
+  Bluetooth: hci_conn: don't reuse an aborting SCO connection
+
+ net/bluetooth/hci_conn.c | 39 +++++++++++++++++++++++++++++++++++----
+ 1 file changed, 35 insertions(+), 4 deletions(-)
+
+
+base-commit: 738af1958d2e7205008ca818352199ae8e454509
+-- 
+2.43.0
+

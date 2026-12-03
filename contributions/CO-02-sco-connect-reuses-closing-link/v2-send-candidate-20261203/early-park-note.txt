@@ -1,0 +1,5 @@
+The one behavioural difference between v1's patch 3 and v2's patch 2
+
+If a connect() takes its hold on a SCO connection after the connection's disconnect worker has started but before it has read the reference count, the worker sees the hold and leaves the link up; the base kernel and v1's patch 3 (which waits for the worker) let that connect() succeed on the live link, while v2's patch 2 sees the worker running and returns -ECONNABORTED. The caller sees one ECONNABORTED where a connect would have worked, and connecting again succeeds (PipeWire already retries ECONNABORTED at once). The interval is microseconds in real use; it was only observed with a debug-only 300 ms park placed before the read (3 of 3 runs: connect() returned 0 on base and v1, -ECONNABORTED on v2), and whether the socket accepted that way stays connected was not checked.
+
+Measured in logs/run-early-k-{base,v1,v2}-early-*.log (readiness README, section 5.2).

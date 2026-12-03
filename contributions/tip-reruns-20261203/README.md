@@ -62,6 +62,29 @@ are not comparable as numbers.
 
 See `../CO-43-btusb-runtime-resume-failure/series-20261203/`. Its completed cover and patch notes are in `v2/` there.
 
+## The BlueZ packages on BlueZ master `736384fcd` (CO-39, CO-41, CO-23, CO-37)
+
+`git am` is clean for all, with patch-ids as on 11-14 (CO-23's two mails are CO-37's first two). Each decisive test
+ran 3 times per side, in containers; tester guests used `/dev/kvm` and 4 CPUs.
+
+| package | test | master (or test-only) | patched |
+|---|---|---|---|
+| CO-39 | `test_device_temporary_not_discoverable` | fails 3/3 (timeout) | passes 3/3 (checked on copy) |
+| CO-41 | mgmt-tester (ASan/UBSan) | the tester change alone: 528/529, "Pairing Acceptor - SSP 4" fails 3/3 | 529/529 ×3, identical to master |
+| CO-23 | `test_a2dp_reconfigure_during_close` | fails 3/3, 3 ASan use-after-free reports each (`a2dp.c:2176`) | passes 3/3, 0 reports |
+| CO-37 | exit tests (`acquired_transport`) | fail 3/3, 6 ASan reports each (`media.c:321`) | pass 3/3, 0 reports |
+| CO-37 | whole `test_a2dp.py`, 1 run | 4 failed, 3 errors | 10 passed |
+
+**The list bot's checks:**
+- **Base side, full list:** passed.
+- **Patched sides, a reduced list** (CheckPatch, GitLint, BuildEll, BluezMake, MakeCheck, TestFunctional): passed for
+  CO-39, CO-41 and CO-37. TestFunctional adds only the packages' own new tests.
+- **Not run on the patched sides:** MakeDistcheck, CheckValgrind, CheckSmatch, bluezmakeextell, ScanBuild and
+  IncrementalBuild (an hour per side).
+
+The results match 11-14. The CO-41, CO-23 and CO-37 rows are from the run report. Only CO-39's verdicts were
+re-read on copy here.
+
 ## CO-35, a single case
 
 "L2CAP Ext-Flowctl Server - Accept 2 Close 1" passes 3 of 3 on the tip, which already carries `126a10afece0` (the
