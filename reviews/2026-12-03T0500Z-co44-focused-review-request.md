@@ -180,10 +180,37 @@ Only differences between base and patched count: current testers fail many cases
   GitLint fail only on the missing Signed-off-by. VerifyFixes fails on the same missing line, because its "empty lines
   surround" rule matches while `Fixes:` ends the message.
 
-**Result on the tips of 2026-12-03:** «to be filled in from today's runs: the trees and SHAs, the new case on both
-sides, the testers run, the report comparison, and the patch-id check after regeneration».
+**Result on the tips of 2026-12-03:** bluetooth-next `738af1958d2e`, v7.4-rc5, 7.3.7, 6.18.66, 6.12.120, 6.6.163 and
+6.1.193; BlueZ master `736384fcdc45`.
+- **Regeneration:** the kernel patch and the BlueZ test regenerate on the tips with their patch-ids unchanged
+  (`63e2170f…` and `21bec9e9…`). `git apply --check` passes on all seven trees, with offsets of 1–2 lines on the
+  older stable lines.
+- **The new case:** 0 of 3 on base, 3 of 3 patched, on every tree.
+- **Everything else:** all eleven testers in full on both sides of every tree. Of 151 log pairs, none differs in any
+  case except the new one. The cases after the known tester hangs (the same on both sides as on 11-27) were run one
+  per guest, 74 pairs, 0 differences.
+- **Reports:**
+  - KASAN, lockdep, WARN and hung-task counts are identical file by file, with one exception. One unpatched
+    bluetooth-next rfcomm-tester run had a lockdep report (`rfcomm_mutex`, `hci_cb_list_lock`, `hdev->lock`).
+  - Its patched twin was clean, and four reruns on each side were clean. That is an intermittent report in RFCOMM/HCI
+    code the patch does not touch.
+- **The list's CI locally:** every build and test check passes, mgmt-tester gives 529/529 on base and 530/530
+  patched, and mesh-tester 10/10. CheckPatch, VerifySignedoff and GitLint fail only on the missing Signed-off-by. The
+  BlueZ test passes all nine of its checks.
 
-**The testing note below `---`**, proposed for the send day: «to be filled in».
+**The testing note below `---`**, proposed for the send day (it names the tips; regenerate on the send day's tips):
+
+```
+Tested in QEMU with BlueZ's doc/tester.config plus KASAN and lockdep, and a
+new mgmt-tester case, "Set Device Class - Timeout 1", sent to BlueZ
+separately: its emulated controller drops Write Class of Device. Without
+this patch the case gets Authentication Failed in 3 of 3 runs, and with
+this patch alone it passes 3 of 3, on bluetooth-next 738af1958d2e,
+v7.4-rc5, 7.3.7, 6.18.66, 6.12.120, 6.6.163 and 6.1.193. In the eleven
+testers of the Bluetooth kernel CI, run in full on both sides, no other
+case changed on any of these kernels, and the patch added no KASAN,
+lockdep or WARN report.
+```
 
 **Not tested:**
 - on the laptop where the problem was seen (the fix changes only the status value, and the timeout itself was

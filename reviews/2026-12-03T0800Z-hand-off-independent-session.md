@@ -70,4 +70,9 @@ touched.
 | `4675070` | X6: Track 0 (HTOA) listed when a real pregap exists, on top of !369. **X8 registered** (a hang on a data-first disc numbered from 11) |
 | `507ffa1` | CO-02 v2 readiness and the v1 finding |
 
-«work still running is added here at the end»
+| `2c375d3`, `7538bdf` | CO-27 for Ubuntu 5.72: three quilt patches. The `~co27.2` packages are a superset of the laptop's `~co03.1` build (49 patches, `make check` as stock); built, not installed |
+| `3cb44d8` | **X8 traced:** a libcdio-paranoia CPU spin before a data first track (it also hangs GNOME master when a data first track is opened; !369 refuses those). Library fix with a test |
+| `d27a64f` | CO-27: the BlueZ bot's checks locally; one checkpatch warning fixed (`after-bot-ci/`) |
+| `b67b7e3` | **The CO-02 v2 send candidate** (two trailer variants, the filled cover, the BlueZ test), and the BlueZ packages CO-39, CO-41, CO-23 and CO-37 re-confirmed on master |
+
+«CO-44's results on today's tips go into its review document when they arrive»
