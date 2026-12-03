@@ -1,0 +1,267 @@
+From 1b43b4de905d6eb008b4f2a0baf7426aff57ddf2 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 07:02:05 +0100
+Subject: [PATCH] paranoia: fix the audio span before a data first track not
+ numbered 1
+
+i_paranoia_firstlast() finds where the audio span around the cursor
+ends by looking for the next data track i and taking the last sector
+of track i - 1. When i is the first track, i - 1 is not a track of the
+disc. It happens to be track 0, the pregap, when the disc is numbered
+from 1, but with a disc numbered from 11 it is track 10, which has no
+sectors, and the end of the span becomes an error code, -401.
+
+Reading with such a span never gets data from the disc:
+i_read_c_block() finds nothing to read and returns NULL, and
+cdio_paranoia_read_limited() retries on it. A read of the pregap of a
+data-first disc numbered above 1 returned data that is not the
+disc's, and a longer read spun at full CPU in i_read_c_block() and
+never returned.
+
+Use the sector before the first track for that case, which is also the
+end of the pregap on a disc numbered from 1.
+
+The new test reads the pregap and an audio track of a BIN/CUE image
+whose first track is data, numbered 1 and 11, and compares every
+sector with the image. A timer turns a hang into a failure.
+---
+ lib/paranoia/p_block.c            |   8 +-
+ test/cdda_interface/.gitignore    |   2 +
+ test/cdda_interface/Makefile.am   |   7 +-
+ test/cdda_interface/pregap_read.c | 172 ++++++++++++++++++++++++++++++
+ 4 files changed, 186 insertions(+), 3 deletions(-)
+ create mode 100644 test/cdda_interface/pregap_read.c
+
+diff --git a/lib/paranoia/p_block.c b/lib/paranoia/p_block.c
+index 21b4a6d..62ff1c2 100644
+--- a/lib/paranoia/p_block.c
++++ b/lib/paranoia/p_block.c
+@@ -341,7 +341,13 @@ void i_paranoia_firstlast(cdrom_paranoia_t *p) {
+     */
+     for (; i < i_last_track; i++)
+       if (!cdda_track_audiop(d, i)) {
+-        p->current_lastsector = cdda_track_lastsector(d, i - 1);
++        /* The audio before this track ends with the track before it, but
++           i - 1 is not a track number of the disc when this is the first
++           track, and track 0 is the pregap only if the disc numbers from 1.
++           Then the audio ends where this track starts. */
++        p->current_lastsector = i > i_first_track
++                                    ? cdda_track_lastsector(d, i - 1)
++                                    : cdda_track_firstsector(d, i) - 1;
+         break;
+       }
+ 
+diff --git a/test/cdda_interface/.gitignore b/test/cdda_interface/.gitignore
+index 2d981d7..a667e22 100644
+--- a/test/cdda_interface/.gitignore
++++ b/test/cdda_interface/.gitignore
+@@ -5,3 +5,5 @@
+ /toc
+ /toc-toc.o
+ /toc.c
++/pregap_read
++/pregap_read.o
+diff --git a/test/cdda_interface/Makefile.am b/test/cdda_interface/Makefile.am
+index 8ba0f69..c105808 100644
+--- a/test/cdda_interface/Makefile.am
++++ b/test/cdda_interface/Makefile.am
+@@ -9,13 +9,16 @@ toc_SOURCES      = toc.c
+ toc_LDADD        = $(LIBCDIO_PARANOIA_LIBS) $(LIBCDIO_CDDA_LIBS) $(LIBCDIO_LIBS) $(LTLIBICONV)
+ toc_CFLAGS       = -DDATA_DIR=\"$(DATA_DIR)\"
+ 
++pregap_read_SOURCES = pregap_read.c
++pregap_read_LDADD   = $(LIBCDIO_PARANOIA_LIBS) $(LIBCDIO_CDDA_LIBS) $(LIBCDIO_LIBS) $(LTLIBICONV)
++
+ check_PROGRAMS   = \
+-	toc
++	toc pregap_read
+ 
+ TESTS = $(check_PROGRAMS)
+ 
+ EXTRA_DIST = \
+-	toc.c.in
++	toc.c.in pregap_read.c
+ 
+ MOSTLYCLEANFILES = \
+ 	$(check_PROGRAMS) \
+diff --git a/test/cdda_interface/pregap_read.c b/test/cdda_interface/pregap_read.c
+new file mode 100644
+index 0000000..0e79e77
+--- /dev/null
++++ b/test/cdda_interface/pregap_read.c
+@@ -0,0 +1,172 @@
++/*
++  Copyright (C) 2026 libcdio-paranoia contributors
++
++  This program is free software: you can redistribute it and/or modify
++  it under the terms of the GNU General Public License as published by
++  the Free Software Foundation, either version 3 of the License, or
++  (at your option) any later version.
++
++  This program is distributed in the hope that it will be useful,
++  but WITHOUT ANY WARRANTY; without even the implied warranty of
++  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++  GNU General Public License for more details.
++
++  You should have received a copy of the GNU General Public License
++  along with this program.  If not, see <http://www.gnu.org/licenses/>.
++*/
++
++/*
++   Regression test for i_paranoia_firstlast() in lib/paranoia/p_block.c
++
++   Reads the pregap of a disc whose first track is a data track, with the
++   first track numbered 1 and numbered 11. The reads used to loop forever
++   when the first track was not 1. alarm() turns a hang into a failure.
++*/
++
++#ifdef HAVE_CONFIG_H
++#include "config.h"
++#define __CDIO_CONFIG_H__ 1
++#endif
++
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#include <cdio/cdio.h>
++#include <cdio/paranoia/cdda.h>
++#include <cdio/paranoia/paranoia.h>
++
++#define PREGAP 300
++#define TRACK_SECTORS 300
++
++/* Deterministic sample values that differ from sector to sector */
++static int16_t sample(long sector, long k) {
++  return (int16_t)(((sector + 1) * 7919 + k * 31) & 0x3fff) - 0x2000;
++}
++
++static int write_disc(const char *name, int first_track) {
++  char cue_name[64], bin_name[64];
++  FILE *bin, *cue;
++  long sector, k;
++  const long total = PREGAP + 2 * TRACK_SECTORS;
++
++  snprintf(cue_name, sizeof(cue_name), "%s.cue", name);
++  snprintf(bin_name, sizeof(bin_name), "%s.bin", name);
++  bin = fopen(bin_name, "wb");
++  if (!bin)
++    return 1;
++  for (sector = 0; sector < total; sector++)
++    for (k = 0; k < CDIO_CD_FRAMESIZE_RAW / 2; k++) {
++      int16_t v = sample(sector, k);
++      fwrite(&v, sizeof(v), 1, bin);
++    }
++  fclose(bin);
++
++  cue = fopen(cue_name, "w");
++  if (!cue)
++    return 1;
++  /* A data track with a 4 second pregap, then an audio track */
++  fprintf(cue, "FILE \"%s\" BINARY\n", bin_name);
++  fprintf(cue, "  TRACK %02d MODE1/2352\n", first_track);
++  fprintf(cue, "    INDEX 00 00:00:00\n");
++  fprintf(cue, "    INDEX 01 00:04:00\n");
++  fprintf(cue, "  TRACK %02d AUDIO\n", first_track + 1);
++  fprintf(cue, "    INDEX 01 00:08:00\n");
++  fclose(cue);
++  return 0;
++}
++
++/* The sector read back is the image sector, or that with the bytes of each
++   sample swapped, as paranoia's guess of the byte order may be either. */
++static int matches(const int16_t *got, long sector) {
++  long k;
++  int same = 1, swapped = 1;
++
++  for (k = 0; k < CDIO_CD_FRAMESIZE_RAW / 2; k++) {
++    uint16_t want = (uint16_t)sample(sector, k);
++    uint16_t g = (uint16_t)got[k];
++    if (g != want)
++      same = 0;
++    if (g != (uint16_t)((want << 8) | (want >> 8)))
++      swapped = 0;
++  }
++  return same || swapped;
++}
++
++static int check(const char *name, int first_track) {
++  CdIo_t *p_cdio;
++  cdrom_drive_t *d;
++  cdrom_paranoia_t *p;
++  long sector;
++  int pass;
++  int ret = 0;
++
++  if (write_disc(name, first_track)) {
++    printf("Can't write %s\n", name);
++    return 1;
++  }
++  {
++    char cue_name[64];
++    snprintf(cue_name, sizeof(cue_name), "%s.cue", name);
++    p_cdio = cdio_open(cue_name, DRIVER_BINCUE);
++    remove(cue_name);
++  }
++  if (!p_cdio) {
++    printf("%s: can't open\n", name);
++    return 1;
++  }
++  d = cdio_cddap_identify_cdio(p_cdio, CDDA_MESSAGE_FORGETIT, NULL);
++  if (!d || 0 != cdio_cddap_open(d)) {
++    printf("%s: can't open as a CD-DA drive\n", name);
++    return 1;
++  }
++
++  p = cdio_paranoia_init(d);
++  cdio_paranoia_modeset(p, PARANOIA_MODE_DISABLE);
++
++  /* Every sector of the pregap before the data track, then of the audio
++     track; the data track between them is not read as audio */
++  for (pass = 0; pass < 2 && !ret; pass++) {
++    const long begin = pass == 0 ? 0 : PREGAP + TRACK_SECTORS;
++    const long end = pass == 0 ? PREGAP : PREGAP + 2 * TRACK_SECTORS;
++
++    cdio_paranoia_seek(p, begin, SEEK_SET);
++    for (sector = begin; sector < end; sector++) {
++      int16_t *buf = cdio_paranoia_read(p, NULL);
++      if (!buf) {
++        printf("%s: no data for sector %ld\n", name, sector);
++        ret = 1;
++        break;
++      }
++      if (!matches(buf, sector)) {
++        printf("%s: sector %ld differs from the image\n", name, sector);
++        ret = 1;
++        break;
++      }
++    }
++  }
++
++  cdio_paranoia_free(p);
++  cdio_cddap_close_no_free_cdio(d);
++  cdio_destroy(p_cdio);
++  {
++    char bin_name[64];
++    snprintf(bin_name, sizeof(bin_name), "%s.bin", name);
++    remove(bin_name);
++  }
++  return ret;
++}
++
++int main(int argc, const char *argv[]) {
++  alarm(60);
++  if (!cdio_have_driver(DRIVER_BINCUE)) {
++    printf("-- You don't have the BIN/CUE driver for this test\n");
++    return 77;
++  }
++  if (check("pregap-read-1", 1))
++    return 1;
++  if (check("pregap-read-11", 11))
++    return 2;
++  return 0;
++}
+-- 
+2.43.0
+

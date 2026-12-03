@@ -2392,6 +2392,17 @@ Registered 2026-12-03 (found while testing X6; measured on BIN/CUE images with t
 - **Reachability:** a user would have to type the name: Track 0 is not listed on such a disc by master, !369 or X6.
 - **Severity:** low (a typed name on a rare disc), but a hang. The drive stays busy, as in !369's original bug.
 - **State:** registered; trace in the harness of `contributions/X6-gvfs-hidden-track-one-audio/`.
+- **Traced the same day (gdb; `contributions/X8-libcdio-paranoia-data-first-spin/`):** a CPU spin in libcdio-paranoia,
+  not gvfs.
+  - `i_paranoia_firstlast()` (`p_block.c:344`) ends the readable span before a data first track at
+    `cdda_track_lastsector(d, i - 1)`. That is track 0 when the disc is numbered from 1, and a missing track (error
+    -401) when it is numbered from 11.
+  - `i_read_c_block()` then retries an empty span forever.
+  - The same spin hits GNOME master when the data first track itself is opened, whatever the numbering. !369 refuses
+    data tracks, so that is one more case !369 removes.
+- **Fix in the library, with a test:** `make check` FAIL → PASS. In the gvfs harness the Track 0 hang and the
+  `df0_*` data-track opens are cured. A data-first disc with a pregap still spins when its data track is opened
+  (master only). That needs `cdio_paranoia_read_limited()` to give up on an empty span, which is not done.
 
 ---
 
