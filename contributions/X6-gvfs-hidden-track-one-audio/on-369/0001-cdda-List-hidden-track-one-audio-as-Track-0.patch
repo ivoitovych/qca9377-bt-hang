@@ -1,0 +1,135 @@
+From 1239439b657132a21c976047a4f3e01a31324a31 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 05:59:21 +0100
+Subject: [PATCH] cdda: List hidden track one audio as Track 0
+
+Some discs hide a recording in the pregap before the first track, which
+players reach by backing up from track 1. libcdio-paranoia addresses it
+as track 0, and do_open_for_read() opens "Track 0.wav" when the disc
+has such a pregap, but the file is not listed and do_query_info()
+refuses it, so a file manager cannot show or play it.
+
+List it, with the same size and duration as the other tracks, and let
+do_query_info() describe it, when the initial pregap is at least five
+seconds long and the first track is an audio track. libcdio counts the
+standard two seconds before the first track as no pregap, so what it
+reports is extra, and the short extra pregaps that many discs have are
+silence. A pregap before a data first track is not listed, since it
+belongs to the data track. Opening "Track 0.wav" by name works as
+before for any initial pregap.
+
+Track 0 has no title or artist: libcdio's CD-Text index 0 is the album.
+---
+ daemon/gvfsbackendcdda.c | 51 +++++++++++++++++++++++++++++++++-------
+ 1 file changed, 42 insertions(+), 9 deletions(-)
+
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index 5c56bc7b..0ac58b60 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -496,7 +496,8 @@ is_audio_track (GVfsBackendCdda *cdda_backend,
+ }
+ 
+ /* Track 0 is libcdio-paranoia's initial pregap before the first track. It
+- * opens only when the disc has one and valid track numbers; it is not listed */
++ * opens only when the disc has one and valid track numbers; it is listed only
++ * when it is a hidden track, see has_hidden_track() */
+ static gboolean
+ has_pregap (GVfsBackendCdda *cdda_backend)
+ {
+@@ -512,6 +513,28 @@ has_pregap (GVfsBackendCdda *cdda_backend)
+          cdio_cddap_track_lastsector (cdda_backend->drive, 0) >= first_sector;
+ }
+ 
++/* The initial pregap is at least this long before it is offered as a file.
++ * libcdio counts the standard two seconds of the first track's pregap as no
++ * pregap, so what it reports is extra, and the short extra pregaps that discs
++ * commonly have are silence. */
++#define CDDA_MIN_HIDDEN_TRACK_SECTORS (5 * CDIO_CD_FRAMES_PER_SEC)
++
++/* Hidden track one audio: a pregap of at least the length above, before an
++ * audio first track. It is listed as Track 0 and can be queried like a track.
++ * Track 0 can still be opened by name when has_pregap() holds. */
++static gboolean
++has_hidden_track (GVfsBackendCdda *cdda_backend)
++{
++  track_t first_track, last_track;
++
++  return has_pregap (cdda_backend) &&
++         get_track_range (cdda_backend, &first_track, &last_track) &&
++         cdio_cddap_track_audiop (cdda_backend->drive, first_track) &&
++         cdio_cddap_track_lastsector (cdda_backend->drive, 0) -
++           cdio_cddap_track_firstsector (cdda_backend->drive, 0) + 1 >=
++           CDDA_MIN_HIDDEN_TRACK_SECTORS;
++}
++
+ typedef struct {
+   cdrom_paranoia_t *paranoia;
+ 
+@@ -899,6 +922,7 @@ set_info_for_track (GVfsBackendCdda *cdda_backend, GFileInfo *info, int track_nu
+   long content_size;
+   GIcon *icon;
+   GVfsBackendCddaTrack *track;
++  track_t first_track;
+ 
+   first = cdio_cddap_track_firstsector (cdda_backend->drive, track_num);
+   last = cdio_cddap_track_lastsector (cdda_backend->drive, track_num);
+@@ -919,15 +943,20 @@ set_info_for_track (GVfsBackendCdda *cdda_backend, GFileInfo *info, int track_nu
+   g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_TRASH, FALSE);
+   g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_RENAME, FALSE); 
+ 
+-  /* The list starts with the first track of the disc, which need not be 1 */
+-  track = g_list_nth_data (cdda_backend->tracks,
+-                           track_num - cdio_get_first_track_num (cdda_backend->drive->p_cdio));
++  /* The list starts with the first track of the disc, which need not be 1.
++   * Track 0, the hidden track, has no entry. */
++  first_track = cdio_get_first_track_num (cdda_backend->drive->p_cdio);
++  track = track_num >= first_track ?
++          g_list_nth_data (cdda_backend->tracks, track_num - first_track) : NULL;
+   if (track) {
+     if (track->title)
+       g_file_info_set_attribute_string (info, "xattr::org.gnome.audio.title", track->title);
+     if (track->artist)
+       g_file_info_set_attribute_string (info, "xattr::org.gnome.audio.artist", track->artist);
+     g_file_info_set_attribute_uint64 (info, "xattr::org.gnome.audio.duration", track->duration);
++  } else if (track_num == 0 && last >= first) {
++    g_file_info_set_attribute_uint64 (info, "xattr::org.gnome.audio.duration",
++                                      (last - first + 1) / CDIO_CD_FRAMES_PER_SEC);
+   }
+ 
+   icon = g_themed_icon_new ("audio-x-generic");
+@@ -988,7 +1017,8 @@ do_query_info (GVfsBackend *backend,
+           return;
+         }
+ 
+-      if (! is_audio_track (cdda_backend, track_num))
++      if (track_num == 0 ? !has_hidden_track (cdda_backend)
++                         : !is_audio_track (cdda_backend, track_num))
+         {
+           g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                             _("The file does not exist or isn’t an audio track"));
+@@ -1025,14 +1055,17 @@ do_enumerate (GVfsBackend *backend,
+       last_track = 0;
+     }
+ 
+-  for (n = first_track; n <= last_track; n++)
++  /* A hidden track in the initial pregap comes first, as Track 0 */
++  for (n = has_hidden_track (cdda_backend) ? 0 : first_track;
++       n <= last_track;
++       n = (n == 0) ? first_track : n + 1)
+     {
+       char *name;
+ 
+-      /* not audio track */
+-      if (! cdio_cddap_track_audiop (cdda_backend->drive, n))
++      /* not audio track; Track 0 was checked by has_hidden_track() */
++      if (n > 0 && ! cdio_cddap_track_audiop (cdda_backend->drive, n))
+         continue;
+-      
++
+       info = g_file_info_new ();
+ 
+       name = g_strdup_printf ("Track %d.wav", n);
+-- 
+2.43.0
+

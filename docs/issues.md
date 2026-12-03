@@ -2315,6 +2315,15 @@ Registered 2026-12-02 from the real-world disc research for !369
   - a check that the drive returns audio;
   - a type check that does not trust the pregap blindly, since CD-i Ready discs put data there;
   - a name that does not read as the first song.
+- **2026-12-03: a patch exists** (`contributions/X6-gvfs-hidden-track-one-audio/`, on top of !369, not posted):
+  - Track 0 is listed and queryable only when `has_pregap()` holds, the first track is audio, and the pregap is at
+    least 5 s (a judgment, one `#define`);
+  - data-first discs are not listed;
+  - measured on BIN/CUE images: 5 s and 60 s pregaps are listed, 2–4 s are not, and every open is byte-identical to
+    the image;
+  - the name stays `Track 0.wav` (open to review);
+  - silence detection and a real disc are not done;
+  - the data-first case found a separate hang (X8).
 - **Settling test:** on a known HTOA disc or a K3b-burned CD-R, compare `cd-paranoia 0`, master's `gio cat` of
   Track 0, and the revision's.
 - **State:** registered; an idea, not reported.
@@ -2370,6 +2379,19 @@ Registered 2026-12-02 from !369 round 3 (an outside reviewer's source reading; n
   - Patch and test: `contributions/X5-X7-libcdio-track-numbering/`. `make check`: the new test fails without the fix
     and passes with it.
   - No real two-session disc was tested.
+
+## X8 — Off-topic: gvfs cdda, opening `Track 0.wav` on a data-first disc numbered above 1 does not return
+
+Registered 2026-12-03 (found while testing X6; measured on BIN/CUE images with the backend's own functions).
+- **Symptom:** on a disc whose first track is data with a 60 s pregap and whose tracks are numbered from 11, opening
+  `Track 0.wav` did not return within 40 s. That happened on GNOME master, on !369, and with the X6 patch alike, with
+  both libcdio 2.1.0 and master.
+- **Control:** the same disc numbered from 1 opens and returns sectors 0–4499.
+- **Cause:** not yet traced. The pregap there belongs to the data track, and track 0 numbering above 1 may take
+  libcdio-paranoia into an unbounded read [hypothesis].
+- **Reachability:** a user would have to type the name: Track 0 is not listed on such a disc by master, !369 or X6.
+- **Severity:** low (a typed name on a rare disc), but a hang. The drive stays busy, as in !369's original bug.
+- **State:** registered; trace in the harness of `contributions/X6-gvfs-hidden-track-one-audio/`.
 
 ---
 
