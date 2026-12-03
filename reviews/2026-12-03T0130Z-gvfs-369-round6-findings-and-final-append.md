@@ -43,6 +43,33 @@ another.
   merge (2).
 - **The real-drive heading:** the final patch was applied to Ubuntu's gvfs 1.54.4 before the upstream rebase (2).
 
+## Cross-review of round 6 (the same five, each after reading the others)
+- **Agreed by all:** append; keep the posted description, the pushed commit and the replies; leave the duration issue
+  out.
+- **Already in the final append below:**
+  - the four notes listed apart from the leak fix (3, 6);
+  - Track 0 named at the top as the one exception, with accurate "master opens it" wording (2, 3, 6, 7);
+  - query_info still refuses it;
+  - "the revised patch" and "the invalid names tested";
+  - the listing unchanged, the byte count, the !368 status, and "for numbered tracks".
+- **The two checks the cross-review asked for, both done before it arrived:**
+  - running the attached program, unmodified, against `5b722652` (6, 2) — all seven rows match. This makes the
+    sentence "The attached program, unchanged, gives the table above with the revised patch" true. Reviewers 2, 3
+    and 7 offered fallback wording only for the case where it was not run.
+  - CI for `5b722652` (6) — success.
+- **Labelling the old text historical:**
+  - **Reviewer 6's objection:** it may imply the table no longer applies.
+  - **Why it does not here:** the append states right after that the table holds with the revised patch, and gives
+    Track 0 as the only exception.
+  - **Kept, as reviewers 1, 2, 3 and 7 recommend.**
+- **The order** (Track 0 before or after the four notes): the reviewers are split. The first paragraph already
+  announces Track 0 as the exception, so the order is kept.
+- **Not adopted:** a commit hash in the heading (7). It would go stale on any later push (6).
+- **Packet-only corrections** (2, 3, 7): the same three as listed above — §5's pre-rebase `From` line, the
+  `Track 1.wav.wav` explanation, and the real-drive heading.
+
+**Result: the append below is final. Post it.**
+
 ## The final append (every statement checked; the program result is in)
 
 ```markdown
