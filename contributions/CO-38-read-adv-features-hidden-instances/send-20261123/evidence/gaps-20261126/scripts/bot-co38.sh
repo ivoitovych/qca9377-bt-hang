@@ -6,7 +6,7 @@
 set -u
 R=/root/exp/qca9377-bt-hang
 D=$R/tmp/kernel-queue-20261126
-W3=<work area>/tips3
+W3=${WORK:?set WORK to the work area these runs used}/tips3
 P=$R/contributions/CO-38-read-adv-features-hidden-instances/send-20261123
 say() { echo "$(date -u '+%F %T') UTC $*" | tee -a "$W3/progress.log"; }
 KBASE=$(git -C "$R/cache/linux" rev-parse f57f78086ab5) || exit 1

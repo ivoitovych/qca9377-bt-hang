@@ -3,14 +3,15 @@
 # tmp/kernel-queue-20261123/build-tips.sh: BlueZ doc/tester.config + hung-task detection, base and base + CO-38
 # only. Writes $W3/img/bzImage-next2-{base,co38} and their .versions. One build at a time, low priority.
 # The shared worktree is put back on the branch it was on.
+# Edited 2026-12-03 (no change in behaviour): the published "<work area>" placeholder became ${WORK:?...}, valid shell.
 set -u
 R=/root/exp/qca9377-bt-hang
-W=<work area>
+W=${WORK:?set WORK to the work area these runs used}
 W3=$W/tips3
 T=$W/wt
 REV=f57f78086ab5
 CFG=$R/cache/co02-w2c-bluez/doc/tester.config
-HT=<work area>/refresh-20261101/hungtask.config
+HT=${WORK:?set WORK to the work area these runs used}/refresh-20261101/hungtask.config
 P38=$R/contributions/CO-38-read-adv-features-hidden-instances/send-20261123/patch/0001-Bluetooth-MGMT-Fix-Read-Advertising-Features-hiding-.patch
 mkdir -p "$W3/img" "$W3/logs"
 say() { echo "$(date -u '+%F %T') UTC $*" | tee -a "$W3/progress.log"; }

@@ -7,8 +7,9 @@
 #     the hung one, alone (tester -s), on base and co38.
 # Same BlueZ build as tips2 (f6fc1a152: 1608f8361 + the CO-38 test), same runner, same hang watchdog as
 # tmp/kernel-queue-20261123/run-tips.sh. Logs: $W3/runs/<tree>-<v>-<what>.log; progress in $W3/progress.log.
+# Edited 2026-12-03 (no change in behaviour): the published "<work area>" placeholder became ${WORK:?...}, valid shell.
 set -u
-W=<work area>
+W=${WORK:?set WORK to the work area these runs used}
 W2=$W/tips2
 W3=$W/tips3
 B=$W/bluez

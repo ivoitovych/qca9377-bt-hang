@@ -7,7 +7,7 @@
 set -u
 R=/root/exp/qca9377-bt-hang
 D=$R/tmp/kernel-queue-20261126
-L=<work area>/tips3/progress.log
+L=${WORK:?set WORK to the work area these runs used}/tips3/progress.log
 say() { echo "$(date -u '+%F %T') UTC $*" | tee -a "$L"; }
 until grep -q -E 'ALL GAPS DONE|STOPPED' "$L"; do sleep 30; done
 grep -q 'STOPPED' "$L" && { say "bot base rerun: not started, the batch stopped"; exit 1; }

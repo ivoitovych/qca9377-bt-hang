@@ -5,7 +5,7 @@
 set -u
 R=/root/exp/qca9377-bt-hang
 D=$R/tmp/kernel-queue-20261126
-W3=<work area>/tips3
+W3=${WORK:?set WORK to the work area these runs used}/tips3
 E=$R/contributions/CO-38-read-adv-features-hidden-instances/send-20261123/evidence/gaps-20261126
 B=/root/exp/private-backup-local-work/2026-11-26-test-runs
 [[ -e $E || -e $B ]] && { echo "exists, refusing: $E or $B" >&2; exit 1; }

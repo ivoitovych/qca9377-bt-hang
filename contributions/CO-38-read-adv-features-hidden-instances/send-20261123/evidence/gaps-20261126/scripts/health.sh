@@ -4,7 +4,7 @@
 #  - the guest or build running now, its elapsed time and CPU, and the size and age of the log it writes;
 #  - free disk; a verdict line: OK, DONE, STOPPED, STALE (no progress for 20+ min) or DEAD (no driver, not done).
 set -u
-W3=<work area>/tips3
+W3=${WORK:?set WORK to the work area these runs used}/tips3
 L=$W3/progress.log
 now=$(date +%s)
 echo "health $(date -u '+%F %T') UTC"

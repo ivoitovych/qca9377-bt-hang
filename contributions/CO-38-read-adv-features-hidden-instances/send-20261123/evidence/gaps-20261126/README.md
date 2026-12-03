@@ -55,3 +55,11 @@ bot uses its own, BlueZ master.
 - `SHA256SUMS`: this directory.
 
 `<work area>` stands for the machine-local work area of the runs.
+
+**Edited 2026-12-03:** in `scripts/`, the placeholder on the nine assignment lines became `${WORK:?…}`.
+- **Why:** `W=<work area>` is not valid shell (two files failed the repository's syntax check), and `L=<work area>/…`
+  parses as redirections.
+- **Also:** `watch-gaps.sh` line 21's `tail | grep -q` became a bash match. The suite refuses `grep -q` at the end
+  of a pipeline under pipefail.
+- **Behaviour** is unchanged. `SHA256SUMS` is regenerated for the edited scripts; the runs and their results are not
+  affected.

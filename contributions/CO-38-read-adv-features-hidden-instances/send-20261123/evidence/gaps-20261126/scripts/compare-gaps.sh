@@ -7,7 +7,7 @@
 # Writes $W3/compare-gaps.txt and $W3/report-scan.txt and prints the first.
 set -u
 R=/root/exp/qca9377-bt-hang
-W3=<work area>/tips3
+W3=${WORK:?set WORK to the work area these runs used}/tips3
 RUNS=$W3/runs
 OUT=$W3/compare-gaps.txt
 {
