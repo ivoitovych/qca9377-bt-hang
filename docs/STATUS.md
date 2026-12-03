@@ -1,5 +1,9 @@
 # Status — the dated snapshot
 
+**As of 2026-12-03 05:15 CET.** The submission rows below carry their own dates and are the authority for upstream
+state; the hourly checks since 2026-11-27 found no change beyond what those rows record. Repository health: the
+`access-audit` workflow is still red (section "Repository health"); `checks` is green.
+
 **2026-11-23** (upstream re-read 2026-11-22 in the trees, the stable queue and patchwork:
 `reviews/2026-11-22T1240Z-kernel-contributions-readiness.md`, its work log F-41 to F-48, and
 `reviews/2026-11-22T1519Z-contributions-upstream-check.md`). **Overtaken by others' applied fixes,
@@ -415,7 +419,13 @@ runs 43910811913, 43912769959, 43912852217, 44980804936). The same five accesses
 a test's `git clone` reads `/etc/{mailname,host.conf,hosts,resolv.conf}`, and `devtools/repo-scan`
 tries to read its wording list outside the checkout. The `checks` workflow passes. The same
 job passed on the whole-project review's branch on 11-22; why it passes there is not yet known.
-Not fixed yet.
+Not fixed yet. **Re-checked 2026-12-03:** still red on every push (run 47013420294 on `b6e8145`, the same five
+accesses).
+- **Why the review branch passed:** that branch predates both checks. The clone test came in with `cb982cb` (11-16
+  11:19 UTC, just before main's first red run). The private-wording read came in with `d331c8e` (11-16 13:39 UTC).
+- **Likely cause of the `/etc` reads:** the clone runs before the test sets an identity, and the runner has no
+  global git identity [hypothesis, to be confirmed with a trace].
+- A fix is being prepared on branch `fix/access-audit-20261203`.
 
 **Code fixes after the whole-project review of 2026-11-15** (`eacbb61`…`ac71f16`; CI green with the
 suite; nothing of it is deployed on the machine). The review itself is commit `162d3b9`, so far
