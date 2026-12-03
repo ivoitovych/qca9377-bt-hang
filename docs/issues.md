@@ -2327,6 +2327,21 @@ middle track is the addendum's effect, now measured) and 2.1.0 gives 750, 1500, 
 `09b62abc0e3c`, no issue or PR). A patch with a regression test is in `contributions/X5-X7-libcdio-track-numbering/`
 (`make check`: the new test fails without the fix and passes with it; nothing else changes).
 
+**2026-12-03, the gvfs side** (`contributions/X5-X7-libcdio-track-numbering/gvfs/`): a gvfs patch (B) takes each
+duration from the same first and last sectors as the file size, so gvfs no longer depends on
+`cdio_get_track_sec_count()`.
+- **Measured** on BIN/CUE images, with the backend's own functions under libcdio master and Ubuntu 24.04's libraries:
+  - on master and with !369, B gives the right duration for every listed track of discs numbered 1–3, 11–13, 5–7 and
+    2–4, data-first, and CD Extra;
+  - !369 alone shows 0 s for those numbered above 1. That is this defect, visible once !369 lists the real numbers.
+- **Found on the way:**
+  - master hands a disc numbered 2–4 its neighbour's duration (`g_list_nth_data (tracks, track_num - 1)`), and
+    !369's index fix removes it;
+  - the last audio track of a simulated CD Extra disc reports 182 s instead of 30 s (the session gap), and B fixes
+    that too.
+- **Limits:** no real disc, no `gio` or D-Bus run, gvfs CI not run.
+- B applies with or after !369 in either order without conflict. Not posted.
+
 ## X7 — Off-topic: libcdio-paranoia's `FixupTOC()` tests track formats by table index
 
 Registered 2026-12-02 from !369 round 3 (an outside reviewer's source reading; not checked here yet).

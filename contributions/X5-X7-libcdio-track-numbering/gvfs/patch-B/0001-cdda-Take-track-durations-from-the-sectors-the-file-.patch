@@ -1,0 +1,86 @@
+From a99069f67363023bd9cc8b6d3b0a95cea5b36fbc Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 05:42:03 +0100
+Subject: [PATCH] cdda: Take track durations from the sectors the file size
+ uses
+
+fetch_metadata() took each track's duration from libcdio's
+cdio_get_track_sec_count(), and from the table of contents for the last
+track. cdio_get_track_sec_count() expects track numbers from 1 to the
+track count, and libcdio 2.1.0 to master give 0 for other numbers. A
+disc need not start at track 1, for example a later disc of a
+multi-disc set (IEC 60908, clause 17.5.1). On a disc numbered 11 to 13
+the tracks got a duration of 0 s. libcdio 2.3.0 and later also count the
+track whose number equals the track count as the last one, so on a disc
+numbered 2 to 4, track 3 got the length of tracks 3 and 4 together.
+
+Set the duration in set_info_for_track() from the first and last sector
+of the track, the sectors that give the file size and that
+do_open_for_read() reads. They come from libcdio-paranoia, which uses
+the disc's own track numbers, and which also ends the last audio track
+of a CD Extra disc before the second session, where the table of
+contents places the next track after the session gap. The duration
+no longer depends on the metadata list.
+
+The last track used to be measured from the minutes and seconds of the
+table of contents; it now rounds down like the others.
+
+Tested with BIN/CUE images and a simulated drive, libcdio 2.1.0
+and master.
+---
+ daemon/gvfsbackendcdda.c | 23 +++++++----------------
+ 1 file changed, 7 insertions(+), 16 deletions(-)
+
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index cb5f648e..b828073e 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -85,7 +85,6 @@
+ typedef struct {
+   char *artist;
+   char *title;
+-  int  duration; /* Duration in seconds */
+ } GVfsBackendCddaTrack;
+ 
+ struct _GVfsBackendCdda
+@@ -205,20 +204,6 @@ fetch_metadata (GVfsBackendCdda *cdda_backend)
+ #endif /* LIBCDIO_VERSION_NUM >= 84 */
+     }
+ 
+-    if (cdtrack != last_cdtrack - 1) {
+-      track->duration = cdio_get_track_sec_count (cdio, cdtrack) / CDIO_CD_FRAMES_PER_SEC;
+-    } else {
+-      msf_t start_msf, leadout_msf;
+-
+-      if (cdio_get_track_msf (cdio, cdtrack, &start_msf) &&
+-          cdio_get_track_msf (cdio, CDIO_CDROM_LEADOUT_TRACK, &leadout_msf)) {
+-        track->duration = (cdio_from_bcd8 (leadout_msf.m) * 60 + cdio_from_bcd8 (leadout_msf.s)) -
+-                (cdio_from_bcd8 (start_msf.m) * 60 + cdio_from_bcd8 (start_msf.s));
+-      } else {
+-        track->duration = 0;
+-      }
+-    }
+-
+     cdda_backend->tracks = g_list_prepend (cdda_backend->tracks, track);
+   }
+ 
+@@ -862,9 +847,15 @@ set_info_for_track (GVfsBackendCdda *cdda_backend, GFileInfo *info, int track_nu
+       g_file_info_set_attribute_string (info, "xattr::org.gnome.audio.title", track->title);
+     if (track->artist)
+       g_file_info_set_attribute_string (info, "xattr::org.gnome.audio.artist", track->artist);
+-    g_file_info_set_attribute_uint64 (info, "xattr::org.gnome.audio.duration", track->duration);
+   }
+ 
++  /* The same sectors as the size above: libcdio's cdio_get_track_sec_count()
++   * expects track numbers from 1 to the track count, and the last audio track
++   * of a CD Extra disc ends before the second session. */
++  if (last >= first)
++    g_file_info_set_attribute_uint64 (info, "xattr::org.gnome.audio.duration",
++                                      (last - first + 1) / CDIO_CD_FRAMES_PER_SEC);
++
+   icon = g_themed_icon_new ("audio-x-generic");
+   g_file_info_set_icon (info, icon);
+   g_object_unref (icon);
+-- 
+2.43.0
+

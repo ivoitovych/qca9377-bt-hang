@@ -1,0 +1,73 @@
+From a27e0e9e1187a4a8777145b76b566b2a71580458 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 05:42:13 +0100
+Subject: [PATCH] cdda: Compute track durations from the track start sectors
+
+fetch_metadata() took each track's duration from libcdio's
+cdio_get_track_sec_count(), and from the table of contents for the last
+track. cdio_get_track_sec_count() expects track numbers from 1 to the
+track count, and libcdio 2.1.0 to master give 0 for other numbers. A
+disc need not start at track 1, for example a later disc of a
+multi-disc set (IEC 60908, clause 17.5.1). On a disc numbered 11 to 13
+the tracks got a duration of 0 s. libcdio 2.3.0 and later also count the
+track whose number equals the track count as the last one, so on a disc
+numbered 2 to 4, track 3 got the length of tracks 3 and 4 together.
+
+Take the duration from cdio_get_track_lsn() of the track and of the
+next track, or of the lead-out for the last track, as the rest of the
+backend addresses tracks.
+
+The last track used to be measured from the minutes and seconds of the
+table of contents; it now rounds down like the others.
+
+Tested with BIN/CUE images and a simulated drive, libcdio 2.1.0
+and master.
+---
+ daemon/gvfsbackendcdda.c | 24 +++++++++++-------------
+ 1 file changed, 11 insertions(+), 13 deletions(-)
+
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index cb5f648e..bd222336 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -191,6 +191,7 @@ fetch_metadata (GVfsBackendCdda *cdda_backend)
+ 
+   for ( ; cdtrack < last_cdtrack; cdtrack++ ) {
+     GVfsBackendCddaTrack *track;
++    lsn_t start_lsn, end_lsn;
+     track = g_new0 (GVfsBackendCddaTrack, 1);
+ #if LIBCDIO_VERSION_NUM < 84
+     cdtext = cdio_get_cdtext (cdio, cdtrack);
+@@ -205,19 +206,16 @@ fetch_metadata (GVfsBackendCdda *cdda_backend)
+ #endif /* LIBCDIO_VERSION_NUM >= 84 */
+     }
+ 
+-    if (cdtrack != last_cdtrack - 1) {
+-      track->duration = cdio_get_track_sec_count (cdio, cdtrack) / CDIO_CD_FRAMES_PER_SEC;
+-    } else {
+-      msf_t start_msf, leadout_msf;
+-
+-      if (cdio_get_track_msf (cdio, cdtrack, &start_msf) &&
+-          cdio_get_track_msf (cdio, CDIO_CDROM_LEADOUT_TRACK, &leadout_msf)) {
+-        track->duration = (cdio_from_bcd8 (leadout_msf.m) * 60 + cdio_from_bcd8 (leadout_msf.s)) -
+-                (cdio_from_bcd8 (start_msf.m) * 60 + cdio_from_bcd8 (start_msf.s));
+-      } else {
+-        track->duration = 0;
+-      }
+-    }
++    /* The track runs to the next one, or to the lead-out for the last. Don't use
++     * cdio_get_track_sec_count(): it expects track numbers from 1 to the track
++     * count, and the first track number need not be 1. */
++    start_lsn = cdio_get_track_lsn (cdio, cdtrack);
++    end_lsn = cdio_get_track_lsn (cdio, cdtrack != last_cdtrack - 1 ? cdtrack + 1
++                                                                     : CDIO_CDROM_LEADOUT_TRACK);
++    if (start_lsn != CDIO_INVALID_LSN && end_lsn != CDIO_INVALID_LSN && end_lsn > start_lsn)
++      track->duration = (end_lsn - start_lsn) / CDIO_CD_FRAMES_PER_SEC;
++    else
++      track->duration = 0;
+ 
+     cdda_backend->tracks = g_list_prepend (cdda_backend->tracks, track);
+   }
+-- 
+2.43.0
+
