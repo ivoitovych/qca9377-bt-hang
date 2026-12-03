@@ -206,7 +206,8 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > - **The laptop's gvfsd-cdda** is the final !369 build (Ubuntu + !368 + `f11b5795`, `2ffffbc7…`); `.prev` is the
 >   12-02b build.
 > - **Our GitHub CI**, red since 11-26: fixed in `d4a9315`. CO-38's gaps-evidence scripts had `<work area>`
->   placeholders, now `${WORK:?…}`, and a `grep -q` pipeline. Verify the run went green.
+>   placeholders, now `${WORK:?…}`, and a `grep -q` pipeline. **`checks` is green on `d4a9315`** (all 9 jobs);
+>   `access-audit` was still running then: check it once.
 > - **Actions storage warning (90 % of 0.5 GB):** caused by the PRIVATE repo `brigade-test-task` (~7.7 GB of
 >   artifacts), not this public repo. It is the operator's other project: nothing done.
 > - **Next, by priority (operator 12-03):**
