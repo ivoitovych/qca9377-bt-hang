@@ -7,6 +7,13 @@ approved in rounds 4 and 5, laid out for copying:
 
 Merge request: https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369
 
+**Status (2026-12-03): comments 1–5 are ALREADY POSTED.**
+- **Replies 1–4** are in the review threads.
+- **The force-push comment** is posted as a separate comment on the MR.
+- **Do not post them again.** They stay below for the record only.
+- **The only pending action** is the description update, in the block headed "FINAL: the update to append". Jump
+  straight to it.
+
 ---
 
 ## Comment 1 of 5
@@ -20,7 +27,7 @@ Ondrej Holy, on `daemon/gvfsbackendcdda.c` at the new lines 627 to 629:
 
 > It would be good to check CDIO_INVALID_TRACK also for first_track
 
-**Reply** (Add comment now):
+**ALREADY POSTED 2026-12-03 — for the record, do not post again:**
 
 ```text
 Done. Both the first and the last track number are now checked against CDIO_INVALID_TRACK, and the range must lie within 1 to 99.
@@ -40,7 +47,7 @@ Ondrej Holy, at the new lines 629 to 631:
 
 > do_query_info() still validates only track_num > drive->tracks, so it would be good to share this check between both
 
-**Reply** (Add comment now):
+**ALREADY POSTED 2026-12-03 — for the record, do not post again:**
 
 ```text
 Done. The check for numbered tracks is one helper, is_audio_track(), shared by do_open_for_read() and do_query_info(). The existing "The file does not exist or isn’t an audio track" message covers both cases.
@@ -60,7 +67,7 @@ Ondrej Holy, at the new lines 646 to 648:
 
 > This failure comes from the libcdio, not from paranoia
 
-**Reply** (Add comment now):
+**ALREADY POSTED 2026-12-03 — for the record, do not post again:**
 
 ```text
 Done. The sector lookup failure now has its own string, "Error from “libcdio” on drive %s", with a translator comment. The "paranoia" string stays on the failed read in do_read().
@@ -80,7 +87,7 @@ Ondrej Holy, at old line 619 / new line 624 and the new line 625:
 
 > If the first track really need not be 1, then do_enumerate() and set_info_for_track() needs to be changed as well.
 
-**Reply** (Add comment now), three paragraphs:
+**ALREADY POSTED 2026-12-03 — for the record, do not post again** (three paragraphs):
 
 ```text
 I went with using the disc's actual first track number for opening, querying, enumeration and metadata indexing. IEC 60908:1999, clause 17.5.1, lets track numbering continue across the discs of a multi-disc program, and MMC says the first track number is not required to be one. libcdio-paranoia already indexes its track table by track number minus the first track, and fetch_metadata() builds its list from the first track.
@@ -98,8 +105,8 @@ Ondrej Holy, general comment:
 
 > Looks ok, except for the mentioned.
 
-**Reply:** the force-push comment, posted as the reply to this comment (Add comment now). If this comment has no reply box,
-post it at the bottom of the merge request with **Comment**, not "Start thread". Five paragraphs:
+**ALREADY POSTED 2026-12-03 as a separate comment on the MR — for the record, do not post again.** The force-push
+comment, five paragraphs:
 
 ```text
 Force-pushed: rebased on current master, and the commit now covers the four review notes.
@@ -124,10 +131,13 @@ paste this block, and save.
 - **This text** merges the round-6 reviewers' edits (`reviews/2026-12-03T0130Z-gvfs-369-round6-findings-and-final-append.md`).
 - **Checked for it:** the attached program, unchanged, against the pushed commit (all seven table rows match), and CI
   on `5b722652` (success).
+- **The divider** is `***`, not `---`. Placed directly under the last line of the existing description, `---` would
+  turn that line into a heading if the blank line before it got lost; `***` always renders as a divider. Still
+  check the Preview tab before saving.
 
 ```markdown
 
----
+***
 
 **Update after the review (force-push of 2026-12-03)**
 
@@ -145,7 +155,7 @@ Track 0 is libcdio-paranoia's initial pregap before the first track. Master open
 
 Retested with the revised patch on the same drive and 13-track disc: the invalid names tested fail at once, the listing is unchanged, and the PCM of all 13 tracks is identical to direct cd-paranoia reads. The attached program, unchanged, gives the table above with the revised patch. An extended version of it was used for listing, file info and Track 0.
 
-!368 has since been merged as cb179822. The independence statement above describes the two patches as posted; this commit is rebased on a master that contains !368. It still applies cleanly to gnome-46, -47, -49 and -50.
+!368 has since been merged as cb179822. The independence statement above describes the two patches as posted; this commit is rebased on a master that contains !368. The patch still applies cleanly to gnome-46, -47, -49 and -50.
 ```
 
 ## Superseded: the first append draft (before round 6)
