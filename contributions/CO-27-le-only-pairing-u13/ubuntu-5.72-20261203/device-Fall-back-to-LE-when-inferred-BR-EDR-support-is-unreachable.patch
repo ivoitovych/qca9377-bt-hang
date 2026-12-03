@@ -1,0 +1,212 @@
+Description: device: Fall back to LE when inferred BR/EDR support is unreachable
+ BR/EDR support learnt only from LE advertising Flags is a guess. For a
+ device that only supports LE, Pair() over BR/EDR ends with Page Timeout and
+ Connect() gets no reply. Remember that the support was only inferred (cleared
+ by a BR/EDR inquiry result, connection or bond) and, on a connect failure
+ over BR/EDR, take over a pending Pair(), or a Connect() that is browsing
+ services, over LE, once.
+Author: Iaroslav Voitovych
+Origin: backport of a patch written for BlueZ master (736384fcd), not yet upstream
+Forwarded: no
+Last-Update: 2026-12-03
+---
+Index: bluez-5.72/src/adapter.c
+===================================================================
+--- bluez-5.72.orig/src/adapter.c
++++ bluez-5.72/src/adapter.c
+@@ -7303,11 +7303,8 @@ void btd_adapter_device_found(struct btd
+ 	 * Page Timeout and takes the working LE link down with it.
+ 	 */
+ 	if (bdaddr_type == BDADDR_LE_PUBLIC && eir_data.flags_present &&
+-					!(eir_data.flags & EIR_BREDR_UNSUP)) {
+-		device_set_bredr_support(dev);
+-		/* Update last seen for BR/EDR in case its flag is set */
+-		device_update_last_seen(dev, BDADDR_BREDR, !not_connectable);
+-	}
++					!(eir_data.flags & EIR_BREDR_UNSUP))
++		device_infer_bredr_support(dev, !not_connectable);
+ 
+ 	if (eir_data.name != NULL && eir_data.name_complete)
+ 		device_store_cached_name(dev, eir_data.name);
+@@ -8363,6 +8360,11 @@ static void bonding_attempt_complete(str
+ 	else
+ 		device = btd_adapter_find_device(adapter, bdaddr, addr_type);
+ 
++	/* A BR/EDR attempt to a device only guessed to support it moves to LE */
++	if (status == MGMT_STATUS_CONNECT_FAILED && addr_type == BDADDR_BREDR &&
++			device && device_bredr_inferred_failed(device))
++		return;
++
+ 	if (status == MGMT_STATUS_AUTH_FAILED && adapter->pincode_requested) {
+ 		/* On faliure, issue a bonding_retry if possible. */
+ 		if (device != NULL) {
+@@ -9651,6 +9653,11 @@ static void connect_failed_callback(uint
+ 	if (device) {
+ 		conn_fail_notify(device, ev->status);
+ 
++		if (ev->status == MGMT_STATUS_CONNECT_FAILED &&
++				ev->addr.type == BDADDR_BREDR &&
++				device_bredr_inferred_failed(device))
++			return;
++
+ 		/* If the device is in a bonding process cancel any auth request
+ 		 * sent to the agent before proceeding, but keep the bonding
+ 		 * request structure. */
+Index: bluez-5.72/src/device.c
+===================================================================
+--- bluez-5.72.orig/src/device.c
++++ bluez-5.72/src/device.c
+@@ -97,6 +97,14 @@ struct bonding_req {
+ 	guint retry_timer;
+ 	struct timespec attempt_start_time;
+ 	long last_attempt_duration_ms;
++	bool bredr_failed;	/* BR/EDR attempt failed, LE took over */
++};
++
++/* Whether the BR/EDR support is only a guess made from LE advertising */
++enum {
++	BREDR_NOT_INFERRED,
++	BREDR_INFERRED,
++	BREDR_INFERRED_FAILED,
+ };
+ 
+ typedef enum {
+@@ -263,6 +271,7 @@ struct btd_device {
+ 
+ 	struct btd_gatt_client *client_dbus;
+ 
++	uint8_t bredr_infer;
+ 	struct bearer_state bredr_state;
+ 	struct bearer_state le_state;
+ 
+@@ -4483,7 +4492,7 @@ void device_set_le_support(struct btd_de
+ 	store_device_info(device);
+ }
+ 
+-void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
++static void update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
+ 							bool connectable)
+ {
+ 	struct bearer_state *state;
+@@ -4500,6 +4509,98 @@ void device_update_last_seen(struct btd_
+ 	set_temporary_timer(device, btd_opts.tmpto);
+ }
+ 
++void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
++							bool connectable)
++{
++	/* Seen over BR/EDR, so it is no longer only a guess */
++	if (bdaddr_type == BDADDR_BREDR)
++		device->bredr_infer = BREDR_NOT_INFERRED;
++
++	update_last_seen(device, bdaddr_type, connectable);
++}
++
++/* BR/EDR support learnt from LE advertising only: nothing seen over BR/EDR */
++void device_infer_bredr_support(struct btd_device *device, bool connectable)
++{
++	if (device->bredr_infer == BREDR_INFERRED_FAILED)
++		return;
++
++	if (!device->bredr) {
++		device_set_bredr_support(device);
++		if (!device->bredr)
++			return;
++
++		device->bredr_infer = BREDR_INFERRED;
++	}
++
++	/* Update last seen for BR/EDR in case its flag is set */
++	update_last_seen(device, BDADDR_BREDR, connectable);
++}
++
++/*
++ * A BR/EDR attempt failed to reach the device. If BR/EDR support was only
++ * inferred, give up on it and let the pending Connect() or Pair() go over LE.
++ * Returns true if the failure was taken care of.
++ */
++bool device_bredr_inferred_failed(struct btd_device *device)
++{
++	struct bonding_req *bonding = device->bonding;
++	DBusMessage *msg;
++	int err;
++
++	/* The second failure report of the same Pair() */
++	if (bonding && bonding->bredr_failed)
++		return true;
++
++	if (device->bredr_infer != BREDR_INFERRED || !device->le ||
++			device->le_state.connected || device->att_io ||
++			device->att)
++		return false;
++
++	if (bonding && bonding->bdaddr_type == BDADDR_BREDR) {
++		if (device->disable_auto_connect) {
++			device->disable_auto_connect = FALSE;
++			device_set_auto_connect(device, TRUE);
++		}
++
++		bonding->bdaddr_type = device->bdaddr_type;
++		err = device_connect_le(device);
++		if (err < 0)
++			return false;
++
++		bonding->bredr_failed = true;
++	} else if (!bonding && device->browse && device->browse->msg &&
++			dbus_message_is_method_call(device->browse->msg,
++						DEVICE_INTERFACE, "Connect")) {
++		msg = dbus_message_ref(device->browse->msg);
++		browse_request_cancel(device->browse);
++
++		if (device->disable_auto_connect) {
++			device->disable_auto_connect = FALSE;
++			device_set_auto_connect(device, TRUE);
++		}
++
++		err = device_connect_le(device);
++		if (err < 0) {
++			g_dbus_send_message(dbus_conn,
++						btd_error_failed(msg,
++							strerror(-err)));
++			dbus_message_unref(msg);
++		} else {
++			device->connect = msg;
++		}
++	} else {
++		return false;
++	}
++
++	DBG("BR/EDR not reachable, falling back to LE");
++
++	device->bredr_infer = BREDR_INFERRED_FAILED;
++	device->bredr_state.last_seen = 0;
++
++	return true;
++}
++
+ /* It is possible that we have two device objects for the same device in
+  * case it has first been discovered over BR/EDR and has a private
+  * address when discovered over LE for the first time. In such a case we
+@@ -6032,6 +6133,9 @@ void device_set_bonded(struct btd_device
+ 
+ 	state->bonded = true;
+ 
++	if (bdaddr_type == BDADDR_BREDR)
++		device->bredr_infer = BREDR_NOT_INFERRED;
++
+ 	btd_device_set_temporary(device, false);
+ 
+ 	/* If the other bearer state was already true we don't need to
+Index: bluez-5.72/src/device.h
+===================================================================
+--- bluez-5.72.orig/src/device.h
++++ bluez-5.72/src/device.h
+@@ -35,6 +35,8 @@ void device_set_bredr_support(struct btd
+ void device_set_le_support(struct btd_device *device, uint8_t bdaddr_type);
+ void device_update_last_seen(struct btd_device *device, uint8_t bdaddr_type,
+ 							bool connectable);
++void device_infer_bredr_support(struct btd_device *device, bool connectable);
++bool device_bredr_inferred_failed(struct btd_device *device);
+ void device_merge_duplicate(struct btd_device *dev, struct btd_device *dup);
+ uint32_t btd_device_get_class(struct btd_device *device);
+ uint16_t btd_device_get_vendor(struct btd_device *device);

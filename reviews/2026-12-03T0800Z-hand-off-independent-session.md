@@ -38,6 +38,36 @@ touched.
   over D-Bus and can restart the capture's btmon, which counts as a Bluetooth action.
 - The installed closer's fix (D-7) is still the operator's.
 
-## Done
+## Other decisions this session prepared
 
-«filled at the end»
+- **CO-02 v1 (on the list since 10-27, still `new`, `Cc: stable`) can deadlock on trees without `f99caa0d2467`.**
+  - Measured: it hangs 3 of 3 with the lock-cycle debug reproducer on its old base. The stable lines 7.3, 6.18 and
+    6.12 lack that commit.
+  - The choices: post v2, or a short note on the v1 thread. See STATUS (the CO-02 row) and
+    `contributions/CO-02-sco-connect-reuses-closing-link/v2-readiness-20261203/`.
+  - Also yours: the v2 stable trailer form (the current one is 124 columns), and one narrow interleaving where v2
+    refuses a connect that v1 allowed.
+- **CO-27 (U32, the Shure):** four BlueZ commits are ready to review. A 5.72 package for the laptop is being built.
+  Installing it would be your decision, like any laptop change.
+- **The other packages:**
+  - CO-43: `Cc: stable` on the series;
+  - CO-26: variant A or B;
+  - X5, X6 and X7: patches and draft issue texts, yours to file in your own words.
+
+## Done (verified against the raw logs before each port; every commit pushed, CI green on each)
+
+| commit | what |
+|---|---|
+| `b0ed19c` | BRIEF §0: the BT-1 scope (74 = 50 mSBC + 24 CVSD; what E1 does and does not isolate; Qualcomm's "WAR"). The E3 notes line corrected. The 12-03 priority list marked as a proposal. `evidence/trials/results-corrections.md`. D1–D14 states in `followups.md`. U32: the bondable finding from the 12-01 captures |
+| `2418ee9` | The apply sweep on today's tips. **CO-43 1/3 overtaken by `0aed540213bb`.** CO-12 marked overtaken. STATUS "As of" line. The CO-44 focused review document, `reviews/2026-12-03T0500Z-co44-focused-review-request.md`, still without today's numbers |
+| `ae36a25` | BRIEF back under its budget (an old block moved verbatim to HISTORY) |
+| `430cedd`, `96a3d1a` | **`access-audit` fixed: green for the first time since 11-16** |
+| `b4018ae`, `2c6777b` | CO-43: the two-patch series on `738af1958d2e`; `bt24` FAIL ×3 → PASS ×3 |
+| `fa81fe7` | X5 (libcdio) and X7 (libcdio-paranoia): fixes with regression tests, and draft issue texts |
+| `44bbdd7` | Re-runs on today's tip: CO-21 (plus the transition test), CO-20 p1, CO-26, a CO-35 case; the CO-43 cover completed |
+| `97161c3` | X5 on the gvfs side: durations from the file's own sectors. It also fixes a neighbour's duration and the CD Extra gap |
+| `a1070da` | CO-27: four BlueZ commits (Flags 0x00 → BR/EDR, with a once-only LE fallback) |
+| `4675070` | X6: Track 0 (HTOA) listed when a real pregap exists, on top of !369. **X8 registered** (a hang on a data-first disc numbered from 11) |
+| `507ffa1` | CO-02 v2 readiness and the v1 finding |
+
+«work still running is added here at the end»

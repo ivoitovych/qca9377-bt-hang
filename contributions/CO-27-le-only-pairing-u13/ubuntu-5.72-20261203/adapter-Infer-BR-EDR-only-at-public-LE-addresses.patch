@@ -1,0 +1,35 @@
+Description: adapter: Infer BR/EDR only at public LE addresses
+ btd_adapter_device_found() records BR/EDR support for any LE device whose
+ advertising Flags lack "BR/EDR Not Supported", also for a random address.
+ Such an address is not a BD_ADDR and cannot be paged, so SDP discovery ends
+ in Page Timeout and takes the working LE link down with it. Restrict the
+ inference to public LE addresses.
+Author: Philipp Dunkel
+Origin: backport, https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=9965f36c6318e3a6f9879f5b0d842791a290e3ee
+Applied-Upstream: master (after 5.88), commit:9965f36c6318e3a6f9879f5b0d842791a290e3ee
+Forwarded: not-needed
+Last-Update: 2026-12-03
+---
+Index: bluez-5.72/src/adapter.c
+===================================================================
+--- bluez-5.72.orig/src/adapter.c
++++ bluez-5.72/src/adapter.c
+@@ -7292,8 +7292,17 @@ void btd_adapter_device_found(struct btd
+ 	 * older kernels send separate adv_ind and scan_rsp. Newer
+ 	 * kernels send them merged, so once we know which mgmt version
+ 	 * supports this we can make the non-zero check conditional.
++	 *
++	 * Only infer BR/EDR support when the LE address is a Public Device
++	 * Address. A dual-mode device uses the same Public Device Address for
++	 * BR/EDR and LE, so in that case the advertised address is also a valid
++	 * BD_ADDR to page. A random address (static, resolvable or
++	 * non-resolvable) has no defined relationship to the device's BD_ADDR,
++	 * so recording BR/EDR support against it makes the device look pageable
++	 * at an address that can never be paged: SDP discovery then fails with
++	 * Page Timeout and takes the working LE link down with it.
+ 	 */
+-	if (bdaddr_type != BDADDR_BREDR && eir_data.flags &&
++	if (bdaddr_type == BDADDR_LE_PUBLIC && eir_data.flags &&
+ 					!(eir_data.flags & EIR_BREDR_UNSUP)) {
+ 		device_set_bredr_support(dev);
+ 		/* Update last seen for BR/EDR in case its flag is set */

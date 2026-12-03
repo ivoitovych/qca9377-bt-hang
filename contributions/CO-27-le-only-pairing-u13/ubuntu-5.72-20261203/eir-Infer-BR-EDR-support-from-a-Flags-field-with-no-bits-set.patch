@@ -1,0 +1,159 @@
+Description: adapter: Infer BR/EDR support from a Flags field with no bits set
+ A dual-mode headset may advertise from its public address with a Flags
+ field of 0x00. The non-zero test read that as no Flags, so BR/EDR support
+ was not recorded and Pair() on such a device used LE. Record in struct
+ eir_data whether the field was present and test that instead. Reports
+ without Flags (scan responses) still infer nothing. Unit tests added.
+Author: Iaroslav Voitovych
+Origin: backport of a patch written for BlueZ master (736384fcd), not yet upstream
+Forwarded: no
+Last-Update: 2026-12-03
+---
+Index: bluez-5.72/src/adapter.c
+===================================================================
+--- bluez-5.72.orig/src/adapter.c
++++ bluez-5.72/src/adapter.c
+@@ -7288,10 +7288,10 @@ void btd_adapter_device_found(struct btd
+ 	device_update_last_seen(dev, bdaddr_type, !not_connectable);
+ 
+ 	/*
+-	 * FIXME: We need to check for non-zero flags first because
+-	 * older kernels send separate adv_ind and scan_rsp. Newer
+-	 * kernels send them merged, so once we know which mgmt version
+-	 * supports this we can make the non-zero check conditional.
++	 * Check that the Flags field is present rather than non-zero: older
++	 * kernels send separate adv_ind and scan_rsp, and only the former
++	 * carries Flags, but a present field with no bit set, as some
++	 * dual-mode devices send, does not say BR/EDR is unsupported.
+ 	 *
+ 	 * Only infer BR/EDR support when the LE address is a Public Device
+ 	 * Address. A dual-mode device uses the same Public Device Address for
+@@ -7302,7 +7302,7 @@ void btd_adapter_device_found(struct btd
+ 	 * at an address that can never be paged: SDP discovery then fails with
+ 	 * Page Timeout and takes the working LE link down with it.
+ 	 */
+-	if (bdaddr_type == BDADDR_LE_PUBLIC && eir_data.flags &&
++	if (bdaddr_type == BDADDR_LE_PUBLIC && eir_data.flags_present &&
+ 					!(eir_data.flags & EIR_BREDR_UNSUP)) {
+ 		device_set_bredr_support(dev);
+ 		/* Update last seen for BR/EDR in case its flag is set */
+Index: bluez-5.72/src/eir.c
+===================================================================
+--- bluez-5.72.orig/src/eir.c
++++ bluez-5.72/src/eir.c
+@@ -248,6 +248,7 @@ void eir_parse(struct eir_data *eir, con
+ 	uint16_t len = 0;
+ 
+ 	eir->flags = 0;
++	eir->flags_present = false;
+ 	eir->tx_power = 127;
+ 
+ 	/* No EIR data to parse */
+@@ -289,8 +290,10 @@ void eir_parse(struct eir_data *eir, con
+ 			break;
+ 
+ 		case EIR_FLAGS:
+-			if (data_len > 0)
++			if (data_len > 0) {
+ 				eir->flags = *data;
++				eir->flags_present = true;
++			}
+ 			break;
+ 
+ 		case EIR_NAME_SHORT:
+Index: bluez-5.72/src/eir.h
+===================================================================
+--- bluez-5.72.orig/src/eir.h
++++ bluez-5.72/src/eir.h
+@@ -74,6 +74,7 @@ struct eir_ad {
+ struct eir_data {
+ 	GSList *services;
+ 	unsigned int flags;
++	bool flags_present;
+ 	char *name;
+ 	uint32_t class;
+ 	uint16_t appearance;
+Index: bluez-5.72/unit/test-eir.c
+===================================================================
+--- bluez-5.72.orig/unit/test-eir.c
++++ bluez-5.72/unit/test-eir.c
+@@ -692,6 +692,66 @@ static const struct test_data uri_beacon
+ 	.uuid = uri_beacon_uuid,
+ };
+ 
++struct flags_test_data {
++	const void *eir_data;
++	size_t eir_size;
++	unsigned int flags;
++	bool flags_present;
++};
++
++/* Flags present with no bit set, as sent by a dual-mode headset */
++static const unsigned char flags_zero_data[] = {
++		0x02, 0x01, 0x00, 0x05, 0x09, 'T', 'e', 's', 't',
++};
++
++static const struct flags_test_data flags_zero_test = {
++	.eir_data = flags_zero_data,
++	.eir_size = sizeof(flags_zero_data),
++	.flags = 0x00,
++	.flags_present = true,
++};
++
++/* No Flags field at all, e.g. a scan response */
++static const unsigned char flags_absent_data[] = {
++		0x05, 0x09, 'T', 'e', 's', 't',
++};
++
++static const struct flags_test_data flags_absent_test = {
++	.eir_data = flags_absent_data,
++	.eir_size = sizeof(flags_absent_data),
++	.flags = 0x00,
++	.flags_present = false,
++};
++
++/* Flags with BR/EDR Not Supported set, as sent by an LE-only device */
++static const unsigned char flags_le_only_data[] = {
++		0x02, 0x01, 0x06, 0x05, 0x09, 'T', 'e', 's', 't',
++};
++
++static const struct flags_test_data flags_le_only_test = {
++	.eir_data = flags_le_only_data,
++	.eir_size = sizeof(flags_le_only_data),
++	.flags = 0x06,
++	.flags_present = true,
++};
++
++static void test_flags_present(gconstpointer data)
++{
++	const struct flags_test_data *test = data;
++	struct eir_data eir;
++
++	memset(&eir, 0, sizeof(eir));
++
++	eir_parse(&eir, test->eir_data, test->eir_size);
++
++	g_assert_cmpint(eir.flags, ==, test->flags);
++	g_assert(eir.flags_present == test->flags_present);
++
++	eir_data_free(&eir);
++
++	tester_test_passed();
++}
++
+ int main(int argc, char *argv[])
+ {
+ 	tester_init(&argc, &argv);
+@@ -717,6 +777,12 @@ int main(int argc, char *argv[])
+ 									NULL);
+ 	tester_add("ad/g-tag", &gigaset_gtag_test, NULL, test_parsing, NULL);
+ 	tester_add("ad/uri-beacon", &uri_beacon_test, NULL, test_parsing, NULL);
++	tester_add("/eir/flags-zero", &flags_zero_test, NULL,
++					test_flags_present, NULL);
++	tester_add("/eir/flags-absent", &flags_absent_test, NULL,
++					test_flags_present, NULL);
++	tester_add("/eir/flags-le-only", &flags_le_only_test, NULL,
++					test_flags_present, NULL);
+ 
+ 	return tester_run();
+ }
