@@ -1,8 +1,9 @@
 # Status — the dated snapshot
 
 **As of 2026-12-03 05:15 CET.** The submission rows below carry their own dates and are the authority for upstream
-state; the hourly checks since 2026-11-27 found no change beyond what those rows record. Repository health: the
-`access-audit` workflow is still red (section "Repository health"); `checks` is green.
+state; the hourly checks since 2026-11-27 found no change beyond what those rows record. Repository health: both
+workflows are green since `430cedd` (2026-12-03; `access-audit` had been red since 11-16, section "Repository
+health").
 
 **2026-11-23** (upstream re-read 2026-11-22 in the trees, the stable queue and patchwork:
 `reviews/2026-11-22T1240Z-kernel-contributions-readiness.md`, its work log F-41 to F-48, and
@@ -425,7 +426,16 @@ accesses).
   11:19 UTC, just before main's first red run). The private-wording read came in with `d331c8e` (11-16 13:39 UTC).
 - **Likely cause of the `/etc` reads:** the clone runs before the test sets an identity, and the runner has no
   global git identity [hypothesis, to be confirmed with a trace].
-- A fix is being prepared on branch `fix/access-audit-20261203`.
+- **FIXED 2026-12-03 in `430cedd`:**
+  - the clone gets its identity on the command line (strace in a runner-like container showed the four `/etc` reads
+    go away);
+  - the checkout world points the wording check at a scratch path;
+  - the overlay workdir is unlocked before cleanup.
+
+  **access-audit passed on `430cedd`**, the first green run on main since 2026-11-16; `checks` passed too. Suite in
+  `devtools/ci-container serial`: 1239 of 1240 on main and on main plus the fix alike. The one failure is the same on
+  both, the access-audit self-test seeing identity reads of `/etc/passwd` and `/etc/nsswitch.conf` in that
+  container's image.
 
 **Code fixes after the whole-project review of 2026-11-15** (`eacbb61`…`ac71f16`; CI green with the
 suite; nothing of it is deployed on the machine). The review itself is commit `162d3b9`, so far

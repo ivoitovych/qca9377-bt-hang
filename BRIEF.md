@@ -222,7 +222,8 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   placeholders, now `${WORK:?…}`, and a `grep -q` pipeline. **`checks` is green on `d4a9315`** (all 9 jobs);
 >   **`access-audit` still fails** (checked 2026-12-03 03:45 CET, run 47013420294). These are the same five accesses
 >   STATUS "Repository health" records since 11-23 (failing since at least 11-16), so it is not new. A fix is in
->   progress on branch `fix/access-audit-20261203`.
+>   progress on branch `fix/access-audit-20261203`. **Fixed in `430cedd`: `access-audit` is green again** (STATUS,
+Repository health).
 > - **Actions storage warning (90 % of 0.5 GB):** caused by the PRIVATE repo `brigade-test-task` (~7.7 GB of
 >   artifacts), not this public repo. It is the operator's other project: nothing done.
 > - **Next, by priority (PROPOSED 12-03, in answer to the operator's question "what do we have next in the priority
