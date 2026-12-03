@@ -1,0 +1,16 @@
+tipE-dbg bt24-1 exit=1 FAIL RESULT bt24 delay_ms=2500 first=0x05 second=none deferred_anchor_after_failure=NOT empty
+tipE-dbg multi-cmdfirst-1 exit=0 PASS RESULT multi order=cmd-first acl=2 deferred_before=3 null_setup=2 tx_in_flight_before=0 tx_in_flight_after=0 anchor_after=empty objects=0 bluetooth_related=0 write_errors=0 tx_timeouts=1
+tipE-dbg bt23-1 exit=0 PASS RESULT bt23-stale class_write_0x0c24_sent_at_the_next_resume=False
+tipE-dbg inject1-1 exit=1 FAIL RESULT kml mode=healthy scenario_ok=False objects=0 bluetooth_related=0 hci_transfers_received=15 tx_timeouts=1
+tipE-dbg dead-1 exit=0 PASS RESULT kml mode=dead scenario_ok=True objects=0 bluetooth_related=0 hci_transfers_received=0 tx_timeouts=1
+tipE-dbg bt24-2 exit=1 FAIL RESULT bt24 delay_ms=2500 first=0x05 second=none deferred_anchor_after_failure=NOT empty
+tipE-dbg multi-cmdfirst-2 exit=0 PASS RESULT multi order=cmd-first acl=2 deferred_before=3 null_setup=2 tx_in_flight_before=0 tx_in_flight_after=0 anchor_after=empty objects=0 bluetooth_related=0 write_errors=0 tx_timeouts=1
+tipE-dbg bt23-2 exit=0 PASS RESULT bt23-stale class_write_0x0c24_sent_at_the_next_resume=False
+tipE-dbg inject1-2 exit=1 FAIL RESULT kml mode=healthy scenario_ok=False objects=0 bluetooth_related=0 hci_transfers_received=15 tx_timeouts=1
+tipE-dbg dead-2 exit=0 PASS RESULT kml mode=dead scenario_ok=True objects=0 bluetooth_related=0 hci_transfers_received=0 tx_timeouts=1
+tipE-dbg bt24-3 exit=1 FAIL RESULT bt24 delay_ms=2500 first=0x05 second=none deferred_anchor_after_failure=NOT empty
+tipE-dbg multi-cmdfirst-3 exit=0 PASS RESULT multi order=cmd-first acl=2 deferred_before=3 null_setup=2 tx_in_flight_before=0 tx_in_flight_after=0 anchor_after=empty objects=0 bluetooth_related=0 write_errors=0 tx_timeouts=1
+tipE-dbg bt23-3 exit=0 PASS RESULT bt23-stale class_write_0x0c24_sent_at_the_next_resume=False
+tipE-dbg inject1-3 exit=1 FAIL RESULT kml mode=healthy scenario_ok=False objects=0 bluetooth_related=0 hci_transfers_received=15 tx_timeouts=1
+tipE-dbg dead-3 exit=0 PASS RESULT kml mode=dead scenario_ok=True objects=0 bluetooth_related=0 hci_transfers_received=0 tx_timeouts=1
+batch: 15 runs, 6 FAIL

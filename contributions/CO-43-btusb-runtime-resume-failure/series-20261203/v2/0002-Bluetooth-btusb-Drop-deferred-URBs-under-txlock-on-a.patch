@@ -1,0 +1,85 @@
+From 8b23cdcbbd155afa9eea90664d085b77495bdb70 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Thu, 3 Dec 2026 04:45:11 +0100
+Subject: [PATCH 2/2] Bluetooth: btusb: Drop deferred URBs under txlock on a
+ failed resume
+
+When btusb_resume() cannot submit the interrupt or bulk URB, it drops
+the deferred URBs without txlock and only then clears BTUSB_SUSPENDING
+under it. A sender that takes txlock in between still sees the flag
+and anchors its URB on data->deferred. That is after the only point
+where this resume drops deferred URBs, so the URB stays deferred until
+the next suspend and resume, and an HCI command in it times out.
+
+Do both under txlock, so that a sender either anchors its URB before
+the drop, and the URB is dropped with the others, or sees the flag
+cleared and submits it. This relies on the sender anchoring under
+txlock, which the previous patch makes it do. btusb_resume() already
+takes the anchor's lock inside txlock, so the lock order does not
+change. btusb_free_deferred() may now run here with interrupts
+disabled, as it already does at the end of play_deferred().
+
+The two failure branches now share the label that ends a resume with
+HCI closed, and drop the deferred URBs only when an error was returned.
+
+This was found by reading the code and reproduced in QEMU with an
+emulated controller over usbip, not on hardware. A test-only change
+forced the resume to fail, held the failure path with a delay and sent
+a second command inside it. The deferred anchor was left non-empty
+after the failed resume without this patch in 3 of 3 runs, and was
+empty with it in 3 of 3.
+
+Fixes: 7bee549e197c ("Bluetooth: Add USB autosuspend support to btusb driver")
+---
+The failure was a failing submission of the interrupt URB at resume;
+the second command was Read BD_ADDR, sent from a work item halfway
+through a 2.5 s delay in the failure path. Run on bluetooth-next
+738af1958d2e: the anchor was non-empty after the failed resume on the
+tree without either patch and with the previous patch alone (3 of 3
+each), and empty with both (3 of 3).
+
+ drivers/bluetooth/btusb_main.c | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/bluetooth/btusb_main.c b/drivers/bluetooth/btusb_main.c
+index fd1965ae2..0c0d52368 100644
+--- a/drivers/bluetooth/btusb_main.c
++++ b/drivers/bluetooth/btusb_main.c
+@@ -5057,7 +5057,7 @@ static int btusb_resume(struct usb_interface *intf)
+ 		err = btusb_submit_intr_urb(hdev, GFP_NOIO);
+ 		if (err < 0) {
+ 			clear_bit(BTUSB_INTR_RUNNING, &data->flags);
+-			goto failed;
++			goto done;
+ 		}
+ 	}
+
+@@ -5065,7 +5065,7 @@ static int btusb_resume(struct usb_interface *intf)
+ 		err = btusb_submit_bulk_urb(hdev, GFP_NOIO);
+ 		if (err < 0) {
+ 			clear_bit(BTUSB_BULK_RUNNING, &data->flags);
+-			goto failed;
++			goto done;
+ 		}
+
+ 		btusb_submit_bulk_urb(hdev, GFP_NOIO);
+@@ -5089,10 +5089,14 @@ static int btusb_resume(struct usb_interface *intf)
+
+ 	return 0;
+
+-failed:
+-	btusb_free_deferred(data);
+ done:
+ 	spin_lock_irq(&data->txlock);
++	/* Drop the deferred URBs and clear BTUSB_SUSPENDING in one critical
++	 * section: a sender that anchored a URB after the drop but before
++	 * the flag was cleared would leave it parked until the next resume.
++	 */
++	if (err)
++		btusb_free_deferred(data);
+ 	clear_bit(BTUSB_SUSPENDING, &data->flags);
+ 	spin_unlock_irq(&data->txlock);
+
+--
+2.43.0
+

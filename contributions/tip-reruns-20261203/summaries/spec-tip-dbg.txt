@@ -1,0 +1,15 @@
+tip-dbg bt24-1 bt24 --delay 2500
+tip-dbg multi-cmdfirst-1 multi --order cmd-first --acl 2
+tip-dbg bt23-1 bt23 --delay 400 --stale
+tip-dbg inject1-1 kml --mode healthy --inject 1 --expect-no-leak
+tip-dbg dead-1 kml --mode dead --fail-at 1 --expect-no-leak
+tip-dbg bt24-2 bt24 --delay 2500
+tip-dbg multi-cmdfirst-2 multi --order cmd-first --acl 2
+tip-dbg bt23-2 bt23 --delay 400 --stale
+tip-dbg inject1-2 kml --mode healthy --inject 1 --expect-no-leak
+tip-dbg dead-2 kml --mode dead --fail-at 1 --expect-no-leak
+tip-dbg bt24-3 bt24 --delay 2500
+tip-dbg multi-cmdfirst-3 multi --order cmd-first --acl 2
+tip-dbg bt23-3 bt23 --delay 400 --stale
+tip-dbg inject1-3 kml --mode healthy --inject 1 --expect-no-leak
+tip-dbg dead-3 kml --mode dead --fail-at 1 --expect-no-leak

@@ -1,0 +1,50 @@
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Subject: [PATCH 0/2] Bluetooth: btusb: Fix races in deferred URB handling
+
+btusb defers a transmit URB while the device is suspending or
+suspended, anchors it on data->deferred, and sends it at the next
+resume. Two races can leave such a URB behind:
+
+ 1: submit_or_queue_tx_urb() anchors it after dropping txlock, so a
+    resume that completes in between leaves it anchored on an active
+    device until the next suspend and resume;
+ 2: a failed resume drops the deferred URBs before it clears
+    BTUSB_SUSPENDING under txlock, so a URB anchored in between is
+    left behind in the same way.
+
+An HCI command left behind in either way times out. Patch 2 relies on
+patch 1.
+
+The leak of the skbs and setup packets of deferred URBs that are
+discarded is fixed in bluetooth-next by 0aed540213bb ("Bluetooth:
+btusb: free skb and setup packet of deferred TX URBs"). This series is
+based on top of it. Patch 2 only uses the helper that commit added,
+btusb_free_deferred(), in the failed-resume path.
+
+Tested in QEMU guests with KASAN, lockdep, kmemleak and hung-task
+detection, four CPUs each, with an emulated QCA9377 (13d3:3503)
+attached over usbip to btusb. Fault injection and delays were in the
+test kernel only. Each patch's notes give its case. On the base,
+bluetooth-next 738af1958d2e, the case of patch 1 (a resume forced
+inside the widened window) parked the command, which timed out and the
+device was reset, in 3 of 3 runs; with patch 1 it was sent at that
+resume in 3 of 3. The case of patch 2 (a failed resume with a second
+command sent inside the failure path) left the deferred anchor
+non-empty on the base and with patch 1 alone in 3 of 3 runs, and empty
+with both patches in 3 of 3. A command and two ACL packets deferred
+together, with the first submission failing, and a dead device gave
+the same result on the base and with the series, no leak in either.
+There were no kernel reports in any run.
+
+Iaroslav Voitovych (2):
+  Bluetooth: btusb: Anchor a deferred URB under txlock
+  Bluetooth: btusb: Drop deferred URBs under txlock on a failed resume
+
+ drivers/bluetooth/btusb_main.c | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+
+
+base-commit: 738af1958d2e7205008ca818352199ae8e454509
+--
+2.43.0
+
