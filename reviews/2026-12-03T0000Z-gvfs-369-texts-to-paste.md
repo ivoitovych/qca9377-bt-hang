@@ -158,16 +158,21 @@ Retested with the revised patch on the same drive and 13-track disc: the invalid
 !368 has since been merged as cb179822. The independence statement above describes the two patches as posted; this commit is rebased on a master that contains !368. The patch still applies cleanly to gnome-46, -47, -49 and -50.
 ```
 
-## Superseded: the first append draft (before round 6)
+## SUPERSEDED — historical drafts below. DO NOT USE; nothing below this line is to be posted.
 
-**Do not replace the description.** The operator noticed that the replacement drafted below would delete the
-posted description's real information:
+The only text to post is the FINAL block above. What follows is kept for the record: the first append draft (before
+round 6) and, under it, the earlier replacement description.
+
+### The first append draft (before round 6) — superseded
+
+Why the description is appended to and not replaced: the operator noticed that the replacement drafted further down
+would delete the posted description's real information:
 - the link to the attached test program;
 - the real-drive test list, the table, and how to run the program;
 - the statement that !368 and !369 are independent.
 
-The maintainer would see the description shrink without explanation. **Keep the original text exactly, and add this
-at its end** (edit the MR, put the cursor after the last line of the description, paste, save):
+The maintainer would see the description shrink without explanation. The first append draft was (SUPERSEDED, do not
+paste):
 
 ```markdown
 
@@ -195,7 +200,7 @@ facts were checked for it:
 - **"Refused on a disc without a pregap":** the real-drive run of this commit.
 - **"Extended version of it":** the test programs of the revision packages.
 
-### Superseded: the replacement description (not to be used)
+### The replacement description — SUPERSEDED, DO NOT USE
 
 Kept for the record; it was the draft before the operator's decision above.
 
