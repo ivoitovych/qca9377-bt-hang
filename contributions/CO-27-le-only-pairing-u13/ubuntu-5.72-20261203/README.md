@@ -25,8 +25,17 @@ patches), as series lines 50–52. All 47 patches apply with `--fuzz=0`.
 
 **Install: the operator's decision. Read this first.**
 - The packages are kept privately: `~co27.1`, with a placeholder changelog address to replace.
-- They are built on the bundle, so they **lack the two BT-7 crash fixes** that the staged `~co03.1` build (the
-  laptop's current daemon) carries. Those two apply to the bundle with a one-line offset, so a rebuild that includes
-  them should come before any install.
+- ~~They are built on the bundle, so they lack the two BT-7 crash fixes that the staged `~co03.1` build (the laptop's
+  current daemon) carries.~~
+- **Superseded the same morning by `~co27.2` (`v2-co27.2/`):** 49 patches, a superset of `~co03.1`:
+  - the 34 Ubuntu patches;
+  - the bundle's ten;
+  - the two BT-7 fixes (`co03-01`, `co03-02`), unchanged in code;
+  - the three CO-27 patches.
+
+  All apply with `--fuzz=0`. `make check` gives 30 of 32 (the same two as stock), and the warning count is
+  unchanged.
+- `v2-co27.2/series-vs-co03.1.txt` shows that nothing of `~co03.1` is dropped. Its `co03-03` to `co03-05` are present
+  as the bundle's equivalents, with identical added and removed lines.
 - Rollback is a `dpkg -i` of the previous packages, then a service restart. A device whose BR/EDR support was
   inferred keeps it in its stored settings after a rollback, until it is removed (by code reading).

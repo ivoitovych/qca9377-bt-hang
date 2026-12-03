@@ -1,0 +1,23 @@
+series lines: ~co27.2 49, ~co03.1 39
+
+same patch in both: 36
+
+in ~co03.1, not by that name in ~co27.2 (each must have an equivalent):
+  co03-03-transport-Add-transport-a2dp-get-stream-helper.patch -> code identical to bundle transport-Add-transport_a2dp_get_stream-helper.patch
+  co03-04-transport-don-t-disconnect-A2DP-if-canceling-Acquire-with-Release.patch -> code identical to bundle transport-don-t-disconnect-A2DP-if-canceling-Acquire-with-Release.patch
+  co03-05-a2dp-don-t-change-setup-sep-when-it-is-reconfiguring.patch -> code identical to bundle a2dp-don-t-change-setup-sep-when-it-is-reconfiguring.patch
+
+in ~co27.2 only (purpose versus ~co03.1):
+  + monitor-Fix-crash-due-to-negative-max_len.patch : btmon abort fix (bundle, upstream fdbfe0018f6f)
+  + monitor-clamp-max_len-in-print_packet.patch : btmon abort fix (bundle, upstream dca0f10fd560)
+  + adapter-clear-discovery_found-list-before-discovery_cleanup.patch : U24, use-after-free at exit while discovering (bundle)
+  + media-Unlink-endpoints-from-their-application-on-removal.patch : U23 exit use-after-free, 1 of 3 (bundle)
+  + media-Fix-sending-Release-twice-to-A2DP-endpoints.patch : U23 exit use-after-free, 2 of 3 (bundle)
+  + media-Fix-use-after-free-releasing-endpoints-on-adapter-removal.patch : U23 exit use-after-free, 3 of 3 (bundle)
+  + a2dp-Fix-connection-error-message.patch : refused shown as br-connection-refused, not unknown (bundle, upstream a6ac17f0e393)
+  + adapter-Infer-BR-EDR-only-at-public-LE-addresses.patch : CO-27: infer BR/EDR from LE Flags only at public addresses (upstream 9965f36c6)
+  + eir-Infer-BR-EDR-support-from-a-Flags-field-with-no-bits-set.patch : CO-27: a present Flags 0x00 counts as BR/EDR-capable, plus unit tests
+  + device-Fall-back-to-LE-when-inferred-BR-EDR-support-is-unreachable.patch : CO-27: page timeout on inferred BR/EDR falls back to LE, once
+
+equivalents counted above are in ~co27.2: True
+order (last five): ['co03-01-adapter-Fix-crash-on-short-start-discovery-reply.patch', 'co03-02-a2dp-Fix-crash-on-NULL-stream-in-transport-cb.patch', 'adapter-Infer-BR-EDR-only-at-public-LE-addresses.patch', 'eir-Infer-BR-EDR-support-from-a-Flags-field-with-no-bits-set.patch', 'device-Fall-back-to-LE-when-inferred-BR-EDR-support-is-unreachable.patch']
