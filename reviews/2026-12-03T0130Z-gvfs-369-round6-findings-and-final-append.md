@@ -24,8 +24,11 @@ another.
 ## Checks made for it (2026-12-03)
 - **CI for the pushed commit:** pipeline 1157530 on `5b722652`, **success**. Read from GitLab's public API, which
   this machine can reach while the web pages refuse it. The comments need a login, so they were not read.
-- **The attached program,** the uploaded file `3e52485a…`, unmodified, against `5b722652`: run by the agent in a
-  container. RESULT PENDING; the sentence below is to be finalised from it.
+- **The attached program,** the uploaded file `3e52485a…`, unmodified, against `5b722652`: run in an ubuntu:26.04
+  container with libcdio 2.2.0 and libcdio-paranoia 10.2+2.0.2, with the command the description gives.
+  - **Result:** it builds and runs with no warning, and all seven table rows match on both master and the pushed
+    commit.
+  - **Record:** `contributions/X1-gvfs-cdda-readahead/revision-369-20261202d/results/original-program-20261203/`.
 
 ## Not adopted
 - Attaching the extended test program as a second file (2, 6, 7: optional). It adds reading for the maintainer, and
@@ -40,7 +43,7 @@ another.
   merge (2).
 - **The real-drive heading:** the final patch was applied to Ubuntu's gvfs 1.54.4 before the upstream rebase (2).
 
-## The final append (draft; the last-but-one paragraph waits for the program result)
+## The final append (every statement checked; the program result is in)
 
 ```markdown
 

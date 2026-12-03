@@ -115,7 +115,40 @@ Thanks for the review!
 
 ---
 
-## The merge-request description: keep it, and append an update (decided 2026-12-03)
+## FINAL: the update to append to the merge-request description (after round 6, 2026-12-03)
+
+Keep the posted description exactly as it is. Edit the merge request
+(https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369/edit), click after its last line ("Independent of !368 …"),
+paste this block, and save.
+
+- **This text** merges the round-6 reviewers' edits (`reviews/2026-12-03T0130Z-gvfs-369-round6-findings-and-final-append.md`).
+- **Checked for it:** the attached program, unchanged, against the pushed commit (all seven table rows match), and CI
+  on `5b722652` (success).
+
+```markdown
+
+---
+
+**Update after the review (force-push of 2026-12-03)**
+
+The description and test results above refer to the revision posted on 2026-11-07. The rule above, opening only audio tracks between the disc's first and last track numbers, still applies to numbered tracks; Track 0 is the one exception, described below.
+
+The force-pushed commit covers the four review notes:
+- the first and last track numbers are both checked against CDIO_INVALID_TRACK, and the range must lie within 1 to 99;
+- one helper, is_audio_track(), is shared by do_open_for_read() and do_query_info() for numbered tracks;
+- the sector lookup failure has its own string, "Error from “libcdio” on drive %s";
+- do_enumerate() lists from the first to the last track number, and set_info_for_track() indexes the metadata from the first track.
+
+It also fixes the GError leaks in do_query_info()'s failure paths.
+
+Track 0 is libcdio-paranoia's initial pregap before the first track. Master opens it by name; the revision keeps that direct read when the disc has a pregap and valid track numbers. Track 0 stays unlisted, and query_info still refuses it, as on master. On a disc without a pregap, such as the 13-track disc above, it is refused. On a BIN/CUE disc image with a 10 s pregap, the revision returned the same 1,764,000 bytes of pregap audio as master.
+
+Retested with the revised patch on the same drive and 13-track disc: the invalid names tested fail at once, the listing is unchanged, and the PCM of all 13 tracks is identical to direct cd-paranoia reads. The attached program, unchanged, gives the table above with the revised patch. An extended version of it was used for listing, file info and Track 0.
+
+!368 has since been merged as cb179822. The independence statement above describes the two patches as posted; this commit is rebased on a master that contains !368. It still applies cleanly to gnome-46, -47, -49 and -50.
+```
+
+## Superseded: the first append draft (before round 6)
 
 **Do not replace the description.** The operator noticed that the replacement drafted below would delete the
 posted description's real information:
