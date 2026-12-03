@@ -115,10 +115,46 @@ Thanks for the review!
 
 ---
 
-## The merge-request description
+## The merge-request description: keep it, and append an update (decided 2026-12-03)
 
-Edit the merge request and replace the whole description with this (GitLab Markdown; the bold line and the lists
-render as such):
+**Do not replace the description.** The operator noticed that the replacement drafted below would delete the
+posted description's real information:
+- the link to the attached test program;
+- the real-drive test list, the table, and how to run the program;
+- the statement that !368 and !369 are independent.
+
+The maintainer would see the description shrink without explanation. **Keep the original text exactly, and add this
+at its end** (edit the MR, put the cursor after the last line of the description, paste, save):
+
+```markdown
+
+---
+
+**Update after the review (force-push of 2026-12-03)**
+
+The commit now also covers the four review notes:
+- the first and last track numbers are both checked against CDIO_INVALID_TRACK, and must lie within 1 to 99;
+- one helper, is_audio_track(), is shared by do_open_for_read() and do_query_info();
+- the sector lookup failure has its own string, "Error from “libcdio” on drive %s";
+- do_enumerate() lists from the first to the last track number, and set_info_for_track() indexes the metadata from the first track;
+- the GError leaks in do_query_info()'s failure paths are fixed too.
+
+Track 0 is libcdio-paranoia's initial pregap before the first track. It still opens as on master when the disc has a pregap and valid track numbers, and it stays unlisted. On a disc without a pregap, such as the 13-track disc above, it is refused.
+
+Retested with this commit on the same drive and 13-track disc: invalid names fail at once, and the PCM of all 13 tracks is identical to direct cd-paranoia reads. The attached program covers the open path. Listing, file info and Track 0 were tested with an extended version of it and with a BIN/CUE disc image. The commit still applies cleanly to gnome-46, -47, -49 and -50.
+```
+
+**About the review of this text:** the reviewers approved the replacement below, not this append. Every statement in
+the append comes from texts they did approve: the four replies, the force-push comment and the replacement. Three
+facts were checked for it:
+- **The branches:** the final commit applies cleanly to gnome-40, 42, 45, 46, 47, 49 and 50, checked read-only on
+  2026-12-03 in `/root/exp/gvfs-369-push` (`tmp/gvfs-369-port/branch-apply-check.sh`).
+- **"Refused on a disc without a pregap":** the real-drive run of this commit.
+- **"Extended version of it":** the test programs of the revision packages.
+
+### Superseded: the replacement description (not to be used)
+
+Kept for the record; it was the draft before the operator's decision above.
 
 ```markdown
 **cdda: Refuse to open invalid and non-audio tracks**
