@@ -5091,6 +5091,43 @@ redesign.
 - our CI had been red for a week over placeholder paths that a publication clean-up had made invalid shell;
 - the Shure headset (U32) defeated every pairing route on BlueZ 5.72.
 
+## A morning of parallel tracks, the evidence moved off the disk, and a one-line fix reviewed again (2026-12-03 → 12-04)
+
+**The morning (12-03, 04:25 to 09:00 CET).** The operator was away and asked for as much independent work as could be
+done. Several tracks ran side by side, in QEMU and containers only. The hand-off is
+`reviews/2026-12-03T0800Z-hand-off-independent-session.md`.
+- **CO-02's v1 can deadlock as sent.** Its lock-cycle reproducer hangs 3 of 3 on the old base. The current tip is
+  protected only by another author's `f99caa0d2467` (11-21), which no stable line has. The v2 candidate puts a
+  non-sleeping patch 2 in.
+- **CO-43** was overtaken in part (`0aed540213bb`) and became two patches.
+- **CO-27:** four BlueZ commits for the Shure headset (U32), plus an Ubuntu 5.72 backport. Built, not installed.
+- **The CD stack:** X8, a libcdio-paranoia spin before a data first track, was traced to a library fix.
+- **CI:** `access-audit` was green again after 17 days.
+- **What was believed, and corrected:** E3 trial rows 11 to 13 and #14 had run stock `-43` under the E3 label, and
+  #9 is BT-17, not BT-1. The BRIEF said so wrongly; it and a new `evidence/trials/results-corrections.md` now say
+  what each row is.
+
+**The evidence, moved (12-03 evening to 12-04 morning).** The operator's words: delete what is verified as
+compressed and archived; recompress with verification; move, not copy, what is unlikely to be needed.
+- **474 raw captures** were deleted, each only after its hashes matched the manifest.
+- **Journal exports** were recompressed; text logs were archived.
+- **1,045 low-probability archives** went first to another partition of the same disk, then to the operator's Google
+  Drive. A source-built client, a project-only folder, and a hash check at every step (67.7 GiB, 0 differences).
+  The Drive is now their only copy, and `archive/OFFLOADED.tsv` says where each one is.
+
+**CO-44, the first focused round (12-04).** Five outside reviewers read the one-line MGMT fix and its BlueZ test.
+- **The diff:** all five approved it.
+- **What they caught was in the words and the test.**
+  - Two sentences claimed more than had been checked (pairing, "every MGMT command").
+  - The testing note said "plus KASAN and lockdep" for a config that already enables both.
+  - The test's drop hook could, if a command were ever sent twice, satisfy both of the test's conditions alone and
+    pass without reading the reply.
+- **None of it broke the fix.** All of it would have reached the maintainer.
+- **A sixth defect, unrelated:** Unpair Device passes a raw errno where a status byte belongs (BT-30).
+
+**The lesson repeated:** the reviewers could not fetch the exact bluetooth-next commit and read nearby trees instead.
+Every claim we kept was re-read on our own copy of the exact tree.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*

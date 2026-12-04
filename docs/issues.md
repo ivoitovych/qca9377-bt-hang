@@ -1292,6 +1292,21 @@ checked here.**
 - **Next:** reproduce with iso-tester (a broadcast source with an explicit BIS of `le_num_of_adv_sets + 1`).
   Then decide whether it is a bug, and fix it separately.
 
+## BT-30 — MGMT Unpair Device: a negative errno is passed where a status byte is expected
+
+**Status 2026-12-04: from source, not reproduced.** Found by outside reviewer 6 of CO-44's first focused round, and
+checked here on bluetooth-next `738af1958d2e`.
+- **What:** `unpair_device_complete()` (`mgmt.c:3296-3306`) calls `cmd->cmd_complete(cmd, err)` with the raw `int`
+  error. The callback's parameter is `u8 status` (`mgmt_util.h:39`; Unpair Device uses `addr_cmd_complete`), so a
+  negative errno is truncated into a meaningless status byte.
+- **Reachable?** Only for a non-zero `err`. By the reviewer's reading `unpair_device_sync()` always returns 0, so
+  only a cancelled entry (`-ECANCELED`) gets there. The reply would then carry status 0x83 instead of an MGMT
+  status. Not verified here.
+- **Fix candidate:** `cmd->cmd_complete(cmd, mgmt_status(err))`. Other completions pass `mgmt_status(err)`; check
+  them all at the same time.
+- **Not part of CO-44.**
+- **Next:** reproduce with mgmt-tester (cancel a pending Unpair Device, for example by powering off), then decide.
+
 ---
 
 ## U1–U31 — userspace problems seen during the E1/E3 tests (2026-09-26 →)
