@@ -436,6 +436,21 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
   - **Where each file is now:** `archive/OFFLOADED.tsv` (original path, SHA-256, new path).
   - It is the same SSD, so this is not a second copy.
   - Free space after all of this: Linux 134 GB (from 70), Windows 48 GB.
+- **2026-12-04: off-disk backup on Google Drive** (the operator's own Drive, rclone remote `qca9377-bt-hang:` = the
+  folder `qca9377-bt-hang`, scope `drive.file`, no encryption by the operator's choice; script and logs in
+  `tmp/gdrive-backup/`). Every step was checked with `rclone check` against Google's hashes and showed 0 differences.
+  67.7 GiB, 26,697 files:
+
+  | Drive folder | source | files | note |
+  |---|---|---|---|
+  | `evidence-offload/` | the Windows-partition offload | 1,045 | then **deleted from the Windows partition**; it is now only on the Drive; the index is `archive/OFFLOADED.tsv` plus `archive/OFFLOADED-NOW-ON-GDRIVE.md` |
+  | `archive/` | `archive/` | 916 | copy |
+  | `bt-journal-archive/` | `/root/bt-journal-archive` | 2,604 | copy |
+  | `work-areas-20261203/` | the six work areas of 2026-12-03 | 22,131 | copy; kernel images and build trees excluded |
+
+  - The Windows partition is back to 80 GB free.
+  - **The Google sign-in is in Testing mode and lapses about every 7 days.** Renew it with `rclone config reconnect
+    qca9377-bt-hang:`, a browser step for the operator.
 
 ## Repository health
 
