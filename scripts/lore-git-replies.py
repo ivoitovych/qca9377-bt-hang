@@ -31,7 +31,9 @@ with open(os.path.join(REPO, "docs", "sent-mails.tsv"), encoding="utf-8") as f:
 
 args = ["git", "-C", gitdir, "log", "--format=%H", "master"]
 if since:
-    args.append("--since=" + since)
+    # git reads a bare date as that day at the current time of day, so "--since=2026-11-26" run at 23:56 skipped
+    # every mail of 11-26 before 23:56 (2026-12-04: 558 of 644 mails, and a reply to us went missing). Midnight.
+    args.append("--since=" + (since + " 00:00:00" if len(since) == 10 else since))
 commits = subprocess.run(args, capture_output=True, text=True, check=True).stdout.split()
 found = 0
 for c in commits:
