@@ -1,0 +1,64 @@
+From c5e5dffe8ecabec8f6ef6a7a7b94d0de821e88e5 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Fri, 13 Nov 2026 04:19:58 +0100
+Subject: [PATCH] Bluetooth: MGMT: Report a timed out command as
+ MGMT_STATUS_TIMEOUT
+
+When the controller stops answering, MGMT commands such as Set Powered,
+Add UUID, Remove UUID or Set Device Class can fail with Authentication
+Failed although no authentication took place. On a QCA9377 that had
+stopped answering, Write Class of Device timed out during Remove UUID.
+btmon reported Authentication Failed (0x05) for Remove UUID (0x0011),
+and bluetoothd logged "Failed to remove UUID: Authentication Failed
+(0x05)".
+
+The synchronous command path returns -ETIMEDOUT when the controller
+does not answer, and mgmt_errno_status() maps -ETIMEDOUT to
+MGMT_STATUS_AUTH_FAILED. Map it to MGMT_STATUS_TIMEOUT instead,
+matching mgmt_status_table[], which already maps the HCI timeout
+statuses that bt_to_errno() turns into ETIMEDOUT to
+MGMT_STATUS_TIMEOUT.
+
+MGMT commands that report -ETIMEDOUT through mgmt_errno_status() now
+complete with Timeout (0x08) instead of Authentication Failed (0x05).
+The direct mapping of HCI status codes in mgmt_status_table[] is
+unchanged.
+
+The wrong status reproduces in QEMU with a new mgmt-tester case whose
+emulated controller drops Write Class of Device: Authentication Failed
+without this patch, Timeout with it.
+
+Fixes: 161510ccf91c ("Bluetooth: hci_sync: Make use of hci_cmd_sync_queue set 1")
+---
+Tested in QEMU with BlueZ's doc/tester.config, which enables KASAN and
+lockdep, and a new mgmt-tester case, "Set Device Class - Timeout 1", to
+be submitted to BlueZ separately: its emulated controller does not
+answer Write Class of Device. Without this patch the case gets
+Authentication Failed in 3 of 3 runs, and with this patch alone it
+passes 3 of 3, on bluetooth-next add478b0177d, v7.4-rc5, 7.3.7, 6.18.66,
+6.12.120, 6.6.163 and 6.1.193 (BlueZ master 736384fcdc45). All eleven
+testers of the Bluetooth kernel CI were run on both sides on each of
+these kernels: no other case changed its verdict, and the patch added
+no KASAN, lockdep, WARN or hung-task report.
+
+ net/bluetooth/mgmt.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/net/bluetooth/mgmt.c b/net/bluetooth/mgmt.c
+index 24bab42e28ef..a0e2fc78f438 100644
+--- a/net/bluetooth/mgmt.c
++++ b/net/bluetooth/mgmt.c
+@@ -295,7 +295,7 @@ static u8 mgmt_errno_status(int err)
+ 	case -EBUSY:
+ 		return MGMT_STATUS_BUSY;
+ 	case -ETIMEDOUT:
+-		return MGMT_STATUS_AUTH_FAILED;
++		return MGMT_STATUS_TIMEOUT;
+ 	case -ENOMEM:
+ 		return MGMT_STATUS_NO_RESOURCES;
+ 	case -EISCONN:
+
+base-commit: add478b0177d15583d5859bbc7037a811d4cb8b2
+-- 
+2.43.0
+

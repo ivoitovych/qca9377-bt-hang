@@ -1,0 +1,138 @@
+== the new case: "Set Device Class - Timeout 1"
+  6.12 base: 0/3 passed
+  6.12 co44: 3/3 passed
+  6.18 base: 0/3 passed
+  6.18 co44: 3/3 passed
+  6.1 base: 0/3 passed
+  6.1 co44: 3/3 passed
+  6.6 base: 0/3 passed
+  6.6 co44: 3/3 passed
+  7.3 base: 0/3 passed
+  7.3 co44: 3/3 passed
+  main base: 0/3 passed
+  main co44: 3/3 passed
+  next base: 0/3 passed
+  next co44: 3/3 passed
+== 6.12-base-mesh-full vs co44
+  A: 10 cases Passed=10
+  B: 10 cases Passed=10
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== 6.12-base-mgmt-full vs co44
+  A: 530 cases Failed=46 Passed=479 Timed out=5
+  B: 530 cases Failed=45 Passed=480 Timed out=5
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 51, B 50)
+== 6.18-base-mesh-full vs co44
+  A: 10 cases Passed=10
+  B: 10 cases Passed=10
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== 6.18-base-mgmt-full vs co44
+  A: 530 cases Failed=15 Passed=512 Timed out=3
+  B: 530 cases Failed=14 Passed=513 Timed out=3
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 18, B 17)
+== 6.1-base-mesh-full vs co44
+  A: 10 cases Passed=8 Timed out=2
+  B: 10 cases Passed=8 Timed out=2
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 2, B 2)
+== 6.1-base-mgmt-full vs co44
+  A: 527 cases Failed=51 Passed=469 Timed out=7
+  B: 527 cases Failed=50 Passed=470 Timed out=7
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 58, B 57)
+== 6.6-base-mesh-full vs co44
+  A: 10 cases Passed=8 Timed out=2
+  B: 10 cases Passed=8 Timed out=2
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 2, B 2)
+== 6.6-base-mgmt-full vs co44
+  A: 530 cases Failed=47 Passed=476 Timed out=7
+  B: 530 cases Failed=46 Passed=477 Timed out=7
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 54, B 53)
+== 7.3-base-mesh-full vs co44
+  A: 10 cases Passed=10
+  B: 10 cases Passed=10
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== 7.3-base-mgmt-full vs co44
+  A: 530 cases Failed=8 Passed=521 Timed out=1
+  B: 530 cases Failed=7 Passed=522 Timed out=1
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 9, B 8)
+== main-base-mesh-full vs co44
+  A: 10 cases Passed=10
+  B: 10 cases Passed=10
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== main-base-mgmt-full vs co44
+  A: 530 cases Failed=5 Passed=524 Timed out=1
+  B: 530 cases Failed=4 Passed=525 Timed out=1
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 6, B 5)
+== next-base-6lowpan-full vs co44
+  A: 9 cases Passed=9
+  B: 9 cases Passed=9
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-bnep-full vs co44
+  A: 1 cases Passed=1
+  B: 1 cases Passed=1
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-ioctl-full vs co44
+  A: 28 cases Passed=28
+  B: 28 cases Passed=28
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-iso-full vs co44
+  A: 213 cases Passed=213
+  B: 213 cases Passed=213
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-l2cap-full vs co44
+  A: 152 cases Passed=152
+  B: 152 cases Passed=152
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-mesh-full vs co44
+  A: 10 cases Passed=10
+  B: 10 cases Passed=10
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-mgmt-full vs co44
+  A: 530 cases Failed=1 Passed=529
+  B: 530 cases Passed=530
+  cases with different verdicts: 1
+    Set Device Class - Timeout 1                            A=Failed     B=Passed
+  not-passed sets identical: False (A 1, B 0)
+== next-base-rfcomm-full vs co44
+  A: 13 cases Passed=13
+  B: 13 cases Passed=13
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-sco-full vs co44
+  A: 30 cases Passed=30
+  B: 30 cases Passed=30
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-smp-full vs co44
+  A: 8 cases Passed=8
+  B: 8 cases Passed=8
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+== next-base-userchan-full vs co44
+  A: 4 cases Passed=4
+  B: 4 cases Passed=4
+  cases with different verdicts: 0
+  not-passed sets identical: True (A 0, B 0)
+kernel-report-scan exit 1 (report-scan.txt, all logs)
