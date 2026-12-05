@@ -1,0 +1,305 @@
+sha	date	stable_tag	fixes	author	committer	subject	aff_6.18	pick_6.18	aff_6.12	pick_6.12	aff_6.6	pick_6.6	aff_6.1	pick_6.1
+e32d80293a0e	2026-10-05	yes	ccf74f2390d6	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: ISO: Serialize concurrent connect calls	yes	c6489a3a0ac8 GKH	yes	1adcfe232c0f GKH	yes	9b6ed57eb8c8 SL	yes	a33de6942268 SL
+555ff78fa719	2026-10-05	yes	168e28305b87	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: ISO: Reject concurrent BIS listener setup	yes	90b744066ca5 GKH	no	559e4d2b6f83 GKH	no	-	no	-
+9af12272061d	2026-10-05	yes	22cbf4f84c00	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Fix command skb lifetime during scan setup	yes	7db33b36213a GKH	yes	119ba8070b3f SL	no	f01cbddfb427 SL	no	-
+381a0925c556	2026-10-05	yes	e04480920d1e	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sock: Serialize dead-device detachment	yes	c3d279987790 GKH	yes	76f2e2665697 GKH	yes	37cef0c8fb53 GKH	yes	362126f73988 GKH
+08e90633377f	2026-10-02	yes	cad348a17e17	Palla Raghunath	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Fix NULL tty_dev dereference in rfcomm_dev_shutdown	yes	a661f401f83b GKH	yes	3fd5164bdb04 GKH	yes	d5c372ad0333 GKH	yes	3f6394f6c6d1 GKH
+25016fe8c1ed	2026-10-02	yes	c2b636b3f788	Runyu Xiao	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: use managed IRQ teardown	yes	c9c20d334cd5 GKH	yes	c9b00a9ebefc GKH	no	-	no	-
+86ef0f58bdec	2026-09-29	yes	f53e1c9c726d	Iaroslav Voitovych	Luiz Augusto von Dentz	Bluetooth: MGMT: Fix status of pending commands flushed on power off	yes	ec227cddd13c GKH	yes	7ed7e038b520 GKH	no	44ce36c5789a GKH	no	bbc485ee811a GKH
+1465494e8d07	2026-09-29	no	c2b636b3f788	Sai Teja Aluvala	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Add shared HW reset for clean start	yes	73e8503fac49 SL	yes	b854669a57a2 SL	no	-	no	-
+ac022970e9fb	2026-09-29	yes	759c185d0bbd	Mikhail Gavrilov	Luiz Augusto von Dentz	Bluetooth: RFCOMM: connect the session socket without rfcomm_mutex	no	cc7732b8549e SL	no	d2206e8c78be SL	no	4dc3d5a004b8 SL	no	caf78390f78a SL
+baa53af641c9	2026-09-29	no	6e65a09f9275	Ravindra	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: fix TX descriptor bounds check	yes	39ab048cce70 SL	yes	08704ec6d4bf SL	no	-	no	-
+816fb1590a4c	2026-09-28	yes	e6720779ae61	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: SCO: serialise sco_conn lifetime against sco_recv_scodata()	yes	b108ea7ebba1 GKH	no	-	no	-	no	-
+9d1afbf60ed5	2026-09-28	yes	1da177e4c3f4	Maxim Skokov	Luiz Augusto von Dentz	Bluetooth: RFCOMM: free the skb when the DLC has no owner	yes	4f46de658ce6 GKH	yes	c3f76b025cbb GKH	yes	a54ce160e3ef GKH	yes	a835b7f44542 GKH
+848a7a91c7f0	2026-09-28	yes	bf4c63252490	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_core: Serialize SCO and ISO scheduling with teardown	yes	1681f97afdf9 GKH	yes	101825c09ad6 SL	yes	f997e03e2ef5 SL	yes	97f78e7ad03f SL
+f4845ab191a4	2026-09-28	yes	3eff45eaf817	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_core: Serialize ACL scheduling with channel deletion	yes	86e9708f9d19 GKH	yes	51f95ea451f2 GKH	yes	780affacd929 GKH	yes	74667f6eb7c1 GKH
+81a2345f1984	2026-09-28	yes	02b05bd8b0a6	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: Serialize SMP remote OOB data access	yes	889c61e3d0f1 GKH+SL	yes	1e11412a1b98 SL	yes	94afa17d6bfd SL	yes	d6d4d6a8f47b SL
+2d696c1ed346	2026-09-28	yes	80ea73378af4	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Fix initial port reference race	yes	0a554901bd22 GKH	yes	a03ccf1ab773 GKH	yes	55d162aa00d1 GKH	yes	c50360a01976 GKH
+8ed67535fdff	2026-09-28	yes	cf75ad8b41d2,45340097ce6e	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Fix inquiry cache use-after-free	yes	333257e6e4a7 GKH	yes	52edf1c0e59d GKH	yes	ddc9edb244cc GKH	yes	-
+b1f24c1ab523	2026-09-28	no	008ee9eb8a11	Nguyen Ngoc Thang	Luiz Augusto von Dentz	Bluetooth: hci_sync: don't drain cmd_sync backlog on unregister	yes	7f16443a30f4 SL	yes	143bde97c410 SL	yes	b11acfcb5925 SL	yes	b06d85b114cc SL
+1a572db43c05	2026-09-28	yes	26afbd826ee3	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_core: Serialize fragmented ISO packet queueing	yes	708cdd203d0b GKH	yes	d6d709981208 GKH	yes	545fa70f730e GKH	yes	e328b5823fa6 GKH
+024e05f73a4c	2026-09-28	yes	e07a06b4eb41	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_conn: Lock parent access during enhanced SCO setup	yes	cabd58d9bb66 GKH	yes	1239ef0fa809 GKH	yes	70b55855eecb GKH	yes	48bf3b94c733 GKH
+c9c15d4d8956	2026-09-23	no	145f2368c5fd	Sai Teja Aluvala	Luiz Augusto von Dentz	Bluetooth: btintel: validate DDC record lengths	yes	b0fce76873a5 SL	yes	069031f569f1 SL	yes	7df748aa9f9e SL	yes	e65c8f4ca399 SL
+d1ac915fb418	2026-09-23	no	dcda165706b9	Sang-Hoon Choi	Luiz Augusto von Dentz	Bluetooth: hci_core: free the HCI ID if naming fails	yes	8ba754621f10 SL	yes	3532add173a8 SL	yes	bb5d897e1c5e SL	no	294116a5d305 SL
+74847177eca5	2026-09-23	yes	1da177e4c3f4	Linmao Li	Luiz Augusto von Dentz	Bluetooth: hci_core: Fix inquiry cache timestamps on 64-bit systems	yes	dd4db9f808ac GKH	yes	4aa804d536cf GKH	yes	b208818492cd GKH	yes	3d03b06ee7b9 GKH
+f771f96557a4	2026-09-23	yes	6e65a09f9275	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: reject oversized TX packets in send_frame()	yes	84df222de86e GKH	yes	3d6ba6be9bef GKH	no	-	no	-
+7dbeb6935ac3	2026-09-23	yes	c2b636b3f788	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: fix plen overflow in btintel_pcie_recv_frame()	yes	c3b5e6da4ba6 GKH	yes	c3a3842c109a GKH	no	-	no	-
+40eb4b18ad16	2026-09-23	yes	973bb97e5aee	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel: fix buffer over-read in btintel_hw_error()	yes	c42ce5373405 GKH	yes	bbc7de352f3f GKH	yes	be58b239d2be GKH	yes	0fa8630506f3 GKH
+6d91041bb38b	2026-09-21	no	b230e5bf501c	Hui Peng	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Reject short EA=0 frames in rfcomm_recv_frame()	no	be00deee6004 SL	no	71ccacde407b SL	no	c25587fa2676 SL	no	7a1781a2f3a9 SL
+46f8ffd0a1f1	2026-09-21	yes	bb23c0ab8246	Hui Peng	Luiz Augusto von Dentz	Bluetooth: RFCOMM: fix NULL dereference of dlc->session in RFCOMM_CONNINFO	yes	8f5b30cc12c4 GKH	yes	c7362f6a18ed GKH	yes	84ae3cfd7d3a GKH	yes	1c4f7e1177da GKH
+37a111293453	2026-09-21	no	c2b636b3f788	Ravindra	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: validate device-supplied DMA indices	yes	8ec5838a35b0 SL	yes	f42cd95e679d SL	no	-	no	-
+f0ca020cbb9b	2026-09-21	no	1da177e4c3f4	Hui Peng	Luiz Augusto von Dentz	Bluetooth: bnep: fix out-of-bounds reads on short RX/TX frames and control fallthrough	yes	8f3103132699 SL	yes	1e7aebc188f8 SL	yes	035f9b180986 SL	yes	3e605ff5932a SL
+b5dbb41b212c	2026-09-16	yes	73d1df2a7a10	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: mgmt: fix race in read_unconf_index_list()	yes	416546cd6a54 GKH	yes	8ddf962c7643 GKH	yes	524e0450dd9a GKH	yes	9c32455f490b SL
+6c78a213d907	2026-09-16	yes	1c2acffb76d4,fcc203c30d72	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: L2CAP: validate frame length before control and FCS access	yes	c6a288e6001b GKH	yes	1fdbb2a712a9 GKH	yes	8c7556c7cd17 GKH	yes	3acf6a0038ec GKH
+4c94557dd025	2026-09-16	yes	fa224d0c094a	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: ISO: balance the parent hold in hci_bind_bis()	yes	4e49206d9574 GKH	yes	03a91cdf6862 GKH	no	ff28e6c67143 GKH	no	-
+b0a6cf99afd5	2026-09-16	yes	1da177e4c3f4	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: hci_sock: validate event length before filtering	yes	f894f6292d51 GKH	yes	3976bbcd43b9 GKH	yes	dca25c204f71 GKH	yes	2501a3b7b714 GKH
+e93fad891c72	2026-09-16	yes	1da177e4c3f4	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: hci_sock: reject out-of-range OCF values	yes	173457fa3e99 GKH	yes	320dedad15e8 GKH	yes	68f0bcc4e16e GKH	yes	c1fd465ea1c5 GKH
+0fcd4dad555c	2026-09-16	yes	69997d50ec57	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: ISO: release unused CIS holds after channel attach	yes	ed4c026cc409 GKH	yes	e0e8b70207ea SL	yes	1256cb8be951 SL	no	-
+e06d549fcd4a	2026-09-16	yes	69997d50ec57	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: hci_conn: fix CIS hold ownership on reuse	yes	3ff5a8d949e3 GKH	yes	072bc8659f22 GKH	yes	10f959cb4352 GKH	no	-
+71af682ba469	2026-09-16	no	b338d91703fa	Lee Jones	Luiz Augusto von Dentz	Bluetooth: mgmt: Dequeue pending mesh_send_sync entries on cancel	yes	2189a219397d SL	yes	084be9094863 SL	yes	718a8ffa180d SL	yes	f84e52829021 SL
+f2bbb3642658	2026-09-16	no	998e447f443f	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Fix skb leak in nxp_process_fw_dump()	yes	8a36598050cd SL	no	-	no	-	no	-
+f033482d76a9	2026-09-16	no	b5ae344d4c0f	Christiano Amora	Luiz Augusto von Dentz	Bluetooth: SMP: reject Security Request over BR/EDR	yes	6fdabd654578 SL	yes	62ff7f7a4a0b SL	yes	5b467087928c SL	yes	5fc9e1393555 SL
+801fb950cae7	2026-09-15	no	b7ce436a5d79	Juan Perdomo	Luiz Augusto von Dentz	Bluetooth: RFCOMM: avoid socket lock inversion in listener cleanup	yes	bfce253f039e SL	yes	c6792c441767 SL	yes	c741977e413f SL	yes	4aafb47301a7 SL
+555cd2bd860e	2026-09-15	yes	14b06c3a88f7	Radek Podgorny	Luiz Augusto von Dentz	Bluetooth: keep dst_type with dst when reusing an LE connection	no	-	no	-	no	-	no	-
+2ea5a87a5a7a	2026-09-15	no	c2b636b3f788	Sai Teja Aluvala	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: fix off-by-one bounds check in RX submit	yes	18464860ce27 SL	yes	b5214d72bfdf SL	no	-	no	-
+7b60ee5f46f2	2026-09-15	no	7f3c563c575e	Tzung-Bi Shih	Luiz Augusto von Dentz	Bluetooth: btmtksdio: Fix PM runtime reference leak in shutdown	yes	80f7bb41b0a8 SL	yes	9651b7d45e2f SL	yes	3b00027c7134 SL	yes	c09dfd6da910 SL
+8879e3e0a84a	2026-09-15	no	9aebfd4a2200,e0b67035a90b	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btmtksdio, btmtkuart: validate WMT event length before struct access	yes	-	yes	-	yes	-	yes	-
+78b6abd6c7a7	2026-09-15	no	e3ac0d9f1a20	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btmtk: fix wrong status for short WMT FUNC_CTRL events	no	d42c798a14a3 SL	no	41f6e8a7cd1e SL	no	ad13c739dedc SL	no	-
+296e7f3c5071	2026-09-15	no	fbdc4bc47268	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: ISO: set BT_LISTEN before requesting a BIG sync	yes	49520ae0f292 SL	yes	64de85dd5541 SL	yes	-	no	-
+ca18ee413a7c	2026-09-15	no	fa224d0c094a	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: ISO: Fix parent socket leak in iso_conn_ready()	yes	e2b156a8d259 SL	yes	9228f87365e6 SL	no	ea8a262662be SL	no	-
+9a10987a2f16	2026-09-15	yes	b938790e7054	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Serialize local codec list cleanup	yes	4dc1ae5ff75b GKH	yes	1ee0c5429dc4 GKH	yes	560ed4373c06 GKH	no	9f407d52c0d8 GKH
+4e93c65f8782	2026-09-15	no	fa9ad876b8e0	Ibrahim Abdelkader	Luiz Augusto von Dentz	Bluetooth: hci_qca: Do not write to the serial port after it is closed	yes	a5414b0a9464 SL	yes	-	yes	-	yes	-
+d0795cfd6f65	2026-09-15	yes	8961987f3f5f,9ae664028a9e	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: hci_codec: validate vendor codec count length	yes	f49a543d76d4 GKH	yes	e4cfd3c42991 GKH	yes	a6da782fefae GKH	yes	9c04b9a4d08b GKH
+4914c4998961	2026-09-15	no	14b06c3a88f7	Radek Podgorny	Luiz Augusto von Dentz	Bluetooth: put the peer's on-air address on air when we cannot resolve	no	-	no	-	no	-	no	-
+d236517c264e	2026-09-15	no	9695ef876fd1	Weiming Shi	Luiz Augusto von Dentz	Bluetooth: coredump: Quiesce dump work on unregister	yes	dcaf10ef27f9 SL	yes	24af375d7d8a SL	yes	-	no	-
+4b837ebd0ea2	2026-09-15	no	6e65a09f9275	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: validate TX skb length in send_sync	yes	84f353256e17 SL	yes	-	no	-	no	-
+6610c6fe4b89	2026-09-15	no	525daaea459f	ThangNN99	Luiz Augusto von Dentz	Bluetooth: hci_core: Fix queuing tx_work after workqueue is drained	no	e220c1242a64 SL	no	ab0678a0701a SL	no	8010212197d4 SL	no	9943b4c70ad9 SL
+e8241766794c	2026-09-15	yes	8f9ae5b3ae80	Aamir Ahmed	Luiz Augusto von Dentz	Bluetooth: eir: validate service data length before reading UUID	yes	4eb614045056 GKH	yes	c2f4b4d03050 GKH	yes	3a640fee27ce GKH	yes	7474d503df90 GKH
+2b50adefed98	2026-09-15	yes	-	Nicolas Thibert	Luiz Augusto von Dentz	Bluetooth: btusb: fix NXP IW610 composite device handling	?	684d7252dc4e GKH	?	1a11cfa38d00 GKH	?	063d409c5470 GKH	?	4d84e1e63b01 GKH
+c93922dd316b	2026-09-08	no	c9209b269afd	Jiajia Liu	Luiz Augusto von Dentz	Bluetooth: btusb: Fix leaked runtime PM reference in btusb_reset	yes	8b28ff3728e4 SL	yes	f74ab3b00410 SL	yes	-	no	-
+e486a891c412	2026-09-08	no	25b6d7593a3a	Jiajia Liu	Luiz Augusto von Dentz	Bluetooth: btusb: mediatek: Fix leaked runtime PM reference in reset	yes	61e9bf51c6df SL	yes	ad72da223f20 SL	yes	-	no	-
+f5a427b16e45	2026-09-08	yes	5052de8deff5,9a39a927be01	Xu Rao	Luiz Augusto von Dentz	Bluetooth: btqcomsmd: destroy RPMsg endpoints before freeing hci_dev	yes	2dcc2240b4e5 GKH	yes	962dcc1d8a52 GKH	yes	aaa7f676418e SL	yes	f5e4f81f4e07 SL
+9b851b09b392	2026-09-08	no	27aabf27fd01	Krystian Kaniewski	Luiz Augusto von Dentz	Bluetooth: hci_sysfs: Fix NULL pointer dereference in device_del()	yes	eeabdb25c320 SL	no	66cc55b69928 SL	no	55b76500546e SL	no	-
+3d8a8e81ea8a	2026-09-08	no	1cb63d80fff6	Ivan Hu	Luiz Augusto von Dentz	Bluetooth: btmtk: Declare MT7920 (MT7961 1a) Bluetooth firmware	yes	115d94b4ffe2 SL	yes	e20cdfe06829 SL	no	-	no	-
+3621f78d43b0	2026-09-08	no	2f8784cfe8a9	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: hci_sync: Fix not setting CE length properly	no	-	no	-	no	-	no	-
+3dd1b41f96aa	2026-09-08	no	c2b636b3f788	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: fix tx_handle bounds off-by-one	yes	932a87444107 SL	yes	72bbd7c815ef SL	no	-	no	-
+6436e1b5331b	2026-09-08	no	c2b636b3f788	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: validate packet_len before skb_put_data	yes	73a50c636425 SL	yes	ab0159b1f721 SL	no	-	no	-
+83e3e515fd26	2026-09-08	yes	9a24ce5e29b1	Rong Zhang	Luiz Augusto von Dentz	Bluetooth: btrtl: Don't leak return code when parsing firmware format v2	yes	422f65472596 GKH	yes	90f3a142b5f8 GKH	yes	ba96047bba4a GKH	no	-
+1c12c3117639	2026-09-08	no	800fe5ec302e	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: btusb: Fix UAF of btusb_data by rx_work	yes	93b59937bda3 SL	yes	472d00562252 SL	yes	5242050195a7 SL	yes	fc654a72a8d9 SL
+dcaf83ead130	2026-09-08	no	e31d761628ad	Rong Zhang	Luiz Augusto von Dentz	Bluetooth: Properly disable remote wakeup for MT7922/MT7925 on Ryzen platform	no	-	no	-	no	-	no	-
+3a2c4d55e32a	2026-09-04	no	-	Kees Cook	Kees Cook	treewide: refresh kmalloc_obj() conversions	?	-	?	-	?	-	?	-
+2deb76c21b81	2026-08-31	no	162f812f23ba	Gongwei Li	Luiz Augusto von Dentz	Bluetooth: hci_mrvl: Fix wrong return value check of wait_on_bit_timeout()	yes	eb1b43ec5d6b SL	yes	d99142380916 SL	yes	b67584161b7f SL	yes	a3fd03f14c25 SL
+0d7768323727	2026-08-31	no	da49b602f7f7	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: clear FLAG_DEFER_SETUP only for same PID/PSM	yes	3d9fb936d8d9 SL	yes	9c07fef21e2f SL	yes	a8841f665316 SL	yes	41af2a824138 SL
+56c2b5831d39	2026-08-31	no	da49b602f7f7	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: fix out-of-bounds write in l2cap_ecred_connect	yes	6da5c0331fc3 SL	yes	ce0927eb3ee2 SL	yes	fabc5e04f123 SL	yes	-
+4ef05db5b08b	2026-08-31	no	15f02b910562	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: fix chan mode for LE_CONN_REQ + EXT_FLOWCTL pchan	yes	5d5a625cbc85 SL	yes	1074bcc57f74 SL	yes	0e1fc7cab95a SL	yes	aab17938998b SL
+57938bbdb9bf	2026-08-31	no	9e14606d8f38	Aleksandr Nogikh	Luiz Augusto von Dentz	Bluetooth: hci_core: Fix race condition during device registration	yes	a11ebe8dc033 SL	yes	b1faf348c29e SL	yes	593e64f64a20 SL	no	f25b96a424e0 GKH
+3a74624b5dea	2026-08-31	no	-	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: btintel: propagate version TLV parsing errors	?	5bcc6b168441 SL	?	dfb9fd8a4378 SL	?	14d651c5c830 SL	?	4ec9277813e0 SL
+ac8aa9e0ec93	2026-08-31	no	164c62f958f8	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: btintel: bound firmware ID by TLV length	yes	058f56de5f48 SL	yes	aef56a2bd5aa SL	no	-	no	-
+a086c0892969	2026-08-31	no	57375beef71a	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: btintel: validate version TLV value lengths	yes	76948d207d09 SL	yes	83499ac3ca62 SL	yes	e9cf7f175c00 SL	yes	-
+ea2ee8b22230	2026-08-31	no	c2b636b3f788	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Clear automask on spurious interrupts	yes	2f6ca6581ef1 SL	yes	3a3f455cb3eb SL	no	-	no	-
+d51fc9d4cd6e	2026-08-26	no	-	Bartosz Golaszewski	Bartosz Golaszewski	power: sequencing: rename pwrseq_power_on/off() to pwrseq_enable/disable()	?	-	?	-	?	-	?	-
+ebe6674292fd	2026-08-24	no	-	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: RFCOMM: serialize session teardown	?	-	?	-	?	-	?	-
+7e1e4047200f	2026-08-24	no	c9f73a2178c1	Radek Podgorny	Luiz Augusto von Dentz	Bluetooth: do not leak an hci_conn when a second LE connect is rejected	yes	8a8585e421d0 SL	yes	78970b395298 SL	yes	a78d16530c15 SL	yes	42fe0278d05d SL
+759c185d0bbd	2026-08-24	yes	08c30aca9e69	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: RFCOMM: serialize security confirmation handling	yes	946d76db77ee GKH	yes	1b7841ffad08 GKH	yes	82425b14f0fb GKH	yes	7ded32641064 GKH
+ca0583c24661	2026-08-24	yes	5ead2063611a	Junjie Cao	Luiz Augusto von Dentz	Bluetooth: btusb: limit RTL8761B BROKEN_EXT_SCAN quirk to 0bda:a728	no	f609eac02d11 GKH	no	-	no	-	no	-
+a9355799343e	2026-08-24	yes	fb2ce8d11f03,82f5169bf3d3	Gongwei Li	Luiz Augusto von Dentz	Bluetooth: hci_uart: Fix false success return in hci_uart_setup()	yes	ec3992e38f77 GKH	yes	f14c0d9264fb GKH	yes	1a7196c4fffb GKH	yes	97ee03373508 GKH
+44c98fd082ea	2026-08-24	no	1da177e4c3f4	Hyunwoo Kim	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Validate MTU in rfcomm_apply_pn() to prevent infinite loop	yes	aeee917a4878 SL	yes	f561e4426134 SL	yes	fc4851ff8dfb SL	yes	9b2e5f1928c9 SL
+560bef609fa5	2026-08-24	yes	ccf74f2390d6	Hang Nan	Luiz Augusto von Dentz	Bluetooth: ISO: fix use-after-free of listener socket in iso_conn_ready	yes	49fd7116f76b GKH	yes	2387cd06a2c0 GKH	yes	d47b8f8c02a3 GKH	yes	1702f12cf59a GKH
+f5afdff569a0	2026-08-24	yes	2615fd9a7c25	Xin Chen	Luiz Augusto von Dentz	Bluetooth: hci_core: use skb_get() instead of skb_clone() for req_skb	yes	d0b28e9655f4 GKH	yes	d7723320db4c GKH	no	d5eef0747071 GKH	no	-
+941929abe5fe	2026-08-24	yes	fbd96c151cdc	Valentin Kindschi	Luiz Augusto von Dentz	Bluetooth: hci_event: clear HCI_LE_ADV only on a created connection	yes	1bad0896cbc0 GKH	yes	858c69659e9b GKH	yes	6ebb6d175682 GKH	yes	cea69357cb4f GKH
+ed5fb41d3b6b	2026-08-24	yes	3c857757ef6e	Valentin Kindschi	Luiz Augusto von Dentz	Bluetooth: hci_conn: re-enable advertising only for peripheral role	yes	68e7a31abc88 GKH	yes	f4fde735a813 GKH	yes	ff76a63e9524 GKH	yes	f92ca441260e GKH
+aec6a8d80e3d	2026-08-24	yes	2e7ed5f5e69b	Lorenzo Stoakes (ARM)	Luiz Augusto von Dentz	Bluetooth: hci_bcm4377: Ignore reserved PHY in ext adv reports on BCM4378	yes	1ed5982c5369 GKH	yes	e2862cd4639f GKH	no	-	no	-
+4beb198bc59b	2026-08-24	yes	8f9ae5b3ae80	HyeongJun An	Luiz Augusto von Dentz	Bluetooth: eir: Fix OOB read in eir_get_service_data()	yes	c21fa79301d7 GKH	yes	815fc98c227a GKH	yes	1a28aae7f1fc GKH	yes	b6902adf81ea GKH
+060fa7592bdc	2026-08-24	no	998e447f443f	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Validate the FW dump header length	yes	a644b8df9496 SL	no	-	no	-	no	-
+5b9b68abb5fa	2026-08-24	no	cdc36db204ff	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: add conditional locking annotations	no	-	no	-	no	-	no	-
+3b8f8d632381	2026-08-24	no	e48e332d84d8	Sherry Sun	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Check remote M.2 connector availability before pwrseq	no	-	no	-	no	-	no	-
+fa0ad2d277c7	2026-08-24	no	9aebfd4a2200	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btmtksdio: Fix out-of-bounds DMA read in the TX path	yes	7b37556d7d80 SL	yes	9a785ea86421 SL	yes	0b71a6caaf28 SL	yes	c8742f53c9ef SL
+155e3003d1e6	2026-08-24	no	9aebfd4a2200	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btmtksdio: Take exclusive ownership of the SKB before TX	yes	566da1197d34 SL	yes	6c66db046238 SL	yes	89d23a0fd43e SL	yes	0e52d6f01233 SL
+21b50c24843b	2026-08-24	no	3dcb122b3064	Ismail Tarim	Luiz Augusto von Dentz	Bluetooth: btmtk: Do not discard the subsystem reset timeout	yes	3818502f2f69 SL	yes	64c24be7998f SL	no	8765eb64f9de SL	no	-
+59c3ee19ca88	2026-08-24	no	25b6d7593a3a	Ismail Tarim	Luiz Augusto von Dentz	Bluetooth: btmtk: Do not report success when subsys reset fails	yes	f3465a143c87 SL	yes	96966fae62af SL	yes	-	no	-
+66d6ef18548a	2026-08-24	no	6fef032af009	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: fix race l2cap_sock_cleanup_listen() vs. put_chan	no	61d5ddbd524c SL	no	4f8c63fe0097 SL	no	7c7ac736b50f SL	no	827de6bd2865 SL
+59eecbe2f2f3	2026-08-24	no	2935e556850e	Pavel Shpakovskiy	Luiz Augusto von Dentz	Bluetooth: mgmt: fix 'hdev->discovery.uuids' NULL dereference	yes	c3f63610bcea SL	no	18fda026a13c SL	no	bbd262d2d750 SL	no	f02c01ccd12c SL
+d4bfa78fd679	2026-08-24	no	2ff1a41a912d	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: reject accept queue add unless BT_LISTEN	no	87276dc15b55 SL	no	2a3a27aaf19b SL	no	491e4c600179 SL	no	bf61a65c6093 SL
+ca2c4c264986	2026-08-24	no	b66774b48dd9	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: access chan->conn safely in get/setsockopt	no	8460dc49c975 SL	no	3af72bf8f73c SL	no	19e154d794eb SL	no	0d7b7b31ea09 SL
+c7e9a8cb6918	2026-08-24	yes	74cdad37cd24	Guangshuo Li	Luiz Augusto von Dentz	Bluetooth: hci_intel: fix usage_count leak when autosuspend_delay is negative	yes	657054159d83 GKH	yes	0aa499eaaa37 GKH	yes	faf331d3f214 GKH	yes	4b5db3fdda43 GKH
+853a92b97ca5	2026-08-24	yes	d9dd833cf6d2	Guangshuo Li	Luiz Augusto von Dentz	Bluetooth: hci_h5: fix usage_count leak when autosuspend_delay is negative	yes	94d548fc264a GKH	yes	8d1e0bec6081 GKH	yes	7df825df95cf GKH	yes	a97429aebf38 GKH
+dc6b7c771a96	2026-08-24	yes	e88ab30d3669	Guangshuo Li	Luiz Augusto von Dentz	Bluetooth: hci_bcm: fix usage_count leak when autosuspend_delay is negative	yes	62100186f177 GKH	yes	1778aad971a6 GKH	yes	1c4b02a81032 GKH	yes	e5430425006a GKH
+cb19774faa57	2026-08-24	yes	2615fd9a7c25	Ibrahim Abdelkader	Luiz Augusto von Dentz	Bluetooth: hci_sync: Clear HCI_CMD_PENDING when dropping the last request	yes	15deb4e33f47 GKH	yes	5dfd5483256c GKH	no	d90a166ac55c GKH	no	-
+053baab47d17	2026-08-12	no	-	Thomas Huth	Eric Biggers	Bluetooth: SMP: clear the aes_cmac_key when done	?	-	?	-	?	-	?	-
+43a556b2fd43	2026-08-07	yes	bb23c0ab8246	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: RFCOMM: take rfcomm_mutex for the deferred setup accept	yes	d4b1a13b1eff GKH	yes	825b95561d7b GKH	yes	362726c9c6e5 GKH	yes	56f0aa75c764 GKH
+0079e1a94463	2026-08-07	no	145373cb1b1f	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: MSFT: validate evt_prefix_len against the response length	yes	7c2658023d83 SL	yes	620c2631cff4 SL	yes	e804d54a5a99 SL	yes	52b1b3b4d403 SL
+884cf2cc957d	2026-08-07	yes	ccf74f2390d6,0a766a0affb5	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: ISO: zero the sockaddr before returning it in getname	yes	1f6d1f2611af GKH	yes	554594d032aa SL	yes	90be10604936 SL	yes	182d3ef350c4 SL
+9838a80096ba	2026-08-07	yes	7a17308c1788	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: ISO: do not force BT_LISTEN after a failed BIG sync	yes	753af97d8d42 GKH	no	8715ffd60872 GKH	no	-	no	-
+75722cde87ee	2026-08-07	no	-	Muhammad Saheed	Luiz Augusto von Dentz	Bluetooth: hci_sync: Disable legacy instance's ext adv before setup snapshot	?	9f8852db6036 SL	?	76eb65011464 SL	?	8049e4ed5ddb SL	?	d343d3f97982 SL
+e3643fbddb25	2026-08-07	no	-	Laxman Acharya	Luiz Augusto von Dentz	Bluetooth: hci_event: fix out-of-bounds read in LE PA report reassembly	?	851a01505ed7 SL	?	55a219de3940 SL	?	c8aab20deaed SL	?	a72acb3247dc SL
+b0c0b3794011	2026-08-07	no	7f3c563c575e	Guangshuo Li	Luiz Augusto von Dentz	Bluetooth: btmtksdio: fix usage_count leak when autosuspend_delay is negative	yes	7efd7fb4c9c7 SL	yes	53bb8688717c SL	yes	-	yes	-
+5d95286b6d6e	2026-08-07	yes	827af4787e74	Ali Ahmet Memis	Luiz Augusto von Dentz	Bluetooth: MGMT: reject HCI_CMD_SYNC params_len above 255	yes	b7d9edcf9fe6 GKH	no	-	no	-	no	-
+e48e332d84d8	2026-08-07	no	-	Sherry Sun	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Add M.2 Bluetooth device support using pwrseq	?	-	?	-	?	-	?	-
+414b365ecea6	2026-08-07	no	827af4787e74	Linmao Li	Luiz Augusto von Dentz	Bluetooth: MGMT: free the HCI command when it is cancelled	yes	e0cd7b34dc6b SL	no	-	no	-	no	-
+3c742feda8fc	2026-08-07	no	b338d91703fa	Linmao Li	Luiz Augusto von Dentz	Bluetooth: MGMT: free the mesh send cancel command when it is cancelled	yes	05438d338a87 SL	yes	88e30d036d77 SL	yes	416fabca9b72 SL	yes	b609341ee569 SL
+120d8dc042e3	2026-08-07	no	c249ea9b4309	Linmao Li	Luiz Augusto von Dentz	Bluetooth: hci_sync: free the advertising instance on the failure and cancel paths	yes	9c3b6c1413bd SL	yes	2e3d827cd568 SL	yes	193182c6467f SL	yes	c2019224a766 SL
+42de40abe25d	2026-08-07	no	e07a06b4eb41	Linmao Li	Luiz Augusto von Dentz	Bluetooth: hci_conn: fix the SCO setup context lifetime	yes	c1fe3c74a89a SL	yes	a661de0ee29d SL	yes	9a2ba69cebe3 SL	yes	37cfec41365c SL
+f57b399c4fa1	2026-08-07	yes	182ee45da083	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Fix accept list UAF during suspend	yes	fe93a697a7a9 GKH	yes	87ad116ac3ab GKH+SL	yes	b5181516a9f5 GKH+SL	yes	bb5f5414d1a6 GKH+SL
+9a4fa3cddc69	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_event: Use 255 as max event payload length in hci_ev_table[]	?	-	?	-	?	-	?	-
+0bd606b31d40	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_event: Introduce handle_ev_vendor() for HCI_EV_VENDOR	?	-	?	-	?	-	?	-
+73c4c035ae25	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Simplify nxp_set_ind_reset() by __hci_reset_dev()	?	-	?	-	?	-	?	-
+e6997c120c62	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_core: Introduce __hci_reset_dev() with a hardware error code	?	-	?	-	?	-	?	-
+8824e13fb5dc	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: coredump: Expose header size and end marker to drivers	?	-	?	-	?	-	?	-
+d39667cb0472	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btintel: Remove redundant (hdr->plen > 0) in btintel_recv_event()	?	-	?	-	?	-	?	-
+ad0e7ac7da9a	2026-08-07	no	af395330abed	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btintel: Fix diagnostics event detection	yes	2f907608cbcf SL	yes	96613589c4b1 SL	yes	50dae8194257 SL	no	-
+0acd4eeb4b22	2026-08-07	yes	26afbd826ee3	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: hci_event: validate LE Set CIG Parameters response	yes	e3f82e8f2a59 GKH	yes	a34df5c4a439 GKH	yes	26741d178f31 GKH	yes	9e05783d0bb9 GKH+SL
+bd76a28a739d	2026-08-07	no	65be90af2756	Marek Szyprowski	Luiz Augusto von Dentz	Bluetooth: btmrvl: fix event packet length validation	no	-	no	-	no	-	no	-
+b80de2cbb1c8	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: add annotations for l2cap_data locking context	?	-	?	-	?	-	?	-
+2b66c83ff175	2026-08-07	no	ab4eedb790ca	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: use proto_lock for l2cap_data to fix l2cap_disconn_ind	yes	-	no	7c032b6d48a4 SL	no	0fa448369c87 SL	no	-
+502adc06ba76	2026-08-07	no	afd2daa26c7a	HyeongJun An	Luiz Augusto von Dentz	Bluetooth: virtio_bt: avoid OOB read of build info string	yes	be1e3df2c49c SL	yes	54e9387eb754 SL	yes	0e388d805233 SL	yes	d08c99abf061 SL
+eb7e88e35988	2026-08-07	no	-	oshada imalka	Luiz Augusto von Dentz	Bluetooth: hcli_ldisc: Remove reduntant braces	?	-	?	-	?	-	?	-
+33af47e847fe	2026-08-07	yes	a4d5504d5c39,cfdb0c2d095a	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_event: fix LE list UAF on reset	yes	39a3afb91be3 GKH	yes	d57702d4c556 GKH	yes	0628cc9b2fa2 GKH	yes	8e68c380290b GKH
+2bf6b9baca93	2026-08-07	yes	37bac77e4649	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: hci_aml: validate firmware segment lengths	yes	e1534d49a7b8 GKH	yes	7733b01ed136 GKH	no	-	no	-
+ad28b52441bc	2026-08-07	no	-	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel: Add Bluetooth SAR revision 2 support	?	-	?	-	?	-	?	-
+19129d7037be	2026-08-07	no	-	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: Add MGMT Load Connection Subrate command	?	-	?	-	?	-	?	-
+5ec6f300e26e	2026-08-07	no	-	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: Add MGMT Shorter Connection Interval setting	?	-	?	-	?	-	?	-
+2f8784cfe8a9	2026-08-07	no	-	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: Add support for Shorter Connection Interval (SCI) feature	?	-	?	-	?	-	?	-
+39bbe7b7386f	2026-08-07	no	-	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Add vendor_reset PCI sysfs for PLDR	?	-	?	-	?	-	?	-
+80718e2e0fbc	2026-08-07	no	-	Pawel Zalewski (The Capable Hub)	Luiz Augusto von Dentz	Bluetooth: hci_intel: drop unused assignment of acpi_device_id::driver_data	?	-	?	-	?	-	?	-
+683fa31f4e1f	2026-08-07	no	-	Pawel Zalewski (The Capable Hub)	Luiz Augusto von Dentz	Bluetooth: use a named initializer for acpi_device_id	?	-	?	-	?	-	?	-
+760163572bb0	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btmrvl_sdio: Do not free HCI_VENDOR_PKT frame by hci_recv_frame()	?	-	?	-	?	-	?	-
+6e53a37acd22	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btintel: Simplify btintel_classify_pkt_type() by hci_acl_handle()	?	-	?	-	?	-	?	-
+16ca59d36bce	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Simplify btusb_recv_bulk() by hci_acl_dlen()	?	-	?	-	?	-	?	-
+b1ffea37f734	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_core: Simplify hci_recv_frame() by hci_acl_handle()	?	-	?	-	?	-	?	-
+22fd0fbcf720	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci: Introduce hci_acl_handle() and hci_acl_dlen() helpers	?	-	?	-	?	-	?	-
+33971338ef4c	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Add a simple static btusb_prepare_reset()	?	-	?	-	?	-	?	-
+d6d15018c8e1	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Make btusb_recv_{event,acl}() take struct hci_dev *	?	bd64e59d3871 SL	?	bcb41b1dab46 SL	?	8e59888df7d7 SL	?	965f3488d127 SL
+3914dc880317	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: coredump: Introduce and apply hci_devcd_state_name()	?	-	?	-	?	-	?	-
+6ec1896b5331	2026-08-07	no	-	Iva Kasprzaková	Luiz Augusto von Dentz	Bluetooth: fix BT dependency for submodules	?	cb2e19575267 SL	?	-	?	-	?	-
+290a36446095	2026-08-07	no	-	Chen Changcheng	Luiz Augusto von Dentz	Bluetooth: btrsi: Move set_bt_context after successful HCI registration	?	6594a73c6b1b SL	?	c20a043e619d SL	?	58aaf43bf981 SL	?	6e39b92390d2 SL
+874ca6bdde05	2026-08-07	no	-	Chen Changcheng	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Remove unreachable break after goto	?	-	?	-	?	-	?	-
+a68f8bdc00e6	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Realtek: Replace HCI_VENDOR_PKT usage with HCI_EV_VENDOR	?	-	?	-	?	-	?	-
+1341d23d0533	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: QCA: Replace HCI_VENDOR_PKT usages with HCI_EV_VENDOR	?	-	?	-	?	-	?	-
+473869746993	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_qca: Replace HCI_VENDOR_PKT usage with HCI_EV_VENDOR	?	-	?	-	?	-	?	-
+0fdb6ca82117	2026-08-07	no	-	Li Qiang	Luiz Augusto von Dentz	Bluetooth: hci_ldisc: reject invalid tty write lengths	?	-	?	-	?	-	?	-
+ceea75ad8925	2026-08-07	no	-	Li Qiang	Luiz Augusto von Dentz	Bluetooth: hci_bcsp: validate received packet lengths	?	3fb4a0376b4e SL	?	6a8a53b1f0c0 SL	?	dd7d03254fbd SL	?	012471a7e92b SL
+65be90af2756	2026-08-07	no	-	Li Qiang	Luiz Augusto von Dentz	Bluetooth: btmrvl: validate event packet lengths	?	-	?	-	?	-	?	-
+6afadcff79b1	2026-08-07	no	-	Li Qiang	Luiz Augusto von Dentz	Bluetooth: bfusb: validate received block boundaries	?	ada5c75dd93f SL	?	-	?	-	?	-
+e0650618ee83	2026-08-07	no	-	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: serialize reset_type with RECOVERY_IN_PROGRESS	?	-	?	-	?	-	?	-
+e6b4232bde02	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: coredump: Do not export hci_devcd_rx() and hci_devcd_timeout()	?	-	?	-	?	-	?	-
+335d7bd554a2	2026-08-07	no	-	Pavel Zverev	Luiz Augusto von Dentz	Bluetooth: btusb: Add support for 1357:c123 Realtek 8852BE device	?	8a184070477c SL	?	3f94d50d769a SL	?	bba281446934 SL	?	747fcdefaf7e SL
+86f866189361	2026-08-07	no	-	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: split coredump worker into per-trigger works	?	-	?	-	?	-	?	-
+a2b3b4f00403	2026-08-07	no	-	Zhao Dongdong	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Fix use-after-free in probe error path	?	ef01d3ea451a SL	?	-	?	-	?	-
+6f0624b4427e	2026-08-07	yes	-	Christoph Zwerschke	Luiz Augusto von Dentz	Bluetooth: btusb: Add ASUS USB-BT600 for Realtek 8761CU	?	bce588b4ca08 GKH	?	32412aff8d11 GKH	?	0725f93b395f GKH	?	566d0ed699a1 GKH
+980084de4d9b	2026-08-07	yes	-	Christoph Zwerschke	Luiz Augusto von Dentz	Bluetooth: btusb: Add ASUS USB-BT540 for Realtek 8761CU	?	aa7b93fe98ba GKH	?	f05baf6e0680 GKH	?	1b5fb9c40e30 GKH	?	128aa24b3556 GKH
+45640627e3dd	2026-08-07	no	-	Pengpeng Hou	Luiz Augusto von Dentz	Bluetooth: hci_nokia: validate firmware packet bounds	?	3e4e7a9907a1 SL	?	71e9850c372b SL	?	c09a3d884116 SL	?	3bdbf0a92289 SL
+dc16388d45ec	2026-08-07	no	-	Tibor Harcsa	Luiz Augusto von Dentz	Bluetooth: btusb: Add IMC Networks QCA9377 to quirks table	?	178820984f2c SL	?	70f1a6d935af SL	?	a35160b2c75b SL	?	e8f4dd4ff7ea SL
+e22eb379a92a	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Use & instead of == to test bitflag BTUSB_IGNORE	?	-	?	-	?	-	?	-
+92db4555c73f	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Reduce a redundant assignment in btusb_probe()	?	-	?	-	?	-	?	-
+c3bd57b9be30	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_event: Log error for HCI reset status error in hci_cc_reset()	?	-	?	-	?	-	?	-
+9c23bb412cfa	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_sync: Simplify hci_reset_sync()	?	-	?	-	?	-	?	-
+5b31fab93875	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Simplify btusb_shutdown_qca() by using __hci_reset_sync()	?	-	?	-	?	-	?	-
+2c0a1aaede9e	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btqca: Simplify qca_send_reset() by using __hci_reset_sync()	?	-	?	-	?	-	?	-
+faeaddd353fe	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_sync: Introduce __hci_reset_sync() for device drivers	?	-	?	-	?	-	?	-
+01f9b34e4a2c	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: QCA: move qca_dump out of struct btusb_data	?	-	?	-	?	-	?	-
+33c6a8d01889	2026-08-07	no	20981ce2d5a5	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: QCA: Fix populating devcoredump fields on unenabled devices	yes	14470bc005ec SL	yes	4f7e46761d15 SL	yes	5317d73c7876 SL	no	-
+ff50db7a522e	2026-08-07	no	-	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Record matched usb_device_id into btusb_data	?	4ea16cbcc58e SL	?	e1b90e995627 SL	?	af6f77f20510 SL	?	-
+d0b15d812688	2026-08-07	no	b40f58b97386	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btusb: Fix BD_ADDR byte order in btusb_set_bdaddr_wcn6855()	yes	dc849d11a7d2 SL	yes	fa62960e9393 SL	yes	61df5d818baf SL	yes	1f24d84bba3c SL
+cf81f0a3db2a	2026-08-07	no	5c0a1001c8be	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btqca: Fix qca_set_bdaddr() waiting for wrong HCI event	yes	4ea53de3e47f SL	yes	069e8f88d220 SL	yes	32be97642c51 SL	yes	d695639b2502 SL
+849a3bf14890	2026-08-07	no	-	Gustavo Evgucci	Luiz Augusto von Dentz	Bluetooth: btusb: Add USB ID 13d3:3625 for MediaTek MT7922	?	f8b6ea70abc0 SL	?	-	?	-	?	-
+dc7b9893a3a0	2026-08-07	no	-	Siwei Zhang	Luiz Augusto von Dentz	Bluetooth: hci_sync: Remove unused hci_cmd_sync_dequeue_once()	?	-	?	-	?	-	?	-
+288f31431be5	2026-08-07	no	-	Dmitry Antipov	Luiz Augusto von Dentz	Bluetooth: simplify force_no_mitm_write() with kstrtobool_from_user()	?	-	?	-	?	-	?	-
+e01e99a5ec21	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: enable context analysis	?	-	?	-	?	-	?	-
+6e06750c45ce	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Add minimal context analysis annotations	?	-	?	-	?	-	?	-
+20b9e52c3035	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: L2CAP: Add minimal context analysis annotations	?	-	?	-	?	-	?	-
+2c704850f1c7	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_core: Add minimal context analysis annotations	?	-	?	-	?	-	?	-
+252862a031d9	2026-08-07	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: af_bluetooth: Add minimal context analysis annotations	?	-	?	-	?	-	?	-
+8ec03dcf98f9	2026-08-07	no	-	Sean Wang	Luiz Augusto von Dentz	Bluetooth: btusb: Add new VID/PID 0x0489/0xe156 for MT7902	?	-	?	-	?	-	?	-
+abd93c85c866	2026-07-28	yes	e6720779ae61	Aldo Ariel Panzardo	Luiz Augusto von Dentz	Bluetooth: SCO: give the socket its own sco_conn reference	yes	a33bc07b4730 GKH	no	-	no	-	no	-
+cac43d360c92	2026-07-28	no	-	Greg Kroah-Hartman	Luiz Augusto von Dentz	Bluetooth: btusb: Fix short read errors in btusb_qca_send_vendor_req()	?	f14d41dbc2fd GKH	?	57428a709569 GKH	?	-	?	-
+0cc4b5649ae8	2026-07-28	no	-	Greg Kroah-Hartman	Luiz Augusto von Dentz	Bluetooth: btmtk: Fix short read errors in btmtk_usb_reg_read()	?	9fc4fd78bc65 GKH+SL	?	7885a82c38fb GKH+SL	?	-	?	-
+b186c18c4843	2026-07-28	no	-	Greg Kroah-Hartman	Luiz Augusto von Dentz	Bluetooth: btmtk: Fix short read errors in btmtk_usb_uhw_reg_read()	?	6936b367ee6d GKH	?	2fbc807e66e3 GKH	?	c348057dc706 GKH	?	-
+c0a9dcd2be39	2026-07-28	no	12917f591cea	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: remove unnecessary hci_conn_get in create_conn_sync	no	-	no	-	no	-	no	-
+2c1e4e00613d	2026-07-28	no	8e8b92ee60de	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: fix hci_conn_del() use in hci_le_create_conn_sync	yes	5576afebf726 SL	yes	68e06b3912db SL	yes	716d47531e74 SL	yes	-
+abf9753edf3f	2026-07-28	no	d3413703d5f8	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: hold conn in hci_past_sync() callback	no	-	no	-	no	-	no	-
+44fc74069d89	2026-07-28	no	6d0417e4e1cf	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: hold conn in hci_connect_pa_sync() callback	yes	68ffe4265775 SL	no	40ef39f1d755 SL	no	-	no	-
+56e78b670356	2026-07-28	no	024421cf3992	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: hold conn in hci_connect_big_sync() callback	yes	ff5625d27415 SL	no	117d8bcaf1ab SL	no	-	no	-
+2f5d635ad590	2026-07-28	no	881559af5f5c	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: hold conn in hci_connect_acl/le_sync() callbacks	yes	a4de6fc95b2f SL	yes	301a4e2e8931 SL	no	f0a544ef6e38 SL	no	-
+5761d003daa9	2026-07-28	no	227a0cdf4a02	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_conn: hold conn reference in abort_conn_sync()	yes	e8f9fef362ba SL	yes	963fb4b8e7d1 SL	no	64d1645f26aa SL	no	-
+b640ff9af3c8	2026-07-28	no	af395330abed	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: btintel: Validate length before parsing diagnostics TLV	yes	c618a9a5b08e SL	yes	dd20e30bdbd7 SL	yes	c31be902ccbb SL	no	-
+af24e338bf5d	2026-07-28	no	dc26097bdb86	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix race of kfree vs kref_get_unless_zero	yes	-	no	08ac98f18c8d SL	no	98666d8feb51 SL	no	-
+fdfde532ab1c	2026-07-28	no	dc26097bdb86	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix refcounting of iso_conn	yes	3b921533e8aa SL	no	-	no	-	no	-
+aa9f7cb2bd3a	2026-07-28	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: ensure no dangling hcon references in iso_conn	?	e941799c31f6 SL	?	-	?	-	?	-
+200fa1629c57	2026-07-28	no	dc26097bdb86	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: avoid deadlocks in iso_sock_timeout	yes	82e982f54f96 SL	no	16d89a63e082 SL	no	-	no	-
+ce57442a3792	2026-07-28	no	ccf74f2390d6	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix leaking sk after socket release	yes	e76a0ae6542a SL	yes	96ed3c772c08 SL	yes	-	yes	-
+0d255e63fcf3	2026-07-28	no	27c24fda62b6	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: hold sk properly in iso_conn_ready	yes	4e9b5e8669b3 SL	yes	99b65f0ea337 SL	yes	44590dc53c9e SL	yes	622180fe44fb SL
+4e20192d46a6	2026-07-28	no	80837140c1f2	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: validate sockaddr_iso first in iso_sock_rebind_bis()	yes	dfce8d30fc5b SL	yes	29b135e4abdf SL	no	-	no	-
+e9cb51813d79	2026-07-28	no	b37cab587aa3	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix timeout vs sync_timeout typo in check_bcast_qos	yes	1fc2132950c2 SL	yes	5cfb3481d69e SL	no	38a9a30614cc SL	no	-
+4311fd6f4290	2026-07-28	no	168d9bf9c7f0	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: lock sk in iso_connect_ind	yes	e8e9cff6d80e SL	yes	0e830354c120 SL	no	-	no	-
+89cf154d7c18	2026-07-28	no	2df108c227b2	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: lock sk in iso_sock_getname	yes	72d5bb1d77d7 SL	no	-	no	-	no	-
+0786469ee242	2026-07-28	no	d57e506f6a1e,fbdc4bc47268	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix CONNECTED -> CLOSED transition on shutdown/release	yes	09a69828ae59 SL	yes	5a014e8a35fb GKH	yes	-	no	-
+cdc36db204ff	2026-07-28	yes	cba6b758711c	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Fix advertising data UAFs	yes	eb1d8318764d GKH	yes	95cdcd8c82a5 GKH	yes	c4cec575a6d6 SL	yes	565971488191 GKH+SL
+b230e5bf501c	2026-07-28	no	-	Jiale Yao	Luiz Augusto von Dentz	Bluetooth: RFCOMM: validate skb length in rfcomm_recv_frame	?	bbc310caa2b6 SL	?	67dc3b40fae7 SL	?	30d1d9f34954 SL	?	b161eacd7fa4 SL
+c4740e7f23ff	2026-07-28	no	f1496dee9cbd	Jiale Yao	Luiz Augusto von Dentz	Bluetooth: L2CAP: fix UAF in l2cap_le_connect_rsp	yes	58e3c5289ad2 SL	yes	522b730c62c5 SL	yes	fd4c1e301bde SL	yes	8325eafb38c3 SL
+34f53d27b81a	2026-07-28	yes	0ff1731a1ae5	Sangho Lee	Luiz Augusto von Dentz	Bluetooth: HIDP: validate numbered report payloads	yes	27cc0e603355 GKH	yes	7e7162427659 GKH	yes	b7ad105d46ac GKH	yes	c73beb320f57 GKH
+47778d2c2087	2026-07-28	yes	1da177e4c3f4	Sangho Lee	Luiz Augusto von Dentz	Bluetooth: HIDP: reject frames without a transaction header	yes	2ebf63aa557a GKH	yes	97b61241ab45 GKH	yes	46ca5ab39737 GKH	yes	567a2a0a633f GKH
+8f2f62855a41	2026-07-28	yes	6fe26f694c82	Zihan Xi	Luiz Augusto von Dentz	Bluetooth: mgmt: fix pending command UAF in EIR updates	yes	814f82f432dc GKH	no	eacfcb6b735d GKH	no	a9e7c2609b0c GKH	no	68db850630d0 GKH
+d0a7b48ad092	2026-07-28	yes	e9a416b5ce0c	Zihan Xi	Luiz Augusto von Dentz	Bluetooth: mgmt: fix UAF in pair command cancellation	yes	c569def320aa GKH	yes	7c2a152a897c GKH	yes	86ed4dd6548c GKH	yes	50af4280a587 GKH+SL
+d57e506f6a1e	2026-07-28	no	fbdc4bc47268	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: clear iso_data always when detaching conn from hcon	yes	63c0f396a18b SL	yes	7b51a9c25e96 SL	yes	cc1d39946d62 SL	no	-
+df541cd485ff	2026-07-20	no	044014ce85a1	Pengpeng Hou	Luiz Augusto von Dentz	Bluetooth: btusb: validate Realtek vendor event length	yes	8881daaafadb SL	yes	400267bab0f4 SL	yes	8de58bfa26e0 SL	no	-
+c783399efc22	2026-07-20	yes	3a5e903c09ae	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: RFCOMM: Fix session UAF in set_termios	yes	780b04d09c94 GKH	yes	a82a9d3891f5 GKH	yes	2894bd8c68e9 GKH	yes	c5c060597247 GKH
+e9027ffbf5a0	2026-07-20	yes	161510ccf91c	Chengfeng Ye	Luiz Augusto von Dentz	Bluetooth: hci_sync: Protect UUID list traversal	yes	a42f5536ea9c GKH	yes	a351f68fb248 GKH	yes	e4fa2c5c261d GKH	yes	30bc6248f035 GKH
+c1cec2bbbeb5	2026-07-13	no	d47da6bd4cfa,182ee45da083	Mikhail Gavrilov	Luiz Augusto von Dentz	Bluetooth: mgmt: Translate HCI reason in Device Disconnected event	yes	-	yes	-	yes	-	yes	-
+bf587a10c33e	2026-07-13	no	06d3fdfcdf5c	Ruoyu Wang	Luiz Augusto von Dentz	Bluetooth: hci_qca: Clear memdump state on invalid dump size	yes	cefb44c367b2 SL	yes	069258d5111e SL	yes	5a3945e8dea6 SL	no	-
+c363202ec841	2026-07-13	no	c530569adc19	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: hold hdev->lock for hci_conn_params lookups	no	-	no	-	no	-	no	-
+da55f570191d	2026-07-13	no	7b445e220db9	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: mgmt: hold reference for hci_conn in mgmt_pending_cmds	yes	d5b3b484b62b SL	yes	f915e74b6f18 SL	yes	b56f2ecafc08 SL	yes	84674dd1d319 SL
+16cd66443957	2026-07-13	no	227a0cdf4a02	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: mgmt: fix locking in unpair_device/disconnect_sync	yes	ca58ad287bfc SL	yes	579faba5ede6 SL	no	8bc83f9ef678 SL	no	74f3e6e21ebc GKH
+d5efd6e4b8b0	2026-07-13	no	6d0417e4e1cf	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_sync: extend conn_hash lookup critical sections	yes	83b7e67698d0 SL	no	3f98e7f38e1b SL	no	-	no	-
+609c5b04a28d	2026-07-13	yes	db33c77dddc2	Laxman Acharya Padhya	Luiz Augusto von Dentz	Bluetooth: btrtl: validate firmware patch bounds	yes	6744ab60dfac GKH	yes	83534891c058 GKH	yes	68c5a2a19987 GKH	yes	a4cb830e0b55 GKH
+2bf282f8f715	2026-07-13	no	0ece498c27d8	Cen Zhang	Luiz Augusto von Dentz	Bluetooth: MGMT: revalidate LOAD_CONN_PARAM queued update	yes	57059ff14d81 SL	yes	65ce6fe1b921 SL	no	-	no	-
+c90164ca0f70	2026-07-13	no	2e4edfa1e2bd	Xiang Mei	Luiz Augusto von Dentz	Bluetooth: qca: fix NVM tag length underflow in TLV parser	yes	a087ed960fce SL	yes	59fd2f075bca SL	no	70354dbb5f72 SL	no	5d34e537755d SL
+6e1930ece855	2026-07-06	no	6c3ea155e5ee	Stig Hornang	Luiz Augusto von Dentz	Bluetooth: L2CAP: fix tx ident leak for commands without a response	no	0c602cb8f148 SL	no	bd1e01170341 GKH	no	-	no	b8a32a5fc915 GKH
+dd068ef04412	2026-07-06	no	ddd68ec8f484	Weiming Shi	Luiz Augusto von Dentz	Bluetooth: bpa10x: avoid OOB read of revision string in bpa10x_setup()	yes	bfc9e7be289d SL	yes	4b4008dda1d0 SL	yes	f80b4afe893d SL	yes	7a64f39ebe1b SL
+fd076d8deeab	2026-07-06	no	4de0fc599eb9	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: exclude RFU bits from ISO_SDU_Length	yes	b69b1ab121fe SL	yes	939ef386a661 SL	yes	85f5e3a9885a SL	yes	a4f1c8e1a5a8 SL
+e054c1a6ae73	2026-07-06	no	84c24fb151fc,ccf74f2390d6	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: ISO: fix malformed ISO_END/CONT handling	yes	5e53e285f8c9 SL	yes	49aeb54e3c91 SL	yes	7250b6b5ba9b SL	yes	d2df29dc9abd SL
+9c36951474d8	2026-07-06	no	256ab9520d15	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Refactor FLR to use device_reprobe()	yes	-	no	-	no	-	no	-
+6fef032af009	2026-07-06	yes	8ffb929098a5	Siwei Zhang	Luiz Augusto von Dentz	Bluetooth: L2CAP: Fix use-after-free in l2cap_sock_new_connection_cb()	yes	36da806f7fba GKH+SL	yes	84e718b6a814 GKH+SL	yes	8c37e4338c80 GKH+SL	yes	b39298044e55 GKH+SL
+4bd0b274054f	2026-07-06	yes	ab1513597c6c	Yousef Alhouseen	Luiz Augusto von Dentz	Bluetooth: fix UAF in bt_accept_dequeue()	no	26168db1ce5a GKH	no	6303ed4bbe00 GKH	no	c66a95e60b65 GKH	no	0a98ff4e7b86 GKH
+bb067a99a035	2026-07-06	yes	65f53e9802db	Yousef Alhouseen	Luiz Augusto von Dentz	Bluetooth: bnep: pin L2CAP connection during netdev registration	yes	a6b22dbd8092 GKH	yes	df22adc7eafc GKH	yes	ae215c5b6422 GKH	yes	551ae773ec64 GKH
+0f8a5dcc6664	2026-07-06	no	e6720779ae61	Sungwoo Kim	Luiz Augusto von Dentz	Bluetooth: sco: Fix a race condition in sco_sock_timeout()	yes	da4d8eea0c5f SL	no	-	no	-	no	-
+384a4b2fef9f	2026-07-06	no	a2a4dedf88ab	Cen Zhang	Luiz Augusto von Dentz	Bluetooth: MGMT: Fix adv monitor add failure cleanup	yes	dfc8373893b1 SL	yes	fb256d07395e SL	yes	5aabbd01ac31 SL	yes	b1a719b3c435 SL
+518aa9505fa1	2026-07-06	no	6b8d4a6a0314	Cen Zhang	Luiz Augusto von Dentz	Bluetooth: 6lowpan: hold L2CAP conn across debugfs control	yes	23a83bac3356 SL	yes	d2a8dc1f619c SL	yes	ba1f1ef6522e SL	yes	1df008a07708 SL
+352a59dc1f4a	2026-07-06	no	90305829635d	Cen Zhang	Luiz Augusto von Dentz	Bluetooth: 6lowpan: avoid untracked enable work	yes	31cc289d5b17 SL	yes	9061d0c19e97 SL	yes	333a39f134dd SL	yes	4137ad60d23a SL
+12917f591cea	2026-07-06	yes	a13f316e90fd	Siwei Zhang	Luiz Augusto von Dentz	Bluetooth: hci_conn: Fix null ptr deref in hci_abort_conn()	yes	61701912c58a GKH	yes	70c397b62ee0 GKH+SL	yes	83b22d7f7c38 GKH+SL	no	-
+badff6c3bed8	2026-07-06	yes	689ca16e5232	Maoyi Xie	Luiz Augusto von Dentz	Bluetooth: btnxpuart: Fix out-of-bounds firmware read in nxp_recv_fw_req_v3()	yes	2a68a7730892 GKH	yes	441088792ffe GKH	yes	21e60eb4d958 GKH	no	-
+687617555ced	2026-07-06	yes	7c9cbd0b5e38	Muhammad Bilal	Luiz Augusto von Dentz	Bluetooth: L2CAP: validate option length before reading conf opt value	yes	73abbaf91aa3 GKH	yes	996d3da39899 GKH	yes	98d93c226bdf GKH	yes	7d871e969b94 GKH
+2641a9e0a1dd	2026-07-06	yes	7ab56c3a6ecc	Runyu Xiao	Luiz Augusto von Dentz	Bluetooth: L2CAP: cancel pending_rx_work before taking conn->lock	yes	d5616beb3355 GKH	yes	8de7b386ffad GKH+SL	yes	8daaf7f73fe9 GKH+SL	yes	4a0bb0fd63fe GKH+SL
+d5541eb148da	2026-07-06	yes	7a17308c1788	Muhammad Bilal	Luiz Augusto von Dentz	Bluetooth: ISO: avoid NULL deref of conn in iso_conn_big_sync()	yes	b84eeb7636d6 GKH	no	b3e647a4aa4d GKH	no	-	no	-
+fa85d985f614	2026-07-06	yes	1e2e3044c1bc	Samuel Page	Luiz Augusto von Dentz	Bluetooth: MGMT: Fix UAF of hci_conn_params in add_device_complete	yes	b346efa825b5 GKH	no	e4369e4e970f GKH	no	caed4a96d557 GKH	no	-
+d38eaf611839	2026-07-06	no	b66774b48dd9	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: 6lowpan: Fix using chan->conn as indication to no remote netdev	no	1c56c4651935 GKH	no	c2159e5d9823 GKH	no	4893deede7bb GKH	no	746a43d0faef SL
+1b0d946d6f08	2026-07-06	yes	c1bb9336ae6b	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: hci_uart: clear HCI_UART_SENDING when write_work is canceled	no	b9dd39cf1667 GKH	no	d52446b3e735 GKH	no	-	no	-
+995832b2cebe	2026-07-03	no	-	Uwe Kleine-König (The Capable Hub)	Uwe Kleine-König (The Capable Hub)	Replace <linux/mod_devicetable.h> by more specific <linux/device-id/*.h> (c files)	?	-	?	-	?	-	?	-
+f70f7f2512c6	2026-06-11	no	-	Ravindra	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Separate coredump work from RX work	?	-	?	-	?	-	?	-
+a257407e2bbb	2026-06-11	yes	26270bc189ea	Sergey Senozhatsky	Luiz Augusto von Dentz	Bluetooth: btmtksdio: fix infinite loop in btmtksdio_txrx_work()	yes	0039bdde36b2 GKH	yes	7b429d611060 GKH	yes	466540e045d0 GKH	yes	f6682c23b6fa GKH
+bdea21b3be43	2026-06-11	no	-	Xiuzhuo Shang	Luiz Augusto von Dentz	Bluetooth: qca: Add BT FW build version to kernel log	?	-	?	-	?	-	?	-
+88c2404a3c59	2026-06-11	no	ab4e4380d4e1	Samuel Moelius	Luiz Augusto von Dentz	Bluetooth: vhci: validate devcoredump state before side effects	yes	7e694ac97591 SL	yes	5bfca25c0573 SL	yes	41d3e5526fcd SL	no	-
+a40a5f922546	2026-06-11	no	-	Samuel Moelius	Luiz Augusto von Dentz	Bluetooth: L2CAP: validate connectionless PSM length	?	ae69dca122f6 SL	?	3502ede8aed3 SL	?	72e26293a231 SL	?	22fc1ce4e37c SL
+c38fbcdc4079	2026-06-11	no	8961987f3f5f	Samuel Moelius	Luiz Augusto von Dentz	Bluetooth: hci: validate codec capability element length	yes	ec4d352747a6 SL	yes	f2ad01f55e07 SL	yes	290b36f9d1eb SL	yes	fc97fc8cf7f5 SL
+b66774b48dd9	2026-06-11	yes	8c8e620467a7	Marco Elver	Luiz Augusto von Dentz	Bluetooth: L2CAP: Fix UAF in channel timeout by holding conn ref	no	d3b739db5dc6 GKH	no	0b0e2bf39cf9 GKH+SL	no	91047a4396a8 GKH+SL	no	8922c7940bae GKH+SL
+e43b33bf8d67	2026-06-11	no	07e6bddb54b4	Sai Teja Aluvala	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Load IOSF debug regs by controller variant	yes	-	no	-	no	-	no	-
+4d62d88e7ae6	2026-06-11	no	-	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Add 50 ms delay before MAC init on BlazarIW	?	1280db765ca8 SL	?	d8197aba9b27 SL	?	-	?	-
+bea06c7c1b83	2026-06-11	no	-	Tim Bird	Luiz Augusto von Dentz	Bluetooth: Add SPDX id lines to some source files	?	-	?	-	?	-	?	-
+975a70ff0aec	2026-06-11	no	-	Kiran K	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Add support for smart trigger dump	?	-	?	-	?	-	?	-
+93f5d7057da8	2026-06-11	no	-	Sergey Shtylyov	Luiz Augusto von Dentz	Bluetooth: hci_h5: reset hci_uart::priv in the close() method	?	-	?	-	?	-	?	-
+43ea69d0ef06	2026-06-11	no	-	Johan Hovold	Luiz Augusto von Dentz	Bluetooth: btusb: clean up probe error handling	?	-	?	-	?	-	?	-
+cfb192390bb8	2026-06-11	no	fd913ef7ce61	Johan Hovold	Luiz Augusto von Dentz	Bluetooth: btusb: fix wakeup irq devres lifetime	yes	-	yes	-	yes	-	yes	-
+3d93e1bb0fb8	2026-06-11	yes	fd913ef7ce61	Johan Hovold	Luiz Augusto von Dentz	Bluetooth: btusb: fix wakeup source leak on probe failure	yes	17a2d3f90345 GKH	yes	6ec6918526a5 GKH	yes	7370cb0dccd6 GKH	yes	e08eafb2d755 GKH
+c5b600a3c05b	2026-06-11	yes	a4ccc9e33d2f	Johan Hovold	Luiz Augusto von Dentz	Bluetooth: btusb: fix use-after-free on marvell probe failure	yes	a7e941a39571 GKH	yes	92c736866244 GKH	yes	6e1b10df890f GKH	yes	631de465aba7 GKH
+eedc6867ebad	2026-06-11	yes	9bfa35fe422c,9d08f50401ac	Johan Hovold	Luiz Augusto von Dentz	Bluetooth: btusb: fix use-after-free on registration failure	yes	8db0ce3de783 GKH	yes	14e02f1449ba GKH	yes	e6313b800da6 GKH	yes	1ce5012944af GKH
+f396f4005180	2026-06-11	no	ceac1cb0259d	Zhao Dongdong	Luiz Augusto von Dentz	Bluetooth: btmtk: fix URB leak in alloc_mtk_intr_urb error path	yes	7f206a8d8d82 SL	yes	2643524743b9 SL	no	-	no	-
+5edcc018fa6e	2026-06-11	no	0d151a103775	Jordan Walters	Luiz Augusto von Dentz	Bluetooth: hci_core: Fix UAF in hci_unregister_dev()	yes	a0fd1086a57b SL	yes	48c7ad6afcc5 SL	no	bce2eec05bce SL	no	c277f624cd99 SL
+96d006ae6445	2026-06-11	no	8ffde2a73f2c	Jiajia Liu	Luiz Augusto von Dentz	Bluetooth: hci_event: fix simultaneous discovery stuck in FINDING	yes	e8815ae9dcdc SL	yes	9a328ae01489 SL	yes	80861f424fe5 SL	yes	dafb564a498e SL
+6f5fb689fdf8	2026-06-11	no	b44133ff03be	Weiming Shi	Luiz Augusto von Dentz	Bluetooth: eir: Fix stack OOB write when prepending the Flags AD	yes	f1b4df9c260c SL	yes	09301f1fdf2a SL	yes	9174992ee104 SL	yes	0f0b6232af56 SL
+ea77debfe443	2026-06-11	no	-	Cris	Luiz Augusto von Dentz	Bluetooth: btusb: Add support for TP-Link TL-UB250	?	a14ad2929f56 SL	?	ad3bff6417aa SL	?	c8d249de9e97 SL	?	0743aca87929 SL
+e31d761628ad	2026-06-11	no	-	Rong Zhang	Luiz Augusto von Dentz	Bluetooth: btmtk: Disable remote wakeup for MT7922/MT7925	?	a1fd0b931c74 SL	?	56dfaea4d99a SL	?	-	?	-
+bc597f0cc44f	2026-06-11	no	-	Nils Helmig	Luiz Augusto von Dentz	Bluetooth: btusb: Add TP-Link UB600 for Realtek 8761BUV	?	dc0c462fa838 SL	?	b0e09e54804a SL	?	01e350c0641f SL	?	-
+6b8cbcf08de0	2026-06-11	no	06d3fdfcdf5c	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_qca: fix NULL pointer dereference in qca_dmp_hdr() for non-serdev device	yes	e284bb94ad45 SL	yes	a209744230f9 SL	yes	809230cc25dd SL	no	-
+3ec629fee178	2026-06-11	no	22d893eec0d5	Zijun Hu	Luiz Augusto von Dentz	Bluetooth: hci_qca: fix NULL pointer dereference in qca_setup() for non-serdev device	no	74f179e75ab0 GKH	no	-	no	-	no	-
+88b4d528eda4	2026-06-11	yes	-	Zenm Chen	Luiz Augusto von Dentz	Bluetooth: btusb: Add USB ID 2c4e:0128 for Mercusys MA60XNB	?	79f9e221ddde GKH	?	ee7b466103b4 GKH	?	9cc0350f2677 GKH	?	-
+eb87bf6fcae6	2026-06-11	no	-	Luiz Augusto von Dentz	Luiz Augusto von Dentz	Bluetooth: hci_sync: Add support for HCI_LE_Set_Host_Feature [v2]	?	-	?	-	?	-	?	-
+ddb249341df3	2026-06-11	no	-	Jiajia Liu	Luiz Augusto von Dentz	Bluetooth: btmtk: remove extra copy in cmd array init	?	-	?	-	?	-	?	-
+5269f7231c2b	2026-06-11	no	-	Ravindra	Luiz Augusto von Dentz	Bluetooth: btusb: Add support for Intel Lizard Peak 2 (0x8087:0x0040)	?	d40f3b5eb9f3 SL	?	e2e673e5a3e9 SL	?	-	?	-
+a55ef87b61b2	2026-06-11	no	-	luke-yj.chen	Luiz Augusto von Dentz	Bluetooth: btusb: MT7925: Add VID/PID 13d3/3609	?	-	?	-	?	-	?	-
+255f8d39aa71	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: SCO: convert to getsockopt_iter	?	-	?	-	?	-	?	-
+bf01627cc04b	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: L2CAP: convert to getsockopt_iter	?	-	?	22ebe6ab0b67 SL	?	-	?	-
+69092990519b	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: RFCOMM: convert to getsockopt_iter	?	-	?	-	?	-	?	-
+bafa5552d646	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: ISO: convert to getsockopt_iter	?	-	?	-	?	-	?	-
+ad6cde306654	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: hci_sock: convert to getsockopt_iter	?	-	?	-	?	-	?	-
+79cf74d87060	2026-06-11	no	-	Breno Leitao	Luiz Augusto von Dentz	Bluetooth: hci_sock: write the full optval for getsockopt	?	-	?	-	?	-	?	-
+794b5e7727de	2026-06-11	no	-	Ethan Nelson-Moore	Luiz Augusto von Dentz	bluetooth: remove all PCMCIA drivers	?	-	?	-	?	-	?	-
+5ead2063611a	2026-06-11	no	-	Alexej Sidorenko	Luiz Augusto von Dentz	Bluetooth: btrtl: fix RTL8761B/BU broken LE extended scan	?	373d425f7638 SL	?	-	?	-	?	-
+48788c8de7c8	2026-06-11	no	-	Eric Biggers	Luiz Augusto von Dentz	Bluetooth: SMP: Use AES-CMAC library API	?	-	?	-	?	-	?	-
+73e44a7d605b	2026-06-11	no	-	Eric Biggers	Luiz Augusto von Dentz	Bluetooth: Remove unneeded crypto kconfig selections	?	-	?	-	?	-	?	-
+5612ee230a33	2026-06-11	no	-	Chen Zhang	Luiz Augusto von Dentz	Bluetooth: btusb: Add Realtek RTL8922AE VID/PID 0bda/d923	?	b85ef6483d5b SL	?	f3bf5b69b46f SL	?	-	?	-
+480dcc68f282	2026-06-11	no	-	Chen Zhang	Luiz Augusto von Dentz	Bluetooth: btusb: Add Realtek RTL8922AE VID/PID 0bda/d922	?	e80184cf7274 SL	?	fd3e91512cb1 SL	?	-	?	-
+ce21a5cf3d1f	2026-06-11	no	-	Hrvoje Nuic	Luiz Augusto von Dentz	Bluetooth: btusb: Add Mercusys MA530 for Realtek RTL8761BUV	?	0f7f58ea6296 SL	?	e90ad21e290d SL	?	e86071156ea9 SL	?	ad6dbe530882 SL
+9707a015fe8f	2026-06-11	no	-	Pauli Virtanen	Luiz Augusto von Dentz	Bluetooth: 6lowpan: fix cyclic locking warning on netdev unregister	?	6d0eeebe22ba GKH+SL	?	761792080fba GKH+SL	?	080a5a42810a GKH+SL	?	15fd53f55366 GKH+SL
+47f4bf27eb5a	2026-06-11	no	-	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btmtk: add event filter to filter specific event	?	-	?	-	?	-	?	-
+69b2f05df3ee	2026-06-11	no	-	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btusb: MT7925: Add VID/PID 0e8d/8c38	?	4eb5a1ed6e1b SL	?	4ee068e0fd59 SL	?	-	?	-
+fd5dc066b43e	2026-06-11	no	-	Chris Lu	Luiz Augusto von Dentz	Bluetooth: btusb: MT7922: Add VID/PID 0e8d/223c	?	c305c37da249 SL	?	1c27c63651df SL	?	-	?	-
+2d00975c841f	2026-06-11	no	-	Chandrashekar Devegowda	Luiz Augusto von Dentz	Bluetooth: btintel_pcie: Support Product level reset	?	-	?	-	?	-	?	-

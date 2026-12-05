@@ -1,0 +1,84 @@
+48 FAILED mails for 11 Bluetooth patches; written to /root/exp/qca9377-bt-hang/tmp/co44-stable-research/bt-failed-stable2.tsv
+
+Bluetooth: hci_serdev: serialize flush with transmit work
+  mainline ee43bade37c4  Cc: stable=yes  Fixes=yes
+  6.1   failed 2026-12-02  replies 0  backport-after: -  queued: -
+  6.12  failed 2026-12-02  replies 0  backport-after: -  queued: -
+  6.18  failed 2026-12-02  replies 0  backport-after: -  queued: -
+  6.6   failed 2026-12-02  replies 0  backport-after: -  queued: -
+  7.3   failed 2026-12-02  replies 0  backport-after: -  queued: -
+
+Bluetooth: L2CAP: Only accept LE responses to outstanding
+  mainline f50b32aa233d  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-25  replies 0  backport-after: d3aae8cfde 2026-11-25 Sasha Levin  queued: -
+  5.15  failed 2026-11-25  replies 0  backport-after: b2f3b39f33 2026-11-25 Sasha Levin  queued: -
+  6.1   failed 2026-11-25  replies 0  backport-after: 78e85c7634 2026-11-25 Sasha Levin  queued: f7f5501bfe 2026-12-04
+  6.12  failed 2026-11-25  replies 0  backport-after: 6634f15e72 2026-11-25 Sasha Levin  queued: 9912bd8084 2026-12-04
+  6.18  failed 2026-11-25  replies 0  backport-after: 1d39db31b6 2026-11-25 Sasha Levin  queued: 94356e37f8 2026-12-04
+  6.6   failed 2026-11-25  replies 0  backport-after: b6530cec8c 2026-11-25 Sasha Levin  queued: 1dd7137461 2026-12-04
+  7.3   failed 2026-11-25  replies 0  backport-after: e635602565 2026-11-25 Sasha Levin  queued: 7b7939dfa3 2026-12-04
+
+Bluetooth: L2CAP: Keep recvmsg from resuming a closed channel
+  mainline 1f2ac56137c5  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-25  replies 0  backport-after: -  queued: -
+  5.15  failed 2026-11-25  replies 0  backport-after: 17cbbfa7f0 2026-11-25 Sasha Levin  queued: -
+
+Bluetooth: btusb: fix use-after-free in force_poll_sync
+  mainline 868c886f45f7  Cc: stable=yes  Fixes=yes
+  6.1   failed 2026-11-25  replies 0  backport-after: 0850c8ca88 2026-11-25 YuanZhe Liu  queued: 33fa0b9afc 2026-12-04
+  6.12  failed 2026-11-25  replies 0  backport-after: e8125bba94 2026-11-25 YuanZhe Liu  queued: 0dc14cbf5a 2026-12-04
+  6.18  failed 2026-11-25  replies 0  backport-after: 1b07798a2f 2026-11-27 Sasha Levin; 6e0c08488c 2026-11-25 YuanZhe Liu  queued: 635b2d4707 2026-12-04
+  6.6   failed 2026-11-25  replies 0  backport-after: fb663c3801 2026-11-25 YuanZhe Liu  queued: 2a29cdcd07 2026-12-04
+
+Bluetooth: hci_sync: pause advertising for the scan address update
+  mainline 56ed6b127a27  Cc: stable=yes  Fixes=yes
+  6.1   failed 2026-11-10  replies 0  backport-after: 521ea33e81 2026-11-11 Valentin Kindschi  queued: d0b04d4c87 2026-11-19
+  6.12  failed 2026-11-10  replies 0  backport-after: 950dfee4ac 2026-11-11 Sasha Levin; c2a60f6d51 2026-11-11 Valentin Kindschi  queued: ebc20b1dab 2026-11-13
+  6.6   failed 2026-11-10  replies 0  backport-after: 31c3c787b8 2026-11-11 Valentin Kindschi  queued: 9e34bcdd34 2026-11-18
+
+Bluetooth: L2CAP: Only accept connection responses to outstanding requests
+  mainline a518b9a9ef6e  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-07  replies 0  backport-after: 4b5d42fd8d 2026-11-11 Siwei Zhang; 3b31dec857 2026-11-11 Siwei Zhang; 2e53cfd56a 2026-11-11 Siwei Zhang; 8a9eff2a0c 2026-11-11 Siwei Zhang; cc874350c2 2026-11-11 Sasha Levin; 17c27c1511 2026-11-10 Sasha Levin; 40e38364cc 2026-11-10 Siwei Zhang; caff901341 2026-11-09 Siwei Zhang; 2e9caca775 2026-11-09 Sasha Levin; b17eb200a6 2026-11-08 Siwei Zhang  queued: 0f3fcf4c73 2026-11-19
+  5.15  failed 2026-11-07  replies 0  backport-after: b0258b4ca6 2026-11-11 Siwei Zhang; 084d9616c5 2026-11-11 Sasha Levin; 2e381073e8 2026-11-10 Sasha Levin; f4e65ae964 2026-11-10 Siwei Zhang; bb2ae6329b 2026-11-09 Siwei Zhang; a26f033ae7 2026-11-09 Siwei Zhang; 84910867d7 2026-11-09 Sasha Levin; 90b2a27df7 2026-11-08 Siwei Zhang  queued: c16dc56dda 2026-11-19
+  6.1   failed 2026-11-07  replies 0  backport-after: 336b61dca9 2026-11-07 Siwei Zhang  queued: f3b8d8bdcd 2026-11-18
+  6.12  failed 2026-11-07  replies 0  backport-after: e79710f0ca 2026-11-07 Siwei Zhang  queued: a998d8bb28 2026-11-13
+  6.18  failed 2026-11-07  replies 0  backport-after: 931c18057a 2026-11-07 Siwei Zhang  queued: 394ec54889 2026-11-13
+  6.6   failed 2026-11-07  replies 0  backport-after: 64ba5cfbcf 2026-11-07 Siwei Zhang  queued: 3c403ad6d7 2026-11-18
+  7.3   failed 2026-11-07  replies 0  backport-after: 9e5a8bc3ef 2026-11-07 Siwei Zhang  queued: bd2a9f5f67 2026-11-13
+
+Bluetooth: L2CAP: Reject signalling responses in invalid states
+  mainline 6320736af7dc  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-07  replies 0  backport-after: f559e16648 2026-11-11 Siwei Zhang; 4ec78e2da1 2026-11-10 Siwei Zhang; d2826b1425 2026-11-09 Siwei Zhang; d861b42a38 2026-11-08 Siwei Zhang  queued: 0ae5efc904 2026-11-19
+  5.15  failed 2026-11-07  replies 0  backport-after: da78a79d21 2026-11-11 Siwei Zhang; 940a5a8124 2026-11-10 Siwei Zhang; 7209005516 2026-11-09 Siwei Zhang; fc12448189 2026-11-08 Siwei Zhang  queued: cbd8f8456c 2026-11-19
+  6.1   failed 2026-11-07  replies 0  backport-after: 10b81d2225 2026-11-07 Siwei Zhang  queued: f8298042b4 2026-11-18
+  6.12  failed 2026-11-07  replies 0  backport-after: 0e0b284c46 2026-11-07 Siwei Zhang  queued: 135837c3bc 2026-11-13
+  6.18  failed 2026-11-07  replies 0  backport-after: 625de38524 2026-11-07 Siwei Zhang  queued: cd3ebb7d08 2026-11-13
+  6.6   failed 2026-11-07  replies 0  backport-after: 82c3329a87 2026-11-07 Siwei Zhang  queued: 270c708634 2026-11-18
+  7.3   failed 2026-11-07  replies 0  backport-after: 90e8ae6977 2026-11-07 Siwei Zhang  queued: b5d4df9007 2026-11-13
+
+Bluetooth: selftest: Pin module for selftest debugfs file operations
+  mainline 64aabf94eccc  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-07  replies 0  backport-after: -  queued: ac32535c30 2026-11-19
+  5.15  failed 2026-11-07  replies 0  backport-after: -  queued: 1b97d3f264 2026-11-19
+  6.1   failed 2026-11-07  replies 0  backport-after: -  queued: e19ed76516 2026-11-18
+  6.12  failed 2026-11-07  replies 0  backport-after: -  queued: 333f1f595a 2026-11-13
+  6.18  failed 2026-11-07  replies 0  backport-after: -  queued: 6f661ab116 2026-11-13
+  6.6   failed 2026-11-07  replies 0  backport-after: -  queued: fd2c35b197 2026-11-18
+
+Bluetooth: hci_debugfs: Pin module for debugfs file operations
+  mainline 2a3e2287877b  Cc: stable=yes  Fixes=yes
+  5.10  failed 2026-11-07  replies 0  backport-after: ad48edb3e9 2026-11-10 Sasha Levin  queued: 97b56492f8 2026-11-19
+  5.15  failed 2026-11-07  replies 0  backport-after: 0e96e50f4e 2026-11-10 Sasha Levin  queued: 25c5237d20 2026-11-19
+
+Bluetooth: btusb: Add device ID for Realtek RTL8761BUE (StarTech AV53C1)
+  mainline 1430308fc9d4  Cc: stable=yes  Fixes=no
+  5.10  failed 2026-11-07  replies 0  backport-after: 4264c9f190 2026-11-10 Sasha Levin  queued: 0d826c42c7 2026-11-19
+  5.15  failed 2026-11-07  replies 0  backport-after: ec17441063 2026-11-10 Sasha Levin  queued: d45f4c087b 2026-11-19
+  6.1   failed 2026-11-07  replies 0  backport-after: d49a81128f 2026-11-10 Sasha Levin  queued: 7c5f6926e5 2026-11-19
+
+Bluetooth: btusb: drop BROKEN_EXT_SCAN quirk for 0bda:a728
+  mainline df5e35f1663a  Cc: stable=yes  Fixes=yes
+  6.18  failed 2026-11-07  replies 0  backport-after: bf2691fdd8 2026-11-12 Sasha Levin  queued: 17c76cf023 2026-11-18
+  7.3   failed 2026-11-07  replies 0  backport-after: b609a50669 2026-11-12 Sasha Levin  queued: ad1b4ed08d 2026-11-18
+
+[exited with code 0]
