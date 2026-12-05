@@ -9,9 +9,17 @@ did not resolve here. Ported byte for byte (326 files, about 1.2 MiB of text):
 - the patches, including the priority-queue prototype `heap/0001-…-PROTOTYPE.patch` and the `compare_boot_ids()` cache;
 - three packaging build files in `sru-noble/build-20261116/`.
 
-The exceptions: the PR #44579 page and its digest describe systemd's automated reviewer and its tool policy instead of
-quoting their names, and two collection scripts check for `/root/` instead of naming a private scratch path. Each page
-that changed says so at its top.
+The exceptions:
+- the PR #44579 page and its digest describe systemd's automated reviewer and its tool policy instead of quoting their
+  names;
+- two collection scripts check for `/root/` instead of naming a private scratch path;
+- in 19 scripts of `results/journalctl-noble-sru-verification-2026-11-16/`, the published `<work dir>` and
+  `<worktree>` placeholders became `${WORK:?…}` and `${WORKTREE:?…}`, which is valid shell with no change in
+  behaviour;
+- 38 scripts got their executable bit, which `main`'s checks require.
+
+Each page or script that changed says so at its top. (The commit message of `e03672e8` names only the first two kinds;
+this list is the complete one.) After the port, all 12 distinct paths this dossier and STATUS cite exist on `main`.
 
 **State (2026-11-16):**
 - cause found in the source;
