@@ -21,5 +21,9 @@ Recipients are one of the review questions.
 appears on the base kernel too, so it shows nothing about v1. The hang is the evidence, and the draft now says only
 that.
 
+**Restructured the same day on the operator's review:** the first draft opened with the lock cycle and read as hard
+work for a busy maintainer. The note now leads with the request and the outcome, then one paragraph on what happened
+and where it matters, and only then the details. The review request carries this version.
+
 **Not claimed:** how likely the deadlock is without the debug delays. It was not measured, and no run hit the window
 without them.

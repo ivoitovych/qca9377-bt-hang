@@ -109,28 +109,35 @@ meant to wait for that.
 
 (`git send-email --in-reply-to`, the sender's identity; recipients per your answer to question 3.)
 
+**Its order is deliberate,** for a maintainer who reads a hundred mails a day:
+1. the request and the outcome ("do not apply", "a v2 follows");
+2. what happened in one paragraph: found while reworking, where it matters and where it does not, and what v2 does;
+3. only then the technical details, for a reader who wants them.
+
+Tell us if the first paragraph alone does not tell a maintainer enough to act on.
+
 ```
 Subject: Re: [PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse
 In-Reply-To: <20261027165009.2401154-1-yaroslav.voytovych@gmail.com>
 
-Please do not apply this series as sent.
+Please do not apply this series as sent. A v2 follows.
 
-Patch 3/3 waits for a running hci_conn_timeout() with
-cancel_delayed_work_sync() while holding hdev->lock, and its message
-says that the wait is safe. It is not. The worker's hci_abort_conn()
-can block on cmd_sync_work_lock. When the controller is unregistered
-at the same time, hci_cmd_sync_clear() holds cmd_sync_work_lock while
+While reworking the series into v2, I found that the wait added by
+patch 3/3 can deadlock when the controller is removed at the same
+time. bluetooth-next no longer hangs since f99caa0d2467 ("Bluetooth:
+hci_sync: invoke destroy callbacks outside lock"), but mainline and
+the stable trees this series is tagged for do not have that commit
+yet. v2 folds 2/3 and 3/3 into one patch that does not wait.
+
+The details, for anyone interested: patch 3/3 calls
+cancel_delayed_work_sync() on a running hci_conn_timeout() while
+holding hdev->lock, and its message says that this wait is safe. It
+is not. The worker's hci_abort_conn() can block on cmd_sync_work_lock,
+which hci_cmd_sync_clear() holds during controller removal while
 destroy callbacks such as add_ext_adv_params_complete() take
 hdev->lock. With debug-only delays that widen the window, the series
 hung in 3 of 3 runs on bluetooth-next da3cc02587c6; the base kernel
 with the same delays did not hang.
-
-f99caa0d2467 ("Bluetooth: hci_sync: invoke destroy callbacks outside
-lock") removes that cycle, but it is not yet in mainline, nor in the
-stable trees the series is tagged for.
-
-A v2 follows that folds 2/3 and 3/3 into one patch which does not
-wait.
 ```
 
 ## 6. Patch 3/3, exactly as sent on 2026-10-27
