@@ -522,6 +522,15 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
 - **The container was red on its own:** `docker run --user` left `SHELL` unset, so bash read `/etc/passwd` at every
   start and the access-audit self-test failed. Fixed in `67ad799b`; the container suite is green, 1246 of 1246.
 
+**2026-12-05: `tools/bt-ui-activity` written, NOT installed.**
+- **What it records:** input activity per second and per device (counts only, never which text key); the power,
+  sleep and other non-text keys by name; the lid; display and power state; a heartbeat every 5 s.
+- **What reaches disk at once:** the power key, the lid closing and AC loss are logged at CRIT, which journald
+  syncs immediately. A held power button leaves "pressed" without "released".
+- **Why:** the 12-05 stop showed that no log records what the person at the laptop did.
+- **Installing it** waits for the operator's word, because it records everyone's activity pattern on the laptop.
+  The steps are in `docs/ui-activity.md`.
+
 **Registered 2026-12-05 (each needs the operator's word before any change to the installed tools):**
 - **A trial lost at an abrupt stop gives its number to the next trial.**
   - The open-trial record lives in `/run/bt-trial` (tmpfs), so a stop without the closer (no ExecStop) leaves no row
