@@ -15967,6 +15967,13 @@ ACZO=$(devtools/access-classify "$ACZ/trace" --root "$PWD" --scratch "$ACZ" 2>&1
     && ok "access-classify takes zstd's names for its standard streams as streams, and the capability count as a probe" \
     || bad "stream names and the capability count (rc=$aczrc): $(grep -E 'MACHINE|pseudo|probe' <<<"$ACZO" | head -3 | tr '\n' '|')"
 rm -rf "$ACZ"
+# ci-container SETS SHELL (2026-12-05). docker run --user leaves it unset, and bash then reads
+# /etc/passwd and /etc/nsswitch.conf at every start to find one; access-audit's self-test (empty
+# allow list) reported its clean controls dirty for that alone, so the suite was red in the
+# container and green in CI. Pinned as text: the container itself cannot run inside the suite.
+grep -qE '^[[:space:]]+export SHELL=/bin/bash$' devtools/ci-container \
+    && ok "ci-container exports SHELL, so a bash in the container does not read the identity files at start" \
+    || bad "ci-container no longer exports SHELL: the audit self-test is red in the container (bash reads /etc/passwd)"
 # A NAMESPACE WORLD'S OWN MOUNT, IN EITHER ORDER strace may log it. dash runs
 # `mount` by vfork, and the child's whole execve can land in the trace before
 # the parent's vfork returns: the child learns its world only then. Read at

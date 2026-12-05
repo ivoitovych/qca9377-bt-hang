@@ -3,7 +3,7 @@
 # tree's tracked and new (not ignored) files mounted read-only and copied inside, an unprivileged
 # user, low CPU share. Nothing the job does can reach the machine's /usr, /etc, /run or journal.
 #
-#   jobs: serial | validate | coverage | awk-coverage | awk-uncovered | py-coverage | decoy
+#   jobs: serial | validate | coverage | awk-coverage | awk-uncovered | py-coverage | decoy | access-selftest
 #   tree: the checkout or worktree to test (default: the one this script lives in)
 #
 # This is where tests run. Not on the machine itself, and never through a home-made harness
@@ -26,6 +26,7 @@ case "$job" in
 	awk-uncovered) cmd='devtools/awk-coverage --uncovered' ;;
 	py-coverage)   cmd='devtools/py-coverage --min 80' ;;
 	decoy)         cmd='devtools/sandbox' ;;
+	access-selftest) cmd='devtools/access-audit --self-test' ;;
 	*) echo "ci-container: unknown job $job" >&2; exit 2 ;;
 esac
 IMG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/ci-image"
@@ -52,6 +53,11 @@ docker run --rm --cpu-shares 256 --network none --user runner -v "$EXP:/src:ro" 
 	git init -q -b main && git add -A && git commit -q -m "tree under test" || exit 2
 	git remote add public https://github.com/ivoitovych/qca9377-bt-hang.git 2>/dev/null
 	export BT_SUITE_JOBS=4
+	# SHELL, as a login session and the CI runner have it (2026-12-05). docker run --user leaves it
+	# unset, and then every bash starts by reading /etc/passwd and /etc/nsswitch.conf to find one; the
+	# audit self-test (devtools/access-audit --self-test, empty allow list) reported its clean
+	# controls as machine access for that reason alone: red in here, green in CI.
+	export SHELL=/bin/bash
 	nice -n 19 ionice -c 3 '"$cmd"'
 	echo "JOB-EXIT=$?"
 '
