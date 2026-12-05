@@ -38,7 +38,7 @@ were added recently. The test's comment follows the file.
 `contributions/CO-44-mgmt-timeout-reported-as-auth-failed/send-20261205/` supersedes `send-20261204/`:
 - **The kernel patch:** the diff is unchanged (patch-id `63e2170f…`); the message changes as in findings 1 to 3.
 - **The BlueZ test:** findings 4 and the dependency note below `---`.
-- **Re-measurement on the new test's exact bytes,** in progress:
-  - the case base and patched on bluetooth-next `add478b0177d`;
-  - the bot's nine checks and `make check`;
-  - a comparison of the compiled `mgmt-tester` with the round-1 build.
+- **Re-measured on the new test's exact bytes** (details in the package README):
+  - the compiled `mgmt-tester` object is byte-identical to round 1's without the sanitizer's line numbers;
+  - the case fails 0 of 3 on base with 0x05 and passes 3 of 3 patched with 0x08, on bluetooth-next `add478b0177d`;
+  - the bot's nine checks pass, and `make check` gives 43 PASS and 1 SKIP.
