@@ -2,6 +2,17 @@
 
 **Target:** systemd (`sd-journal`, used by `journalctl` and libsystemd0).
 
+**2026-12-05: the evidence this page cites is now on `main`.** Until then it lived only on branch
+`research/journalctl-file-scaling`, so the `results/journalctl-*` and `patches/systemd/journal-file-scaling/` paths below
+did not resolve here. Ported byte for byte (326 files, about 1.2 MiB of text):
+- the nine result folders;
+- the patches, including the priority-queue prototype `heap/0001-…-PROTOTYPE.patch` and the `compare_boot_ids()` cache;
+- three packaging build files in `sru-noble/build-20261116/`.
+
+The exceptions: the PR #44579 page and its digest describe systemd's automated reviewer and its tool policy instead of
+quoting their names, and two collection scripts check for `/root/` instead of naming a private scratch path. Each page
+that changed says so at its top.
+
 **State (2026-11-16):**
 - cause found in the source;
 - upstream's fix identified and measured on the laptop, in containers, and (second revision, after
