@@ -1,4 +1,13 @@
-# CO-02: a "do not apply" note for the v1 thread (draft, 2026-12-05), nothing sent
+# CO-02: a "do not apply" note for the v1 thread — SENT 2026-12-05 07:43:59 +0100
+
+**Sent by the operator** from his own terminal (`send.sh --send`, git send-email's own confirmation answered `y`).
+- **Server:** `Result: 250`, with seven `RCPT TO`: the list, Marcel Holtmann, Luiz Augusto von Dentz, Cen Zhang,
+  Aldo Ariel Panzardo, Hitalo Souza and Pauli Virtanen.
+- **Message-ID:** `<20261205064359.604262-1-yaroslav.voytovych@gmail.com>`, a reply to v1's cover; it is a row in
+  `docs/sent-mails.tsv`.
+- **On lore** at 06:48:40 UTC (linux-bluetooth archive commit `8f5ba7fce`). Its body is byte-identical to
+  `note.txt`: `scripts/mail-body-sha.py` gives 1,272 bytes and SHA-256 `9a101f09…` for both. lore's copy is not
+  committed, because its raw headers carry the sender's network address.
 
 **Why:**
 - v1 (sent 2026-10-27, `Cc: stable` on all three patches, still `new` on patchwork) can deadlock. Patch 3/3 waits for
