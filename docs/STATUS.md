@@ -299,8 +299,32 @@ machine, evidence in [`results/laptop-only-work-2026-11-11/`](../results/laptop-
     (installed 11-13, built from 5.8's source, so it has the October CVE fixes), and the operator's
     own sudo rule.
 
-- ⚠️ **Read 2026-11-14 00:46 UTC (sysfs, journal and module-file reads only). The machine runs
-  Ubuntu's `7.0.0-43-generic` with the stock btusb and the stock `bluetooth.ko`; E3 is retired.**
+- ⚠️ **Read 2026-12-05 19:20 CET: `7.0.0-44`, stock btusb, CO-38's `bluetooth.ko` from `updates/`, trial stock-fixed #1 (2nd) open.**
+  Read only from sysfs, module files and the journal.
+  - `uname -r` gives `7.0.0-44-generic`; the boot is `6d1abe2f`, since 2026-12-05 13:05:52, after the abrupt stop
+    of 13:04:49.
+  - **btusb is the stock module:** `/sys/module/btusb/srcversion` and the stock file's both read
+    `4B2BD2C14BA4918C28E7208`. `scripts/btusb-has-device.py` on it gives `FOUND 13d3:3503 x1`.
+  - **`bluetooth.ko` is CO-38's laptop-test build**, `/lib/modules/7.0.0-44-generic/updates/bluetooth.ko` (11-26
+    02:59, on the operator's word). It is loaded as srcversion `CA64890CE90A328C6EAC1BF`, where stock is
+    `0F8589E57A85E2C9AFFFF5A`; see `contributions/CO-38-read-adv-features-hidden-instances/laptop-20261125/`.
+  - The firmware patch loaded: `QCA: patch rome 0x302 build 0x3e8, firmware rome 0x302 build 0x111`.
+  - **The trial:** `bt-trial status` shows stock-fixed #1, opened 13:05:55. It is the second trial with that number;
+    see `evidence/trials/stock-fixed/trial-01/NOTE-two-trials-one-number.md`.
+  - **Changed 2026-12-05 about 19:30 CET, on the operator's word ("let it leave a crash record"):**
+    `/etc/sysctl.d/60-bt-crash-record.conf` sets `kernel.softlockup_panic=1`, `kernel.hardlockup_panic=1` and
+    `kernel.softlockup_all_cpu_backtrace=1`. It is applied live with `sysctl -p` and persists across boots.
+    - **Effect:** a kernel lockup now panics. The kernel log of that moment goes to EFI storage (`efi_pstore`,
+      enabled), and `systemd-pstore` (enabled) saves it to `/var/lib/systemd/pstore` at the next boot.
+    - **Left off on purpose:** `hung_task_panic`. A Bluetooth resume hang (BT-19) would otherwise take the
+      whole laptop down.
+    - `kernel.panic` stays 0, so there is no automatic reboot.
+    - A freeze of the desktop alone, with the kernel alive, is not covered; see the activity recorder in progress.
+
+**Earlier reads of the machine, kept as history:**
+
+- **Earlier read, 2026-11-14 00:46 UTC (history):** the machine ran Ubuntu's `7.0.0-43-generic` with the stock
+  btusb and the stock `bluetooth.ko`; E3 is retired.
   `uname -r` → `7.0.0-43-generic`; no `/lib/modules/7.0.0-43-generic/updates/`;
   `/sys/module/btusb/srcversion` → `4B2BD2C14BA4918C28E7208` and `/sys/module/bluetooth/srcversion`
   → `585A17E26A09081072E4FEC`, equal to the stock files' (`modinfo -F srcversion` on
@@ -312,7 +336,7 @@ machine, evidence in [`results/laptop-only-work-2026-11-11/`](../results/laptop-
   (`journalctl --list-boots`). Kernel debug output for `hci0` is on (BT-17's arming). CO-03's
   `bluetoothd` is staged on disk since 11-13, not running (the next bluetoothd start loads it).
   The older reads below describe `-42` with E3.
-- ⚠️ **Read 2026-11-07 ~05:30 (sysfs, journal and file reads only).** Boot `045caff5` since
+- **Earlier read, 2026-11-07 ~05:30 (history; sysfs, journal and file reads only).** Boot `045caff5` since
   2026-11-06 15:51:22; `uname -r` → `7.0.0-42-generic`; `modinfo -F srcversion btusb` →
   `DDB92562D1890FC3D262993` (E3, as below). Boots since `738e228b`: 10-30 19:22 (`46cb5188`), 10-30
   20:05 (`e672b454`), 10-31 21:23 (`be19fc39`), 11-05 19:33 (`7323fc85`), 11-06 15:51 (`045caff5`)
@@ -371,7 +395,10 @@ also the CO-02 series' `bluetooth.ko` (the two lines below are about that period
   `/usr/local/libexec/bluetooth/bluetoothd`) is CO-03's build, SHA-256 `59d2ea79…a2453`, built from
   5.72-0ubuntu5.8's source, so it carries the October security fixes. What follows is the record
   as it stood before.
-- ⚠️ **The running bluetoothd lacks Ubuntu's October security fixes** (checked 2026-10-19). It is this project's build: `20-patched-bluetoothd.conf` runs `/usr/local/libexec/bluetooth/bluetoothd` (`readlink /proc/<pid>/exe`), built 2026-08-25 from 5.72-0ubuntu5.5's source with the two BT-7 fixes. Ubuntu has since shipped 5.72-0ubuntu5.6 to 5.8, and 5.7 (2026-10-07) fixes five CVEs: CVE-2026-19774 (A2DP stack overflow), CVE-2026-75032 (AVRCP out-of-bounds read), CVE-2026-80185 (SDP XML type confusion), CVE-2026-80186 (EIR stack overflow) and CVE-2026-85218 (AVRCP out-of-bounds parsing) (`/usr/share/doc/bluez/changelog.Debian.gz`). The packaged 5.8 binary is installed but not running. Removing the drop-in would bring back the BT-7 crashes (`EX-032`). The next build is ours from 5.8's source, with the BT-7 fixes and U12's `a14d59725`. It is built and VM-tested as `5.72-0ubuntu5.9~co03.1` (CO-03, 2026-10-31); installing it is the operator's decision.
+- **RESOLVED (checked again 2026-12-05):** the running `bluetoothd` is CO-03's build. `/proc/2809/exe` is
+  `/usr/local/libexec/bluetooth/bluetoothd`, whose SHA-256 `59d2ea79…` is the daemon in
+  `5.72-0ubuntu5.9~co03.1`, built from 5.8's source with the October CVE fixes. The rest of this item is history.
+  **The running bluetoothd lacked Ubuntu's October security fixes** (checked 2026-10-19). It was this project's build: `20-patched-bluetoothd.conf` runs `/usr/local/libexec/bluetooth/bluetoothd` (`readlink /proc/<pid>/exe`), built 2026-08-25 from 5.72-0ubuntu5.5's source with the two BT-7 fixes. Ubuntu has since shipped 5.72-0ubuntu5.6 to 5.8, and 5.7 (2026-10-07) fixes five CVEs: CVE-2026-19774 (A2DP stack overflow), CVE-2026-75032 (AVRCP out-of-bounds read), CVE-2026-80185 (SDP XML type confusion), CVE-2026-80186 (EIR stack overflow) and CVE-2026-85218 (AVRCP out-of-bounds parsing) (`/usr/share/doc/bluez/changelog.Debian.gz`). The packaged 5.8 binary is installed but not running. Removing the drop-in would bring back the BT-7 crashes (`EX-032`). The next build is ours from 5.8's source, with the BT-7 fixes and U12's `a14d59725`. It is built and VM-tested as `5.72-0ubuntu5.9~co03.1` (CO-03, 2026-10-31); installing it is the operator's decision.
   - **Staged 2026-11-13 19:2x CET, on the operator's word ("You can install the build fix").**
     - CO-03's `bluetoothd` (taken from `bluez_5.72-0ubuntu5.9~co03.1_amd64.deb`; the package's SHA-256 is `ffbedfd78fcdc124a343070663bb45739e554aa750c52bd514cb527d23b40c4a`, and `59d2ea79b4d98eb4f1e04de1d1622908a263885856cb13ea770109431f8a2453` is the SHA-256 of the daemon binary inside it, not of the package (`results/laptop-only-work-2026-11-11/headset-session/SESSION-CHECKLIST.md`, lines 709-710; corrected 2026-11-16) replaced `/usr/local/libexec/bluetooth/bluetoothd`, the path the drop-in runs.
     - The old binary is kept as `bluetoothd.pre-co03-20261113` (SHA-256 `0ec729572586e952cff52665dca9c2e0e4b43e257a177196d51e3098cc87501f`).
@@ -486,7 +513,16 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
 
 ## Repository health
 
-**Registered 2026-12-05, not fixed (each needs the operator's word before any change to the installed tools):**
+**2026-12-05: the suite runs before every save again, also with a trial open.**
+- **What changed:** `devtools/repo-save` (`9449af7c`) runs `devtools/ci-container serial` (about 95 s) instead of
+  skipping the suite when `/run/bt-trial/current` exists. A red suite stops the save. The suite still never runs on
+  the host during a trial.
+- **Why:** a trial is open on every boot, so before this the suite never ran locally, and CI on main stood red for
+  16 hours on 12-05 (`send-table-check`) unnoticed.
+- **The container was red on its own:** `docker run --user` left `SHELL` unset, so bash read `/etc/passwd` at every
+  start and the access-audit self-test failed. Fixed in `67ad799b`; the container suite is green, 1246 of 1246.
+
+**Registered 2026-12-05 (each needs the operator's word before any change to the installed tools):**
 - **A trial lost at an abrupt stop gives its number to the next trial.**
   - The open-trial record lives in `/run/bt-trial` (tmpfs), so a stop without the closer (no ExecStop) leaves no row
     in `evidence/trials/results.tsv`.
@@ -498,8 +534,25 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
   - The E3 trials #3, #5 and #11 met the same class of problem earlier, and abrupt stops happened on 10-13 and
     10-19 (BRIEF §0, Machine).
 - **`bt-journal-backup` cannot finish exporting a long boot within its 2-hour start timeout.** The third
-  `.partial` export is from 2026-12-05 (section "Evidence storage", D-4). The service is retried daily by its timer.
-  Whether a retry ever completes, and whether it starts from scratch, is not checked.
+  `.partial` export is from 2026-12-05 (section "Evidence storage", D-4).
+  - **Found the same evening:** the driver counted any `boot-<id>.export.*`, the `.partial` included, as "already
+    archived", so the boot would never have been retried (`bt-backup-journal --status` said so).
+  - **FIXED and INSTALLED 2026-12-05 about 20:40 CET** (`63e87e8a`, on the operator's word "if you are confident in
+    the fix, please fix it"):
+    - a `.partial` is reported INCOMPLETE and moved aside, never deleted, as `interrupted-<stamp>-boot-…partial`
+      before the boot is re-exported;
+    - `bt-archive --list` and `--check` call it INCOMPLETE;
+    - the unit's `TimeoutStartSec` is 12h with `CPUWeight=20`.
+    - Installed: `/usr/local/bin/bt-backup-journal`, `/usr/local/bin/bt-archive` and
+      `/etc/systemd/system/bt-journal-backup.service`, with `install -b`, so the old copies are kept as `…~`. Then
+      `daemon-reload`. `tools/lib/journal.sh` was not installed: both tools use only `bt_journal`, which the
+      installed library has.
+  - **Verified:** `bt-backup-journal --status` now says `6448db78 INCOMPLETE … would be re-archived`. The next timer
+    run is 2026-12-06 00:23.
+  - **To watch:** if a run is killed again, each daily retry moves aside another `.partial` (0.8 GB or more).
+  - **The evidence itself never depended on this export.** `bt-journal-files` holds verified copies of all 613
+    closed journal files on the ring, and of this boot from 11-29 16:34 to its end. Its first days are in the text
+    logs copied under D-4.
 
 **2026-11-23: the access-audit workflow fails on every push to `main`** (since at least 2026-11-16;
 runs 43910811913, 43912769959, 43912852217, 44980804936). The same five accesses appear each time:
