@@ -1,7 +1,11 @@
 # Status — the dated snapshot
 
-**As of 2026-12-04 17:00 CET.** The submission rows below carry their own dates and are the authority for upstream
-state; the hourly checks since 2026-11-27 found no change beyond what those rows record (last 2026-12-04). Repository health: both
+**As of 2026-12-05 18:30 CET** (when this page was edited). **Upstream state was last verified independently on
+2026-12-05 in the morning:** CO-02's note was read back on lore at 06:48 UTC, and CO-44 was re-measured on
+bluetooth-next `add478b0177d` (08:58 CET). The trees and patchwork have not been re-read since. The submission rows
+below carry their own dates and are the authority for upstream state. The hourly checks of 2026-11-27 onwards found
+no change beyond those rows (last recorded 2026-12-04); they ran inside a working session and stopped with it at the
+laptop's restart of 2026-12-05 13:05, so nothing checks upstream now. Repository health: both
 workflows are green since `430cedd` (2026-12-03; `access-audit` had been red since 11-16, section "Repository
 health").
 
@@ -433,8 +437,24 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
   `MANIFEST.tsv`).
   - They fill every gap in the journal-file archive: 11-16 18:39 to 11-20 15:03, 11-24 15:09 to 11-26 05:24, and
     11-26 05:41 to 11-29.
-  - The current `syslog`/`kern.log` (from 11-29) needs the same copy after its next weekly rotation.
   - The two `.partial` exports are kept: they are the only journal copies of those boots.
+- **What D-4 leaves open (checked 2026-12-05 18:05 CET):**
+  - **Copy the current text logs.** `syslog` and `kern.log` (from 2026-11-29 01:10, about 3.7 and 3.6 GB) need the
+    same copy after their next weekly rotation.
+    - The policy is `/etc/logrotate.d/rsyslog`: `weekly`, `rotate 4`, `delaycompress`, run by `logrotate.timer`
+      (next run 2026-12-06 00:00).
+    - Rotation is expected then and is not yet observed. The data would then sit as `.1`, then `.2.gz` to `.4.gz`,
+      and be deleted about four rotations later, **about 2027-01-03**. That date is an estimate from the policy, not
+      a guarantee.
+    - The copy is simplest while the files are `.1` (about 12-06 to 12-13).
+  - **The boot exports still end as `.partial`.** `bt-journal-backup.service` started at 13:50:55 today to export
+    boot `6448db78` (2026-11-26 05:41 to 12-05 13:04:49, the boot whose trial was lost at the restart; see
+    `evidence/trials/stock-fixed/trial-01/NOTE-two-trials-one-number.md`).
+    - systemd killed it at its `TimeoutStartSec=2h` at 15:50:55. It left `boot-6448db78.export.zst.partial`
+      (755,716,096 bytes), the same outcome as `af3f9840` (11-15) and `8f9880d9` (11-26).
+    - That boot is still in the system journal (`journalctl -b -1`), but only from 11-30 04:00:09, its first
+      retained entry. Its earlier days are in the text logs, `kern.log.1` and `syslog.1` (copied under D-4).
+    - Registered under "Repository health" below. Nothing was deleted or rerun.
 - **Raw captures deleted** from `/var/log/bt-health/{trace,capture}`: 474 files, 35.7 GB. Each was proven identical
   to its archived `.zst` before deletion: the raw file's SHA-256 against the manifest, and the archive decompressed
   and compared again (log `delete-verified-raw-apply-20261203T155503.tsv`). The two live captures were left.
@@ -465,6 +485,21 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
     qca9377-bt-hang:`, a browser step for the operator.
 
 ## Repository health
+
+**Registered 2026-12-05, not fixed (each needs the operator's word before any change to the installed tools):**
+- **A trial lost at an abrupt stop gives its number to the next trial.**
+  - The open-trial record lives in `/run/bt-trial` (tmpfs), so a stop without the closer (no ExecStop) leaves no row
+    in `evidence/trials/results.tsv`.
+  - At the next boot, `bt-trial`'s auto-start finds no open trial and numbers from `results.tsv` rows. For a build
+    with no row, that number is 1 again, in the same directory, and the trial's `state-before.txt` and `steps.log`
+    are rewritten.
+  - **This happened on 2026-12-05:** "stock-fixed #1" of 11-26 and the one opened at 13:05:55 share
+    `stock-fixed/trial-01` (`NOTE-two-trials-one-number.md` there).
+  - The E3 trials #3, #5 and #11 met the same class of problem earlier, and abrupt stops happened on 10-13 and
+    10-19 (BRIEF §0, Machine).
+- **`bt-journal-backup` cannot finish exporting a long boot within its 2-hour start timeout.** The third
+  `.partial` export is from 2026-12-05 (section "Evidence storage", D-4). The service is retried daily by its timer.
+  Whether a retry ever completes, and whether it starts from scratch, is not checked.
 
 **2026-11-23: the access-audit workflow fails on every push to `main`** (since at least 2026-11-16;
 runs 43910811913, 43912769959, 43912852217, 44980804936). The same five accesses appear each time:

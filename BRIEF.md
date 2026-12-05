@@ -40,56 +40,61 @@ Recent detail may be shortened. Settled state is never dropped.
 
 ### Foundation — settled; what a reader needs first
 
-- **The device.** The laptop's controller is a QCA9377 with USB ID **`13d3:3503`** (IMC Networks).
-  `0cf3:e300` is a *different* QCA device that stock btusb already lists; it is only the
-  positive control of `scripts/btusb-has-device.py`. FOUND on `0cf3:e300` shows that the check
-  works and says nothing about this laptop.
+- **The device.** The laptop's controller is a QCA9377, USB ID **`13d3:3503`** (IMC Networks).
+  `0cf3:e300` is a *different* QCA device, only the positive control of
+  `scripts/btusb-has-device.py`: FOUND on it says nothing about this laptop.
 - **BT-1, solved at the cause.** On a transparent (mSBC) SCO link btusb uses alt setting 1; the
   first HCI command after the stream starts gets no reply, and only a power-off recovers the
   controller (12 deaths, `EX-033`…`EX-053`, §2). Cause: `13d3:3503` was missing from btusb's
   device table, so the controller ran its ROM firmware. The upstream entry **`dc16388d45ec`
   (Tibor Harcsa, not ours)** gives it `BTUSB_QCA_ROME`, which loads the QCA rampatch and NVM
-  (boot log: `QCA: patch rome 0x302 build 0x3e8`). E1 (the ROME path without the wideband flag
+  (boot-log line: "Machine", below). E1 (the ROME path without the wideband flag
   and the reset callback) and E3 (the exact upstream entry) ran 74 links with 0 timeouts (§3):
   **50 mSBC and 24 CVSD** (E1 43 + 15, `EX-058`; E3 7 + 9, `EX-057`), on one laptop and three
   headsets. All 12 deaths were mSBC, so the figure that matters is 50 mSBC links.
   - **What E1 proves and what it does not.** `BTUSB_QCA_ROME` sets six things at probe (the
     firmware setup, shutdown, `set_bdaddr`, reset, the simultaneous-discovery quirk, the
-    reset-resume check), and E1 removed only the reset callback (`EX-058`, corrected 10-29). So
-    "the missing entry is the cause" is established. "The ROM firmware is the cause" is the best
-    reading, not isolated.
-  - **What the ROM firmware does wrong** is not known and not claimed (§4).
-  - **Qualcomm (Zijun Hu, 2026-11-26)** says the Rome 3.2 rampatch and NVM are not the intended
-    files for this part: "you may override … as WAR". They are a workaround in Qualcomm's view;
-    the measured result stands (STATUS, the CO-25 row).
-  - **Since 7.0.0-43** the trial rows show `sco_sent 0`. Row 12's recomputation found 2 links with
-    0 timeouts (`evidence/trials/E3/trial-12/NOTE-row-recomputed-2026-11-22.md`). So mSBC
-    behaviour on the stock kernels is not measured systematically.
-- **E3 and kernel updates.** E3 was btusb with that entry, built for one kernel ABI into
-  `/lib/modules/<krel>/updates/`. It is **retired** since `7.0.0-43`, whose stock btusb has the
-  entry. The check stays as a safeguard: before a new kernel boots, run
-  `scripts/btusb-has-device.py` on its **stock** btusb (default ID `13d3:3503`) with the control.
-  Only if a kernel lacked the entry (ABSENT) would E3 be rebuilt for it. A changelog or a version
-  number proves nothing (backports).
+    reset-resume check); of the six, E1 removed only the reset callback. Separately, it left out
+    the entry's own `BTUSB_WIDEBAND_SPEECH` flag (`EX-058`, corrected 10-29). So "the missing
+    entry is the cause" is established; "the ROM firmware is the cause" is the best reading, not
+    isolated, and what that firmware does wrong is not known (§4).
+  - **Qualcomm (Zijun Hu, 2026-11-26):** the Rome 3.2 rampatch and NVM are not this part's
+    intended files, a workaround ("WAR") in its view; the measured result stands (STATUS, CO-25).
+  - **Since 7.0.0-43** the trial rows show `sco_sent 0`; row 12's recomputation found 2 links, 0
+    timeouts (`evidence/trials/E3/trial-12/NOTE-row-recomputed-2026-11-22.md`). So mSBC on the
+    stock kernels is not measured systematically.
+- **E3 and kernel updates.** E3 (btusb with that entry, built into `updates/` for one kernel) is
+  **retired** since `7.0.0-43`, whose stock btusb has the entry. Before a new kernel boots, run
+  `scripts/btusb-has-device.py` on its **stock** btusb with the control; only ABSENT means
+  rebuilding E3. A changelog or a version number proves nothing (backports).
 - **Dangerous on this machine, and why.**
   - Never unload, reload, rebind or swap btusb or `bluetooth.ko` on the running system: a
     reload kills even a *healthy* controller here (`EX-046`, 09-23), and recovery needs a
     power-off. Module tests go through `updates/` + `depmod` + a cold boot, on the operator's
     word (§9.9).
   - Never `install.sh --apply`: a USB reset drove a wedged controller off the bus in two
-    controlled tests (`EX-023`, the 2026-08-15 boot) and once more after a reset this project
-    did not issue (`EX-026`). After any `--tools-only` deploy run `bt-mode status`: it
-    silently reverted the baseline on 08-19 and 09-01 (§7).
+    controlled tests (`EX-023`) and once after a reset not ours (`EX-026`).
   - In an untreated window only sysfs reads are safe; `bt-mode` writes live, so check
     `bt-window` before any mode switch.
 - **BT-9 follows from the fix.** The quirk the entry sets (`HCI_QUIRK_SIMULTANEOUS_DISCOVERY`)
   exposes a core race in which discovery never stops and every later scan is refused Busy.
   Fixed upstream by `96d006ae6445` (Jiajia Liu); our backports carry it to 6.12, 6.6 and 6.1.
-- **Separate from BT-1:** the BlueZ crash fixes (BT-7) and the kernel MGMT fix `86ef0f58bdec`
-  (BT-8) are other defects found on the way.
-- **Retracted claims are in §5.** Read them before asserting anything about the signature.
-- **Which record is current:** the submission rows of `docs/STATUS.md` for every upstream state;
-  STATUS's issue rows and the list below follow them.
+- **Separate from BT-1,** found on the way: the BlueZ crash fixes (BT-7), the MGMT fix
+  `86ef0f58bdec` (BT-8).
+- **Wrong beliefs and the rules they left** (all in §5; read it before any signature claim):
+  - *"Autosuspend off prevents the hang" (0/4 vs 3/4):* a split by date. A `--tools-only` deploy
+    silently reverted the baseline on 08-19 (and 09-01), so every autosusp=Y row predates it;
+    `EX-038` wedged under N (`R2-58`). Hence `bt-mode status` after each deploy.
+  - *"A reboot recovers stage 1":* withdrawn (`EX-034`); from one stage-2 state a reboot failed
+    where a power-off recovered (`EX-028`). A reboot is not a demonstrated recovery here; a cold
+    power-off is the documented one. This laptop's record, not a general law.
+  - *Signature:* `0x0428` is not CVSD (air mode is `btusb_notify()`'s); `evt 5` is
+    `HCI_NOTIFY_ENABLE_SCO_TRANSP`; the dying command is neither always nor never answered.
+- **"D" ids differ.** D1–D14 (`contributions/review-2026-11-02/followups.md`) are recommendations
+  on review findings, each with a dated state: send conditions, not operator decisions unless the
+  state says he settled one. The 11-16 list's D1 is CO-46's route; D-4/D-6 he decided (STATUS).
+- **Which record is current:** `docs/STATUS.md`'s submission rows for every upstream state; its
+  issue rows and the list below follow them.
 
 **The state at a glance (2026-10-28; machine lines 2026-10-30; stale lines corrected 2026-11-15 where marked; the submission rows of `docs/STATUS.md` win):**
 - **BT-1's fix in stable:** released in 7.2.10 and 6.18.56 (10-11), 6.12.113 (10-15), 6.6.160

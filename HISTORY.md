@@ -5128,6 +5128,67 @@ compressed and archived; recompress with verification; move, not copy, what is u
 **The lesson repeated:** the reviewers could not fetch the exact bluetooth-next commit and read nearby trees instead.
 Every claim we kept was re-read on our own copy of the exact tree.
 
+## A withdrawal on the list, a sharper one-line fix, and a laptop that stopped (2026-12-05)
+
+**CO-02 v1 withdrawn (02:00 to 07:51 CET).** The 12-03 finding stood: v1, sent 10-27 with `Cc: stable`, can deadlock
+on any tree without `f99caa0d2467`.
+- **The note.** It asks that none of the three patches be applied. It went through four outside review rounds and
+  two cross-reviews, ending with six approvals of the text as is. The operator sent it from his own terminal at
+  07:43:59 (server 250, on lore by 06:48 UTC).
+- **What was believed, and corrected on the way:**
+  - The first draft cited a lockdep report as evidence. That report also appears on the base kernel: lockdep reports
+    the first inversion it sees, then switches itself off, so the report says nothing about this chain.
+  - The first draft said mainline lacked the fix. In fact it has had `f99caa0d2467` since the Bluetooth fixes merge
+    `0a0ed7e313b8` (12-01).
+  - The exposure is 7.3.y and 6.18.y only, since 6.12.y lacks `e6720779ae61`.
+- **What it changed:** STATUS marks the row WITHDRAWN. v2, a candidate since 12-03, goes to its own review round after
+  CO-44's.
+
+**CO-44, the second focused round (morning).** Five reviewers, and no defect in either diff.
+- **What changed:**
+  - one sentence now names the `mgmt_status()` path;
+  - the testing note says which version of the test ran on which tree, and that hung-task detection was added;
+  - the BlueZ test gained two blank lines (BlueZ style rule M1) and a comment.
+- **Re-measured:** the compiled test is byte-identical to round 1's without the sanitizer's line numbers. On
+  bluetooth-next `add478b0177d`, base fails 0 of 3 with 0x05 and patched passes 3 of 3 with 0x08; the bot's nine
+  checks pass. The package is `send-20261205/`.
+- **`Cc: stable`** became a research question with data (`reviews/2026-12-05T0300Z-…`), for the operator to decide.
+
+**Other work.**
+- CO-46's journalctl evidence came to `main` from its research branch.
+- **The operator decided** that defects found anywhere, off-topic ones included, get a registry entry and a fix like
+  any other.
+
+**The laptop stopped (13:04:49).** The journal ends with no shutdown sequence; the next boot logged at 13:05:52.
+- **Just before:** Bluetooth audio to a headset was working at 13:04:47, and there was no kernel Bluetooth error. The
+  cause is unknown, as at the abrupt stops of 10-13 and 10-19.
+- **Two losses:**
+  - the open trial "stock-fixed #1" of 11-26 ended without a row, and the new boot opened another trial with the same
+    number, in the same directory;
+  - the export of the stopped boot's journal hit its 2-hour timeout and left a `.partial`, the third such export.
+  - Both are registered in STATUS "Repository health". The first trial's evidence state is in
+    `evidence/trials/stock-fixed/trial-01/NOTE-two-trials-one-number.md`.
+- **A misreading, corrected:** `journalctl --list-boots` gave the stopped boot's first entry as 11-30 04:00:09. That
+  is the oldest entry still retained. The kernel log shows the boot began 11-26 05:41.
+
+**A review of the records (evening).** It asked which corrected facts are actually read first when work resumes.
+- **What survived:** the BT-1 facts survived because they were corrected in BRIEF §0's Foundation block itself on
+  12-03.
+- **What kept being lost:** the beliefs retracted in §5, and the fact that D1–D14 of 11-02 are recommendations, not
+  decisions, both sat outside that block.
+- **What changed:**
+  - **The Foundation block now says why each main retraction happened and which rule it left.** Two examples: a
+    reboot is not a demonstrated recovery on this laptop, while a cold power-off is the documented one; and E1 left
+    out the wideband flag separately from the one ROME effect it removed. It also says what the three kinds of "D"
+    ids are.
+  - To stay within the length of what is read first, some Foundation sentences were shortened. The details they lost
+    (the full Qualcomm quote, EX-023's boot date, the module path) are still in STATUS and the exhibits.
+  - STATUS's date line now separates when the page was edited from when upstream was last checked. It had shown
+    12-04 17:00 while its rows changed on 12-05.
+  - D-4's remaining parts are stated: the current text logs need copying after the 12-06 rotation, about four weeks
+    of margin by the policy (an estimate); and the boot exports that time out.
+  - The CO-02 v2 readiness cell had said "checkpatch and CI to do" since 11-16, which was done on 12-03.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
