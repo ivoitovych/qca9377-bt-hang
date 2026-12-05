@@ -25,5 +25,27 @@ that.
 work for a busy maintainer. The note now leads with the request and the outcome, then one paragraph on what happened
 and where it matters, and only then the details. The review request carries this version.
 
+**Outside review, three rounds and a cross-review (2026-12-05).**
+- **The pages:** `reviews/2026-12-05T0400Z-…`, `…T0700Z-…-round2-…` and `…T0800Z-…-round3-final-text-check.md`.
+- **Round 3:** R1, R2, R3 and R8 approved the text as is. R6 and R7 asked for one clause, tying the present-tense
+  description of `hci_cmd_sync_clear()` to `f99caa0d2467`. R6's form is adopted ("which, without f99caa0d2467,
+  hci_cmd_sync_clear() holds"; "da3cc02587c6, which predates f99caa0d2467"), with "a 100-second limit". R1 had
+  noticed the same tense and would leave it, but called nothing wrong with it.
+- **Record corrections from round 3,** not in the mail:
+  - the review pages' "that statement is true" should say "the second statement is true";
+  - `f99caa0d2467` changes step 3 of the cycle (the callbacks now run after the mutex is released); step 4's callback
+    still takes `hdev->lock`;
+  - the hang supports a cycle that is established in the source, rather than proving it alone;
+  - round 2's row 2 claimed the note mentions `f99caa0d2467`'s missing `Cc: stable`, which it does not;
+  - row 6's sentence was later removed (row 16);
+  - stable did receive patches 1 to 3 of that thread, though not the cover.
+
+  R8 withdrew its line-number objection: its viewer dropped blank lines. R1 notes that dropping all blank lines does
+  not produce R8's numbers either, so our "blank lines" explanation is unproven. The numbers in the dossier are the
+  file's own (`git grep`).
+- **Send:** `send.sh --dry-run` (2026-12-05 07:16 +0100) gave `Result: OK` with seven `RCPT TO` (the list and the six
+  people, no stable), `In-Reply-To` and `References` set to v1's cover, and one message. `send.sh --send` is the
+  operator's own step.
+
 **Not claimed:** how likely the deadlock is without the debug delays. It was not measured, and no run hit the window
 without them.

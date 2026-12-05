@@ -16,11 +16,12 @@ The details, for anyone interested: I was wrong to say in 3/3 that
 the wait is safe under hdev->lock. The call
 cancel_delayed_work_sync(&sco->disc_work) can wait for a running
 hci_conn_timeout() while sco_connect() holds hdev->lock. The worker's
-hci_abort_conn() can block on cmd_sync_work_lock, which
-hci_cmd_sync_clear() holds during controller removal while destroy
-callbacks such as add_ext_adv_params_complete() take hdev->lock.
+hci_abort_conn() can block on cmd_sync_work_lock, which, without
+f99caa0d2467, hci_cmd_sync_clear() holds during controller removal
+while destroy callbacks such as add_ext_adv_params_complete() take
+hdev->lock.
 
 With debug-only delays that widen the window, all three v1 runs on
-bluetooth-next da3cc02587c6 reached the 100-second limit without
-completing; all three base runs with the same delays completed. I
-have not seen the hang without those delays.
+bluetooth-next da3cc02587c6, which predates f99caa0d2467, reached a
+100-second limit without completing; all three base runs with the
+same delays completed. I have not seen the hang without those delays.
