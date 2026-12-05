@@ -112,9 +112,19 @@ for r in "${ROWS[@]}"; do
     # boot-<id>.export.* is the test for "already archived", whatever
     # compressor was available on the day.
     shopt -s nullglob
-    existing=(); prefixed=0
+    #
+    # A FINAL ARCHIVE IS NEITHER *.partial NOR *.prefix. bt-archive writes its
+    # export to <archive>.partial and renames it only after the read-back; a run
+    # killed in between (2026-12-05: the 2 h unit timeout, on a 9-day boot of
+    # ~16 GB) leaves boot-<id>.export.<ext>.partial. Counting that file as
+    # "already archived" meant the boot was never retried.
+    existing=(); prefixed=0; partials=()
     for f in "$DEST"/boot-"$short".export.*; do
-        if [[ "$f" == *.prefix ]]; then prefixed=1; else existing+=("$f"); fi
+        case "$f" in
+            *.prefix)  prefixed=1 ;;
+            *.partial) partials+=("$f") ;;
+            *)         existing+=("$f") ;;
+        esac
     done
     if (( ${#existing[@]} > 0 && ! prefixed )); then
         printf '  %-4s %s  already archived\n' "$idx" "$short"
@@ -142,6 +152,38 @@ for r in "${ROWS[@]}"; do
             printf '  %-4s %s  PREFIX on disk — would be re-archived in full\n' "$idx" "$short"
         else
             printf '  %-4s %s  PREFIX on disk — re-archiving in full\n' "$idx" "$short"
+        fi
+    fi
+    # AN INTERRUPTED EXPORT IS NOT AN ARCHIVE EITHER. No final archive, but a
+    # .partial: say so, and (real run only) move it aside BEFORE bt-archive runs —
+    # bt-archive opens "<archive>.partial" for writing and would overwrite it. The
+    # new name matches no `boot-*` glob, so no reader mistakes it for an archive;
+    # it is never deleted and an existing file is never overwritten.
+    if (( ${#existing[@]} == 0 && ${#partials[@]} > 0 )); then
+        if (( STATUS || DRY )); then
+            printf '  %-4s %s  INCOMPLETE — an interrupted export (.partial) is on disk — would be re-archived\n' "$idx" "$short"
+        else
+            printf '  %-4s %s  INCOMPLETE — an interrupted export (.partial) is on disk — moving it aside, re-archiving\n' "$idx" "$short"
+            stamp=$(date +%Y%m%dT%H%M%S)
+            moved_all=1
+            for p in "${partials[@]}"; do
+                pb="${p##*/}"
+                aside="$DEST/interrupted-$stamp-$pb"
+                n=1
+                while [[ -e "$aside" || -L "$aside" ]]; do
+                    aside="$DEST/interrupted-$stamp-$n-$pb"; n=$((n + 1))
+                done
+                if mv -n -- "$p" "$aside" && [[ ! -e "$p" ]]; then
+                    printf '  %-4s %s  kept as %s\n' "$idx" "$short" "${aside##*/}"
+                else
+                    printf '  %-4s %s  FAILED — could not move %s aside; not archiving over it\n' "$idx" "$short" "$pb"
+                    moved_all=0
+                fi
+            done
+            if (( ! moved_all )); then
+                failed=$((failed + 1))
+                continue
+            fi
         fi
     fi
     want=$((want + 1))

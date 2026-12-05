@@ -130,6 +130,8 @@ if (( LIST )); then
         found=$((found + 1))
         note=""
         [[ -e "$a.prefix" ]] && note="  ⚠️ PREFIX — taken while the boot was live"
+        # A .partial is an export that was killed before its read-back, not an archive.
+        [[ "$a" == *.partial ]] && note="  ⚠️ INCOMPLETE — interrupted export, not an archive"
         printf '  %-46s %s%s\n' "$(basename "$a")" "$(du -h "$a" 2>/dev/null | cut -f1)" "$note"
     done
     (( found == 0 )) && echo "  (nothing archived yet)"
@@ -170,10 +172,20 @@ if (( CHECK )); then
         IFS=$'\t' read -r idx bid <<< "$r"
         sid="${bid:0:8}"
         shopt -s nullglob
-        cand=()
+        cand=(); parts=()
         for f in "$DEST_ABS"/boot-"$sid".export.*; do
-            [[ "$f" == *.prefix ]] || cand+=("$f")
+            case "$f" in
+                *.prefix)  ;;
+                *.partial) parts+=("$f") ;;
+                *)         cand+=("$f") ;;
+            esac
         done
+        if (( ${#cand[@]} == 0 && ${#parts[@]} > 0 )); then
+            printf '  %-4s %-10s %10s %10s  %s\n' "$idx" "$sid" '—' '?' \
+                   'INCOMPLETE — only an interrupted export (.partial) on disk'
+            miss_n=$((miss_n + 1))
+            continue
+        fi
         if (( ${#cand[@]} == 0 )); then
             printf '  %-4s %-10s %10s %10s  %s\n' "$idx" "$sid" '—' '?' 'not archived'
             miss_n=$((miss_n + 1))
@@ -415,7 +427,7 @@ mv -f "$TMP" "$OUT" || refuse "could not place $OUT"
 # marker for this archive is written below, so nothing just created is at risk.
 shopt -s nullglob
 for stale in "$DEST_ABS"/boot-"${BID:0:8}".export.*; do
-    [[ "$stale" == "$OUT" ]] && continue
+    [[ "$stale" == "$OUT" || "$stale" == *.partial ]] && continue   # a stray .partial is evidence, never swept
     rm -f "$stale" && printf '  removed superseded %s\n' "$(basename "$stale")"
 done
 

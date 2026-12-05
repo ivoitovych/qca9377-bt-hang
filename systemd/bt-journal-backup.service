@@ -29,9 +29,15 @@ ExecStart=/usr/local/bin/bt-backup-journal
 # never compete with the desktop on the laptop.
 Nice=19
 IOSchedulingClass=idle
+CPUWeight=20
 
 # A failure archives nothing and must not look like success.
 # bt-backup-journal already reports per-boot failures and continues, so a
 # non-zero exit here means something structural — an unreadable journal, a full
 # disk, a missing bt-archive.
-TimeoutStartSec=2h
+#
+# 2026-12-05: raised from 2h to 12h. The 2 h limit killed the export of a 9-day
+# boot (~16 GB of journal, hundreds of journal files; journalctl's cost grows
+# with the number of files on this systemd 255) and left a .partial behind; see
+# docs/STATUS.md "Evidence storage". CPUWeight=20 keeps the longer run gentle.
+TimeoutStartSec=12h

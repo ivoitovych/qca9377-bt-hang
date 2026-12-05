@@ -10914,6 +10914,78 @@ BKJRF=$(bkj_run "$BKJ"); bkjrfrc=$?
     || bad "bt-backup-journal retried or failed after a refused re-archive (rc=$bkjrfrc): $(grep -E 'PREFIX|FAILED|prefix kept' <<<"$BKJRF" | tr '\n' '|')"
 rm -rf "$BKJ"
 
+# ⚠️ AN INTERRUPTED EXPORT (.partial) IS NOT AN ARCHIVE. bt-archive writes
+# <archive>.partial and renames it only after the read-back. On 2026-12-05 the
+# unit's 2 h timeout killed the export of a 9-day boot (boot 6448db78, ~16 GB)
+# and left boot-6448db78.export.zst.partial; the driver's glob counted it as
+# "already archived", so the boot was never retried and --status said it was safe.
+# The .partial must be moved aside BEFORE bt-archive runs (bt-archive opens
+# "<archive>.partial" for writing and would overwrite it) and must never be
+# deleted — it is the only trace of what the killed run had written.
+BKJ_FAILIDX=none
+BKJ=$(bkj_setup)
+head -c 4096 /dev/urandom > "$BKJ/dest/boot-e5f60718.export.zst.partial"
+BKJPA_SUM=$(cksum < "$BKJ/dest/boot-e5f60718.export.zst.partial")
+BKJPA=$(bkj_run "$BKJ"); bkjpaoutrc=$?
+BKJPA_MOVED=("$BKJ"/dest/interrupted-*-boot-e5f60718.export.zst.partial)
+if [[ "$bkjpaoutrc" == 0 && "$BKJPA" == *"INCOMPLETE — an interrupted export (.partial) is on disk"* \
+      && "$BKJPA" != *"e5f60718  already archived"* ]] \
+   && grep -qx -e '-1' "$BKJ/calls.log" \
+   && [[ ${#BKJPA_MOVED[@]} == 1 && "$(cksum < "${BKJPA_MOVED[0]}")" == "$BKJPA_SUM" ]] \
+   && [[ ! -e "$BKJ/dest/boot-e5f60718.export.zst.partial" && -s "$BKJ/dest/boot-e5f60718.export.zst" ]]; then
+    ok "a .partial alone is not 'already archived': the boot is re-archived and the .partial kept byte-identical under an interrupted-* name"
+else
+    bad "a .partial alone was mishandled (rc=$bkjpaoutrc, ${#BKJPA_MOVED[@]} moved): $(grep e5f60718 <<<"$BKJPA" | tr '\n' '|')"
+fi
+rm -rf "$BKJ"
+
+# --status AND --dry-run ONLY REPORT: nothing renamed, nothing called.
+BKJ=$(bkj_setup)
+head -c 4096 /dev/urandom > "$BKJ/dest/boot-e5f60718.export.zst.partial"
+BKJPS=$(bkj_run "$BKJ" --status)
+BKJPD=$(bkj_run "$BKJ" --dry-run)
+BKJPLS=$(ls "$BKJ/dest")
+[[ "$BKJPS" == *"INCOMPLETE — an interrupted export (.partial) is on disk — would be re-archived"* \
+   && "$BKJPD" == *"INCOMPLETE — an interrupted export (.partial) is on disk — would be re-archived"* \
+   && "$BKJPS" != *"e5f60718  already archived"* && "$BKJPD" != *"e5f60718  already archived"* \
+   && "$BKJPLS" == "boot-e5f60718.export.zst.partial" && "$(bkj_calls "$BKJ")" == 0 ]] \
+    && ok "bt-backup-journal --status and --dry-run report a .partial as INCOMPLETE, rename nothing and call nothing" \
+    || bad "--status/--dry-run on a .partial: dest=[$BKJPLS] ($(bkj_calls "$BKJ") call(s)): $(grep e5f60718 <<<"$BKJPS$BKJPD" | tr '\n' '|')"
+rm -rf "$BKJ"
+
+# A FINAL ARCHIVE PLUS A STRAY .partial IS ARCHIVED. The stray file may be left
+# from an earlier killed attempt; renaming it would be churn, calling bt-archive
+# again would be a pointless multi-hour export.
+BKJ=$(bkj_setup)
+echo done    > "$BKJ/dest/boot-e5f60718.export.zst"
+echo stray   > "$BKJ/dest/boot-e5f60718.export.zst.partial"
+BKJFP=$(bkj_run "$BKJ"); BKJFPLS=$(ls "$BKJ/dest")
+[[ "$BKJFP" == *"e5f60718  already archived"* && "$BKJFP" != *"INCOMPLETE"* \
+   && "$BKJFPLS" == *"boot-e5f60718.export.zst.partial"* && "$BKJFPLS" != *"interrupted-"* ]] \
+   && ! grep -qx -e '-1' "$BKJ/calls.log" 2>/dev/null \
+    && ok "a final archive beside a stray .partial is 'already archived' and the .partial is left alone" \
+    || bad "final archive + .partial mishandled: dest=[$(tr '\n' ' ' <<<"$BKJFPLS")]: $(grep e5f60718 <<<"$BKJFP" | tr '\n' '|')"
+rm -rf "$BKJ"
+
+# THE REAL bt-archive MUST NOT PRESENT A .partial AS AN ARCHIVE EITHER. --list
+# printed it like any archive and --check read "not archived" without saying
+# an interrupted export was sitting there. And archiving the boot afterwards
+# must not sweep a stray .partial away as a "superseded" archive.
+BKJA=$(mktemp -d)
+echo partial > "$BKJA/boot-c1315c25.export.zst.partial"
+BKJAL=$(BT_JOURNAL_FIXTURE=tests/journal/archive BT_ARCHIVE_DIR="$BKJA" tools/bt-archive --list 2>&1)
+BKJAC=$(BT_JOURNAL_FIXTURE=tests/journal/archive BT_ARCHIVE_DIR="$BKJA" tools/bt-archive --check 2>&1)
+[[ "$BKJAL" == *"INCOMPLETE — interrupted export, not an archive"* \
+   && "$BKJAC" == *"c1315c25"*"INCOMPLETE"* && "$BKJAC" == *"0 complete"* ]] \
+    && ok "bt-archive --list and --check call a .partial INCOMPLETE, never complete" \
+    || bad "bt-archive --list/--check presented a .partial as an archive: $(grep c1315c25 <<<"$BKJAL$BKJAC" | tr '\n' '|')"
+echo stray > "$BKJA/boot-c1315c25.export.bogus.partial"
+BT_JOURNAL_FIXTURE=tests/journal/archive BT_ARCHIVE_DIR="$BKJA" tools/bt-archive -1 >/dev/null 2>&1
+[[ -e "$BKJA/boot-c1315c25.export.bogus.partial" ]] \
+    && ok "archiving a boot does not sweep a stray .partial away" \
+    || bad "bt-archive deleted a stray .partial while sweeping superseded archives"
+rm -rf "$BKJA"
+
 # ── bt-journal-files: the copy of every closed journal file ──────────────
 #
 # Shipped on 2026-10-23 with no test at all; devtools/test-comprehension scored
