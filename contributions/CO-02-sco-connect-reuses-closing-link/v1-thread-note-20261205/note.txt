@@ -1,21 +1,29 @@
 Subject: Re: [PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse
 In-Reply-To: <20261027165009.2401154-1-yaroslav.voytovych@gmail.com>
 
-Please do not apply this series as sent. A v2 follows.
+Please do not apply this series as sent. I will send a v2.
 
 While reworking the series into v2, I found that the wait added by
 patch 3/3 can deadlock when the controller is removed at the same
-time. bluetooth-next no longer hangs since f99caa0d2467 ("Bluetooth:
-hci_sync: invoke destroy callbacks outside lock"), but mainline and
-the stable trees this series is tagged for do not have that commit
-yet. v2 folds 2/3 and 3/3 into one patch that does not wait.
+time. f99caa0d2467 ("Bluetooth: hci_sync: invoke destroy callbacks
+outside lock") removes that lock cycle. It is in bluetooth-next and in
+mainline (merged after v7.4-rc5), but not in 7.3.y or 6.18.y as of
+7.3.7 and 6.18.66, the stable trees patches 2/3 and 3/3 would reach,
+and it carries no Cc: stable. I plan to fold 2/3 and 3/3 into one
+patch that does not wait.
 
 The details, for anyone interested: patch 3/3 calls
-cancel_delayed_work_sync() on a running hci_conn_timeout() while
-holding hdev->lock, and its message says that this wait is safe. It
-is not. The worker's hci_abort_conn() can block on cmd_sync_work_lock,
-which hci_cmd_sync_clear() holds during controller removal while
-destroy callbacks such as add_ext_adv_params_complete() take
-hdev->lock. With debug-only delays that widen the window, the series
-hung in 3 of 3 runs on bluetooth-next da3cc02587c6; the base kernel
-with the same delays did not hang.
+cancel_delayed_work_sync(&sco->disc_work), which waits for a running
+hci_conn_timeout(), while sco_connect() holds hdev->lock, and its
+message says that this wait is safe. It is not. The worker's
+hci_abort_conn() can block on cmd_sync_work_lock, which
+hci_cmd_sync_clear() holds during controller removal while destroy
+callbacks such as add_ext_adv_params_complete() take hdev->lock. The
+wait hci_conn_del() already does cannot close this cycle: on removal
+it runs in hci_dev_close_sync(), after hci_cmd_sync_clear() has
+returned.
+
+With debug-only delays that widen the window, the series hung in 3
+of 3 runs on bluetooth-next da3cc02587c6, which predates
+f99caa0d2467; the base kernel with the same delays did not hang. I
+have not seen the hang without those delays.
