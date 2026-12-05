@@ -543,7 +543,7 @@ export BT_CI_CONTAINER="$SUITE_MACHINE/ci-container-stub"
 # (tests/system-resources.md lists them, and an invariant below keeps that list
 # whole). A test that needs one sets it, as every test did; a test that forgets
 # one meets this machine, which has nothing, instead of the one it runs on.
-mkdir -p "$SUITE_MACHINE"/{evidence-state,modules,snapshots,usb-drivers,udev,usbmon-debugfs,bt-trial,dyndbg,ui-base,ui-apps,ui-light}
+mkdir -p "$SUITE_MACHINE"/{evidence-state,modules,snapshots,usb-drivers,udev,usbmon-debugfs,bt-trial,dyndbg,ui-base,ui-apps,ui-light,dev-input,sysfs-root}
 export BT_EVIDENCE_STATE="$SUITE_MACHINE/evidence-state" BT_MODE_STAMP="$SUITE_MACHINE/share/mode" \
        BT_MODPROBE_CONF="$SUITE_MACHINE/modprobe.d/btusb-qca9377.conf" BT_MODULES_DIR="$SUITE_MACHINE/modules" \
        BT_SNAPSHOT_DIR="$SUITE_MACHINE/snapshots" BT_SYSFS_DRIVERS="$SUITE_MACHINE/usb-drivers" \
@@ -552,7 +552,9 @@ export BT_EVIDENCE_STATE="$SUITE_MACHINE/evidence-state" BT_MODE_STAMP="$SUITE_M
        BT_UI_BASE="$SUITE_MACHINE/ui-base" BT_UI_APPDIR="$SUITE_MACHINE/ui-apps" \
        BT_UI_LIGHT_BASE="$SUITE_MACHINE/ui-light" BT_UI_LIGHT_ADAPTER=/org/bluez/suite-hci \
        BT_UI_UNITDIR="$SUITE_MACHINE/ui-units" \
-       BT_UI_CAPTURE_DIRS="$SUITE_MACHINE/health/capture $SUITE_MACHINE/health/trace"
+       BT_UI_CAPTURE_DIRS="$SUITE_MACHINE/health/capture $SUITE_MACHINE/health/trace" \
+       BT_UI_ACTIVITY_INPUT="$SUITE_MACHINE/dev-input" BT_UI_ACTIVITY_SYSFS="$SUITE_MACHINE/sysfs-root" \
+       BT_UI_ACTIVITY_STATE="$SUITE_MACHINE/ui-activity-state"
 # And the evidence tree incidents are written into, which defaults to THIS
 # checkout's: rule 4's last check counts evidence/sessions after the run, and
 # this keeps a forgotten seam from writing there in the first place.
@@ -9328,6 +9330,236 @@ if command -v python3 >/dev/null 2>&1; then
 fi
 
 echo
+echo "tools/bt-ui-activity — activity counted, never a key named; the heartbeat; display and power"
+echo "──────────────────────────────────────────────────────────────────────────────────────────────"
+# The recorder of what the person at the laptop did (2026-12-05: an abrupt stop
+# at 13:04:49, and nothing could say whether anyone pressed, moved, held the
+# power button or closed the lid). Its one hard rule is privacy: a text key is
+# COUNTED, never named and never ordered; only a fixed list of non-text keys is
+# named. Every run here reads fixture event streams and a fake sysfs, with every
+# seam set on the call: the input directory, sysfs and the state directory
+# (BT_PROC is the run's). The streams are built by tests/ui-activity/events.py,
+# written apart from the tool, so the tool's decoder is checked against the
+# kernel's struct input_event and not against a copy of itself. (Not under
+# tests/fixtures/: a directory there is an awk library's case table.)
+UA=$(mktemp -d)
+UAFIX=tests/ui-activity
+python3 "$UAFIX/events.py" --sysfs "$UAFIX/sysfs.tsv" "$UA/sys"
+python3 "$UAFIX/events.py" "$UAFIX/session" "$UA/session"
+UAENV=(TZ=UTC BT_UI_ACTIVITY_SYSFS="$UA/sys" BT_UI_ACTIVITY_POLL=0.2 BT_UI_ACTIVITY_RESCAN=0.2
+       BT_UI_ACTIVITY_HEARTBEAT=0.2)
+ua() {   # <input dir> <state dir> [args...] — one run over fixtures
+    local in="$1" st="$2"; shift 2
+    env "${UAENV[@]}" BT_UI_ACTIVITY_INPUT="$in" BT_UI_ACTIVITY_STATE="$st" python3 tools/bt-ui-activity "$@" 2>&1
+}
+UAS=$(ua "$UA/session" "$UA/st1" --duration 1); uasrc=$?
+
+# CLASSIFIED BY CAPABILITIES, from the bitmaps real kernels print: a keyboard,
+# a mouse, the ACPI power button, the ACPI lid switch, a headset's AVRCP device
+# (media keys only: "other") and a touchpad.
+UACLS=$(grep -oE 'input device added: event[0-9]+ [a-z+-]+' <<<"$UAS" | awk '{ printf "%s=%s ", $4, $5 }')
+(( uasrc == 0 )) && [[ "$UACLS" == "event0=keyboard event1=pointer event2=power-button event3=lid-switch event4=other event5=touchpad " ]] \
+    && ok "bt-ui-activity names and classifies each input device from sysfs (keyboard, pointer, power button, lid, AVRCP, touchpad)" \
+    || bad "device classification (rc=$uasrc): $UACLS"
+
+# ONE LINE PER SECOND THAT HAD ACTIVITY, every device in it, in time order. The
+# keyboard's five text keys come out as "5 keys"; the mouse moved and clicked;
+# a SYN_DROPPED is reported as lost events; the touchpad's touch is counted.
+UAAGG=$(grep '^<6>activity ' <<<"$UAS")
+UAAGGX=$(printf '%s\n' \
+    "<6>activity 13:04:46 keyboard 'AT Translated Set 2 keyboard': 5 keys; pointer 'Fixture Mouse': moved, 1 click" \
+    "<6>activity 13:04:47 pointer 'Fixture Mouse': events lost by the kernel (SYN_DROPPED); touchpad 'Fixture Touchpad': moved, 1 touch")
+[[ "$UAAGG" == "$UAAGGX" ]] \
+    && ok "activity is aggregated per second and per device: counts of keys and clicks, moved, lost events" \
+    || bad "aggregation differs: $(tr '\n' '|' <<<"$UAAGG")"
+
+# THE ALLOW-LIST IS NAMED, AT ONCE, with the device: the keyboard's volume key
+# and the headset's play key (KEY_PLAYCD, as BlueZ maps AVRCP PLAY).
+[[ "$UAS" == *"<6>key KEY_VOLUMEUP pressed at 13:04:47.100 on keyboard 'AT Translated Set 2 keyboard'"* \
+   && "$UAS" == *"<6>key KEY_VOLUMEUP released at 13:04:47.180 on keyboard 'AT Translated Set 2 keyboard'"* \
+   && "$UAS" == *"<6>key KEY_PLAYCD pressed at 13:04:47.200 on other 'Fixture Headset (AVRCP)'"* \
+   && "$UAS" == *"<6>key KEY_PLAYCD released at 13:04:47.300 on other 'Fixture Headset (AVRCP)'"* ]] \
+    && ok "an allow-listed key's press and release are named at once, with time and device (keyboard and AVRCP)" \
+    || bad "allow-listed keys were not named: $(grep -E 'VOLUMEUP|PLAYCD' <<<"$UAS" | tr '\n' '|')"
+
+# POWER AT CRIT, journald's immediate-sync priority: the short press and its
+# release, then the press that is never released — a power button held until
+# the power is cut. Nothing about the power key may come out at any other level.
+UAPWR=$(grep -c 'KEY_POWER' <<<"$UAS")
+[[ "$UAS" == *"<2>key KEY_POWER pressed at 13:04:44.500 on power-button 'Power Button'"* \
+   && "$UAS" == *"<2>key KEY_POWER released at 13:04:44.600 on power-button 'Power Button'"* \
+   && "$UAS" == *"<2>key KEY_POWER pressed at 13:04:48.000 on power-button 'Power Button'"* ]] && (( UAPWR == 3 )) \
+    && ok "KEY_POWER presses and releases are logged at CRIT (<2>); a press without a release stays visible" \
+    || bad "power key lines ($UAPWR): $(grep KEY_POWER <<<"$UAS" | tr '\n' '|')"
+[[ "$UAS" == *"<2>lid closed at 13:04:48.500 (lid-switch 'Lid Switch')"* \
+   && "$UAS" == *"<5>lid opened at 13:04:45.000 (lid-switch 'Lid Switch')"* ]] \
+    && ok "the lid closing is logged at CRIT (<2>), its opening at NOTICE (<5>)" \
+    || bad "lid lines: $(grep -E 'lid (opened|closed)' <<<"$UAS" | tr '\n' '|')"
+
+# NO COORDINATES: the touchpad's and the mouse's positions and deltas are in the
+# fixtures (1234, 567, 1240), and only "moved" may come out.
+# (Only the event lines: the start line carries the run's random temp path.)
+UAEV=$(grep -E '^<[0-9]>(activity|key|lid) ' <<<"$UAS")
+(( $(grep -c . <<<"$UAEV") >= 10 && $(grep -cE '1234|1240|567' <<<"$UAEV") == 0 )) \
+    && ok "no pointer or touchpad coordinate reaches the output" \
+    || bad "a coordinate leaked: $(grep -E '1234|1240|567' <<<"$UAEV" | head -2 | tr '\n' '|')"
+
+[[ "$UAS" == *"<6>display at start: backlight intel_backlight bl_power=0 actual_brightness=19200; drm card1-eDP-1 dpms=On enabled=enabled status=connected"* \
+   && "$UAS" == *"<6>power at start: power_supply AC online=1; power_supply BAT0 status=Full capacity=100"* ]] \
+    && ok "the display and power state at start is logged from sysfs (backlight, drm connector, AC, battery)" \
+    || bad "start state: $(grep ' at start: ' <<<"$UAS" | tr '\n' '|')"
+
+# THE HEARTBEAT. A first run has none to report, says so at CRIT, and leaves the
+# file (written by temp file, fsync and rename: no temp file may remain) saying
+# when it stopped, on which boot, and that it stopped cleanly.
+UAHB=$(cat "$UA/st1/heartbeat" 2>/dev/null)
+[[ "$UAS" == *"<2>previous run's last heartbeat: none recorded in $UA/st1/heartbeat"* ]] \
+   && [[ "$UAHB" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}\ boot=fixture-boot-id\ state=stopped$ ]] \
+   && [[ "$(ls "$UA/st1")" == heartbeat ]] \
+    && ok "the heartbeat file holds an ISO time, the boot and state=stopped after a clean stop; no temp file remains" \
+    || bad "heartbeat: '$UAHB'; state dir: $(ls "$UA/st1" | tr '\n' ' ')"
+UAS2=$(ua "$UA/session" "$UA/st1" --duration 0.3)
+[[ "$UAS2" == *"<2>previous run's last heartbeat: ${UAHB%% *} (it stopped cleanly; this boot)"* ]] \
+    && ok "the next run reports the previous heartbeat at CRIT: its time, a clean stop, this boot" \
+    || bad "previous clean heartbeat: $(grep 'previous run' <<<"$UAS2")"
+mkdir -p "$UA/st2"; echo "2026-12-05T13:04:45+01:00 boot=earlier-boot state=running" > "$UA/st2/heartbeat"
+UAS3=$(ua "$UA/session" "$UA/st2" --duration 0.3)
+[[ "$UAS3" == *"<2>previous run's last heartbeat: 2026-12-05T13:04:45+01:00 (no clean stop was recorded: that run ended abruptly; an earlier boot (earlier-boot))"* ]] \
+    && ok "after an abrupt stop the previous run's last heartbeat is reported at CRIT, as abrupt, on an earlier boot" \
+    || bad "previous abrupt heartbeat: $(grep 'previous run' <<<"$UAS3")"
+
+# ── PRIVACY: NO KEY IDENTITY AND NO ORDER, PROVED TWO WAYS ─────────────────
+#
+# 1. Two texts with the same timing and the same number of presses per second
+#    — "pass1!" and Enter then a held "a", against other keys, other scan codes
+#    and another order — must give BYTE-IDENTICAL output. Any difference would
+#    be key identity or order leaking, through whatever channel.
+python3 "$UAFIX/events.py" "$UAFIX/privacy-a" "$UA/priv"
+UAPA=$(ua "$UA/priv" "$UA/pst" --duration 0.5); rm -f "$UA/pst/heartbeat"
+python3 "$UAFIX/events.py" "$UAFIX/privacy-b" "$UA/priv"
+UAPB=$(ua "$UA/priv" "$UA/pst" --duration 0.5)
+[[ "$UAPA" == "$UAPB" ]] && (( $(grep -c '^<6>activity ' <<<"$UAPA") == 4 )) \
+   && [[ "$UAPA" == *"': 5 keys"* && "$UAPA" == *"': 3 keys"* && "$UAPA" == *"': 1 key, keys held"* ]] \
+    && ok "two different texts typed with the same timing give byte-identical output (5, 3, 1 keys and held)" \
+    || bad "the output depends on WHICH keys were typed: $(diff <(echo "$UAPA") <(echo "$UAPB") | head -4 | tr '\n' '|')"
+# 2. Every key code there is, 0 to 767, pressed and released: the names that
+#    come out must be exactly the allow-list, and the rest a count. 768 codes =
+#    19 allow-listed + 8 mouse buttons (BTN_LEFT..BTN_TASK) + BTN_TOUCH + 15
+#    touchpad tool bits (not activity) + 72 other BTN_* buttons + 653 keys.
+mkdir -p "$UA/all"
+python3 "$UAFIX/events.py" --all-keys 1796475884 "$UA/all/event0"
+UAALL=$(ua "$UA/all" "$UA/ast" --duration 0.5)
+UANAMES=$(grep -oE 'KEY_[A-Z0-9_]+' <<<"$UAALL" | sort -u | tr '\n' ' ')
+UAALLOW="KEY_BRIGHTNESSDOWN KEY_BRIGHTNESSUP KEY_ESC KEY_MUTE KEY_NEXTSONG KEY_PAUSE KEY_PAUSECD KEY_PLAY KEY_PLAYCD KEY_PLAYPAUSE KEY_POWER KEY_PREVIOUSSONG KEY_SCREENLOCK KEY_SLEEP KEY_STOPCD KEY_SUSPEND KEY_VOLUMEDOWN KEY_VOLUMEUP KEY_WAKEUP "
+[[ "$UANAMES" == "$UAALLOW" ]] \
+   && [[ "$UAALL" == *"<6>activity 13:04:44 keyboard 'AT Translated Set 2 keyboard': 653 keys, 8 clicks, 1 touch, 72 buttons"* ]] \
+    && ok "of all 768 key codes only the 19 allow-listed are named; the other 653 keys are one count" \
+    || bad "named keys: $UANAMES; aggregate: $(grep '^<6>activity' <<<"$UAALL")"
+# And every line of every run above has one of the tool's shapes, whose only
+# numbers are times, counts and the start state: a key code, a scan code or a
+# coordinate has nowhere to appear.
+UAP="([0-9]+ (key|keys|click|clicks|touch|touches|button|buttons|switch change|switch changes)|keys held|moved|scrolled|events lost by the kernel \(SYN_DROPPED\))"
+UAD="[a-z+-]+ '[^']*': $UAP(, $UAP)*"
+UAODD=$(printf '%s\n' "$UAS" "$UAS2" "$UAS3" "$UAPA" "$UAALL" | grep -vE \
+    -e "^<6>bt-ui-activity (started: input |stopped \()" -e "^<5>reading input devices from " \
+    -e "^<2>previous run's last heartbeat: " -e "^<6>(display|power) at start: " \
+    -e "^<6>input device (added|removed): event[0-9]+ [a-z+-]+ '[^']*'$" \
+    -e "^<[26]>key KEY_[A-Z]+ (pressed|released|held \(auto-repeat\)) at [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} on [a-z+-]+ '[^']*'$" \
+    -e "^<[25]>lid (opened|closed) at [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} \([a-z+-]+ '[^']*'\)$" \
+    -e "^<6>activity [0-9]{2}:[0-9]{2}:[0-9]{2} $UAD(; $UAD)*$")
+[[ -z "$UAODD" ]] && (( $(printf '%s\n' "$UAS" "$UAPA" "$UAALL" | grep -c .) >= 60 )) \
+    && ok "every output line has one of the tool's fixed shapes: no key code, scan code or coordinate can appear" \
+    || bad "lines of no known shape: $(head -3 <<<"$UAODD" | tr '\n' '|')"
+
+# READ-ONLY AND NEVER GRABBED: the input node is opened O_RDONLY, and the one
+# ioctl is EVIOCGSW (read the switch state), never EVIOCGRAB, which would take
+# the keyboard away from the desktop.
+(( $(grep -c 'ioctl(' tools/bt-ui-activity) == 1 )) \
+   && grep -q '^ *fcntl\.ioctl(dev\.fd, EVIOCGSW_8, buf, True)$' tools/bt-ui-activity \
+   && grep -q '^EVIOCGSW_8 = (2 << 30) | (8 << 16) | (ord("E") << 8) | 0x1B$' tools/bt-ui-activity \
+   && (( $(grep -c 'os\.open(path, ' tools/bt-ui-activity) == 1 )) \
+   && grep -q 'os\.open(path, os\.O_RDONLY | os\.O_NONBLOCK | os\.O_CLOEXEC)' tools/bt-ui-activity \
+    && ok "bt-ui-activity opens input nodes read-only and issues no ioctl but EVIOCGSW (never EVIOCGRAB)" \
+    || bad "bt-ui-activity's device access is not read-only, or it issues another ioctl"
+
+# AN HOUR OF CONTINUOUS USE, measured: five keys and a pointer movement every
+# second, a click every tenth. One line per second is the ceiling the design
+# promises; the line count and bytes are printed for the cost estimate.
+mkdir -p "$UA/hour"
+python3 "$UAFIX/events.py" --typing 3600 1796475884 "$UA/hour/event0" "$UA/hour/event1"
+UAH=$(ua "$UA/hour" "$UA/hst" --duration 1)
+UAHN=$(grep -c . <<<"$UAH"); UAHA=$(grep -c '^<6>activity ' <<<"$UAH"); UAHB=$(wc -c <<<"$UAH")
+(( UAHA == 3600 && UAHN <= 3620 )) \
+    && ok "an hour of continuous typing and pointing: $UAHA activity lines, $UAHN in all, $UAHB bytes" \
+    || bad "an hour of typing gave $UAHA activity lines ($UAHN in all)"
+
+UAHELP=$(python3 tools/bt-ui-activity --help 2>&1); uahrc=$?
+python3 tools/bt-ui-activity --record-keys >/dev/null 2>&1; uaurc=$?
+UABAD=$(env "${UAENV[@]}" BT_UI_ACTIVITY_INPUT="$UA/none" BT_UI_ACTIVITY_STATE="$UA/none" \
+        BT_UI_ACTIVITY_POLL=0 python3 tools/bt-ui-activity --duration 0.1 2>&1); uabrc=$?
+(( uahrc == 0 && uaurc == 2 && uabrc == 2 )) && [[ "$UAHELP" == *"PRIVACY"* && "$UAHELP" == *"--duration"* ]] \
+   && [[ "$UABAD" == *"BT_UI_ACTIVITY_POLL must be a positive number"* && ! -e "$UA/none" ]] \
+    && ok "bt-ui-activity --help states the privacy rule; an unknown option or a zero interval exits 2, touching nothing" \
+    || bad "help/refusals: help=$uahrc unknown=$uaurc interval=$uabrc"
+
+# THE UNIT: the hardening the operator asked for, and an ExecStart outside
+# /root and /home, which ProtectHome=yes would hide from the service.
+UAU=systemd/bt-ui-activity.service; uamiss=""
+for _d in Restart=always Nice=10 ProtectSystem=strict ReadWritePaths=/var/lib/bt-ui-activity \
+          StateDirectory=bt-ui-activity ProtectHome=yes PrivateNetwork=yes NoNewPrivileges=yes; do
+    grep -qx "$_d" "$UAU" || uamiss+=" $_d"
+done
+UAEXEC=$(sed -n 's/^ExecStart=//p' "$UAU")
+[[ -z "$uamiss" && "$UAEXEC" == /usr/local/sbin/bt-ui-activity ]] \
+   && grep -q '"/var/lib/bt-ui-activity"' tools/bt-ui-activity \
+    && ok "the unit restarts always, runs at Nice=10, hardened, writing only its state directory, from /usr/local/sbin" \
+    || bad "the unit lacks:${uamiss:- nothing}; ExecStart=$UAEXEC"
+
+# A LIVE RUN: devices come and go, one cannot be read, the display and the AC
+# change, and SIGTERM stops it. The mouse's node is deleted while it runs (a
+# Bluetooth headset's AVRCP device does exactly this), keys are appended to the
+# keyboard after that, and event9 is a directory, so every read of it fails
+# (EISDIR): it must be reported once, not once per rescan, and never stop the rest.
+mkdir -p "$UA/live/event9"
+cp "$UA/session/event0" "$UA/session/event1" "$UA/live/"
+python3 "$UAFIX/events.py" "$UAFIX/late" "$UA/late"
+env "${UAENV[@]}" BT_UI_ACTIVITY_INPUT="$UA/live" BT_UI_ACTIVITY_STATE="$UA/lst" \
+    python3 tools/bt-ui-activity --duration 30 > "$UA/live.out" 2>&1 &
+UAPID=$!
+ua_wait() {   # <text> — up to 15 s for the live run's output to show it
+    local i
+    for i in $(seq 150); do grep -qF -- "$1" "$UA/live.out" && return 0; sleep 0.1; done
+    return 1
+}
+ua_wait "input device added: event1"; uaw1=$?
+ua_wait "input device event9"; uaw9=$?
+UAHBLIVE=$(cat "$UA/lst/heartbeat" 2>/dev/null)
+rm -f "$UA/live/event1"
+ua_wait "input device removed: event1 pointer 'Fixture Mouse'"; uaw2=$?
+cat "$UA/late/event0" >> "$UA/live/event0"
+echo Off > "$UA/sys/class/drm/card1-eDP-1/dpms"
+echo 0 > "$UA/sys/class/power_supply/AC/online"
+ua_wait "<6>activity 13:05:10 keyboard 'AT Translated Set 2 keyboard': 3 keys"; uaw3=$?
+ua_wait "<2>power: power_supply AC online 1 -> 0"; uaw4=$?
+ua_wait "<6>display: drm card1-eDP-1 dpms On -> Off"; uaw5=$?
+kill -TERM "$UAPID" 2>/dev/null; wait "$UAPID"; ualrc=$?
+UALIVE=$(cat "$UA/live.out")
+(( uaw1 + uaw2 + uaw3 == 0 && ualrc == 0 )) && [[ "$UALIVE" == *"<6>bt-ui-activity stopped (SIGTERM)"* ]] \
+    && ok "a device removed while running is logged, the others are still read, and SIGTERM stops it cleanly" \
+    || bad "live run: added=$uaw1 removed=$uaw2 later-keys=$uaw3 rc=$ualrc: $(tail -3 <<<"$UALIVE" | tr '\n' '|')"
+(( uaw9 == 0 && $(grep -c '^<4>input device event9 ' <<<"$UALIVE") == 1 )) \
+   && [[ "$UALIVE" == *"<4>input device event9 other '?': Is a directory (EISDIR); closed, retried at each rescan"* ]] \
+    && ok "a device that cannot be read is reported once, at WARNING, over many rescans, and stops nothing" \
+    || bad "the unreadable device was reported $(grep -c 'input device event9' <<<"$UALIVE") time(s)"
+(( uaw4 + uaw5 == 0 )) \
+    && ok "while running, a display change is logged at INFO and the AC going offline at CRIT" \
+    || bad "display/power changes: dpms=$uaw5 ac=$uaw4: $(grep -E '^<[0-9]>(display|power): ' <<<"$UALIVE" | tr '\n' '|')"
+[[ "$UAHBLIVE" == *" boot=fixture-boot-id state=running" ]] && [[ "$(cat "$UA/lst/heartbeat" 2>/dev/null)" == *" state=stopped" ]] \
+    && ok "the heartbeat says state=running while it runs and state=stopped after SIGTERM" \
+    || bad "live heartbeat: '$UAHBLIVE' then '$(cat "$UA/lst/heartbeat" 2>/dev/null)'"
+rm -rf "$UA"
+
+echo
 echo "bt-trial — the whole lifecycle, not just the two ends of it"
 echo "───────────────────────────────────────────────────────────"
 #
@@ -15922,9 +16154,15 @@ fi
 # declaration for the run, fails — the run would otherwise meet that tool's
 # machine default the first time a test forgot it.
 SRDOC=tests/system-resources.md
-mapfile -t SRSEAMS < <(git ls-files bin tools install.sh uninstall.sh \
+# Both spellings of a default: the shell's ${BT_X:-/path} and Python's
+# os.environ.get("BT_X", "/path"). Until 2026-12-05 only the first was read, so
+# a seam of a Python tool could be missing here and undeclared, and pass.
+mapfile -t SRSEAMS < <({ git ls-files bin tools install.sh uninstall.sh \
     | xargs grep -ohE '\$\{BT_[A-Z0-9_]+:-(/|\$\{BT_|\$HOME|~)' 2>/dev/null \
-    | sed -E 's/^\$\{(BT_[A-Z0-9_]+).*/\1/' | sort -u)
+    | sed -E 's/^\$\{(BT_[A-Z0-9_]+).*/\1/'
+    git ls-files bin tools | xargs grep -ohE 'environ\.get\("BT_[A-Z0-9_]+", "/' 2>/dev/null \
+    | sed -E 's/^environ\.get\("(BT_[A-Z0-9_]+)".*/\1/'; } | sort -u)
+SRPYSEAMS=$(git ls-files bin tools | xargs grep -ohE 'environ\.get\("BT_[A-Z0-9_]+", "/' 2>/dev/null | grep -c .)
 # A seam whose default lies under another — ${BT_TRACE_DIR:-${BT_HEALTH_DIR:-…}}
 # — is declared through that one: bt-actions' fixture guard needs BT_TRACE_DIR
 # itself unset. The parent is read from the code, not listed here.
@@ -15936,9 +16174,9 @@ for _v in "${SRSEAMS[@]}"; do
          | sed -E 's/.*\$\{(BT_[A-Z0-9_]+)$/\1/' | sort -u | head -1)
     [[ -n "$_p" && -n "${!_p+set}" ]] || srundeclared+=" $_v"
 done
-(( ${#SRSEAMS[@]} >= 25 )) && [[ -z "$srmissing" && -z "$srundeclared" ]] \
-    && ok "every one of the ${#SRSEAMS[@]} seams with a machine default is in system-resources.md and declared for the run" \
-    || bad "seams with a machine default: ${#SRSEAMS[@]}; not catalogued:${srmissing:- none}; not declared:${srundeclared:- none}"
+(( ${#SRSEAMS[@]} >= 25 && ${SRPYSEAMS:-0} >= 5 )) && [[ -z "$srmissing" && -z "$srundeclared" ]] \
+    && ok "every one of the ${#SRSEAMS[@]} seams with a machine default ($SRPYSEAMS read by Python) is in system-resources.md and declared for the run" \
+    || bad "seams with a machine default: ${#SRSEAMS[@]} ($SRPYSEAMS read by Python); not catalogued:${srmissing:- none}; not declared:${srundeclared:- none}"
 
 devtools/access-audit --everything >/dev/null 2>&1; aaurc=$?
 devtools/access-classify >/dev/null 2>&1; acnrc=$?

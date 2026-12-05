@@ -1,0 +1,53 @@
+[Unit]
+Description=Record user-interface activity (counts, never keys) for the seconds before an abrupt stop
+Documentation=https://github.com/ivoitovych/qca9377-bt-hang
+# On 2026-12-05 the laptop stopped abruptly at 13:04:49 and nothing could say whether
+# anyone pressed a key, moved the mouse, held the power button or closed the lid.
+# tools/bt-ui-activity writes that stream to the journal: one line per active second
+# with COUNTS per device (never which key, never the order), allow-listed non-text keys
+# by name, the lid, the display and power state, and a heartbeat file every 5 s.
+# Power, sleep and suspend keys, the lid closing and AC loss go out at CRIT, which
+# journald syncs to disk at once. Reading it: docs/ui-activity.md.
+#
+# NOT installed by install.sh. To install by hand, from the checkout:
+#   install -m 0755 tools/bt-ui-activity /usr/local/sbin/bt-ui-activity
+#   install -m 0644 systemd/bt-ui-activity.service /etc/systemd/system/bt-ui-activity.service
+#   systemctl daemon-reload
+#   systemctl enable --now bt-ui-activity.service
+# Read it with: journalctl -u bt-ui-activity
+# Remove: systemctl disable --now bt-ui-activity.service, then delete the two files
+# and /var/lib/bt-ui-activity, and systemctl daemon-reload.
+#
+# The program is a copy in /usr/local/sbin, not the checkout's: ProtectHome=yes below
+# hides /root, where the checkout lives.
+After=systemd-udevd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/bt-ui-activity
+Restart=always
+RestartSec=2s
+# It reads every input event; the desktop must never wait for it.
+Nice=10
+
+# WHY ROOT: /dev/input/event* are root:input 0660, and only root (or the input group)
+# may read them. The input group would let it read the same devices, but that grant
+# outlives the unit; root inside this sandbox is narrower. It opens each node
+# O_RDONLY and never grabs one (no EVIOCGRAB), so the desktop sees every event as
+# before. It writes only its heartbeat, in its state directory.
+StateDirectory=bt-ui-activity
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/bt-ui-activity
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

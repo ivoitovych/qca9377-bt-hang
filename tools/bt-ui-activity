@@ -1,0 +1,602 @@
+#!/usr/bin/env python3
+"""bt-ui-activity — what the person at the laptop was doing, second by second.
+
+PRIVACY: A HARD RULE, NOT A SETTING
+-----------------------------------
+This tool reads every input event of the laptop, keystrokes included. It must
+never become a key logger, so:
+
+  1. It NEVER records which letter, digit or symbol key was pressed, nor the
+     order of keys. Every key that is not in ALLOWED_KEYS below is only
+     COUNTED, per device, per second, and the count is all that leaves this
+     process. The code of such a key is never printed, not even in an error
+     message. EV_MSC events, which carry the hardware scan code of every key,
+     are discarded unread.
+  2. Individual keys are named only from ALLOWED_KEYS, a fixed list of keys
+     that type no text (power, sleep, suspend, wake-up, Esc, screen lock, the
+     volume, brightness and media keys), and the lid switch (SW_LID).
+  3. Pointers and touchpads: whether they moved or scrolled, and how many
+     clicks and touches. Never a coordinate or a distance.
+  4. It never grabs a device (no EVIOCGRAB): it is one more silent reader, and
+     the desktop receives every event as before. Its only ioctl is EVIOCGSW,
+     which reads the lid switch's state.
+
+Why: the output goes to the system journal, which is kept for months, archived
+and copied off the machine, and parts of it are published as evidence. A
+journal holding keystrokes would hold passwords and private text. Counts answer
+the question this tool exists for: was someone using the laptop in the last
+seconds before an abrupt stop, and with what. A key may be added to
+ALLOWED_KEYS only if it types no text; tests/run-tests proves that no text
+key's name, code or order reaches the output.
+
+WHY THIS EXISTS
+---------------
+On 2026-12-05 the laptop stopped abruptly at 13:04:49 with no shutdown
+sequence. The journal showed audio routing and a volume change at 13:04:47,
+then nothing, and nothing could say whether anyone pressed a key, moved the
+mouse, held the power button, closed the lid, or whether the screen was dark.
+The Bluetooth and desktop behaviour under investigation is driven by what the
+user does, and that stream was in no log.
+
+WHAT IT WRITES (stdout, for journald, with sd-daemon priority prefixes)
+  <6> one aggregated line per second that had activity, every device in it:
+      activity 13:04:47 keyboard 'AT Translated Set 2 keyboard': 7 keys; pointer 'USB Receiver Mouse': moved, 1 click
+  <6> each allowed key's press and release at once, with device and time
+  <2> KEY_POWER, KEY_SLEEP, KEY_SUSPEND presses and releases, the lid closing,
+      and the AC adapter going offline. journald syncs a CRIT message to disk
+      at once (journald.conf(5), SyncIntervalSec=; anything else waits up to
+      5 minutes), so these survive a power loss. A held power button cuts
+      power after a few seconds: a press with no release is that signature.
+  <5> the lid opening, the AC adapter coming back
+  <6> input devices added and removed (Bluetooth headsets come and go as
+      "<name> (AVRCP)"), and changes of the backlight, the display connectors'
+      dpms/enabled/status and the power supplies, polled every 2 s
+  <2> at start, the previous run's last heartbeat; the heartbeat file is
+      rewritten every 5 s (temp file, fsync, rename, fsync of the directory),
+      so after an abrupt stop the last moment the machine was alive is known
+      to within 5 s
+
+Usage:
+  bt-ui-activity [--duration SECONDS]
+
+  --duration S   stop after S seconds (tests); without it, run until SIGTERM
+
+Seams (environment):
+  BT_UI_ACTIVITY_INPUT      input device directory   (default /dev/input)
+  BT_UI_ACTIVITY_SYSFS      sysfs root               (default /sys)
+  BT_UI_ACTIVITY_STATE      heartbeat directory      (default /var/lib/bt-ui-activity)
+  BT_PROC                   proc root, for boot_id   (default /proc)
+  BT_UI_ACTIVITY_POLL       display/power poll, s    (default 2)
+  BT_UI_ACTIVITY_RESCAN     device rescan, s         (default 3)
+  BT_UI_ACTIVITY_HEARTBEAT  heartbeat interval, s    (default 5)
+
+Unit: systemd/bt-ui-activity.service. Reading it: docs/ui-activity.md.
+"""
+
+import argparse
+import datetime
+import errno
+import fcntl
+import glob
+import os
+import re
+import select
+import signal
+import stat
+import struct
+import sys
+import time
+
+# sd-daemon(3) priority prefixes; journald reads them off each stdout line.
+CRIT, ERR, WARNING, NOTICE, INFO = "<2>", "<3>", "<4>", "<5>", "<6>"
+
+# struct input_event on x86_64: struct timeval (two 64-bit longs), __u16 type,
+# __u16 code, __s32 value. 24 bytes; evdev returns whole events only.
+EVENT = struct.Struct("=qqHHi")
+
+EV_SYN, EV_KEY, EV_REL, EV_ABS, EV_MSC, EV_SW = 0, 1, 2, 3, 4, 5
+SYN_DROPPED = 3
+SW_LID = 0
+
+# THE ALLOW-LIST (privacy rule 2). Codes from linux/input-event-codes.h. Every
+# entry types no text. KEY_PLAYCD and KEY_PAUSECD are what a Bluetooth
+# headset's play and pause buttons arrive as (BlueZ's AVRCP key map), so they
+# stand beside KEY_PLAY and KEY_PAUSE.
+ALLOWED_KEYS = {
+    1: "KEY_ESC",
+    113: "KEY_MUTE",
+    114: "KEY_VOLUMEDOWN",
+    115: "KEY_VOLUMEUP",
+    116: "KEY_POWER",
+    119: "KEY_PAUSE",
+    142: "KEY_SLEEP",
+    143: "KEY_WAKEUP",
+    152: "KEY_SCREENLOCK",
+    163: "KEY_NEXTSONG",
+    164: "KEY_PLAYPAUSE",
+    165: "KEY_PREVIOUSSONG",
+    166: "KEY_STOPCD",
+    200: "KEY_PLAYCD",
+    201: "KEY_PAUSECD",
+    205: "KEY_SUSPEND",
+    207: "KEY_PLAY",
+    224: "KEY_BRIGHTNESSDOWN",
+    225: "KEY_BRIGHTNESSUP",
+}
+# Logged at CRIT, press and release: the keys that end a session.
+CRIT_KEYS = {116, 142, 205}
+
+BTN_MOUSE_FIRST, BTN_MOUSE_LAST = 0x110, 0x117   # BTN_LEFT .. BTN_TASK: clicks
+BTN_MISC, KEY_OK = 0x100, 0x160                   # the BTN_* block
+BTN_DIGI_FIRST, BTN_DIGI_LAST = 0x140, 0x14F      # touchpad tool and finger bits
+BTN_TOUCH = 0x14A
+BTN_TOOL_FINGER = 0x145
+KEY_A, KEY_Z, KEY_SPACE = 30, 44, 57
+REL_MOVE = {0x00, 0x01}                           # REL_X, REL_Y
+REL_SCROLL = {0x06, 0x08, 0x0B, 0x0C}             # (H)WHEEL, (H)WHEEL_HI_RES
+ABS_MOVE = {0x00, 0x01, 0x35, 0x36}               # ABS_X/Y, ABS_MT_POSITION_X/Y
+
+# EVIOCGSW(len): _IOC(_IOC_READ, 'E', 0x1b, len). Reads the switch states; the
+# only ioctl this tool issues (privacy rule 4).
+EVIOCGSW_8 = (2 << 30) | (8 << 16) | (ord("E") << 8) | 0x1B
+
+EVENT_NODE = re.compile(r"event[0-9]+")
+GRACE = 0.3   # a second's line is written once this long after it ended
+
+
+def emit(prio, msg):
+    sys.stdout.write(prio + msg + "\n")
+    sys.stdout.flush()
+
+
+def clean(text, limit=80):
+    """A name from sysfs or a file, made safe for one log line."""
+    text = "".join(ch if ch.isprintable() and ch != "'" else "?" for ch in text)
+    return text[:limit]
+
+
+def read_attr(path):
+    try:
+        with open(path, "r", errors="replace") as fh:
+            return fh.read().strip()
+    except OSError:
+        return None
+
+
+def bitmap(text):
+    """A sysfs capability bitmap: hex longs, most significant first."""
+    value = 0
+    for word in (text or "").split():
+        try:
+            value = (value << 64) | int(word, 16)
+        except ValueError:
+            return 0
+    return value
+
+
+def classify(caps):
+    def has(kind, bit):
+        return (caps.get(kind, 0) >> bit) & 1
+
+    classes = []
+    if has("key", KEY_A) and has("key", KEY_Z) and has("key", KEY_SPACE):
+        classes.append("keyboard")
+    if has("abs", 0) and has("abs", 1) and (has("key", BTN_TOUCH) or has("key", BTN_TOOL_FINGER)):
+        classes.append("touchpad")
+    elif (has("rel", 0) and has("rel", 1)) or (has("abs", 0) and has("abs", 1) and has("key", BTN_MOUSE_FIRST)):
+        classes.append("pointer")
+    if has("sw", SW_LID):
+        classes.append("lid-switch")
+    if not classes and any(has("key", k) for k in CRIT_KEYS):
+        classes.append("power-button")
+    return "+".join(classes) or "other"
+
+
+def hms(sec):
+    return time.strftime("%H:%M:%S", time.localtime(sec))
+
+
+def clock(sec, usec):
+    return "%s.%03d" % (hms(sec), usec // 1000)
+
+
+def plural(n, word, many=None):
+    return "%d %s" % (n, word if n == 1 else (many or word + "s"))
+
+
+def describe(c):
+    parts = []
+    if c.get("keys"):
+        parts.append(plural(c["keys"], "key"))
+    if c.get("held"):
+        parts.append("keys held")
+    if c.get("moved"):
+        parts.append("moved")
+    if c.get("scrolled"):
+        parts.append("scrolled")
+    if c.get("clicks"):
+        parts.append(plural(c["clicks"], "click"))
+    if c.get("touches"):
+        parts.append(plural(c["touches"], "touch", "touches"))
+    if c.get("buttons"):
+        parts.append(plural(c["buttons"], "button"))
+    if c.get("switches"):
+        parts.append(plural(c["switches"], "switch change"))
+    if c.get("dropped"):
+        parts.append("events lost by the kernel (SYN_DROPPED)")
+    return ", ".join(parts)
+
+
+class Device:
+    def __init__(self, path, fd, chardev, ident, kind, label, node):
+        self.path, self.fd, self.chardev, self.ident = path, fd, chardev, ident
+        self.kind, self.label, self.node = kind, label, node
+        self.buf = b""
+        self.repeating = set()
+
+
+class Recorder:
+    def __init__(self, input_dir, sysfs, state_dir, proc, poll_s, rescan_s, heartbeat_s):
+        self.input_dir, self.sysfs, self.state_dir = input_dir, sysfs, state_dir
+        self.poll_s, self.rescan_s, self.heartbeat_s = poll_s, rescan_s, heartbeat_s
+        self.boot_id = clean(read_attr(os.path.join(proc, "sys/kernel/random/boot_id")) or "unknown", 40)
+        self.heartbeat_path = os.path.join(state_dir, "heartbeat")
+        self.devices = {}      # path -> Device
+        self.failed = {}       # path -> errno already reported for it
+        self.buckets = {}      # second -> {device label -> counts}
+        self.power = {}        # (area, kind, name, attr) -> value
+        self.listing_error = None
+        self.heartbeat_error = None
+        self.poller = select.poll()
+        self.stop = None
+
+    # ── input devices ────────────────────────────────────────────────────
+    def describe_node(self, node):
+        """(class, label) from sysfs: the label is "<class> '<name>'"."""
+        base = os.path.join(self.sysfs, "class/input", node, "device")
+        name = clean(read_attr(os.path.join(base, "name")) or "?")
+        caps = {k: bitmap(read_attr(os.path.join(base, "capabilities", k)))
+                for k in ("ev", "key", "rel", "abs", "sw")}
+        kind = classify(caps)
+        return kind, "%s '%s'" % (kind, name)
+
+    def rescan(self):
+        try:
+            names = os.listdir(self.input_dir)
+            self.listing_error = None
+        except OSError as e:
+            if self.listing_error != e.errno:
+                emit(WARNING, "cannot list %s: %s; retried at each rescan" % (self.input_dir, e.strerror))
+                self.listing_error = e.errno
+            names = []
+        present = {os.path.join(self.input_dir, n) for n in names if EVENT_NODE.fullmatch(n)}
+        for path, dev in list(self.devices.items()):
+            if path not in present:
+                self.close(dev, "removed")
+                continue
+            try:
+                st = os.stat(path)
+                same = (st.st_ino, st.st_rdev) == dev.ident
+            except OSError:
+                same = False
+            if not same:
+                self.close(dev, "removed")
+        for path in sorted(present - set(self.devices), key=lambda p: int(p.rsplit("event", 1)[1])):
+            self.open(path)
+        for path in list(self.failed):
+            if path not in present:
+                del self.failed[path]
+
+    def open(self, path):
+        node = os.path.basename(path)
+        kind, label = self.describe_node(node)
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC)
+        except OSError as e:
+            # Gone between the listing and the open: a device being unplugged.
+            if e.errno not in (errno.ENOENT, errno.ENODEV):
+                self.fail(path, node, label, e)
+            return
+        st = os.fstat(fd)
+        dev = Device(path, fd, stat.S_ISCHR(st.st_mode), (st.st_ino, st.st_rdev), kind, label, node)
+        self.devices[path] = dev
+        if dev.chardev:
+            self.poller.register(fd, select.POLLIN)
+        if path not in self.failed:
+            emit(INFO, "input device added: %s %s" % (node, label))
+            if "lid-switch" in kind.split("+"):
+                self.lid_at_start(dev)
+
+    def lid_at_start(self, dev):
+        buf = bytearray(8)
+        try:
+            fcntl.ioctl(dev.fd, EVIOCGSW_8, buf, True)
+        except OSError:
+            return   # not an evdev node (a fixture), or no switch state to read
+        emit(INFO, "lid at start: %s (%s)" % ("closed" if buf[0] & 1 else "open", dev.label))
+
+    def close(self, dev, why):
+        if dev.chardev:
+            try:
+                self.poller.unregister(dev.fd)
+            except (KeyError, ValueError):
+                pass
+        try:
+            os.close(dev.fd)
+        except OSError:
+            pass
+        self.devices.pop(dev.path, None)
+        if why == "removed":
+            emit(INFO, "input device removed: %s %s" % (dev.node, dev.label))
+
+    def fail(self, path, node, label, e):
+        if self.failed.get(path) != e.errno:
+            emit(WARNING, "input device %s %s: %s (%s); closed, retried at each rescan"
+                 % (node, label, e.strerror, errno.errorcode.get(e.errno, "?")))
+            self.failed[path] = e.errno
+
+    def read(self, dev):
+        while True:
+            try:
+                chunk = os.read(dev.fd, EVENT.size * 256)
+            except BlockingIOError:
+                return
+            except OSError as e:
+                self.close(dev, "removed" if e.errno == errno.ENODEV else "failed")
+                if e.errno != errno.ENODEV:
+                    self.fail(dev.path, dev.node, dev.label, e)
+                return
+            if not chunk:
+                return   # end of a regular file: a fixture, read again next turn
+            if dev.path in self.failed:
+                del self.failed[dev.path]
+                emit(INFO, "input device %s %s: readable again" % (dev.node, dev.label))
+            data = dev.buf + chunk
+            whole = len(data) - len(data) % EVENT.size
+            for off in range(0, whole, EVENT.size):
+                self.event(dev, *EVENT.unpack_from(data, off))
+            dev.buf = data[whole:]
+
+    def count(self, dev, sec, what, n=1):
+        counts = self.buckets.setdefault(sec, {}).setdefault(dev.label, {})
+        counts[what] = counts.get(what, 0) + n
+
+    def event(self, dev, sec, usec, etype, code, value):
+        if etype == EV_KEY:
+            name = ALLOWED_KEYS.get(code)
+            if name is not None:
+                prio = CRIT if code in CRIT_KEYS else INFO
+                at = clock(sec, usec)
+                if value == 1:
+                    dev.repeating.discard(code)
+                    emit(prio, "key %s pressed at %s on %s" % (name, at, dev.label))
+                elif value == 0:
+                    dev.repeating.discard(code)
+                    emit(prio, "key %s released at %s on %s" % (name, at, dev.label))
+                elif code not in dev.repeating:
+                    dev.repeating.add(code)
+                    emit(prio, "key %s held (auto-repeat) at %s on %s" % (name, at, dev.label))
+                return
+            # Privacy rule 1: from here on the code decides only WHICH COUNT.
+            if BTN_MOUSE_FIRST <= code <= BTN_MOUSE_LAST:
+                if value == 1:
+                    self.count(dev, sec, "clicks")
+            elif code == BTN_TOUCH:
+                if value == 1:
+                    self.count(dev, sec, "touches")
+            elif BTN_DIGI_FIRST <= code <= BTN_DIGI_LAST:
+                pass   # which tool or how many fingers: not activity of its own
+            elif BTN_MISC <= code < KEY_OK:
+                if value == 1:
+                    self.count(dev, sec, "buttons")
+            elif value == 1:
+                self.count(dev, sec, "keys")
+            elif value == 2:
+                self.count(dev, sec, "held")
+        elif etype == EV_REL:
+            if code in REL_MOVE and value:
+                self.count(dev, sec, "moved")
+            elif code in REL_SCROLL and value:
+                self.count(dev, sec, "scrolled")
+        elif etype == EV_ABS:
+            if code in ABS_MOVE:
+                self.count(dev, sec, "moved")
+        elif etype == EV_SW:
+            if code == SW_LID:
+                if value:
+                    emit(CRIT, "lid closed at %s (%s)" % (clock(sec, usec), dev.label))
+                else:
+                    emit(NOTICE, "lid opened at %s (%s)" % (clock(sec, usec), dev.label))
+            else:
+                self.count(dev, sec, "switches")
+        elif etype == EV_SYN and code == SYN_DROPPED:
+            self.count(dev, sec, "dropped")
+        # EV_MSC (the scan code of every key) and everything else: discarded.
+
+    def flush(self, now=None):
+        for sec in sorted(self.buckets):
+            if now is not None and sec + 1 + GRACE > now:
+                continue
+            per_device = self.buckets.pop(sec)
+            emit(INFO, "activity %s %s" % (hms(sec), "; ".join(
+                "%s: %s" % (label, describe(c)) for label, c in per_device.items())))
+
+    # ── display and power ────────────────────────────────────────────────
+    def sample(self):
+        found = {}
+        for area, kind, pattern, attrs in (
+                ("display", "backlight", "class/backlight/*", ("bl_power", "actual_brightness")),
+                ("display", "drm", "class/drm/card*-*", ("dpms", "enabled", "status")),
+                ("power", "power_supply", "class/power_supply/*", ("online", "status", "capacity"))):
+            for d in sorted(glob.glob(os.path.join(self.sysfs, pattern))):
+                for attr in attrs:
+                    v = read_attr(os.path.join(d, attr))
+                    if v is not None:
+                        found[(area, kind, clean(os.path.basename(d), 40), attr)] = clean(v, 40)
+        return found
+
+    def poll_power(self, first=False):
+        now = self.sample()
+        if first:
+            for area in ("display", "power"):
+                groups = {}
+                for (a, kind, name, attr), v in now.items():
+                    if a == area:
+                        groups.setdefault((kind, name), []).append("%s=%s" % (attr, v))
+                text = "; ".join("%s %s %s" % (k, n, " ".join(vals)) for (k, n), vals in groups.items())
+                emit(INFO, "%s at start: %s" % (area, text or "nothing found under " + self.sysfs))
+        else:
+            for key in sorted(set(self.power) | set(now)):
+                old, new = self.power.get(key, "absent"), now.get(key, "absent")
+                if old == new:
+                    continue
+                area, kind, name, attr = key
+                prio = INFO
+                if kind == "power_supply" and attr == "online":
+                    # AC offline is CRIT: with a dead or absent battery the power
+                    # is gone within milliseconds, and only a synced line
+                    # survives that. Rare, so the forced sync costs nothing.
+                    prio = CRIT if new == "0" else NOTICE
+                emit(prio, "%s: %s %s %s %s -> %s" % (area, kind, name, attr, old, new))
+        self.power = now
+
+    # ── heartbeat ────────────────────────────────────────────────────────
+    def previous_heartbeat(self):
+        try:
+            with open(self.heartbeat_path, "r", errors="replace") as fh:
+                text = fh.read(200).strip()
+        except FileNotFoundError:
+            emit(CRIT, "previous run's last heartbeat: none recorded in %s (first run, or the state was lost)"
+                 % self.heartbeat_path)
+            return
+        except OSError as e:
+            emit(CRIT, "previous run's last heartbeat: unreadable (%s)" % e.strerror)
+            return
+        fields = clean(text, 200).split()
+        when = fields[0] if fields else "?"
+        kv = dict(f.split("=", 1) for f in fields[1:] if "=" in f)
+        how = ("it stopped cleanly" if kv.get("state") == "stopped"
+               else "no clean stop was recorded: that run ended abruptly")
+        boot = "this boot" if kv.get("boot") == self.boot_id else "an earlier boot (%s)" % kv.get("boot", "?")
+        emit(CRIT, "previous run's last heartbeat: %s (%s; %s)" % (when, how, boot))
+
+    def heartbeat(self, state):
+        stamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        data = ("%s boot=%s state=%s\n" % (stamp, self.boot_id, state)).encode()
+        tmp = self.heartbeat_path + ".tmp"
+        try:
+            os.makedirs(self.state_dir, exist_ok=True)
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_CLOEXEC, 0o644)
+            try:
+                view = memoryview(data)
+                while view:
+                    view = view[os.write(fd, view):]
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.replace(tmp, self.heartbeat_path)
+            dfd = os.open(self.state_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            try:
+                os.fsync(dfd)
+            finally:
+                os.close(dfd)
+            self.heartbeat_error = None
+        except OSError as e:
+            if self.heartbeat_error != e.errno:
+                emit(ERR, "heartbeat not written to %s: %s" % (self.heartbeat_path, e.strerror))
+                self.heartbeat_error = e.errno
+
+    # ── the loop ─────────────────────────────────────────────────────────
+    def run(self, duration=None):
+        emit(INFO, "bt-ui-activity started: input %s, sysfs %s, state %s; key identities are not "
+             "recorded (counts only), except the fixed allow-list of non-text keys"
+             % (self.input_dir, self.sysfs, self.state_dir))
+        if self.input_dir != "/dev/input":
+            emit(NOTICE, "reading input devices from %s, not /dev/input" % self.input_dir)
+        self.previous_heartbeat()
+        self.heartbeat("running")
+        self.poll_power(first=True)
+        self.rescan()
+        start = time.monotonic()
+        end = start + duration if duration is not None else None
+        next_rescan = start + self.rescan_s
+        next_poll = start + self.poll_s
+        next_beat = start + self.heartbeat_s
+        while self.stop is None:
+            now = time.monotonic()
+            if end is not None and now >= end:
+                self.stop = "duration reached"
+                break
+            if now >= next_rescan:
+                self.rescan()
+                next_rescan = now + self.rescan_s
+            if now >= next_poll:
+                self.poll_power()
+                next_poll = now + self.poll_s
+            if now >= next_beat:
+                self.heartbeat("running")
+                next_beat = now + self.heartbeat_s
+            wait = min(next_rescan, next_poll, next_beat, end if end is not None else next_beat) - now
+            if self.buckets:
+                wait = min(wait, GRACE)
+            files = [d for d in self.devices.values() if not d.chardev]
+            if files:
+                wait = min(wait, 0.1)
+            ready = self.poller.poll(max(0.0, wait) * 1000)
+            by_fd = {d.fd: d for d in self.devices.values()}
+            for fd, _ in ready:
+                if fd in by_fd and by_fd[fd].path in self.devices:
+                    self.read(by_fd[fd])
+            for dev in files:
+                if dev.path in self.devices:
+                    self.read(dev)
+            self.flush(time.time())
+        self.flush()
+        self.heartbeat("stopped")
+        emit(INFO, "bt-ui-activity stopped (%s)" % self.stop)
+        return 0
+
+
+def interval(var, default):
+    raw = os.environ.get(var, default)
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0
+    if not value > 0:
+        print("bt-ui-activity: %s must be a positive number of seconds (got %r)" % (var, raw), file=sys.stderr)
+        sys.exit(2)
+    return value
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(prog="bt-ui-activity", add_help=False)
+    ap.add_argument("--duration", type=float)
+    ap.add_argument("-h", "--help", action="store_true")
+    args = ap.parse_args(argv)
+    if args.help:
+        print(__doc__.split("WHY THIS EXISTS")[0].rstrip())
+        print()
+        print("Usage:" + __doc__.split("Usage:", 1)[1].rstrip())
+        return 0
+    rec = Recorder(
+        os.environ.get("BT_UI_ACTIVITY_INPUT", "/dev/input"),
+        os.environ.get("BT_UI_ACTIVITY_SYSFS", "/sys"),
+        os.environ.get("BT_UI_ACTIVITY_STATE", "/var/lib/bt-ui-activity"),
+        os.environ.get("BT_PROC", "/proc"),
+        interval("BT_UI_ACTIVITY_POLL", "2"),
+        interval("BT_UI_ACTIVITY_RESCAN", "3"),
+        interval("BT_UI_ACTIVITY_HEARTBEAT", "5"))
+
+    def on_signal(signum, _frame):
+        rec.stop = signal.Signals(signum).name
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    try:
+        return rec.run(args.duration)
+    except BrokenPipeError:
+        return 1   # journald's stream is gone; Restart=always starts a fresh one
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

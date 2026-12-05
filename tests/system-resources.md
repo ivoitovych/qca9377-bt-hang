@@ -49,7 +49,7 @@ one and points the seam at it. A test that forgets meets an empty machine.
 
 | seam | machine default | read or written by |
 |---|---|---|
-| `BT_PROC` | `/proc` (boot id, uptime, environ) | bt-evidence, bt-health-snapshot, bt-exhibit, bt-logvolume, bt-ui-capture, verify-restored.sh, install.sh, uninstall.sh |
+| `BT_PROC` | `/proc` (boot id, uptime, environ) | bt-evidence, bt-health-snapshot, bt-exhibit, bt-logvolume, bt-ui-capture, bt-ui-activity, verify-restored.sh, install.sh, uninstall.sh |
 | `BT_PROC_MODULES` | `/proc/modules` | install.sh, uninstall.sh |
 | `BT_SYSFS_USB` | `/sys/bus/usb/devices` | bt-hang-watchdog, bt-health-snapshot, bt-evidence, bt-mark, bt-usbmon, bt-diagnose, bt-health-report.sh, bt-mode, bt-postmortem, bt-snapshot, bt-state, bt-status, bt-trial, bt-usbstate, verify-restored.sh, install.sh |
 | `BT_SYSFS_MODULE` | `/sys/module/btusb/parameters` | bt-evidence, bt-health-snapshot, bt-health-report.sh, bt-mode, bt-state, bt-trial, verify-restored.sh |
@@ -73,6 +73,9 @@ one and points the seam at it. A test that forgets meets an empty machine.
 | `BT_UI_LIGHT_ADAPTER` | `/org/bluez/hci0` (the adapter object the light BlueZ monitor watches) | bt-ui-capture |
 | `BT_UI_UNITDIR` | `/etc/systemd/system` (where `enable-light` writes the keeper's two units) | bt-ui-capture |
 | `BT_UI_APPDIR` | `/usr/share/applications` (launcher overrides written) | bt-ui-capture |
+| `BT_UI_ACTIVITY_INPUT` | `/dev/input` (every `event*` node, read only, never grabbed) | bt-ui-activity |
+| `BT_UI_ACTIVITY_SYSFS` | `/sys` (input device names and capabilities, backlight, drm connectors, power supplies; read) | bt-ui-activity |
+| `BT_UI_ACTIVITY_STATE` | `/var/lib/bt-ui-activity` (the heartbeat, written) | bt-ui-activity |
 | `BT_SHARE_DIR` | `/usr/local/share/qca9377-bt-hang` (the install stamp) | bt-health-report.sh |
 | `BT_MODE_STAMP` | `/usr/local/share/qca9377-bt-hang/mode` | install.sh, bt-mode, bt-verify-install |
 | `BT_UNIT_DIR` | `/etc/systemd/system` | bt-health-report.sh |
