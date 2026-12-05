@@ -154,10 +154,202 @@ historical; the classification is section 4.
 **Sound server, session policy, desktop.**
 - (`U14`, `U15`, `U17`, `U19`) The policy forces a profile; a volume command is resent after
   the link is gone; a refused connect is retried at once; a level meter stays dead.
-- (`U7` as seen by the user) A browser opening the microphone made the headset lose its
+- (`U12` as seen by the user) A browser opening the microphone made the headset lose its
   music profile until reconnection.
 
 **Tests themselves.**
 - (`BT-12`) Two test cases under one name. And the leak above: tests that pass while the
   thing under test leaks.
+
+## 4. The classification tree
+
+**The principle of division.** Every defect above is a place where the code relied on an
+assumption that the world did not keep. The tree divides by *what kind of assumption*:
+about time, about existence, about failure, about agreement, about input, about the
+transport, about the device, about the other layers, and about change. A class is useful
+if (a) one can say in a sentence what was assumed, (b) one method finds its members, and
+(c) one oracle says pass or fail. Leaves marked **(met)** have at least one defect from
+section 3; leaves marked **(not met)** are there because the division demands them or
+because other evidence shows them (section 5).
+
+```
+1. TIME: "this happens alone, in this order, in time"
+   1.1 A second request arrives while the first is pending on the same object   (met: CO-02, U12, U16, U22)
+   1.2 An event arrives between a command and its answer                        (met: BT-9)
+   1.3 An answer arrives after the waiter gave up or was cancelled              (met in part: BT-21's path)
+   1.4 Two CPUs touch the same data; a lock is missing                          (met: CO-05, M-1)
+   1.5 Two locks are taken in two orders; a wait is made under a lock           (met: M-5, our own fix)
+   1.6 A callback changes the structure that is calling it (re-entrancy)        (met: the notify leak)
+   1.7 A timer or deferred work runs at an unforeseen moment                    (not met as such)
+
+2. EXISTENCE: "this object is still there, and is the one I think"
+   2.1 Used after it was freed, at an ending                                    (met: CO-04, U22, U23-U27)
+   2.2 Never freed: work, requests, buffers pending at an ending                (met: M-4, CO-14, BT-23-25)
+   2.3 A dying object is found and reused by a lookup                           (met: CO-02)
+   2.4 An identifier (handle, index, instance number) is reused or confused     (met: CO-38; BT-29)
+   2.5 The owner process died; its resources and requests remain                (not met; never tested)
+   Endings that cut across 2.x: close by user, by peer, link loss, power-off,
+   controller removal, suspend, rfkill, daemon exit, client leaving the bus.
+
+3. FAILURE: "this succeeds; or if it fails, the caller learns the truth"
+   3.1 The wrong error is reported (mapping between error spaces)               (met: BT-21, BT-30, U29, CO-41)
+   3.2 Success is reported for something that did not happen                    (met: BT-8)
+   3.3 The failure is reported to nobody                                        (met: CO-26, BT-20)
+   3.4 The reply is malformed (length, missing fields)                          (met: BT-7, BT-8)
+   3.5 The failure is handled by a wrong policy: retried at once, retried for
+       ever, command resent to a dead link, state left half-changed             (met: U15, U17, U12)
+   3.6 An allocation fails                                                      (met: CO-26)
+
+4. AGREEMENT: "both sides hold the same picture"
+   4.1 Two layers disagree about a state after a sequence                       (met: BT-9, U13/U32)
+   4.2 A listing or a count does not match what was added and removed           (met: CO-38)
+   4.3 A value at the edge of its range (zero, largest, one more, wrap)         (met: M-2, BT-29)
+   4.4 A capability or feature is misread from what the peer or controller says (met: U13, the zero flags)
+   4.5 Units, byte order, field layout between layers or word sizes             (not met)
+   4.6 Stored state disagrees with live state (bond database, cache) after
+       a crash, an upgrade or a downgrade                                       (not met)
+
+5. INPUT: "what arrives is well-formed and allowed in this state"
+   5.1 Malformed data from a remote device (packet parsers at every layer)      (not met by us)
+   5.2 Well-formed data from a remote device that is not allowed in the
+       current state (responses to requests never made, mode changes on a
+       connected channel)                                                       (not met by us)
+   5.3 Malformed or hostile data from the controller                            (not met)
+   5.4 Malformed requests from local userspace (sockets, ioctls, management)    (met weakly: BT-29)
+   5.5 Malformed files and captures read by tools                               (met: BT-4)
+   5.6 Resource exhaustion by a remote device (flooding, never completing)      (not met)
+
+6. TRANSPORT AND POWER: "the path to the controller works and comes back"
+   6.1 Suspend and resume that fail, or need a reset                            (met: BT-18, BT-19, BT-20)
+   6.2 Requests in flight at suspend, close or unplug                           (met: BT-23-25)
+   6.3 Transport configuration per traffic (alternate settings, packet sizes)   (met: CO-21, CO-20)
+   6.4 Firmware download and vendor set-up that fail or half-finish             (met in part: BT-16)
+   6.5 Hot unplug and re-plug, a second adapter, rfkill                         (not met)
+   6.6 The same for UART, SDIO and PCIe transports                              (not met: we had USB only)
+
+7. THE DEVICE: "the hardware does what the specification says"
+   7.1 Firmware defects of the local controller                                 (met: BT-1, BT-17)
+   7.2 Device-table and quirk errors: missing entry, wrong quirk                (met: BT-3)
+   7.3 Peer devices that deviate from the specification in common ways          (met: U13, U15)
+
+8. THE OTHER LAYERS: "the layer above or below wants what I assume"
+   8.1 Policy conflicts between daemon, sound server, session policy, desktop   (met: U14, U17)
+   8.2 An error that crosses layers and loses its meaning for the user          (met: U29, U32)
+   8.3 Several clients of one daemon acting at once (two agents, two players)   (not met)
+   8.4 Version skew between kernel, daemon and sound server                     (not met)
+
+9. CHANGE: "the code I depend on is the code I tested with"
+   9.1 A backport without what it depends on                                    (met: BT-10, BT-14, BT-15)
+   9.2 A fix that is wrong on a tree lacking another commit                     (met: our own fix)
+   9.3 A regression from a refactoring upstream                                 (met in part)
+   9.4 Tests that cannot fail: duplicate names, verdicts blind to leaks         (met: BT-12, the notify leak)
+
+10. SECURITY AND PRIVACY as properties (cuts across 1 to 5)
+   10.1 Pairing and key handling: downgrade, key size, keys used before set     (not met)
+   10.2 Authorisation: who may do what over sockets, D-Bus, management          (not met)
+   10.3 Privacy: address resolution, what is advertised or logged               (not met)
+
+11. LONG RUNNING AND SCALE (cuts across)
+   11.1 Counters that wrap, identifiers that run out, slow leaks                (not met)
+   11.2 Many devices, many channels, many advertising sets at once              (not met)
+   11.3 Throughput, latency and flow control under load                         (not met)
+```
+
+**Observations on our own sample.**
+- Branches 1, 2 and 3 hold about three quarters of what we found. They are also the
+  branches for which section 2 shows no systematic test upstream.
+- Branch 5 is nearly empty for us. That is a property of how we looked (a cooperative user
+  with ordinary headsets sends no malformed packets), not of the stack.
+- Branches 10 and 11 are empty for us for the same reason.
+
+## 5. A second and a third derivation, to find the classes we have not met
+
+A tree grown from our own defects describes our own blind spots as empty space. Two
+independent derivations are proposed, and one has been tried in a small way.
+
+**5.1 From the upstream fix history (tried once, roughly).** Every accepted fix is a defect
+somebody found. In mainline between v7.2 (2026-08-16) and 2026-11-21, 380 non-merge commits
+touched the Bluetooth core, drivers and headers; **229 carry a `Fixes:` tag**, 76 are marked
+for stable, 18 name the kernel fuzzer. Sorted by keyword in subject and message (a commit
+may match several; 60 matched none):
+
+| keyword group | commits | tree branch |
+|---|---|---|
+| use-after-free, double free, reference count | 54 | 2 |
+| bounds, overflow, uninitialised, validation | 42 | 4.3, 5 |
+| device id, quirk, firmware | 36 | 7.2 |
+| race, concurrency | 32 | 1 |
+| timeout, stuck, hang | 29 | 1.3, 3 |
+| suspend, resume, power | 29 | 6 |
+| leak | 25 | 2.2 |
+| error handling, wrong return or status | 22 | 3 |
+| deadlock, lock order, sleeping in atomic context | 15 | 1.5 |
+| null dereference | 11 | 2, 3 |
+
+Two things follow. First, the stack receives **about seventy-five fixes a month**, and the
+largest groups are the same branches (lifetime, timing, failure) that our sample points to:
+the classes are real and populous, not an artefact of one laptop. Second, the 60 unmatched
+commits are where the missing classes showed: reading their subjects gave leaves 5.2
+("reject responses in invalid states", "only accept responses to outstanding requests"),
+10.1 ("hold incoming data until the encryption key size is known", "initialise the link key
+before publication") and 2.4 ("remove an advertising set by its handle"). A proper version
+of this exercise, over several years and read by a person rather than by keywords, would be
+the cheapest way to complete the tree, and it also gives each class a **base rate**.
+
+**5.2 From the structure of the system (top-down).** Independently of any history: list
+what the stack is made of (every command and event at each boundary; every object and its
+states; every ending; every configuration; every kind of peer; every failure a lower layer
+may return) and ask of each cell of their product what could go wrong there. A class of
+defect is then a *kind of perturbation applied to a kind of cell*. This derivation cannot
+miss a class for lack of an example, but it can drown in cells; the sizes we measured are
+in section 7.
+
+**5.3 From outside sources (not tried).** Published vulnerability lists for Bluetooth host
+stacks of any system; the kernel fuzzer's public reports; academic work on over-the-air
+fuzzing of controllers and hosts; the Bluetooth specification's errata; distribution bug
+trackers. Each is a list of defects found by a method we did not use.
+
+## 6. How to find every member of a class
+
+The claim to test is this: **for most classes there is a method that finds members
+mechanically, and the methods are few.** "Oracle" means what says pass or fail.
+
+| class | method that enumerates its members | oracle | cost |
+|---|---|---|---|
+| 1.1, 1.2 second event, event between command and answer | **interleaving walker**: take every multi-step procedure, stop it at every step (the emulator's hooks do this), inject every other operation or event on the same object, release | invariants (below) | about 150 waiting steps in the kernel's command sequencer; thousands of cases, sub-second each on simulated time |
+| 1.3 late answer | same walker with the answer delayed to just before and just after each timeout; simulated time makes it exact | invariants | small |
+| 1.4 missing lock | the same cases on several CPUs under the kernel's data-race detector; lock assertions on every list helper | detector report | machine time |
+| 1.5 lock order, wait under lock | lock prover on every case above; **static search** for waits and flushes made while holding the core locks | prover report; reviewer | small |
+| 1.6 re-entrancy | for every callback registration API: a test that unregisters, re-registers and destroys from inside the callback | memory checker | small, per API |
+| 2.1, 2.2, 2.3 lifetime at endings | **ending walker**: the same step list, with each of the nine endings injected at each step, on instrumented kernel and daemon | absence of memory-error, leak and lock reports; a later plain operation still works | steps × 9 |
+| 2.4 identifier confusion | property test: random add/remove/list sequences per identifier space, compared with a trivial model | model disagreement | small |
+| 3.1 to 3.4 failure reporting | **failure walker**: every command the stack sends, answered with every status code, with silence and with lateness; what reaches the caller is compared with a table. Plus a **static type check**: "kernel error number" and "protocol status byte" as distinct types, so that passing one for the other does not compile (this alone finds `BT-21` and `BT-30` and all their siblings) | the documented status; where none is documented, the first run is the finding | about 180 commands × 19 codes; the static check is one-off |
+| 3.6 allocation failure | the kernel's fault injection on each of about 140 allocation sites while the plain testers run | no crash, no leak, an error returned | machine time |
+| 4.1 layers disagree | after every case of every walker, ask each layer for its state and compare | equality once quiet | free, once the walkers exist |
+| 4.3 edges | generated boundary values for every numeric field of every command structure | no overflow report; documented refusal | small |
+| 5.1 to 5.4 input | coverage-guided fuzzing: already running for the kernel; for the daemon's parsers, harnesses per protocol | sanitizers | medium |
+| 5.2 not allowed in this state | **conformance walker**: every message of every protocol sent by a scripted peer in every state of the receiving state machine | documented rejection | needs the state tables written down: the real intellectual work |
+| 6.x transport | the real driver bound to an **emulated USB device** that can stall, vanish, need a reset, refuse a resume; all 29 flag combinations of the device table | both sides: what the kernel reports and what the device saw | the largest single piece to build |
+| 7.2 device table | static comparison of the driver's table with vendor id lists | mismatch list | small |
+| 7.1, 7.3 firmware, real peers | a shelf of real controllers and a fixed script; every deviating peer once seen becomes a switch of a scripted peer | no timeout, no transport error | hardware; does not generalise |
+| 8.x other layers | the functional suite's machines with a sound server added and a scripted headset; stories taken from field incidents | assertions at three levels: on the air, in each daemon, as seen by a client | largest agreement cost: three projects |
+| 9.1, 9.2 change | every suite above run on every maintained kernel line and release candidate, compared case by case with the previous release | a case that changed | machine time |
+| 9.4 tests that cannot fail | mutation: break the code on purpose and count the tests that notice | surviving mutants | medium |
+
+**Variant analysis: the cheapest method of all.** Each defect already found is a pattern.
+For each, write the pattern as a mechanical search (a semantic patch or a static-analysis
+rule) and run it over the whole stack: "a wait made under this lock", "a status byte
+assigned from an error number", "a lookup that returns an object without checking that it
+is closing", "a completion that replies success with no payload". This needs no test
+infrastructure and finds the siblings of what we have in days, not months. We have not
+done it systematically.
+
+**The invariants** that serve as the common oracle for the walkers:
+1. no memory-error, leak, lock-order or data-race report, and no kernel warning;
+2. every request receives exactly one reply, of the documented length;
+3. no reply says success for something that did not happen;
+4. once the system is quiet, every layer reports the same state, and it is a named state;
+5. nothing remains after teardown: no reference, work item, timer, socket or request;
+6. a plain operation afterwards still works;
+7. a second identical run gives the same result.
 
