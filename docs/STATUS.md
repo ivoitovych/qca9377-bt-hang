@@ -510,6 +510,16 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
   - The Windows partition is back to 80 GB free.
   - **The Google sign-in is in Testing mode and lapses about every 7 days.** Renew it with `rclone config reconnect
     qca9377-bt-hang:`, a browser step for the operator.
+  - **2026-12-05, toward a sign-in that does not lapse:** the console refuses "Publish app" until the Branding page
+    has a home page and a privacy policy on an authorized domain. The only permission, `drive.file`, is listed as
+    non-sensitive.
+    - Both pages now exist, on the operator's yes. They are on the `gh-pages` branch (GitHub Pages, built, HTTP
+      200): https://ivoitovych.github.io/qca9377-bt-hang/ and
+      https://ivoitovych.github.io/qca9377-bt-hang/privacy.html.
+    - **Left for the operator:**
+      1. Enter both links and the authorized domain `ivoitovych.github.io` on the Branding page.
+      2. Publish.
+      3. Reconnect once. A sign-in made while in Testing keeps its 7-day limit.
 
 ## Repository health
 
