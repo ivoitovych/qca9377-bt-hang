@@ -43,7 +43,20 @@ and where it matters, and only then the details. The review request carries this
   R8 withdrew its line-number objection: its viewer dropped blank lines. R1 notes that dropping all blank lines does
   not produce R8's numbers either, so our "blank lines" explanation is unproven. The numbers in the dossier are the
   file's own (`git grep`).
-- **Send:** `send.sh --dry-run` (2026-12-05 07:16 +0100) gave `Result: OK` with seven `RCPT TO` (the list and the six
+- **The round-3 cross-review settled the last clause.**
+  - All six agreed to qualify the description of `hci_cmd_sync_clear()`.
+  - R6 objected to the past tense ("held"), because 7.3.y and 6.18.y still hold the mutex today.
+  - R1 objected to the earlier form, which could read as if the callback itself stopped taking `hdev->lock`.
+  - The final wording, from R2's and R8's form, answers both: "On kernels without f99caa0d2467, hci_cmd_sync_clear()
+    holds that mutex … while invoking destroy callbacks such as add_ext_adv_params_complete(), which takes
+    hdev->lock."
+  - "which predates f99caa0d2467" on the test commit stays (R1, R2, R6; R3 harmless), and "the 100-second limit"
+    goes back to "the" (R1).
+  - Five reviewers said no further round is needed; R6 is satisfied either way.
+- **The line-number dispute, closed:** R1, R6 and R7 counted that removing all blank lines gives 537, 693 and 7319,
+  not R8's numbers, so the "blank lines" explanation in the round-3 page is wrong. R8 withdrew the objection; how its
+  viewer arrived at its numbers is not known. The dossier's numbers are the file's own.
+- **Send:** `send.sh --dry-run` (2026-12-05 07:16 +0100; again at 07:26 with the final text, the same result) gave `Result: OK` with seven `RCPT TO` (the list and the six
   people, no stable), `In-Reply-To` and `References` set to v1's cover, and one message. `send.sh --send` is the
   operator's own step.
 
