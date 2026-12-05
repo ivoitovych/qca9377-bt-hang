@@ -56,6 +56,25 @@ and where it matters, and only then the details. The review request carries this
 - **The line-number dispute, closed:** R1, R6 and R7 counted that removing all blank lines gives 537, 693 and 7319,
   not R8's numbers, so the "blank lines" explanation in the round-3 page is wrong. R8 withdrew the objection; how its
   viewer arrived at its numbers is not known. The dossier's numbers are the file's own.
+- **Round 4** (`reviews/2026-12-05T0730Z-co02-v1-note-round4-agreed-text.md`): **all six approve the note as
+  is**. None asks for a change to the mail or for another round. The review of the note is closed.
+- **Record-only corrections from round 4,** recorded here; the round-4 page stays as the reviewers read it:
+  - row 3 should quote the note's "breaks that lock cycle", not "removes" (R1, R3, R6);
+  - row 1 should credit R8 as well with finding the fix in mainline (R6);
+  - §1: the four mails "were `new` in patchwork when last read on 2026-11-22", not "are still" (R3);
+  - "none of v1 is in any tree" should read "none of v1 is known to have been merged into mainline or a stable tree"
+    (R2, R3, R7);
+  - "would reach 7.3.y and 6.18.y" should read "could be backported to" (R2, R7);
+  - §2's lockdep report was "on every kernel in the `da3cc02587c6` comparison" (R7);
+  - §2's "no run hit the window" should read "no hang was observed without the debug delays" (R2);
+  - the narrow window has two more prerequisites: the connect took its controller reference (`hci_get_route()`)
+    before `hci_unregister_dev()` removed the device from `hci_dev_list`, and it passed patch 2's `abort_reason`
+    check before the worker's abort became visible (R2);
+  - mainline `28a23309c8e4` is 2026-12-05 02:34 UTC (12-04 Pacific). `0a0ed7e313b8` is the Bluetooth merge into
+    `net` of 12-01, not the day Linus took it (R7);
+  - **§5's "Not yet posted" was imprecise.** The thread holds the cover, patches 1 to 3 and the CI bot's reply. My
+    check searched the subject "fix SCO connection reuse", which the patches do not share. No withdrawal was there
+    either way (R7, R8, R3).
 - **Send:** `send.sh --dry-run` (2026-12-05 07:16 +0100; again at 07:26 with the final text, the same result) gave `Result: OK` with seven `RCPT TO` (the list and the six
   people, no stable), `In-Reply-To` and `References` set to v1's cover, and one message. `send.sh --send` is the
   operator's own step.
