@@ -5091,11 +5091,11 @@ redesign.
 - our CI had been red for a week over placeholder paths that a publication clean-up had made invalid shell;
 - the Shure headset (U32) defeated every pairing route on BlueZ 5.72.
 
-## A morning of parallel tracks, the evidence moved off the disk, and a one-line fix reviewed again (2026-12-03 → 12-04)
+## A busy morning, the evidence moved off the disk, and a one-line fix reviewed again (2026-12-03 → 12-04)
 
-**The morning (12-03, 04:25 to 09:00 CET).** The operator was away and asked for as much independent work as could be
-done. Several tracks ran side by side, in QEMU and containers only. The hand-off is
-`reviews/2026-12-03T0800Z-hand-off-independent-session.md`.
+**The morning (12-03, 04:25 to 09:00 CET).** The operator was away and asked for as much progress as could be made
+without him. Every test ran in QEMU or containers. The hand-off is
+`reviews/2026-12-03T0800Z-hand-off-of-2026-12-03-morning.md`.
 - **CO-02's v1 can deadlock as sent.** Its lock-cycle reproducer hangs 3 of 3 on the old base. The current tip is
   protected only by another author's `f99caa0d2467` (11-21), which no stable line has. The v2 candidate puts a
   non-sleeping patch 2 in.
@@ -6399,4 +6399,46 @@ Every claim we kept was re-read on our own copy of the exact tree.
 >   5. CO-43 series, CO-02 v2 (the bot's finding on v1; reply first is optional), CO-26 variant A;
 >   6. the patched CO-38 laptop run;
 >   7. 6lowpan-tester on the tips; the CO-35 backport rebase.
+>
+
+## BRIEF hand-off block of 2026-11-26 about 05:30 UTC (moved here verbatim 2026-12-05)
+
+> **UPDATE 2026-11-26, about 05:30 UTC (supersedes everything below where they differ).**
+> - **CO-38 on the laptop with the patch: done.**
+>   - **Setup:** cold boot into Ubuntu `7.0.0-44` at 04:41 UTC, with CO-38's `bluetooth.ko` in `updates/`
+>     (srcversion `CA64890CE90A328C6EAC1BF`) and the stock btusb.
+>   - **Result:** Read Advertising Features lists the lone instance 2: `num_instances 1`, reply
+>     `7ff001001f1f050102`. The stock kernel's was `…0500`, no instance. hci0 was healthy before and after.
+>   - **Records:** `contributions/CO-38-read-adv-features-hidden-instances/laptop-20261125/PATCHED-RUN-20261126.md`.
+>     The patch's hardware note now ends with this result (checkpatch 0/0/0, patch-id unchanged `a15c80fa`).
+>   - **The module stays in `updates/` for daily use on -44**, until the operator wants the stock module back
+>     (`scripts/module-updates.sh --krel 7.0.0-44-generic remove`, then a reboot).
+> - **CO-38 recipients: linux-kernel is NOT copied** in `recipients.txt` since 01:24 UTC (`f667c3b`).
+>   - **Why:** mainline `3a198413bb71` (2026-11-13, in v7.4-rc4) makes it "a list of last resort" again;
+>     bluetooth-next's copy still has the old "by default" text. R-7 is marked superseded.
+>   - **Whose call:** proposed from the documentation; **decided by the operator on 2026-11-26** ("please
+>     don't": follow what the maintainers ask). The line "operator's open choice… Recommended: copy it" below is
+>     superseded.
+> - **CO-38 suite gaps, closing now** (operator, 11-26: the full suites before and after, as the standard asks):
+>   - **New bluetooth-next tip `f57f78086ab5` (base and +CO-38):** all 11 CI testers, 6lowpan included. Done:
+>     only CO-38's case changes.
+>   - **6lowpan-tester on the 7 tips of 11-23:** done, 9/9 on both sides everywhere.
+>   - **The cases cut off by the hangs, one by one:** l2cap on 6.18, 6.12 and 6.6; iso on 6.12. Done: every
+>     verdict identical with and without the patch.
+>   - **The bot's checks:** the kernel patch on the new tip, the BlueZ test on master `79162c108911`. Done: all
+>     PASS, both sides.
+>   - **Records:** `contributions/CO-38-read-adv-features-hidden-instances/send-20261123/evidence/gaps-20261126/`. The
+>     patch's testing notes are updated (patch-id unchanged). The recheck request is
+>     `reviews/2026-11-26T0800Z-co38-recheck-after-hardware.md`.
+>   - **Scripts and logs:** scripts in `tmp/kernel-queue-20261126/`; logs in the machine-local `kernel-queue-20261123`
+>     work area, `tips3/`.
+> - **Housekeeping (operator, 11-26):** free space went from 29 to 72 GB, by deleting the verified journal-scaling
+>   data (decision E1), build trees and three Docker images.
+>   - **Next:** the remaining old work areas, once their unique work is saved privately.
+>   - **New standing rule:** every task cleans its own work area at the end (private memory, housekeeping policy).
+> - **Next:**
+>   1. the gap results into the patch notes;
+>   2. regenerate the recheck document; the one recheck round;
+>   3. the operator confirms linux-kernel and sends.
+>   The order "Next, in order" below put the laptop run 6th; the operator moved it first.
 >

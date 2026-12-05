@@ -1,0 +1,16 @@
+Subject: Re: [PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse
+In-Reply-To: <20261027165009.2401154-1-yaroslav.voytovych@gmail.com>
+To: linux-bluetooth@vger.kernel.org
+
+Please do not apply this series as sent.
+
+Patch 3/3 waits for the SCO disconnect to finish. On trees without
+f99caa0d2467 ("Bluetooth: hci_sync: invoke destroy callbacks outside
+lock"), that wait can deadlock. With a debug delay that widens the
+window, on bluetooth-next da3cc02587c6, it hung in 3 of 3 runs: lockdep
+reported a circular dependency between cmd_sync_work_lock and
+hdev->lock, and both workers then waited on cmd_sync_work_lock. The
+series carries Cc: stable, and the stable trees do not have
+f99caa0d2467.
+
+A v2 follows, with 2/3 and 3/3 folded into one patch that does not wait.

@@ -105,7 +105,7 @@ Recent detail may be shortened. Settled state is never dropped.
   - BlueZ `b79d4a887` (A1, the a2dp duplicate check) and `7bc9684dc` (A2, the emulator VLA), applied 10-19, identical to what was sent (same patch-id, checked 10-20);
   - the BT-9 stable backports of `96d006ae6445`: released in 6.12.113 (10-15, `9a328ae01489`), 6.6.160 (10-21, `80861f424fe5`) and 6.1.191 (10-30, `dafb564a498e`) (5.15 and 5.10 rightly get the entry without it: the code it fixes is first in v6.1);
   - the `Tested-by` on 6.6.160-rc2 (CO-10, sent 10-21).
-- **Submitted, under review:** CO-02, "[PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse" (`Cc: stable`) and its BlueZ sco-tester test, sent 2026-10-27 17:50 +0100 (patchwork 14919266–14919269). The list bot passed both (the BlueZ test with its expected smatch note); no human reply on 10-28. If Luiz Augusto von Dentz's pending tester series (patchwork series 1191414, sco-tester off GLib) lands first, the test needs a port. **2026-11-02:** still no human reply; the series went out unversioned, so the next posting is **v2** (the fold of 2 and 3, the BlueZ test port, possibly the mismatch patch); the tester series did land (`e37f17751`), so the port is owed. **Corrected 2026-11-23:** that v2 plan is history. The first v2 candidate, whose 2/2 sleeps under `hdev->lock`, can deadlock (3 of 3 with debug-only delays, 11-15) and is not to be sent. The current candidate is 1/2 plus a non-sleeping 2/2 (`contributions/CO-02-sco-connect-reuses-closing-link/review-fixes-20261115/patches/alt-2of2/`), with the mismatch patch later and alone. Its checkpatch, the bot's CI and the send commands are still to do (`contributions/README.md`, "What to send", the "CO-02 v2" row). Still no human reply.
+- **Submitted, under review:** CO-02, "[PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse" (`Cc: stable`) and its BlueZ sco-tester test, sent 2026-10-27 17:50 +0100 (patchwork 14919266–14919269). The list bot passed both (the BlueZ test with its expected smatch note); no human reply on 10-28. If Luiz Augusto von Dentz's pending tester series (patchwork series 1191414, sco-tester off GLib) lands first, the test needs a port. **2026-11-02:** still no human reply; the series went out unversioned, so the next posting is **v2** (the fold of 2 and 3, the BlueZ test port, possibly the mismatch patch); the tester series did land (`e37f17751`), so the port is owed. **Corrected 2026-11-23, sharpened 2026-12-05:** the fold of 2 and 3 stands; what is history is the *sleeping* form of the folded 2/2 and sending the mismatch patch with it. That first v2 candidate's 2/2 sleeps under `hdev->lock` and can deadlock (3 of 3 with debug-only delays, 11-15), so it is not to be sent. v2 is 1/2 plus the folded, non-sleeping 2/2, with the mismatch patch later and alone. Its send candidate is `contributions/CO-02-sco-connect-reuses-closing-link/v2-send-candidate-20261203/` (`contributions/README.md`, "What to send", the "CO-02 v2" row). **2026-12-03: v1 as sent can deadlock too** on trees without `f99caa0d2467` (every stable line); a "do not apply" note for its thread is drafted for the operator (`v1-thread-note-20261205/`). Still no human reply.
 - **Waiting for replies (as re-checked 2026-10-28, not re-read since; the submission rows of `docs/STATUS.md` win):** CO-02 (above); the Tested-by on Hui Peng's
   mesh_tx leak patch (10-06; still `new`); the #1554 retest by a second affected user (nothing
   since 10-14). ~~Every other authors' mesh fix is still `new` with no maintainer reply~~
@@ -334,45 +334,6 @@ Repository health).
 >     its own dry run.
 > - **Next in the queue** (one independent kernel thread a day): CO-22 could share today; then CO-44, CO-43, CO-02
 >   v2, CO-26 (see the 11-23 night update below).
->
-> **UPDATE 2026-11-26, about 05:30 UTC (supersedes everything below where they differ).**
-> - **CO-38 on the laptop with the patch: done.**
->   - **Setup:** cold boot into Ubuntu `7.0.0-44` at 04:41 UTC, with CO-38's `bluetooth.ko` in `updates/`
->     (srcversion `CA64890CE90A328C6EAC1BF`) and the stock btusb.
->   - **Result:** Read Advertising Features lists the lone instance 2: `num_instances 1`, reply
->     `7ff001001f1f050102`. The stock kernel's was `…0500`, no instance. hci0 was healthy before and after.
->   - **Records:** `contributions/CO-38-read-adv-features-hidden-instances/laptop-20261125/PATCHED-RUN-20261126.md`.
->     The patch's hardware note now ends with this result (checkpatch 0/0/0, patch-id unchanged `a15c80fa`).
->   - **The module stays in `updates/` for daily use on -44**, until the operator wants the stock module back
->     (`scripts/module-updates.sh --krel 7.0.0-44-generic remove`, then a reboot).
-> - **CO-38 recipients: linux-kernel is NOT copied** in `recipients.txt` since 01:24 UTC (`f667c3b`).
->   - **Why:** mainline `3a198413bb71` (2026-11-13, in v7.4-rc4) makes it "a list of last resort" again;
->     bluetooth-next's copy still has the old "by default" text. R-7 is marked superseded.
->   - **Whose call:** proposed from the documentation; **decided by the operator on 2026-11-26** ("please
->     don't": follow what the maintainers ask). The line "operator's open choice… Recommended: copy it" below is
->     superseded.
-> - **CO-38 suite gaps, closing now** (operator, 11-26: the full suites before and after, as the standard asks):
->   - **New bluetooth-next tip `f57f78086ab5` (base and +CO-38):** all 11 CI testers, 6lowpan included. Done:
->     only CO-38's case changes.
->   - **6lowpan-tester on the 7 tips of 11-23:** done, 9/9 on both sides everywhere.
->   - **The cases cut off by the hangs, one by one:** l2cap on 6.18, 6.12 and 6.6; iso on 6.12. Done: every
->     verdict identical with and without the patch.
->   - **The bot's checks:** the kernel patch on the new tip, the BlueZ test on master `79162c108911`. Done: all
->     PASS, both sides.
->   - **Records:** `contributions/CO-38-read-adv-features-hidden-instances/send-20261123/evidence/gaps-20261126/`. The
->     patch's testing notes are updated (patch-id unchanged). The recheck request is
->     `reviews/2026-11-26T0800Z-co38-recheck-after-hardware.md`.
->   - **Scripts and logs:** scripts in `tmp/kernel-queue-20261126/`; logs in the machine-local `kernel-queue-20261123`
->     work area, `tips3/`.
-> - **Housekeeping (operator, 11-26):** free space went from 29 to 72 GB, by deleting the verified journal-scaling
->   data (decision E1), build trees and three Docker images.
->   - **Next:** the remaining old work areas, once their unique work is saved privately.
->   - **New standing rule:** every task cleans its own work area at the end (private memory, housekeeping policy).
-> - **Next:**
->   1. the gap results into the patch notes;
->   2. regenerate the recheck document; the one recheck round;
->   3. the operator confirms linux-kernel and sends.
->   The order "Next, in order" below put the laptop run 6th; the operator moved it first.
 >
 > **NIGHT UPDATE (2026-11-23, about 22:30 UTC; it supersedes the lines below where they differ).**
 > Nothing was sent.
@@ -776,7 +737,17 @@ streams: evidence, workarounds, the real fix. Workarounds must never be mistaken
     - **the raw capture archive** (`archive/`, 20 GB for bt-trace and 25 GB for the desktop captures). It is bulk, not windows, and GitHub space is not for it;
     - **upstream source trees**, which can be fetched again;
     - **build outputs and the bulk of `tmp/`**, which can be regenerated.
-  - **The archive's one weakness** is that it lives on one laptop disk. A copy elsewhere (an external disk) is the operator's call.
+  - **The archive's one weakness** is that it lives on one laptop disk. A copy elsewhere (an external disk) is the operator's call. Since 2026-12-04 it has one (next point).
+- **The off-disk copy (decided by the operator, 2026-12-03 and 12-04; recorded here 2026-12-05).** `archive/`, the
+  journal archive and the work areas of 12-03 have verified copies on his Google Drive (STATUS, "Evidence storage").
+  Three properties are his decisions:
+  - **1,045 low-probability captures exist only there.** He chose to move, not copy, what is unlikely to be needed,
+    to free the disk. `archive/OFFLOADED.tsv` says where each file is. This is a single copy again, moved off this
+    disk rather than kept on it.
+  - **No encryption.** In his judgment his account's protection is stronger than this laptop's. The captures hold
+    real device addresses and can hold key material; that is why this is written down.
+  - **The sign-in lapses about every 7 days** (the Google project is in Testing mode). Renewing it is a browser step
+    for him. Before the Drive is needed, list it first; if that fails, ask him to renew.
 - **Do not send the patches** until the operator says so.
 - **An untreated window is the most valuable state there is.** Do not touch Bluetooth;
   `sysfs` reads are safe, anything through usbfs is not. ⚠️ **`bt-mode` writes

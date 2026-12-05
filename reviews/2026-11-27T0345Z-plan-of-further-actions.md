@@ -70,6 +70,10 @@ outside reviewer's [`2026-11-23T1757Z-project-considerations.md`](2026-11-23T175
      - port the sco-tester test to the current tester API;
      - rerun everything.
    - **Send:** as v2 of the original series, with a changelog. The test is resent with it.
+   - *(Pointer added 2026-12-05; the plan is otherwise left as written.)* The rework is done: the fold and the
+     non-sleeping variant are stored (`reviews/2026-11-27T0500Z-plan-of-further-actions-addendum.md`). The send
+     candidate is `contributions/CO-02-sco-connect-reuses-closing-link/v2-send-candidate-20261203/`, and v1 needs a
+     note on its thread first (`v1-thread-note-20261205/`).
    - **Why:** the original has had no human review for a month, and the CI asked for a resend. A blind resend would
      waste the reviewers' time.
 10. **CO-26:** the mesh failed-add error path, after the above. **Why:** small, but in the area the maintainer just

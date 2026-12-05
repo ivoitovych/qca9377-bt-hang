@@ -43,6 +43,15 @@ and it is concentrated in one area. The whole **link-policy group is 2 of 14 emu
 sniff mode, role switch and link policy cannot be exercised by any tester. That is the
 classic-Bluetooth power-saving and role machinery, which every headset connection uses.
 
+> **Correction (2026-12-05, from this page's author; applies to "sends" throughout this
+> page, including the tables in sections 3 and 7):** the 182 counts opcode names
+> *referenced* in `net/bluetooth`, not send sites. A spot check on 12-04 found that
+> `READ_LINK_POLICY` appears only in the command-complete table and is never sent, and that
+> `USER_PASSKEY_REPLY` is sent through a variable. So read "references" for "sends". The 19
+> is an upper bound on the commands the kernel sends without an emulated answer. The
+> link-policy conclusion holds: `SNIFF_MODE`, `SWITCH_ROLE` and `WRITE_ENCRYPT_MODE` have
+> real send sites. If the coverage table is built, it should count send sites.
+
 **C-2. "No whole-stack test exists upstream" (part 1, suite F; part 2, section 7 step 6) is
 out of date.** Since September 2026 BlueZ carries a functional suite that boots several
 virtual machines, each with the real kernel and the real daemon, joined by one emulated
