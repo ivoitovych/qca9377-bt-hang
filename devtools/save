@@ -36,6 +36,13 @@
 # repo-scan, scans the message as well as the content, pushes, and verifies the
 # remote hash equals the local one. Nothing here weakens a gate; it only removes
 # shell.
+#
+# WITH A TRIAL OPEN (every boot of the laptop) repo-save does not skip the suite
+# any more (2026-12-05): the host refuses to run it, so it runs inside
+# devtools/ci-container instead, and a red suite stops the save. If the
+# container cannot run, the save stops too; `--no-suite-if-no-container` (passed
+# through to repo-save) commits without the suite in that case only, and the
+# commit says so. Before this, CI on main was red for 16 hours unnoticed.
 
 set -uo pipefail
 export LC_ALL=C
@@ -157,5 +164,5 @@ fi
 
 # The lines that carry the outcome: what was staged, what the gates concluded,
 # the commit, and the remote verification. Never the per-file ✓ list.
-grep -E '^(── |  staged:|all syntax|scan clean|  ✓ message|  ✓ identity|  [0-9a-f]{7,}  |  author:|  ⚠|  ✓ remote|  · tests)' "$OUT"
+grep -E '^(── |  staged:|all syntax|scan clean|  ✓ message|  ✓ identity|  [0-9a-f]{7,}  |  author:|  ⚠|  ✓ remote|  ✓ the suite|  · tests)' "$OUT"
 exit 0

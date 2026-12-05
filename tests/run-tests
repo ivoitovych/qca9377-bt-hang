@@ -532,6 +532,13 @@ export HOME="$SUITE_MACHINE/home" XDG_CONFIG_HOME="$SUITE_MACHINE/home/.config" 
 # The same trace found them. Declared: no trial open.
 mkdir -p "$SUITE_MACHINE/trial-state"
 export BT_TRIAL_STATE_DIR="$SUITE_MACHINE/trial-state"
+# repo-save runs the suite in a container when a trial is open (2026-12-05).
+# Here that would be a container inside a run of the suite, so every test that
+# opens a trial for repo-save gets this stub (green, nothing run) unless it
+# names its own; the tests of that path itself are in the repo-save group.
+printf '#!/bin/bash\necho "stub ci-container: $*"\necho "JOB-EXIT=0"\n' > "$SUITE_MACHINE/ci-container-stub"
+chmod +x "$SUITE_MACHINE/ci-container-stub"
+export BT_CI_CONTAINER="$SUITE_MACHINE/ci-container-stub"
 # And every other seam whose default is a machine path, declared the same way
 # (tests/system-resources.md lists them, and an invariant below keeps that list
 # whole). A test that needs one sets it, as every test did; a test that forgets
@@ -1075,7 +1082,7 @@ co_setup() {
         # pushes to a remote named only through GIT_CONFIG_*, but \`git remote
         # get-url\` — repo-save's test for it — does not count one as existing.
         git remote add private \"\$B/private.git\"
-        export BT_TRIAL_STATE_DIR='$COW/trial'
+        export BT_TRIAL_STATE_DIR='$COW/trial' BT_CI_CONTAINER='$SUITE_MACHINE/ci-container-stub'
         git add -A && git commit -q --allow-empty -m 'checkout world: the tree as it is'
         git checkout -q -B main      # -B: the checkout may already be on main, as CI's is
         git push -q origin main 2>/dev/null
@@ -12935,7 +12942,7 @@ if (( COWORLD_OK )); then
         && ok "save warns when BRIEF.md and docs/STATUS.md lag the newest exhibit, and when BRIEF.md is over budget" \
         || bad "save warnings: $(co_sect save <<<"$COS" | grep -E '⚠|budget' | tr '\n' '|')"
     [[ "$(co_sect save <<<"$COS")" == *"rc=0"* && "$COS" == *"head=save: a world commit"* && "$COS" == *"pushed=0"* ]] \
-        && ok "save --no-push commits through repo-save (no suite: a trial is open) and pushes nothing" \
+        && ok "save --no-push commits through repo-save (a trial is open: the suite goes to the container runner, a stub here) and pushes nothing" \
         || bad "save --no-push: $(co_sect save <<<"$COS" | tail -4 | tr '\n' '|') $(grep -E '^(head|pushed)=' <<<"$COS" | tr '\n' ' ')"
     co_untouched
 fi
@@ -15676,15 +15683,68 @@ svt() { BT_TRIAL_STATE_DIR="$SVT" devtools/repo-save "$SCRATCH/save" "$@" --no-p
 
 printf 'trial-07 build=stock opened 2026-08-19T18:00:00+02:00\n' > "$SVT/current"
 printf '#!/bin/bash\necho open-trial\n' > "$SCRATCH/save/during-trial.sh"
-SVTOUT=$(svt "committed while a trial was open"); svtrc=$?
+# SINCE 2026-12-05 THE SUITE IS NOT SKIPPED DURING A TRIAL: it runs in a
+# container (devtools/ci-container serial), reached through the seam
+# BT_CI_CONTAINER. On 2026-12-05 CI on main was red for 16 hours because a
+# trial is open on every boot of the laptop and so the suite never ran before a
+# push. The stubs below stand for the container: one green, one red, one that
+# cannot run at all (no JOB-EXIT line, as when docker is missing).
+SVS="$SCRATCH/trial-stubs"; mkdir -p "$SVS"
+printf '#!/bin/bash\necho "$*" > "%s/green-args"\necho "suite output line"\necho "JOB-EXIT=0"\n' "$SVS" > "$SVS/green"
+printf '#!/bin/bash\necho "FAIL: a red invariant"\necho "JOB-EXIT=1"\n' > "$SVS/red"
+printf '#!/bin/bash\necho "docker: command not found"\nexit 127\n' > "$SVS/nodocker"
+chmod +x "$SVS/green" "$SVS/red" "$SVS/nodocker"
+svs_n() { git -C "$SCRATCH/save" rev-list --count HEAD 2>/dev/null || echo 0; }
+
+# (a) trial open, suite green in the container: the save proceeds and says so.
+SVN0=$(svs_n)
+SVTOUT=$(BT_CI_CONTAINER="$SVS/green" svt "committed while a trial was open"); svtrc=$?
 if (( svtrc == 0 )) \
    && [[ "$SVTOUT" == *"A TRIAL IS OPEN"* && "$SVTOUT" == *"trial-07"* \
-      && "$SVTOUT" == *"tests SKIPPED (--no-suite)"* \
-      && "$SVTOUT" == *"SUITE NOT RUN"* \
-      && "$SVTOUT" == *"committed WITHOUT the suite"* ]]; then
-    ok "repo-save commits with a trial open, and says four times that the suite did not run"
+      && "$SVTOUT" == *"the suite passed in the container"* \
+      && "$SVTOUT" == *"the suite ran in the container before this commit"* \
+      && "$SVTOUT" != *"WITHOUT the suite"* ]] \
+   && [[ "$(cat "$SVS/green-args")" == "serial $SCRATCH/save" ]] \
+   && (( $(svs_n) == SVN0 + 1 )); then
+    ok "repo-save with a trial open runs the suite in the container (serial, on the tree), says so, and commits"
 else
-    bad "the open-trial path is silent or broken (rc=$svtrc): $(grep -cE 'TRIAL IS OPEN|SKIPPED|SUITE NOT RUN|WITHOUT the suite' <<<"$SVTOUT") of 4 statements"
+    bad "the open-trial path with a green container suite (rc=$svtrc): $(grep -E 'suite|ABORT' <<<"$SVTOUT" | tr '\n' '|') args=$(cat "$SVS/green-args" 2>/dev/null)"
+fi
+
+# (b) trial open, suite red in the container: the save stops and commits nothing.
+printf '#!/bin/bash\necho red-case\n' > "$SCRATCH/save/red-case.sh"
+SVN0=$(svs_n)
+SVRED=$(BT_CI_CONTAINER="$SVS/red" svt "a red suite must not commit"); svredrc=$?
+if (( svredrc != 0 )) && [[ "$SVRED" == *"the suite FAILED in the container"* && "$SVRED" == *"a red invariant"* ]] \
+   && (( $(svs_n) == SVN0 )); then
+    ok "repo-save with a trial open stops on a red container suite, shows its output, and commits nothing"
+else
+    bad "a red container suite did not stop the save (rc=$svredrc, commits $SVN0 -> $(svs_n))"
+fi
+# A red suite is never overridden by the no-container flag.
+SVRED2=$(BT_CI_CONTAINER="$SVS/red" svt "red, with the flag" --no-suite-if-no-container); svred2rc=$?
+(( svred2rc != 0 )) && (( $(svs_n) == SVN0 )) \
+    && ok "--no-suite-if-no-container does not override a RED suite" \
+    || bad "the no-container flag let a red suite through (rc=$svred2rc)"
+
+# (c) trial open, container cannot run: stops with the cause; the flag proceeds, loudly.
+SVND=$(BT_CI_CONTAINER="$SVS/nodocker" svt "no container"); svndrc=$?
+if (( svndrc != 0 )) && [[ "$SVND" == *"the container could not run the suite"* && "$SVND" == *"docker: command not found"* \
+                        && "$SVND" == *"--no-suite-if-no-container"* ]] && (( $(svs_n) == SVN0 )); then
+    ok "repo-save with a trial open and no working container stops, names the cause and the flag, and commits nothing"
+else
+    bad "an unavailable container did not stop the save (rc=$svndrc, commits $SVN0 -> $(svs_n))"
+fi
+SVNM=$(BT_CI_CONTAINER="$SVS/missing-runner" svt "missing runner"); svnmrc=$?
+(( svnmrc != 0 )) && [[ "$SVNM" == *"runner not executable"* ]] && (( $(svs_n) == SVN0 )) \
+    && ok "a runner that does not exist is the same refusal, not a silent pass" \
+    || bad "a missing container runner was not refused (rc=$svnmrc)"
+SVNF=$(BT_CI_CONTAINER="$SVS/nodocker" svt "no container, flag given" --no-suite-if-no-container); svnfrc=$?
+if (( svnfrc == 0 )) && [[ "$SVNF" == *"continuing WITHOUT the suite"* && "$SVNF" == *"committed WITHOUT the suite"* \
+                        && "$SVNF" != *"the suite ran in the container"* ]] && (( $(svs_n) == SVN0 + 1 )); then
+    ok "with --no-suite-if-no-container the save proceeds without the suite and says so twice"
+else
+    bad "the override path (rc=$svnfrc): $(grep -E 'WITHOUT|ABORT' <<<"$SVNF" | tr '\n' '|')"
 fi
 
 # THE VALIDATORS THAT REMAIN MUST STILL BITE. Dropping the suite must not drop
@@ -15714,9 +15774,9 @@ rm -f "$SCRATCH/save/leak-during-trial.log"
 # through its own fix.
 rm -f "$SVT/current"
 printf '#!/bin/bash\necho no-trial\n' > "$SCRATCH/save/after-trial.sh"
-SVNT=$(svt "committed with no trial open"); svntrc=$?
-(( svntrc == 0 )) && [[ "$SVNT" != *"SUITE NOT RUN"* && "$SVNT" != *"TRIAL IS OPEN"* ]] \
-    && ok "with no trial open repo-save runs the full validation, unchanged" \
+SVNT=$(BT_CI_CONTAINER="$SVS/red" svt "committed with no trial open"); svntrc=$?
+(( svntrc == 0 )) && [[ "$SVNT" != *"SUITE NOT RUN"* && "$SVNT" != *"TRIAL IS OPEN"* && "$SVNT" != *"in a container"* ]] \
+    && ok "with no trial open repo-save runs the full validation on the host, unchanged, and never calls the container (a red stub is armed)" \
     || bad "the no-suite path was taken without an open trial (rc=$svntrc)"
 unset BT_REPO_SAVE_CONFIG_IDENTITY     # the last repo-save call of the group
 

@@ -4,6 +4,11 @@
 #   repo-save <dir> "<commit message>"
 #   repo-save <dir> -F <file>          message from a file
 #   repo-save <dir> "<msg>" --no-push  commit only
+#   repo-save <dir> "<msg>" --no-suite-if-no-container
+#       with a trial open the suite runs in a container (ci-container serial);
+#       if the container cannot run at all, the save stops unless this is given
+#       (the commit is then marked as made WITHOUT the suite). A red suite is
+#       never overridden.
 #
 # Refuses to commit if repo-validate or repo-scan fails. Scans the commit
 # message as well as the content, then confirms the remote hash equals the
@@ -20,16 +25,17 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DIR="${1:-}"; shift || true
 [[ -n "$DIR" ]] || { echo "usage: repo-save <dir> <message|-F file> [--no-push]" >&2; exit 2; }
 
-PUSH=1; MSGFILE=""; MSG=""; seen_msg=0
+PUSH=1; MSGFILE=""; MSG=""; seen_msg=0; ALLOW_NO_CONTAINER=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --no-push) PUSH=0 ;;
+        --no-suite-if-no-container) ALLOW_NO_CONTAINER=1 ;;
         -F) MSGFILE="${2:?-F needs a file}"
             # Resolve now, before the cd below, so a relative path means what
             # the caller typed rather than something inside the target repo.
             [[ "$MSGFILE" == /* || "$MSGFILE" == /dev/* ]] || MSGFILE="$PWD/$MSGFILE"
             shift ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
         # Unknown flags previously became the commit message: "repo-save . --amend
         # 'fix'" silently dropped --amend and created a new commit instead.
         -*) echo "unknown option: $1" >&2; exit 2 ;;
@@ -102,12 +108,27 @@ echo "  staged: $(git diff --cached --name-only | wc -l) file(s)"
 # with repo-scan by hand, which is the gate working as designed and the workflow
 # failing anyway (comms/2026-08-19T1620Z §5).
 #
-# So: detect it here, drop to the validators that are read-only by construction,
-# and SAY SO. What must never happen is this passing silently — an operator who
-# believes the suite ran is worse off than one who knows it did not.
+# So: detect it here, drop to the validators that are read-only by construction
+# ON THE HOST, and SAY SO. What must never happen is this passing silently — an
+# operator who believes the suite ran is worse off than one who knows it did not.
+#
+# CHANGED 2026-12-05: the suite is no longer skipped, it is run in a container.
+# Until then a trial was open on every boot of the laptop, so the suite never ran
+# before a push; on 2026-12-05 CI on main stood red on every push for 16 hours
+# (one invariant, send-table-check) and nothing local caught it. The refusal to
+# run the suite ON THE HOST stays, and is right (2026-08-14). But
+# devtools/ci-container serial has no network, an export of the tracked and new
+# non-ignored files, an unprivileged user, and cannot reach /usr, /etc, /run or
+# the journal, so a trial is out of its reach. The save runs it after the host
+# validators and stops on a red suite exactly as it stops on a red host suite.
+# If the container cannot run at all (no docker, image build fails) the save
+# stops naming the cause; --no-suite-if-no-container proceeds without the suite
+# and keeps the loud warning at the end. BT_CI_CONTAINER names the runner (test
+# seam; defaults to ci-container next to this script).
 TRIAL_STATE="${BT_TRIAL_STATE_DIR:-/run/bt-trial}"
 VALIDATE_ARGS=(.)
 TRIAL_OPEN=0
+SUITE_IN_CONTAINER=0
 if [[ -e "$TRIAL_STATE/current" ]]; then
     TRIAL_OPEN=1
     VALIDATE_ARGS=(. --no-suite)
@@ -115,12 +136,48 @@ fi
 
 echo "── validate ─────────────────────────────────────────"
 if (( TRIAL_OPEN )); then
-    echo "  A TRIAL IS OPEN on this machine — the suite will NOT be run."
+    echo "  A TRIAL IS OPEN on this machine — the suite is NOT run on the host."
     awk '{ print "    " $0 }' "$TRIAL_STATE/current" 2>/dev/null
-    echo "  Running every validator that is read-only by construction. The"
-    echo "  analysis invariants are not among them; CI runs those on push."
+    echo "  Running every validator that is read-only by construction here; the"
+    echo "  suite runs in a container below (its \"SUITE NOT RUN\" line is the host)."
 fi
 "$HERE/repo-validate" "${VALIDATE_ARGS[@]}" || { echo "ABORT: validation failed — nothing committed" >&2; exit 1; }
+
+if (( TRIAL_OPEN )); then
+    echo "── suite, in a container ────────────────────────────"
+    CI_RUNNER="${BT_CI_CONTAINER:-$HERE/ci-container}"
+    CI_LOG=$(mktemp) || { echo "ABORT: no temporary file — nothing committed" >&2; exit 1; }
+    ci_t0=$SECONDS
+    if [[ -x "$CI_RUNNER" ]]; then
+        "$CI_RUNNER" serial "$PWD" >"$CI_LOG" 2>&1; ci_rc=$?
+    else
+        ci_rc=127; echo "ci-container: runner not executable: $CI_RUNNER" >"$CI_LOG"
+    fi
+    ci_secs=$(( SECONDS - ci_t0 ))
+    # ci-container exits 0 whenever the container ran; the suite's own verdict
+    # is the JOB-EXIT line it prints last. No such line = the suite never ran.
+    ci_job="$(grep -E '^JOB-EXIT=' "$CI_LOG" | tail -1)"
+    if [[ "$ci_job" == "JOB-EXIT=0" ]]; then
+        echo "  ✓ the suite passed in the container (ci-container serial, ${ci_secs}s)"
+        SUITE_IN_CONTAINER=1
+    elif [[ -n "$ci_job" ]]; then
+        tail -30 "$CI_LOG"
+        rm -f "$CI_LOG"
+        echo "ABORT: the suite FAILED in the container ($ci_job) — nothing committed" >&2
+        exit 1
+    else
+        echo "  ✗ the container could not run the suite (ci-container exit $ci_rc). Its last lines:" >&2
+        tail -8 "$CI_LOG" | awk '{ print "      " $0 }' >&2
+        if (( ALLOW_NO_CONTAINER )); then
+            echo "  ⚠ --no-suite-if-no-container given: continuing WITHOUT the suite." >&2
+        else
+            rm -f "$CI_LOG"
+            echo "ABORT: no container, no suite — nothing committed. Fix the container (docker, the image) or pass --no-suite-if-no-container to commit without the suite" >&2
+            exit 1
+        fi
+    fi
+    rm -f "$CI_LOG"
+fi
 
 echo "── scan ─────────────────────────────────────────────"
 "$HERE/repo-scan" . || { echo "ABORT: scan failed — nothing committed" >&2; exit 1; }
@@ -243,7 +300,13 @@ fi
 # RESTATED AT THE END, because the end is what a reader remembers and what a
 # scrollback shows. A commit made without the suite is not a lesser commit —
 # CI runs it on push — but it must not be mistaken for one the suite passed.
-(( TRIAL_OPEN )) && echo "  ⚠ committed WITHOUT the suite: a trial was open. CI will run it on push."
+if (( TRIAL_OPEN )); then
+    if (( SUITE_IN_CONTAINER )); then
+        echo "  ✓ the suite ran in the container before this commit: a trial was open, so not on the host."
+    else
+        echo "  ⚠ committed WITHOUT the suite: a trial was open and the container could not run. CI will run it on push."
+    fi
+fi
 
 (( PUSH )) || { echo "── not pushed (--no-push) ──"; exit 0; }
 
