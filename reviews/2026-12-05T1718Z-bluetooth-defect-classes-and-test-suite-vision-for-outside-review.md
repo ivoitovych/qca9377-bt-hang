@@ -353,3 +353,152 @@ done it systematically.
 6. a plain operation afterwards still works;
 7. a second identical run gives the same result.
 
+## 7. The suite as a system
+
+**Six inventories** describe the stack, each extractable from the sources by a script and
+kept beside the tests, so that when upstream adds a command or a state the coverage report
+shows a new uncovered row the same day. Sizes as measured (textual counts):
+
+| inventory | size |
+|---|---|
+| commands and events at each boundary | 328 HCI commands defined, about 180 referred to by the kernel core; 111 events; 93 management commands and 50 events; 16 Bluetooth-level socket options; 35 ioctls; about 174 D-Bus methods and 241 properties in 55 interfaces |
+| objects and their states | 9 shared socket/connection states; but adapter, connection and channel state is really flag sets (112, 35 and 33 flags), so the state tables must be written as named combinations |
+| endings | 9 (section 4, branch 2) |
+| configurations | 29 quirk flags read by the core; 29 distinct flag combinations in the USB driver's table; 10 emulated controller generations; 5 maintained kernel lines |
+| peers | roles by profile, and per profile the list of legal but awkward behaviours (slow, reordered, refusing, disconnecting mid-procedure) |
+| failures | 19 controller error codes, silence, lateness; about 140 allocation sites; 21 management status codes |
+
+**Five generators** walk the product: the conformance walker (command × state), the
+interleaving walker (procedure step × second event), the ending and failure walkers
+(procedure step × ending or failure), a configuration sampler (every quirk alone, every
+pair, every real combination from the device tables), and a model-based random sequence
+generator on the whole stack whose failures are shrunk to a shortest sequence and stored as
+fixed regression cases.
+
+**One verdict:** the invariants of section 6, with instrumented builds as the default.
+
+**One coverage report**, per inventory and by name: of the commands, how many were sent in
+each state; of the procedure steps, how many were ended in each way; of the commands, how
+many were failed with each code; of the quirks, how many were exercised. Line coverage of
+the sources is a cross-check: a line never executed while every table is full means an
+inventory lacks a row.
+
+**Order of construction we would propose**, smallest and most independently useful first:
+1. the coverage report over the tests that exist (no new test; shows the gaps in upstream's
+   own terms);
+2. variant analysis of the defects already found;
+3. the static type separation of error numbers and status bytes;
+4. a scripted answer in the emulated controller (chosen code, silence, lateness), then the
+   failure walker;
+5. the interleaving and ending walkers on simulated time;
+6. a switch on the virtual driver to set any quirk, and all testers run per quirk;
+7. emulation of the missing command group (sniff mode, role switch, link policy);
+8. a sound server and a scripted headset in the functional machines;
+9. the emulated USB device for the transport driver;
+10. the random sequence generator.
+
+**Acceptance test of the design:** run on a tree from before the fixes, each generator must
+rediscover the defects of section 3 that lie in its class. A generator that does not is not
+finished.
+
+## 8. What would be done with what is found
+
+"Find them all, then decide" needs the deciding to be designed too. Our current thinking,
+for your criticism:
+
+- **Triage by class, not by item.** One report per class with its members, the pattern, and
+  one fix as the example, rather than dozens of unrelated patches.
+- **Results before requests.** The first things offered upstream would be ones that ask
+  nothing of the maintainers: a coverage table, tests in the form upstream already uses.
+- **Memory-safety findings reachable from a remote device** would go through the projects'
+  private security channels first, not the public list.
+- **Volume.** The maintainers already absorb about seventy-five fixes a month. A tool that
+  produces findings faster than they can be reviewed is a burden. Fixes with tests, in
+  small independent pieces, each measured on every maintained kernel line, is the form
+  that has been accepted from us so far.
+- **Infrastructure changes** (emulator features, a new tester, a driver switch) would be
+  proposed as a design on the mailing list before being written.
+
+## 9. Limits and risks we already see
+
+- **Coverage of a table is not correctness.** Every cell can be exercised under a weak
+  invariant and prove little. The invariants are the part to review hardest.
+- **The state tables could inherit the code's errors** if written by reading the code. Where
+  the Bluetooth specification defines the states, they should come from there.
+- **Combinatorial size.** The full product is beyond any budget. The design relies on
+  walking per object and sampling configurations; cross-object cases are left to the random
+  generator, which gives probability, not a guarantee.
+- **Emulation fidelity.** An emulated controller is as correct as its author's reading of
+  the specification. Real firmware, radio timing and real headsets stay outside.
+- **Our sample is biased**: one machine, one transport (USB), classic audio and a little
+  LE; no LE Audio in the field, no mesh in the field, no hostile peer.
+- **False positives** from invariants that are too strict (for example "every layer reports
+  the same state" during a transition) could discredit the suite early.
+- **Ownership.** No single upstream owns the whole stack; branch 8 needs three projects to
+  agree on a shared test.
+- **The numbers in this document are textual counts**, not measurements of behaviour, and
+  nothing in sections 5 to 8 has been built or run.
+
+## 10. Questions for the reviewer
+
+Please answer whichever you can; a short answer with a pointer is as useful as a long one.
+
+**On the classification (section 4).**
+1. Is "which assumption failed" the right principle of division? Is there an established
+   taxonomy (for protocol stacks, for kernels, for concurrent systems) that we should adopt
+   or map onto instead of inventing one?
+2. Which classes are missing? Which leaves are really the same class, or are two?
+3. Branches 10 and 11 cut across the others. Should the tree have a second axis
+   (consequence or attacker model) instead of forcing them into one hierarchy?
+4. For the leaves marked "not met": which would you expect to be the most populous in this
+   stack, and why?
+
+**On completeness (section 5).**
+5. Is classifying the upstream fix history a sound way to complete the tree and obtain base
+   rates? What would you do differently from keywords (sampling, manual reading, using the
+   `Fixes:` graph, time between introduction and fix)?
+6. Which outside corpora are worth the effort, and which are not?
+
+**On the methods (section 6).**
+7. For each class, is the proposed method the strongest known, or is there a better one
+   (model checking of the state machines, deterministic simulation, symbolic execution,
+   static analysis of a specific kind)?
+8. Are the seven invariants sufficient and sound as a common oracle? Which would produce
+   false positives? What is missing (for example a liveness property: "every procedure
+   ends")?
+9. Is variant analysis by semantic patches realistic at this scale, and which tools would
+   you use?
+10. Is the static separation of error numbers from status bytes practical in kernel C
+    (annotations, a checker plug-in), or does it already exist?
+
+**On prior art (section 2).**
+11. What have we missed that already does part of this? We know of the kernel fuzzer, the
+    emulated controller and the functional suite described above, and by name only of other
+    Bluetooth simulators and scriptable host stacks used by other systems, and of academic
+    over-the-air fuzzers. Which of them could serve as the scripted misbehaving peer, or as
+    a second implementation for differential testing?
+12. Is there precedent in another kernel subsystem (networking, USB, storage, a filesystem)
+    for a generated, inventory-driven suite with a coverage report of this kind? What did
+    it cost, and was it kept alive?
+
+**On feasibility and order (section 7).**
+13. Is the order of construction right? What would you build first to learn the most for
+    the least?
+14. Where would this design fail in practice: flakiness, run time, maintenance of the state
+    tables, drift from upstream?
+15. Is the acceptance test (rediscover the known defects on an old tree) a fair gate?
+
+**On what to do with findings (section 8).**
+16. How should a small outside project report a large number of findings of one class
+    without burdening the maintainers or being ignored?
+17. Which findings should not be published before a fix exists?
+
+**Open.**
+18. What is the strongest argument that this whole approach is the wrong one?
+19. If you had one week, what experiment would you run to prove or disprove its value?
+
+---
+
+*Complete as of 2026-12-05. Written in three pieces and not edited afterwards. Counts are
+from the upstream sources of late November 2026 and are approximate; the keyword table of
+section 5.1 is rough by design.*
