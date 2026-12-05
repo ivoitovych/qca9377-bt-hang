@@ -243,7 +243,7 @@ upstreamed (CO-25, below).
   - [!368](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/368) was **merged on 2026-11-26**;
   - [!369](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369) was reviewed the same day. The revision answering
     its four points was force-pushed on 2026-12-03, after six outside review rounds; it waits for the maintainer.
-- **Testing as a sub-project:** [`bt-test-suites/`](bt-test-suites/README.md) holds a design for generated,
+- **Defect discovery as a sub-project:** [`bt-defect-discovery/`](bt-defect-discovery/README.md) holds a design for generated,
   randomised and whole-stack testing of Linux Bluetooth, derived from the defects found here. Design only so far.
 - **Delivery of the accepted changes** into kernel and BlueZ releases and into Ubuntu:
   tracked. BlueZ 5.88 (2026-11-05) carries all eleven BlueZ commits; Ubuntu 24.04 ships 5.72.
