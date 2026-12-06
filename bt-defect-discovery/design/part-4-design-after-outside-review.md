@@ -465,7 +465,10 @@ that fill its rows.
   reached then are the candidates for a second fault. Added to section 7: a reference-model
   sequence test and a static search for siblings are competing techniques measured beside
   interruption, not later stages of it. Where the sections above still describe the older
-  plan, this entry and `../PLAN.md` hold.
+  plan, this entry and `../PLAN.md` hold. **Version 3.2 of the review document**
+  (`reviews/2026-12-06T1755Z-defect-discovery-architecture-v3.2-for-outside-review.md`) is the fullest statement:
+  version 3.1 with these corrections, the plan as its section 10 and the fact register as
+  its section 14.
 - **2026-12-06, after the reviewers' cross-review of the version-2 reviews**
   (`reviews/2026-12-06T1710Z-defect-discovery-cross-review-of-v2-reviews-findings-and-checks.md`).
   Seven of seven: the architecture has passed; no further broad review before results.
