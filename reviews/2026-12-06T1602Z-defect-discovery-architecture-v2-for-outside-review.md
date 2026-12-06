@@ -334,10 +334,11 @@ pairing again).
 | E | emulator extensions | lets a scenario say: answer this command with this status; do not answer; answer at simulated time T; send this event now; send it twice | small additions to the existing emulated controller, to be proposed upstream on their own merit |
 | F | trace | one record format for events from every source, with request and object identity where it can be observed, and an explicit mark where it is inferred | a line-per-event file |
 | G | oracles | small separate monitors, one per property; each with a measured false-alarm rate before it is trusted | programs over the trace |
-| H | replay and reduction | reruns the materialised scenario; shortens it while the same property still fails | reuse of an existing property-testing library where possible |
+| H | replay and reduction | reruns the materialised scenario; shortens it while the same property still fails. **Per backend:** a management sequence, a race reproducer and a hardware failure are reduced by different means | reuse of an existing property-testing library where it fits |
 | I | coverage | cells with a progression of states, never one percentage | generated report |
 | J | register | candidate findings grouped by root cause before a person looks; promotion into the main project only by decision | a table with fixed fields and states |
 | K | static side | finds siblings of known defects without running anything | rules for existing kernel tools |
+| L | prevention record | for each confirmed class: the fix, the native regression test, a detector or static rule, and where one exists a change of interface, type or ownership rule (section 11.1) | fields of the register |
 
 **Two products, kept apart** (reviewers 2 and 9): the discovery framework lives outside any
 upstream tree and may be heavy; what goes upstream is small: a fix, a native regression
@@ -352,8 +353,9 @@ none of them.
 | need | existing thing | known limit |
 |---|---|---|
 | execution substrate for D1 | BlueZ's kernel testers and emulated controller, with hooks before and after each command and event, and simulated time under a user-mode kernel | hooks see protocol boundaries only |
-| D2 | the daemon's functional test environment (several virtual machines, real kernel and daemon); PipeWire's streaming tests on the same environment | plain streaming, no generated faults; simulated time is slower with several machines |
+| D2 | BlueZ's functional test environment (several virtual machines, real kernel and daemon); PipeWire's seven whole-stack tests on it (streaming, a daemon restart, profile switches) | hand-written; no generated faults or chosen interruption points; what they assert about audio actually arriving is to be audited; simulated time is slower with several machines |
 | scripted misbehaving peer | Bumble (a Python Bluetooth host and virtual controller) | each profile behaviour must be checked before use |
+| misbehaviour switches for a peer inside D1 | the emulated host (`bthost`) the existing testers already use | to try |
 | second controller model | RootCanal; Zephyr's controller on the BabbleSim simulated radio | host-visible behaviour only; LE-centred |
 | D3 | the kernel's Raw Gadget interface with its dummy host controller (`dummy_hcd`) | no isochronous transfers, so not the voice path |
 | allocation failure | the kernel's per-task `fail-nth` control | misses allocations made in another task |
@@ -391,6 +393,8 @@ the source when the contract is written for real.
 ```
 contract: mgmt.stop-discovery
 source:   management interface documentation, "Stop Discovery"; kernel revisions X..Y
+assumes:  the controller answers each command at most once, within its timeout or never
+guarantees (to the client): the outcomes and properties below
 needs:    adapter powered; discovery of type T running, started by this client
 actors:   client (owner of the request); controller; no peer
 
@@ -428,10 +432,26 @@ properties: terminal outcome; truthful success (the emulated controller is not s
             (no pending request, no command credit lost); recovery probe.
 recovery probe: Start Discovery then Stop Discovery succeed.
 reset:    power cycle of the emulated adapter; new tester instance.
+provenance of the clauses:
+  [doc]  reply statuses, "Discovering" event     documented interface
+  [inv]  one reply per request; no credit lost     structural invariant
+  [read] a second Stop Discovery is refused        maintainer reading, to be confirmed
+  [obs]  (none here)                               observation of hardware
+  existing behaviour is never a source: it is characterisation only
 must catch: BT-9 on a tree before its fix.
 seeded mutations that must be caught: reply sent twice; reply never sent;
             "Discovering: off" omitted; success returned while the controller still scans.
 ```
+
+**Assume and guarantee.** A contract states what the layer assumes of the layer below and
+what it then guarantees to the layer above. A scenario breaks one assumption and checks
+that the layer fails safely. Contracts across layers (kernel to daemon, daemon to sound
+server) are chained this way, so that no global model of the whole stack is needed.
+
+**Provenance.** Each clause is marked with where it comes from: the specification, a
+documented interface, an agreed maintainer reading, a structural invariant, or an
+observation of hardware. What the implementation does today is recorded as
+characterisation and is never used to judge it.
 
 Where the documentation does not say what should happen (for example which status a
 second Stop Discovery gets), the cell is recorded as a **contract ambiguity**. The first
@@ -483,7 +503,7 @@ or `excluded` (with the reason) or `not yet modelled`. Reports are per view (con
 interruption, configuration, sensitivity to seeded mutations and to historical defects),
 never one number.
 
-## 7. The perturbation engine
+## 7. Scenarios and perturbations
 
 **7.1 Checkpoints** are places a test can observe and hold: a command arriving at the
 emulated controller, an answer or event leaving it, a management request or reply, later a
@@ -520,8 +540,23 @@ the materialised actions kept.
 | known deviations | as real devices we have seen do | the contract's outcomes, or a recorded tolerated deviation |
 | hostile or impossible | against the specification | only: no corruption, and recovery or a declared failure |
 
-Security and scale are campaigns over the same engine (an attacker model chooses the
+Security and scale are campaigns over the same scenarios (an attacker model chooses the
 perturbations; a long run repeats them), not parts of the fault model.
+
+**7.5 Execution adapters.** There is one representation of a scenario, of the trace and of
+the verdict. There is not one engine. Each boundary has its own adapter that knows how to
+reach a checkpoint and apply a perturbation there:
+
+| boundary | adapter | what "delay" means there |
+|---|---|---|
+| controller to kernel (D1) | hooks of the emulated controller; simulated time | the answer is held and released at simulated time T |
+| inside the kernel | fault injection; test-only checkpoints, several CPUs | a work item or allocation is made to lose a race |
+| daemon and its clients (D2) | D-Bus calls, process signals | a reply is withheld; a client or the daemon is stopped |
+| USB transport (D3) | an emulated USB device | a transfer is stalled or the device stops answering |
+| hardware (D4) | power and radio control of a real device | the device is switched off or moved out of range |
+
+A scenario names the perturbation; the adapter decides how. A perturbation an adapter
+cannot apply gives the verdict *unsupported*, never a silent pass.
 
 ## 8. Oracles
 
@@ -539,7 +574,7 @@ would implement each, or that it would not.
 | rollback | after a partial failure the state is rolled back, committed, or a declared degraded state | for the two-step procedures among those chosen |
 | consistency relation | the layers' states satisfy a stated relation within a bound; never plain equality | kernel against emulated controller only |
 | containment | a failed client, device or adapter does not break an independent one, where independence is promised | not in the pilot |
-| recovery | once prerequisites are restored, the procedure's probe succeeds within a bound, and again after repeated failure | probe after every case; three repeats |
+| recovery | once prerequisites are restored, the procedure's probe succeeds within a bound, and again after repeated failure. Recorded with a **grade** (transparent; automatic reconnect; manual reconnect; restart of a service; reboot or power removal) and a **blast radius** (request, connection, profile, device, adapter, daemon, audio system, session). A recovery that resets everything passes a weak probe and fails the user | probe after every case; three repeats; grade recorded |
 | data plane | where a service is promised, a known signal sent is a signal received | not in the pilot |
 | metamorphic relations | add then remove equals nothing; power off and on equals a fresh start; a harmless delay changes no outcome; each with its conditions of validity | "a delay within the deadline changes no outcome" |
 
@@ -563,7 +598,7 @@ claims.
 | transport and hardware | the real driver, real suspend and resume, firmware | repeatability | one minimal slice, later |
 | compatibility: chosen kernel lines and daemon versions, compared by commit, parent against fix | missing dependencies of backports | breadth per run | with the pilot's controls |
 
-## 10. The pilot, and the rule that decides what follows
+## 10. The pilot, the story beside it, and the rule that decides what follows
 
 ### 10.1 Before the pilot (days, nothing built)
 
@@ -588,7 +623,11 @@ anything new, at an acceptable cost in triage?
 
 **Scope.** Backend D1 only. Two or three management procedures with different completion
 forms (candidates: Set Device Class; Start and Stop Discovery; power-off with a command
-pending), and one more held back and used only on the last day.
+pending), and one more held back and used only on the last day. The held-back procedure
+must differ in kind from the others (another completion form or ownership pattern):
+procedures that share their underlying machinery would show reuse, not generalisation.
+A semantic oracle is part of the pilot from its first day; detectors alone would test
+what the existing fuzzers already test.
 
 **Perturbations.** Success; a refusal with a status the command may carry; silence; an
 answer just before the deadline; just after it; power-off or cancellation while pending.
@@ -612,7 +651,11 @@ detectors.
 - Each chosen known defect fails on its broken revision, for the intended reason, and
   passes on its fixed one.
 - The held-back procedure runs on the unchanged engine with new data only.
-- Thirty replays of each failure give the same diagnosis.
+- Thirty replays of each failure give the same diagnosis. This is a stability check, not a
+  flake rate: thirty clean runs still leave about a ten per cent upper bound at 95 %.
+- A result without findings is reported with its counts of cases generated, reached,
+  injected and asserted, so that clean code can be told apart from a generator that never
+  reached its target.
 - Recorded: hours on the engine; hours per true finding and per false alarm; cases
   generated, reached, injected, asserted.
 
@@ -651,10 +694,56 @@ its issue register; a row may move.
 
 Of about forty defects, this first pass puts roughly a third within reach of D1, a third
 behind D2 (daemon and sound server), and the rest behind the transport lane or hardware.
-That proportion is itself a finding we would like checked: the pilot tests the part of the
-design furthest from where the original pain was.
+The pilot therefore tests the part of the design furthest from where the original pain
+was. That is the reason for 10.5.
 
-## 11. What is deliberately left out for now
+### 10.5 Beside the pilot: one narrow whole-stack story
+
+Not after all kernel-side work, and not a second project: one story, kept narrow until the
+pilot's decision.
+
+1. **Audit first.** Read and run the seven existing whole-stack tests in the sound
+   server's tree, and record for each what it asserts: control state only, or that audio
+   actually arrives; what it does at a restart or a profile switch.
+2. **One story from the field:** music playing; an application opens the microphone (the
+   headset changes to its voice profile); the application closes it; music must play
+   again. In our records this sequence has failed in more than one way.
+3. **One oracle the existing tests may lack:** a known signal sent is a signal received,
+   within a tolerance fit for a lossy codec; and the recovery grade of section 8.
+4. **One perturbation,** at one chosen checkpoint (the daemon's reply to the transport
+   request is withheld, or the peer goes away during the switch).
+
+**What is worked on first, in general,** is chosen by: how many defects of the kind are
+likely, times the absence of an existing detector, times the effect on a user, times
+whether a strong oracle can be built. Likelihood alone points at malformed input, which
+the fuzzers already hold.
+
+## 11. From a finding to prevention; and what is deliberately left out for now
+
+### 11.1 From a finding to prevention
+
+A candidate becomes a confirmed defect only when it replays and a person has found its
+root cause; a hundred failing cases from one cause are one entry. For every confirmed
+*class* the register then records five outcomes, of which the later ones are worth more:
+
+| outcome | effect |
+|---|---|
+| the local fix | removes one occurrence |
+| a native regression test, in the upstream project's own form | detects the same occurrence again |
+| a dynamic detector (a contract and its scenarios) | detects new occurrences within its bound |
+| a static rule | flags suspicious code before it runs |
+| a change of interface, type or ownership rule | makes the class hard to write at all |
+
+No large refactoring is proposed on speculation: the suite must first show that the
+pattern recurs, and then test the change.
+
+**Cost is measured at every stage** (finding, diagnosis, repair, verification, review):
+hours per confirmed root cause, hours per false alarm, and what a reviewer must read to
+be convinced. Whether finding or reviewing is the scarcer resource is not settled, so both
+are measured. Running the suite on other people's patches, to give review time back, is a
+goal in its own right once an oracle is trusted.
+
+### 11.2 What is deliberately left out for now
 
 - **No USB emulation** until one minimal slice has shown the real driver bound to an
   emulated device (one supported descriptor set, one pending transfer, one interruption,
@@ -665,20 +754,25 @@ design furthest from where the original pain was.
   value-flow query first; a proposal only if they find real members of the class.
 - **No formal model yet.** One, after the pilot, for the procedure that proved hardest.
 - **No second controller or peer implementation** until a scenario needs it.
-- **Field replay, data-plane checks, quirk covering arrays, testing other people's
+- **Quirk covering arrays, wider field replay, testing other people's
   patches:** accepted, scheduled after the pilot's decision.
 - **Reporting:** candidates are grouped by root cause; outward, one root cause is one small
   series with its test; small batches, the next after the previous is applied; each
   upstream's procedure for security reports is re-read before such a report; reach is
   assessed before severity is claimed.
 
-## 12. Where you disagreed with each other, and risks we accept
+## 12. Where the reviewers disagreed, how it was settled, and risks we accept
 
 | question | positions | what we did |
 |---|---|---|
 | coverage report first? | reviewer 1: yes; reviewers 2, 6, 8, 9: no, it finds nothing by itself | per-contract cells from the start; the whole-stack report later |
 | how much to model? | 2 and 8: contracts as the centre; 3 and 9: beware a second implementation; 6: learn the state machines | few contracts, at boundaries; learned or mined state only as a cross-check |
-| are the walkers the core? | 6: yes, they exist nowhere; 1: a narrower investment may capture most of the value | the pilot's decision rule includes "stop building the engine" |
+| are the walkers the core? | 6: yes; 1: a narrower investment may capture most of the value | the pilot's decision rule includes "stop building the engine" |
+| one engine or several? | 3: one; 8: no universal walker; 9: separate campaigns. Settled in the cross-review | one representation, adapters per boundary (7.5) |
+| must the pilot find a new defect? | 6: yes, as a numerical gate; 2, 3, 8, 9: no | no; a new defect is a bonus (10.3) |
+| crash oracles first? | 6: yes, to limit false alarms; 2, 8, 9: a semantic oracle from the start | semantic oracle in the pilot; each oracle's false-alarm rate measured |
+| is finding the bottleneck? | 6: no, review is; 2, 8, 9: not established | measured, not assumed (11.1) |
+| cross-layer work late or early? | version 1: after the pilot; all five who address it: early and narrow | beside the pilot (10.5) |
 | type separation | 6: the strongest item, it deletes a class; 2, 8, 9: experiment first | experiment first |
 | simulated time for everything? | 6: one user-mode kernel with daemon, sound server and peer inside; 8: several machines on simulated time are slower | D1 on simulated time; D2's clock left open (question 6 below) |
 
@@ -691,43 +785,55 @@ design furthest from where the original pain was.
 - A private copy of an upstream tree drifts; generated cases must regenerate from data on
   each upstream release.
 
-## 13. Questions for the recheck
+## 13. Questions for the reviewer
 
-**On whether we took your review correctly.**
+Please answer whichever you can. "This already exists, it is called X" and "this will
+fail, because Y" are the most useful answers.
+
+**If you reviewed an earlier version.**
 1. Is any point of yours missing from section 2, or recorded with a meaning you did not
-   intend?
-2. For the points marked "in part" or "not taken" (24, 25, 26, 35, 36): is the reason
-   sound, or did we drop something that the rest depends on?
+   intend? Was anything taken further than you meant?
+2. For the points marked "in part" or "not taken" (24, 25, 26, 35, 36, X-M): is the reason
+   sound?
+3. Did version 2 introduce a contradiction that version 1 did not have?
 
-**On the architecture.**
-3. Does anything in sections 4 to 9 contradict something else in them?
-4. Section 5.4: is a C tester beside the existing ones the right home for the first
-   backend, or would you start from the several-machines environment despite its cost?
-5. Section 6.1: is this the right grain for a contract? What would you add or remove so
-   that it stays a boundary contract and does not grow into a second implementation?
-6. The clock for the cross-layer backend: one user-mode kernel holding everything on
-   simulated time, or several machines on real time? What have you seen work?
-7. Section 6.4: are four witnesses and seven verdicts the right set? Is any verdict going
-   to be abused as a dustbin?
-8. Section 8: which of the twelve properties will raise false alarms as stated? Is the
-   definition of "quiet" usable?
-9. Section 7.4: is the split into three campaigns clean, or will real cases fall between
-   "known deviation" and "hostile"?
+**The design as a whole (for every reader).**
+4. Is the central idea sound: contracts at observable boundaries, attacked by a fixed set
+   of perturbations within stated bounds, judged by the properties of section 8?
+5. What exists already that does part of this and that we have not named?
+6. Section 4: are six facets the right cut? What defect would not fit?
+7. Section 5.4: is a C tester beside the existing ones the right home for the first
+   backend?
+8. Section 6.1: is this the right grain for a contract? What keeps it from growing into a
+   second implementation of the stack?
+9. Section 6.4: are four witnesses and seven verdicts the right set? Which verdict will be
+   abused as a dustbin?
+10. Section 7.5: is "one representation, several adapters" a real simplification, or does
+    it hide five engines behind one word?
+11. Section 8: which properties will raise false alarms as stated? Is the definition of
+    "quiet" usable? Is the recovery grade measurable?
+12. Section 7.4: is the split into three campaigns clean?
 
-**On the pilot.**
-10. Are the three control defects and the candidate procedures a fair test, or too easy?
-11. Is the decision rule of 10.3 one you would accept if the result went against the
+**The pilot and the story beside it.**
+13. Are the three control defects and the candidate procedures a fair test, or too easy?
+14. Is the decision rule of 10.3 one you would accept if it went against building the
     engine?
-12. Section 10.4: a third of the known defects are reachable by the pilot's backend. Should
-    the first cross-layer story run beside the pilot instead of after it?
-13. What would you measure that we do not?
+15. Section 10.5: is the audio story narrow enough to run beside the pilot, and is "a known
+    signal arrives" feasible in such an environment?
+16. What would you measure that we do not?
+
+**Prevention and cost.**
+17. Section 11.1: for the kinds of defect in 10.4, which change of interface, type or
+    ownership rule would you look at first?
+18. How would you measure what a finding costs a reviewer?
 
 **Open.**
-14. What in this architecture will we regret in a year?
+19. What is the strongest argument that this architecture is the wrong one?
+20. What in it will we regret in a year?
 
 ---
 
-*Complete as of 2026-12-06. Written in three pieces; the tools in section 5.3 were given
-their names in a fourth step the same hour; not edited afterwards. Nothing in
-it has been built or run; the worked contract and the acceptance matrix are illustrative
-and are marked so.*
+*Version 2, complete as of 2026-12-06; it replaces the first architecture document of the
+same day. Built from that document in two steps and not edited afterwards. Nothing in it
+has been built or run; the worked contract and the acceptance matrix are illustrative and
+are marked so.*
