@@ -178,3 +178,205 @@ Mechanism: reuse of a dying object. Trigger: a second request during an ending. 
 and object: kernel core; a connection that is the child of a data link. Reach: ordinary
 use, local client. Origin: original.
 
+## 4. The properties
+
+A property is something that must hold of an execution. This list is also the list of
+values of the facet "property violated" (section 3); the two are one list.
+
+| # | property | statement | what must be observable to check it |
+|---|---|---|---|
+| P1 | safety reports | no unexplained report from an enabled detector, and no kernel warning; the enabled detectors are recorded; expected messages of an injected failure are named narrowly | the detector was really active in this build and reached the code |
+| P2 | terminal outcome | every accepted request reaches **at most one** terminal outcome; it is one the contract permits; its **shape** is right (event form, opcode, controller index, status, parameter length and content). A reply is *owed* only while the requester exists | the raw replies on the wire, not a client library's callback (7.1) |
+| P3 | truthful success | each success indication's own promise holds. Acceptance and completion are different promises | the controller's real state (the emulator knows it), restricted to what *this* operation controls |
+| P4 | liveness | every accepted finite procedure reaches a terminal outcome within its **contractual** deadline, under stated assumptions about the environment | a live observer through the deadline; the source of every timeout (4.1) |
+| P5 | correlation | a completion affects only the request, requester and incarnation it belongs to | an identity that is really on the wire, or a scenario built so that no confusion is possible; otherwise "ambiguous" |
+| P6 | conservation | what a scope acquired is released or handed to a named owner, after the allowed clean-up interval: pending requests, references, queued work, descriptors | a direct observation of the resource. Where there is none, only what shows from outside is claimed (4.2) |
+| P7 | rollback | after a partial failure the state is one of: rolled back; committed; a *declared* degraded state | the states before and after, at the boundary |
+| P8 | consistency relation | the states that two layers report satisfy a stated relation within a bound. Never plain equality: a data link up, a profile not yet connected and an audio node absent can all be right together | both reports, and the relation written down |
+| P9 | containment | a failure of one client, device or adapter does not damage another, where the contract promises independence | a second, independent object under observation |
+| P10 | recovery | once the prerequisites are restored, the procedure's probe succeeds within a bound, and again after repeated failure | the probe, run **before** any reset (4.3) |
+| P11 | authorisation and confidentiality | a protected effect needs the right authority; protected data is not disclosed. Holds in every campaign, hostile input included | the actor's authority and what crossed the boundary |
+| P12 | data plane | where a service is promised, a distinct known signal sent is that signal received at the far end, within a tolerance fit for the codec | an observation point at the far end, not a local buffer |
+
+Detectors give evidence for P1 and parts of P6. They do not define correct.
+
+**Relations between runs** (add then remove equals nothing; power off and on equals a
+fresh start; an unrelated adapter changes nothing; a delay that crosses no deadline, timer
+or ownership change alters no outcome) are not properties. They are a *way to get a
+verdict* where no expected value is documented, and each needs its conditions of validity
+stated.
+
+### 4.1 Deadlines are of three kinds
+
+| kind | meaning | exceeding it |
+|---|---|---|
+| contractual | a limit supported by a specification, the interface documentation or an agreed reading | is a liveness violation |
+| observation budget | how long the experiment waits | calls for investigation, proves nothing |
+| harness watchdog | wall-clock limit on the whole case; needed because a deadlocked simulation does not advance its own clock | default verdict *fail* if the target was shown to have accepted the request and the observer was alive; otherwise *harness error* |
+
+For a timeout the trace must show **where it came from**: the kernel's own command timeout
+(2 seconds at the inspected revision), not the tester's timer. Otherwise the path under
+test was never reached.
+
+### 4.2 What cannot be observed is not asserted
+
+A tester cannot read the kernel's list of pending management commands. So P6 for that list
+is claimed only as far as it shows from outside (no further reply; the leak detector
+silent; a later command accepted), until a tracepoint or test hook exists.
+
+**Command credits are not a balance.** The controller announces in its answers how many
+commands the host may send. A silent controller legitimately holds one. They are compared
+with the emulator's own ledger, or not claimed.
+
+### 4.3 Settled, reset and recovery
+
+- **Settled** is defined per contract, not for the system: the terminal outcome was seen or
+  is not owed; nothing of this request is outstanding at the adapter; and an observation
+  interval after the outcome has passed, which catches a second reply or late damage.
+  P4 is checked *while* waiting, not after.
+- **Recovery is recorded in separate dimensions,** not as one grade: the least action
+  shown to work (none; retry; reconnect; restart of a service; adapter reset; re-pairing;
+  reboot or power removal); who started it; time to restored service; what else was
+  disturbed (request, connection, profile, device, adapter, daemon, audio system, session);
+  whether a person had to act. An automatic adapter reset can be worse than a manual
+  reconnect of one device.
+- **Reset is not recovery.** The probe runs first; the reset between cases comes last, and a
+  failed reset invalidates the *next* case, not this one.
+
+## 5. Contracts
+
+### 5.1 A row first, a document only by exception
+
+Most commands need no contract of their own. The properties of section 4 are general, and
+what a command adds is one row: its documented reply, one line saying what Success
+promises about the controller's real state, and a recovery probe. A full contract is
+written only where the general rules would give a false alarm because the procedure has
+state of its own. Ninety-three long contracts, one per management command, would be the
+second implementation of the stack that every reviewer warned against.
+
+### 5.2 Normal contract, fault contract, open clauses
+
+A guarantee conditional on an assumption cannot be demanded once the assumption is broken
+on purpose. So each contract, row or document, has three parts:
+
+- **normal:** under behaviour of the environment that the specification permits, the
+  functional outcome;
+- **fault:** under each *declared* deviation, what must still hold. The baseline, common to
+  all contracts: P1, at most one terminal outcome of the right shape (P2), no success for
+  what did not happen (P3), a bounded ending or a declared failure (P4), P5, P11, bounded
+  resources, P9 where independence is promised, and P10 once the environment behaves again;
+- **open:** clauses not established. They generate no correctness verdict; a scenario that
+  depends on one ends *inconclusive* with that clause named.
+
+### 5.3 Provenance, with authority
+
+| mark | source | authority |
+|---|---|---|
+| `[spec]` | the Bluetooth specification | normative for the controller and the peer |
+| `[doc]` | the documented interface (the management protocol, the D-Bus interface documents) | normative for the host |
+| `[inv]` | a structural invariant: a count that must balance, a reply that must have one recipient | holds without a document |
+| `[read]` | our reading; **draft until the maintainers confirm it** | none yet |
+| `[obs]` | what real hardware was seen to do | describes an environment; creates no duty for the host by itself |
+| `[char]` | what the code does today | **none.** Listed so that a gap between the code and a normative clause is visible |
+
+### 5.4 Table A: the rows of four management commands
+
+Read from the management protocol documentation in the BlueZ tree. One general rule from
+the same document applies to all: an invalid length or unknown command always yields a
+Command Status (Unknown Command or Invalid Parameters), and an invalid controller index a
+Command Status with Invalid Index.
+
+| command | parameters, return | answer form `[doc]` | documented errors `[doc]` | Success promises `[read]` |
+|---|---|---|---|---|
+| Set Powered `0x0005` | Powered (1), returns Current Settings (4) | Command Complete on success, **Command Status on failure** | Busy; Invalid Parameters; Invalid Index | the adapter is in the requested power state |
+| Set Device Class `0x000E` | Major, Minor (2), returns Class of Device (3) | Command Complete on success, **Command Status on failure** | Busy; Not Supported; Invalid Parameters; Invalid Index | the controller holds the new class; if powered off, the reply carries zero and the value is programmed at power-on `[doc]` |
+| Start Discovery `0x0023` | Address Type (1), returns Address Type (1) | Command Complete on success **or failure** | Busy; Not Supported; Invalid Parameters; Not Powered; Invalid Index | a discovery of that type is running |
+| Stop Discovery `0x0024` | Address Type (1), returns Address Type (1) | Command Complete on success **or failure** | Rejected; Invalid Parameters; Invalid Index | the inquiry and scan *of this discovery* have ended |
+
+Two things can be read off, and we would like both checked.
+
+1. **The answer form on failure differs** between the first two and the last two. A general
+   property "a failed command is answered by a Command Complete with the documented
+   parameter length" would be wrong for Set Powered and Set Device Class. The row is
+   needed.
+2. **No row lists a status for a failure from below.** None of the four documents Timeout,
+   Failed or No Resources. What a client should receive when the controller refuses or is
+   silent is therefore undocumented per command. That gap is what table B addresses.
+
+### 5.5 Table B: failure from below, and what the client may be told
+
+This table must be independent of the kernel's own, or the defect `BT-21` (a controller
+timeout reported as "Authentication Failed") would be judged by the code it is in. Its
+basis is weak and we say so: the documentation defines the status **names** (21 of them:
+Success, Unknown Command, Not Connected, Failed, Connect Failed, Authentication Failed,
+Not Paired, No Resources, Timeout, Already Connected, Busy, Rejected, Not Supported,
+Invalid Parameters, Disconnected, Not Powered, Cancelled, Invalid Index, RFKilled, Already
+Paired, Permission Denied) and gives them no definitions. So every row is `[read]`: the
+plain meaning of the names.
+
+| what happened below | admissible statuses `[read]` | not admissible |
+|---|---|---|
+| the controller never answered and the host's command timeout fired | Timeout; Failed | Success; Authentication Failed; any status naming a cause that did not occur |
+| the controller refused: command disallowed, or busy | Busy; Rejected; Failed | Success |
+| the controller refused: invalid or unsupported parameters or feature | Invalid Parameters; Not Supported; Failed | Success |
+| the controller reported a hardware failure or an unspecified error | Failed | Success |
+| memory could not be allocated on the host | No Resources; Failed | Success |
+| the adapter was powered off while the command was pending | Not Powered; Cancelled; Failed | Success, unless the documented effect is in fact in place |
+| rfkill | RFKilled | Success |
+
+For comparison, **what the kernel does today** `[char]`, at the inspected revision. It has
+two mappings. One, a table indexed by the controller's error code, maps the controller's
+own timeout errors (connection timeout, host timeout, link-manager response timeout) to
+*Timeout*. The other, for the kernel's internal error numbers, maps "timed out" to
+*Authentication Failed*, and anything unlisted to *Failed*. So the code is inconsistent
+with itself on timeouts, which supports the first row without being its source.
+
+### 5.6 Table C: one full contract, Stop Discovery
+
+Full because discovery has its own state, can end on its own, and can be restarted while a
+stop completes. Read from the management documentation and from the kernel's
+`stop_discovery`, its completion handler and the discovery state functions, at the
+revision of late November.
+
+**The operation.** The requester owns the *request* (its reply). It does not own the
+discovery: the kernel checks the adapter's discovery state and type, not who started it
+`[char]`. The Discovering event "can come and go multiple times between a Start Discovery
+and a Stop Discovery" `[doc]`, so one "off" is not by itself the end of anything.
+
+**Normal.**
+
+| # | clause | mark |
+|---|---|---|
+| N1 | with a discovery of the given type running, exactly one Command Complete, carrying the address type | `[doc]` `[inv]` |
+| N2 | with none running: Command Complete, Rejected | `[doc]`; code agrees `[char]` |
+| N3 | with one of another type running: Command Complete, Invalid Parameters | `[doc]`; code agrees `[char]` |
+| N4 | on Success, the inquiry and the scan of this discovery have ended on the controller, and a Discovering "off" for this type has been or is delivered. Not "the controller is not scanning": the kernel re-evaluates passive scanning when a discovery stops `[char]` | `[read]` |
+| N5 | after Success, Start Discovery of the same type is accepted | `[read]` |
+| N6 | no order is required between the Command Complete and the Discovering event | `[doc]` is silent |
+
+**Fault.** None of these demands that discovery actually stops.
+
+| # | deviation, and where it acts | must hold | mark |
+|---|---|---|---|
+| F1 | the controller refuses the stop command | one Command Complete; a status table B admits; then discovery is in a named state: running and stoppable, or stopped | `[inv]` `[read]` |
+| F2a | the stop command is lost before the controller executes it | the kernel's command timeout fires, witnessed; then as F1 with table B's first row. The controller still scans, so discovery must stay stoppable | `[inv]`; today's mapping is `BT-21` |
+| F2b | the controller executes the stop and its answer is lost | the reply as F2a; but the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[read]` |
+| F3 | the answer arrives after the timeout | no second Command Complete; nothing delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" | `[inv]` `[read]` |
+| F4 | the answer is duplicated | as F3 | `[inv]` |
+| F5 | "inquiry complete" arrives while the stop is pending. The exact history: inquiry and scan run together; the outstanding command is the scan-disable; the inquiry ends *on its own*. Legal `[spec]`, since nothing was cancelled | one Command Complete; a named end state; N5 | `[read]`; this is `BT-9` |
+| F6 | power-off while the stop is pending | at most one reply, of the documented shape; nothing left pending | `[inv]`; `BT-8`'s kind |
+| F7 | the requester closes its socket while the stop is pending | no reply is owed; the request does not stay pending for ever; no other socket receives its reply | `[inv]` |
+
+**Open.** No verdict is drawn from these.
+
+| # | question | what the code does today `[char]` |
+|---|---|---|
+| O1 | a second Stop Discovery while the first is pending: which answer? | Rejected, because a discovery in the "stopping" state does not count as active |
+| O2 | does closing the requester's socket stop the discovery? | no; socket release does not touch it, and a pending stop still runs |
+| O3 | after a failed stop, must discovery be reported as running again? | yes if the inquiry or the active scan still runs, else stopped; changed by an upstream fix of 2026-11-02 |
+| O4 | which status should a controller timeout give? | Authentication Failed (table B says otherwise) |
+| O5 | what bounds the whole procedure, as opposed to one command? | nothing documented; several commands may be sent in turn, each with its own timeout |
+
+**An "inquiry complete" after a *successful* cancel** would be an illegal history and
+belongs to the hostile campaign (6.4), with the fault baseline only.
+
