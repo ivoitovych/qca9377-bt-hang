@@ -450,6 +450,32 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-06, after the reviewers' cross-review of the version-2 reviews**
+  (`reviews/2026-12-06T1710Z-defect-discovery-cross-review-of-v2-reviews-findings-and-checks.md`).
+  Seven of seven: the architecture has passed; no further broad review before results.
+  Settled or added, and binding on this page wherever it says otherwise:
+  - contracts in **three layers** (shared definitions and mapping tables; an operation
+    descriptor; procedure clauses only where those cannot decide), written where a general
+    rule would be too permissive as well as where it would raise a false alarm;
+  - checkpoints **recorded and then named exactly**; declared ones for error paths;
+  - the **realised history** is classified, not the way it was produced;
+  - a watchdog expiry is non-passing, and a *fail* only with a contractual deadline
+    exceeded under a healthy observer;
+  - the client library **serialises requests** on one handle: overlap is witnessed at the
+    kernel;
+  - the hand-written comparator gets the **same observation capability**;
+  - three claims of a historical control kept apart: violation detected, symptom
+    reproduced, **causal condition reached**;
+  - a **blind** control is chosen by someone else; the fix of 2026-11-02 is an external
+    calibration control only;
+  - pilot order: the simplest command under silence first; `BT-21`, then `BT-8`; discovery
+    and `BT-9` as the challenge; the set-model sequence experiment is scheduled regardless
+    of the pilot's outcome; a fourth gate, sustainability, lies beyond the pilot;
+  - newly **verified situations** are counted, branches only as support;
+  - for a security-relevant finding the regression test is itself a reproducer and is not
+    sent with the fix automatically;
+  - every claim is checked against five kinds of evidence: normative, execution,
+    observation, causal, value.
 - **2026-12-06, version 3 of the review document**
   (`reviews/2026-12-06T1654Z-defect-discovery-architecture-v3-for-outside-review.md`) was
   written afresh from this page and the review records. Until this page is rewritten to

@@ -1,4 +1,4 @@
-# Contract: `mgmt.stop-discovery` (draft 2, 2026-12-06)
+# Contract: `mgmt.stop-discovery` (draft 3, 2026-12-06)
 
 **Status: draft.** A *full* contract, which is the exception: most commands get only a row
 (see `README.md` in this directory). This one is full because its state handling is where
@@ -54,6 +54,7 @@ What must still hold. None of these demands that discovery actually stops.
 | F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[read]` |
 | F4 | the answer is duplicated | as F3 | `[inv]` |
 | F5 | "inquiry complete" arrives while the stop is pending. Exact history, as in the existing upstream test: inquiry and scan run together; the outstanding command is the scan-disable; the inquiry ends *on its own* (nothing was cancelled, so the event is legal) | one Command Complete; discovery ends in a named state; N5 holds | `[read]`; **this is `BT-9`**. An "inquiry complete" after a *successful cancel* would be an illegal history and belongs to the hostile campaign |
+| F5b | a second legal history: the inquiry ends on its own while an **Inquiry Cancel** is outstanding; the controller then answers the cancel with "command disallowed", since nothing is left to cancel. An emulator that answered "success" here would produce an impossible history | the stop is achieved: one Command Complete, Success; N5 holds. The host must not report the disallowed cancel as a failure | `[read]`; the kernel has done this since a fix of 2020 `[char]`. An external control |
 | F6 | power-off while the stop is pending | at most one Command Complete, with a payload of the documented length; nothing left pending | `[inv]`; **`BT-8`'s kind** |
 | F7 | the requester closes its socket while the stop is pending | no reply is owed; the request does not stay pending for ever; no other socket receives its reply | `[inv]` |
 | all | every deviation | no detector report; bounded ending; after the controller behaves again, N5 holds | `[inv]` |
@@ -85,6 +86,12 @@ a place to interrupt. The table shows the kinds.
 | Discovering event received | every control socket | no |
 | kernel command timeout | the kernel log or a tracepoint; **not** the tester's own timer | no; must be witnessed for F2 |
 
+**Overlap must be witnessed at the kernel.** One handle of the client library writes no
+new request while one is pending, so two requests sent through it never overlap; a
+"second request while the first is pending" then tests nothing. Overlap is produced with
+separate sockets or a send that does not wait, and the trace must show both requests at the
+kernel before either answer.
+
 **Holds never block.** A held command or answer is queued and released later; a hook that
 sleeps can manufacture the hang it is meant to find.
 
@@ -108,7 +115,10 @@ and N5.
   timeout per command, `[char]`; the whole procedure has none documented, see O5); the
   *observation budget* of the experiment (the sum of the recorded commands' timeouts plus
   one more); the *harness watchdog* in wall-clock time. Only the first can show a liveness
-  violation; exceeding the second calls for investigation.
+  violation; exceeding the second calls for investigation. A watchdog expiry makes the run
+  non-passing; it is a *fail* only with a contractual deadline exceeded under a healthy
+  observer, a harness error only if the runner is shown at fault, and otherwise
+  inconclusive with its reason.
 - **Settled, for this contract:** the Command Complete was received (or is not owed), no
   stop command of this request is outstanding at the emulator, and the observation interval
   after it (one command timeout) has passed without a second reply.
@@ -122,5 +132,7 @@ and N5.
 | `BT-9` on a tree before its fix | F5 |
 | `BT-21` on a tree before its fix (the fix is the project's own patch, not yet upstream: a weak control alone) | F2a with the mapping table |
 | `BT-8` on a tree before its fix (the fix, `86ef0f58bd`, is the project's own patch, accepted upstream) | F6 |
-| the fix of 2026-11-02 by another author (`60b10121db`): **required**, as the control the project did not write | F1, F3, O3 |
+| the fix of 2026-11-02 by another author (`60b10121db`): an **external calibration control**. It was read while this contract was written, so it is not a blind one | F1, F3, O3 |
+| the 2020 fix for a disallowed inquiry cancel: external calibration control | F5b |
+| a **blind** control: an upstream fix in these procedures, chosen by someone other than the contract's author and withheld until the scenarios are frozen | not yet chosen |
 | seeded: reply sent twice (must be *seen* on the raw socket); reply never sent; Success while this discovery's scan still runs. Each names the clause it should break | N1, N4 |
