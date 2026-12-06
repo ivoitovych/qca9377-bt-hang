@@ -126,3 +126,283 @@ false alarms, hours of triage per finding.
 the kernel's Bluetooth tree of late November 2026, and the sound server's tree for one
 question. Statements of absence hold for those trees only.
 
+## 4. The fault model
+
+Every defect, and every generated case, has a value (or several) in each of six
+independent facets. No facet is a hierarchy.
+
+| facet | values | it decides |
+|---|---|---|
+| **contract broken** | lifetime; ownership; correlation; balance; progress; failure reporting; agreement between layers; input handling; authorisation | the oracle |
+| **trigger** | second request; message lost, late, duplicated, reordered, spurious; error from below; ending (close, peer loss, power-off, removal, owner death, rfkill); suspend and resume; restart of one party; resource exhaustion; edge value; malformed input; configuration; version change | the generator policy |
+| **boundary and object** | air to controller; controller to transport; transport to kernel core; core to sockets and management interface; daemon to D-Bus clients; daemon to sound server; disk to daemon. Objects: request, connection, channel, advertising set, transport, USB transfer, bond | the harness, and the owner of a fix |
+| **context** | controller capabilities and quirks; transport; kernel configuration; profile; number of clients, devices, adapters; versions | applicability |
+| **reach** | ordinary use; local unprivileged client; paired peer; unpaired peer in range; the controller or a USB device; privileged synthetic controller only | priority and reporting route |
+| **origin** | original; regression; backport without its dependency; fix-induced | the process remedy |
+
+Consequence (wrong result, service lost, memory corrupted, leak, disclosure, silence) is a
+plain field beside them.
+
+**Three of our defects, classified, to show the model at work:**
+
+| defect | contract broken | trigger | boundary, object | reach | origin |
+|---|---|---|---|---|---|
+| `CO-02`: a new voice-link connect was handed a link object being torn down | lifetime; ownership; correlation | second request during an ending | core; connection (child of a data link) | ordinary use | original |
+| `BT-21`: a command timeout reported to userspace as "authentication failed" | failure reporting (wrong mapping) | silence from below | core to management; request | ordinary use, given a slow controller | original |
+| `BT-9`: an "inquiry complete" event between the scan-stop command and its answer left discovery marked running for ever | progress; agreement between layers | spurious event at a checkpoint | controller to core; discovery state | ordinary use | original |
+
+**Classes added from your reviews** (each a contract-and-trigger pair to probe on purpose):
+stale completion against a new incarnation; partial commit and rollback; progress and
+fairness; balance; parent-and-child objects; restart and resynchronisation; controller
+messages out of state; duplication and omission; uninitialised bytes to userspace or to the
+air; cross-object and multi-client interference; persistence; negotiation and fallback;
+data plane; and "human recovery" (any scenario whose only exit is removing the device and
+pairing again).
+
+## 5. The architecture
+
+### 5.1 Components
+
+```
+        hand-written, reviewed                     extracted by script
+      +------------------------+               +------------------------+
+      |  B. PROCEDURE          |               |  A. INVENTORIES        |
+      |     CONTRACTS          |               |  commands, events,     |
+      |  (few, at boundaries)  |               |  options, codes, quirks|
+      +-----------+------------+               +-----------+------------+
+                  |                                        |
+                  +-------------------+--------------------+
+                                      v
+                        +---------------------------+
+                        |  C. SCENARIO GENERATOR    |   policy x checkpoint x
+                        |  (policies, bounds, seed) |   perturbation x context
+                        +-------------+-------------+
+                                      v   scenario files (materialised)
+        +-----------------------------+------------------------------+
+        |                    D. RUNNER                               |
+        |  backends:  D1 kernel tester + emulated controller  (pilot)|
+        |             D2 several machines: kernel, daemon, peer      |
+        |             D3 real USB driver on an emulated USB device   |
+        |             D4 hardware                                    |
+        |  E. emulator extensions: scripted answers, held events     |
+        +-----------------------------+------------------------------+
+                                      v   one normalised event trace + witnesses
+                        +---------------------------+
+                        |  F. TRACE   ->  G. ORACLES|   properties of section 8,
+                        |                           |   detectors as instruments
+                        +-------------+-------------+
+                                      v   verdict (one of seven)
+              +-----------------------+-----------------------+
+              v                       v                       v
+   +-------------------+   +---------------------+   +--------------------+
+   | H. REPLAY, REDUCE |   | I. COVERAGE CELLS   |   | J. REGISTER        |
+   | a failing case to |   | per contract, per   |   | candidate ->       |
+   | a short one       |   | perturbation, state |   | confirmed -> ...   |
+   +---------+---------+   +---------------------+   +---------+----------+
+             v                                                 v
+   native regression test in the upstream project's own form, with the fix
+
+   K. STATIC SIDE (independent of all the above): sibling search by semantic
+      patches and value-flow rules; a type-domain checker experiment.
+```
+
+### 5.2 What each component is
+
+| | component | what it does | form |
+|---|---|---|---|
+| A | inventories | tables extracted from sources by script; a new upstream value appears as an unclassified row and cannot change an oracle | script and generated tables; exists for a first set of counts |
+| B | contracts | per procedure, what a client or peer may observe: checkpoints, permitted outcomes per perturbation, deadlines, recovery probe | declarative files, reviewed by a person |
+| C | generator | turns contract and policy into scenarios within a stated bound; first all single perturbations, then pairs around a shared resource, then random with a seed | a small program outside any upstream tree |
+| D | runner | executes a scenario on a backend and records witnesses | D1 first; see 5.4 |
+| E | emulator extensions | lets a scenario say: answer this command with this status; do not answer; answer at simulated time T; send this event now; send it twice | small additions to the existing emulated controller, to be proposed upstream on their own merit |
+| F | trace | one record format for events from every source, with request and object identity where it can be observed, and an explicit mark where it is inferred | a line-per-event file |
+| G | oracles | small separate monitors, one per property; each with a measured false-alarm rate before it is trusted | programs over the trace |
+| H | replay and reduction | reruns the materialised scenario; shortens it while the same property still fails | reuse of an existing property-testing library where possible |
+| I | coverage | cells with a progression of states, never one percentage | generated report |
+| J | register | candidate findings grouped by root cause before a person looks; promotion into the main project only by decision | a table with fixed fields and states |
+| K | static side | finds siblings of known defects without running anything | rules for existing kernel tools |
+
+**Two products, kept apart** (reviewers 2 and 9): the discovery framework lives outside any
+upstream tree and may be heavy; what goes upstream is small: a fix, a native regression
+test in that project's own tester format, and where it is useful to them an emulator
+feature or a static rule.
+
+### 5.3 What is reused, and its known limit
+
+Each is to be tried on one concrete need before the design depends on it. We have run
+none of them.
+
+| need | existing thing | known limit |
+|---|---|---|
+| execution substrate for D1 | the Bluetooth daemon's kernel testers and emulated controller, with hooks before and after each command and event, and simulated time under a user-mode kernel | hooks see protocol boundaries only |
+| D2 | the daemon's functional test environment (several virtual machines, real kernel and daemon); the sound server's streaming tests on the same environment | plain streaming, no generated faults; simulated time is slower with several machines |
+| scripted misbehaving peer | a Python Bluetooth host and virtual controller published by a large vendor | each profile behaviour must be checked before use |
+| second controller model | another vendor's virtual controller; an embedded system's controller on a simulated radio | host-visible behaviour only; LE-centred |
+| D3 | the kernel's raw USB gadget interface with its dummy host controller | no isochronous transfers, so not the voice path |
+| allocation failure | the kernel's per-task "fail the nth allocation" control | misses allocations made in another task |
+| timer or queued work inside freed memory | the kernel's debug-objects options | build cost |
+| crash finding from malformed input | the kernel fuzzer; a 2026 state-guided Bluetooth fuzzer | crash oracles only |
+| sibling search | the kernel's semantic-patch tool, its value-flow checker, its annotation checker | long data flow; every hit needs review |
+| sequence generation and reduction | a property-testing library with rule-based state machines | reduction needs a reliable reset |
+| quirk combinations | constrained covering-array tooling | impossible combinations must be excluded by constraints |
+| specification-derived cases | the qualification test lists and their automation | conformance, not recovery |
+
+### 5.4 Where the runner lives: the one structural choice we want checked
+
+**Chosen for the pilot:** backend D1 is a new tester program in the style of the daemon's
+existing kernel testers, in C, in a private copy of that tree. Reason: the emulated
+controller and the tester library are C and in-process, the hooks are C callbacks, and a
+finding then already has the shape of a native regression test. The scenario is data: a
+table generated from the contract, so that a new procedure adds rows, not control code.
+
+**Alternative we did not choose:** drive everything from Python through the
+several-machines environment. It reaches the daemon and the sound server at once, but each
+case costs a machine start, simulated time is slower there, and the hooks are a process
+away.
+
+**Consequence we accept:** two backends in two languages by the time D2 exists, sharing
+only the scenario, trace and verdict formats.
+
+## 6. The data
+
+### 6.1 A procedure contract (worked example, illustrative)
+
+Stop Discovery on a dual-mode controller, written as a contract. The commands and events
+are as we understand the kernel's behaviour; the exact sequence will be confirmed against
+the source when the contract is written for real.
+
+```
+contract: mgmt.stop-discovery
+source:   management interface documentation, "Stop Discovery"; kernel revisions X..Y
+needs:    adapter powered; discovery of type T running, started by this client
+actors:   client (owner of the request); controller; no peer
+
+checkpoints (each witnessed in the trace):
+  c1  request accepted by the kernel
+  c2  controller received "inquiry cancel" and/or "LE scan disable"
+  c3  controller answered the last of them
+  c4  client received the command reply
+  c5  client received "Discovering: off"
+
+terminal outcomes permitted:
+  success        reply Success  AND eventually Discovering: off
+  refused        reply with a status from {Rejected, Busy, Not Powered, ...}
+                 AND discovery state unchanged
+  failed-below   reply Failed or the mapped status of the controller's refusal
+                 AND within B: Discovering: off OR discovery still running and
+                 stoppable by a second Stop Discovery
+
+perturbations that apply, and what is permitted after each:
+  controller refuses at c2 (each status the command may carry)  -> failed-below
+  controller silent at c2                                       -> failed-below within the
+                                                                   command timeout; never success
+  answer just before / just after the timeout                   -> success / failed-below;
+                                                                   the late answer changes nothing
+  spontaneous "inquiry complete" at c2..c3                      -> success      (the BT-9 case)
+  power-off at c1..c3                                           -> one reply, a permitted
+                                                                   status, Discovering: off
+  second Stop Discovery at c1..c3                               -> one of the two succeeds,
+                                                                   the other gets a defined refusal
+  owner closes its socket at c1..c3                             -> discovery stops; nothing
+                                                                   remains owned by the client
+
+properties: terminal outcome; truthful success (the emulated controller is not scanning);
+            liveness within B = command timeout + 1 s of simulated time; conservation
+            (no pending request, no command credit lost); recovery probe.
+recovery probe: Start Discovery then Stop Discovery succeed.
+reset:    power cycle of the emulated adapter; new tester instance.
+must catch: BT-9 on a tree before its fix.
+seeded mutations that must be caught: reply sent twice; reply never sent;
+            "Discovering: off" omitted; success returned while the controller still scans.
+```
+
+Where the documentation does not say what should happen (for example which status a
+second Stop Discovery gets), the cell is recorded as a **contract ambiguity**. The first
+observed behaviour is neither a bug nor the expected result until someone decides.
+
+### 6.2 A scenario
+
+Generated; stored fully materialised so that it replays after the generator changes.
+
+```
+scenario:  mgmt.stop-discovery / inquiry-complete at c2 / controller generation G / seed S
+backend:   D1                      (the same scenario may name D2, D3, D4)
+actions:   1 power on; 2 start discovery (type T); 3 wait c1 of start;
+           4 stop discovery; 5 hold at c2; 6 inject event "inquiry complete";
+           7 release; 8 wait terminal or B; 9 recovery probe
+expect:    outcome in {success}; properties as in the contract
+```
+
+### 6.3 A trace record
+
+```
+time (simulated, and wall)   source (client | kernel log | emulator | detector | daemon)
+kind (request, reply, event, command, answer, injected, checkpoint, detector report)
+request id, object id, incarnation     each marked observed or inferred
+payload summary; revision of the thing that produced it
+```
+
+### 6.4 A verdict
+
+| verdict | meaning |
+|---|---|
+| pass | the four witnesses are present and every applicable property held |
+| fail | a stated property was violated; a replayable trace is attached |
+| inconclusive | observed, but the contract does not decide (an ambiguity) |
+| unsupported | the target lacks the feature |
+| invalid scenario | the generator produced something the model excludes |
+| not reached | the checkpoint or the injection never happened |
+| harness error | runner, emulator or instrumentation failed |
+
+**The four witnesses:** the precondition was reached; the perturbation was injected; the
+target met it (for example the held answer was really outstanding when the event went in);
+the assertion was evaluated. Only *pass* is green; *not reached* never counts as covered.
+
+### 6.5 A coverage cell
+
+One cell is contract x checkpoint x perturbation x context. Its state is one of:
+`discovered, applicable, generated, reached, injected, asserted, passed | failed`,
+or `excluded` (with the reason) or `not yet modelled`. Reports are per view (contract,
+interruption, configuration, sensitivity to seeded mutations and to historical defects),
+never one number.
+
+## 7. The perturbation engine
+
+**7.1 Checkpoints** are places a test can observe and hold: a command arriving at the
+emulated controller, an answer or event leaving it, a management request or reply, later a
+D-Bus call or reply. They are *not* every step of the implementation: the interval between
+a lookup and taking a reference, or a work item against a timer, is invisible here and
+belongs to the multi-CPU lane (section 9).
+
+**7.2 Perturbations**, as one fixed set:
+
+| policy | perturbations |
+|---|---|
+| failure | answer with a chosen status; transport error; allocation failure at the nth call |
+| timing | silence; answer just before the deadline; just after it; after cancellation |
+| ending | close; peer loss; power-off; controller removal; owner death; rfkill |
+| interleaving | a second operation, or a spontaneous event, at a checkpoint |
+| duplication | a completion or event twice; out of order; for an unknown object |
+| configuration | a quirk; a controller generation; a kernel line |
+
+Which apply to a command comes from a **per-command applicability table**: its completion
+form (status first and an event later, or one completion), the statuses it may carry, what
+success and failure payloads hold, where its timeout comes from, its effect on command
+credits.
+
+**7.3 Bounds, stated with every result.** Level 1: every single applicable perturbation at
+every checkpoint of a procedure. Level 2: pairs of perturbations around a shared resource
+(the same connection, the same adapter's command queue). Beyond: random, with the seed and
+the materialised actions kept.
+
+**7.4 Three campaigns, never mixed, with different oracles:**
+
+| campaign | the environment behaves | the oracle may demand |
+|---|---|---|
+| valid but awkward | as the specification allows: slow, refusing, reordered where order is free | the contract's specific outcomes |
+| known deviations | as real devices we have seen do | the contract's outcomes, or a recorded tolerated deviation |
+| hostile or impossible | against the specification | only: no corruption, and recovery or a declared failure |
+
+Security and scale are campaigns over the same engine (an attacker model chooses the
+perturbations; a long run repeats them), not parts of the fault model.
+
