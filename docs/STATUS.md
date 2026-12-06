@@ -465,6 +465,10 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
   - They fill every gap in the journal-file archive: 11-16 18:39 to 11-20 15:03, 11-24 15:09 to 11-26 05:24, and
     11-26 05:41 to 11-29.
   - The two `.partial` exports are kept: they are the only journal copies of those boots.
+  - **The text logs are not a full substitute for the journal (measured 2026-12-06).** In 98 hours where both exist
+    they miss 0.7 % of kernel lines overall, but in the hours with a voice call almost all of them: 215 of 203,658
+    in the hour from 12-05 01:00. Setup, air-mode and hang-up lines survived; per-buffer lines did not.
+    `evidence/trials/stock-fixed/trial-01/RESULT-boot-6448db78-from-text-logs.md` has the details.
 - **What D-4 leaves open (checked 2026-12-05 18:05 CET):**
   - **Copy the current text logs.** `syslog` and `kern.log` (from 2026-11-29 01:10, about 3.7 and 3.6 GB) need the
     same copy after their next weekly rotation.

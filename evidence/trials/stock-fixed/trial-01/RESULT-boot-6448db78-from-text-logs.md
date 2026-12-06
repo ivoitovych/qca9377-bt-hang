@@ -64,14 +64,39 @@ measured systematically". They were made with the operator's headsets in daily u
 
 ## Limits
 
-- **The `len27/9` column is not comparable across 2026-12-01.** On that day the flooding debug prints were switched
-  off (D-6), so later links show 2 to 4 buffer lines instead of thousands. The air mode, the stream length and the
-  hang-up outcome come from lines that stayed on.
-- **The text logs can miss lines.** rsyslog dropped 1,112 forwarded messages at the next boot's start, for example.
-  The journal cross-check below tests this for the part of the boot the journal still holds.
+- **The `len27/9` column is not reliable in this table.** The text logs drop most kernel lines during a call (see
+  the cross-check below), and those lines are the per-buffer ones this column counts.
+  - Corrected 2026-12-06: this item first said the column fell to 2 to 4 after 12-01 because the flooding debug
+    prints were switched off that day (D-6). That was wrong: the journal still holds those lines.
+  - The air mode, the hang-up outcome and the timeouts come from lines the text logs kept. The journal confirms
+    them for every link it still holds.
+- **The text logs can miss lines.** Measured below.
 - **What this does not say:** the per-link headset names, and the closer's other fields (the probe after the trial,
   the after-state). Those are lost (see the note).
 
 ## Cross-check against the journal
 
-(pending: `count-trial-signals.py journal` over the journal of boot 6448db78, which holds 2026-11-30 04:02 onwards)
+`count-trial-signals.py journal` read the kernel lines of boot 6448db78 from the journal: 52,904,505 lines, from
+2026-11-30T04:02:40 (the journal's oldest retained entry) to 12:17:36 on 12-05. The run took about five hours.
+
+**The counters agree where both sources exist.**
+- The journal has `sco_sent=12 timeouts=0 usb_gone=1`. The text logs have 12 SCO setups in the same span (20 minus
+  the 8 before 11-30 04:02), at the same seconds, with the same single `usb 1-1` disconnect and no timeout.
+- The 8 links of 11-29 21:00 to 11-30 02:31 rest on the text logs alone.
+
+**Line counts, hour by hour,** over the 98 hours from 2026-11-30 05:00:
+- The text logs hold 48,693,164 kernel lines and the journal 49,027,811. The text logs miss 0.7 %, and are never
+  ahead.
+- Most of the loss is in the hours with calls:
+
+  | hour | text logs | journal |
+  |---|---|---|
+  | 12-05 01:00 | 215 | 203,658 |
+  | 12-03 13:00 | 253 | 105,631 |
+  | 12-02 04:00 | 113 | 5,529 |
+
+  Elsewhere they miss 0 to a few lines an hour.
+- **Reading:** rsyslog drops kernel lines in a burst. That is the per-buffer debug output of a voice link; the
+  setup, air-mode and hang-up lines are few and survived.
+
+The per-hour files are `tmp/trial-recovery-20261205/out/{text,journal}-per-hour.tsv` (git-ignored).
