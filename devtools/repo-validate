@@ -58,14 +58,20 @@ ok()  { printf '  ✓ %s\n' "$1"; checked=$((checked+1)); return 0; }
 bad() { printf '  ✗ %s\n' "$1"; checked=$((checked+1)); fail=1; return 0; }
 
 # Tracked ∪ staged, deduplicated. Staged-only files were previously invisible.
-files() { { git ls-files; git diff --cached --name-only --diff-filter=d; } | sort -u; }
+# Built once: eight loops read it, and building it costs a git ls-files and a sort.
+mapfile -t FILES < <({ git ls-files; git diff --cached --name-only --diff-filter=d; } | sort -u)
+files() { (( ${#FILES[@]} )) && printf '%s\n' "${FILES[@]}"; return 0; }
+PYF=()
+# The loops below read a file's first bytes with the shell's own read, not head, grep or tr:
+# 8 200 tracked files made those about 60 000 processes per run. read drops NUL bytes, as
+# tr -d '\000' did.
 
 while IFS= read -r f; do
     [[ -f "$f" ]] || continue
     # Counted: `| grep -q` inverts under pipefail. Here it would mean shell
     # scripts silently stop being syntax-checked — the validator would report
     # a clean repository by checking nothing.
-    n_sh=$(head -1 "$f" 2>/dev/null | grep -cE '^#!.*(bash|sh)' || true)
+    n_sh=0; l=''; IFS= read -r l < "$f" 2>/dev/null; [[ "$l" =~ ^'#!'.*(bash|sh) ]] && n_sh=1
     # AND THE FILES THAT ARE SHELL WITHOUT A SHEBANG, which is every library
     # meant to be SOURCED. tools/lib/journal.sh is the most depended-on file in
     # this tree — every diagnostic reads the journal through it — and until this
@@ -126,7 +132,7 @@ while IFS= read -r f; do
     # devtools/mutants are Python with no .py suffix and were never parsed.
     case "$f" in
         *.py) ;;
-        *) first=$(head -n 1 "$f" 2>/dev/null | head -c 80 | tr -d '\000')
+        *) first=''; IFS= read -r -n 80 first < "$f" 2>/dev/null
            [[ "$first" =~ ^'#!'.*python ]] || continue ;;
     esac
     if ! command -v python3 >/dev/null 2>&1; then
@@ -138,13 +144,34 @@ while IFS= read -r f; do
     # as one line: uncaught, it reaches the system's excepthook, and Ubuntu's
     # (apport) reads the package database and /etc/apt to decide whether to
     # file a crash report — machine state the access audit reported in CI.
-    if out=$(python3 -c 'import ast, sys
-try:
-    ast.parse(open(sys.argv[1]).read(), sys.argv[1])
-except Exception as e:
-    sys.exit("%s: %s" % (type(e).__name__, e))' "$f" 2>&1); then ok "py    $f"
-    else bad "py    $f"; sed 's/^/      /' <<<"$out"; fi
+    PYF+=("$f")
 done < <(files)
+# One python3 parses them all (one per file cost about 300 starts a run). Each result is
+# empty or the one-line error, NUL-terminated, in the order given, so the report reads as
+# before: a ✓ or a ✗ per file, the error indented under its ✗.
+if (( ${#PYF[@]} )); then
+    i=0
+    while IFS= read -r -d '' out; do
+        f="${PYF[i]}"; i=$((i + 1))
+        if [[ -z "$out" ]]; then ok "py    $f"
+        else bad "py    $f"; sed 's/^/      /' <<<"$out"; fi
+    done < <(printf '%s\0' "${PYF[@]}" | python3 -c 'import ast, sys
+for p in sys.stdin.buffer.read().split(b"\0"):
+    if not p:
+        continue
+    f = p.decode("utf-8", "surrogateescape")
+    try:
+        ast.parse(open(f).read(), f)
+        r = ""
+    except Exception as e:
+        r = "%s: %s" % (type(e).__name__, e)
+    sys.stdout.write(r.replace("\0", "") + "\0")')
+    # stderr is NOT merged into the result stream: a SyntaxWarning (Python 3.12 prints one
+    # for an invalid escape such as "\d") would shift every later result and mark a good file
+    # as broken. It reaches the terminal instead, as before. And one result per file is
+    # required: a parser that died part way must fail the run, not leave files unreported.
+    (( i == ${#PYF[@]} )) || bad "py    the parser returned $i result(s) for ${#PYF[@]} Python file(s)"
+fi
 
 # --- awk programs ----------------------------------------------------------
 # These are checkable ONLY because they live in files. The SCO cross-tab spent
@@ -203,14 +230,16 @@ fi
 # still read "0 checkable"); a failure goes through bad(), which fails the run.
 if [[ -f "$ROOT/.github/workflows/checks.yml" ]]; then
     noexec=""; nexec=0
+    declare -A IMODE=()
+    while IFS= read -r -d '' e; do IMODE["${e#*$'\t'}"]="${e%% *}"; done < <(git ls-files -s -z)
     while IFS= read -r f; do
         [[ -f "$f" ]] || continue
-        [[ "$(head -c2 "$f" 2>/dev/null)" == "#!" ]] || continue
+        two=''; IFS= read -r -N 2 two < "$f" 2>/dev/null; [[ "$two" == "#!" ]] || continue
         nexec=$((nexec + 1))
         # :(literal): a file name is not a glob (a name with [ or * in it matched
         # other files, or none). A tracked symlink (mode 120000) has no executable
         # bit of its own; what runs is its target, which is checked as the file it is.
-        mode=$(git ls-files -s -- ":(literal)$f" 2>/dev/null | head -1 | cut -d' ' -f1)
+        mode="${IMODE[$f]:-}"
         [[ "$mode" == 120000 ]] && { nexec=$((nexec - 1)); continue; }
         [[ -z "$mode" ]] && { [[ -x "$f" ]] || noexec+=" $f"; continue; }
         [[ "$mode" == 100755 ]] || noexec+=" $f"

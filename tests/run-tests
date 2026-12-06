@@ -15936,9 +15936,9 @@ if (( svtrc == 0 )) \
       && "$SVTOUT" == *"the suite passed in the container"* \
       && "$SVTOUT" == *"the suite ran in the container before this commit"* \
       && "$SVTOUT" != *"WITHOUT the suite"* ]] \
-   && [[ "$(cat "$SVS/green-args")" == "serial $SCRATCH/save" ]] \
+   && [[ "$(cat "$SVS/green-args")" == "parallel $SCRATCH/save" ]] \
    && (( $(svs_n) == SVN0 + 1 )); then
-    ok "repo-save with a trial open runs the suite in the container (serial, on the tree), says so, and commits"
+    ok "repo-save with a trial open runs the suite in the container (parallel, on the tree), says so, and commits"
 else
     bad "the open-trial path with a green container suite (rc=$svtrc): $(grep -E 'suite|ABORT' <<<"$SVTOUT" | tr '\n' '|') args=$(cat "$SVS/green-args" 2>/dev/null)"
 fi

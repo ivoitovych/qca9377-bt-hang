@@ -5,7 +5,7 @@
 #   repo-save <dir> -F <file>          message from a file
 #   repo-save <dir> "<msg>" --no-push  commit only
 #   repo-save <dir> "<msg>" --no-suite-if-no-container
-#       with a trial open the suite runs in a container (ci-container serial);
+#       with a trial open the suite runs in a container (ci-container parallel);
 #       if the container cannot run at all, the save stops unless this is given
 #       (the commit is then marked as made WITHOUT the suite). A red suite is
 #       never overridden.
@@ -149,7 +149,8 @@ if (( TRIAL_OPEN )); then
     CI_LOG=$(mktemp) || { echo "ABORT: no temporary file — nothing committed" >&2; exit 1; }
     ci_t0=$SECONDS
     if [[ -x "$CI_RUNNER" ]]; then
-        "$CI_RUNNER" serial "$PWD" >"$CI_LOG" 2>&1; ci_rc=$?
+        # parallel, not serial (2026-12-06): serial used one thread of the laptop's 16.
+        "$CI_RUNNER" parallel "$PWD" >"$CI_LOG" 2>&1; ci_rc=$?
     else
         ci_rc=127; echo "ci-container: runner not executable: $CI_RUNNER" >"$CI_LOG"
     fi
@@ -158,7 +159,7 @@ if (( TRIAL_OPEN )); then
     # is the JOB-EXIT line it prints last. No such line = the suite never ran.
     ci_job="$(grep -E '^JOB-EXIT=' "$CI_LOG" | tail -1)"
     if [[ "$ci_job" == "JOB-EXIT=0" ]]; then
-        echo "  ✓ the suite passed in the container (ci-container serial, ${ci_secs}s)"
+        echo "  ✓ the suite passed in the container (ci-container parallel, ${ci_secs}s)"
         SUITE_IN_CONTAINER=1
     elif [[ -n "$ci_job" ]]; then
         tail -30 "$CI_LOG"

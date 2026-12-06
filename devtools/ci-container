@@ -3,7 +3,7 @@
 # tree's tracked and new (not ignored) files mounted read-only and copied inside, an unprivileged
 # user, low CPU share. Nothing the job does can reach the machine's /usr, /etc, /run or journal.
 #
-#   jobs: serial | validate | coverage | awk-coverage | awk-uncovered | py-coverage | decoy | access-selftest
+#   jobs: serial | parallel | validate | coverage | awk-coverage | awk-uncovered | py-coverage | decoy | access-selftest
 #   tree: the checkout or worktree to test (default: the one this script lives in)
 #
 # This is where tests run. Not on the machine itself, and never through a home-made harness
@@ -20,6 +20,10 @@ W="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 W="$(cd "$W" && pwd)"
 case "$job" in
 	serial)        cmd='tests/run-tests --serial' ;;
+	# parallel: the pre-save check's job (devtools/repo-save, with a trial open). 2026-12-06: serial used
+	# one thread of the laptop's 16 (measured on 4 cores, after repo-validate's speed-up: serial 158 s,
+	# 4 workers 70 s). CI keeps its own serial run. Workers: CI_SUITE_JOBS, default 12.
+	parallel)      cmd="tests/run-tests --jobs ${CI_SUITE_JOBS:-12}" ;;
 	validate)      cmd='devtools/repo-validate .' ;;
 	coverage)      cmd='devtools/coverage --quiet --min 80' ;;
 	awk-coverage)  cmd='devtools/awk-coverage --min 95' ;;
