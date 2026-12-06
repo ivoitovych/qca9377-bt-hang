@@ -450,6 +450,12 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-06, version 3 of the review document**
+  (`reviews/2026-12-06T1654Z-defect-discovery-architecture-v3-for-outside-review.md`) was
+  written afresh from this page and the review records. Until this page is rewritten to
+  match, **version 3 is the fullest and most orderly statement of the design**; where the
+  two differ in arrangement, version 3 is the one to read, and this page's dated entries
+  say what changed when.
 - **2026-12-06, after reviewers 2, 6 and 7 on version 2**
   (`reviews/2026-12-06T1635Z-defect-discovery-architecture-v2-reviews-supplement-reviewers-2-6-7.md`):
   a row first, a contract by exception; recorded checkpoints; hand-written test when the
