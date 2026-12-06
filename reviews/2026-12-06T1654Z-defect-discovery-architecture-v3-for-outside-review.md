@@ -691,3 +691,354 @@ claims.
 | transport and hardware | the real driver, real suspend, firmware | repeatability | one minimal capability experiment, later |
 | compatibility: chosen kernel lines and daemon versions, by commit | contracts that hold on one line and not another | breadth per run | with the pilot's controls |
 
+## 10. The plan
+
+### 10.1 Preparations (no code of the suite; each in its own time box)
+
+| # | preparation | gives |
+|---|---|---|
+| 1 | **Acceptance matrix for all forty defects** (section 12 shows fifteen): the policy and property that should catch each, the adapter that can reach it, and the evidence that a scenario reaches its *causal condition* | which adapters carry the weight; honest fractions |
+| 2 | **Rows** (table A) for the pilot's procedures, and table B confirmed or corrected by the maintainers | the oracles of the pilot |
+| 3 | **Recorded healthy runs** of those procedures on the revisions under test | the checkpoints |
+| 4 | **Which perturbations need an emulator change at all,** given the existing hooks; a short design question to the upstream list for those that do | no private emulator fork |
+| 5 | **Controls located:** for each known defect, a broken and a fixed revision that build under one toolchain, configuration and harness | the pilot can be judged |
+| 6 | **Instrumentation sweep** of the tests that exist: leak detector, debug objects, undefined-behaviour and uninitialised-memory checkers, allocation failure, sanitizers on the daemon and on the testers. Per configuration recorded: builds; detector active; target reached; report seen | findings of its own; a baseline |
+| 7 | **Sibling search** for three known patterns, and one value-flow query (a possibly negative value stored into a one-byte status) | candidates; a measure of the static side |
+| 8 | **Two history tables, read by a person,** one record per root cause: the age of the commit each fix repairs; who found each kind (fuzzer, sanitizer, static tool, user). And one query for backports whose follow-up fix is absent | where a suite pays; candidates only, each to be validated |
+
+### 10.2 The pilot
+
+**Question.** Can a small general mechanism, with rows and few contracts, catch known
+defects without code written for each, pass their fixed revisions, and do so more cheaply
+than writing the same tests by hand?
+
+**Scope.** Adapter D1 only. Procedures chosen for different answer forms (table A): Set
+Device Class or Set Powered (Command Status on failure) and Start and Stop Discovery
+(Command Complete on failure, with state of its own). One further procedure is **held
+back**, frozen before the start, of a different kind (another completion form or ownership
+pattern), together with the **data language** allowed to describe it.
+
+**Perturbations (finite):** none (the healthy control); refusal with each status the
+command may carry; command lost; answer lost; answer one tick before and one tick after
+the recorded command deadline; one spontaneous legal event at each recorded checkpoint;
+power-off at each recorded checkpoint.
+
+**Properties checked:** P1; P2 including shape; P3 against the emulator; P4 with the
+timeout's source witnessed; P5 with two sockets; P10 with its probe. P6 only as far as
+4.2 allows. Not in the pilot: P7, P8, P9, P11, P12.
+
+**Controls.**
+
+| control | why |
+|---|---|
+| `BT-8` (commands pending at power-off answered "success" with an empty payload): broken and fixed revision | P2 shape, P3. Its fix is the project's own patch, accepted upstream |
+| `BT-21` (controller timeout reported as "Authentication Failed") | table B. Its fix is the project's own patch, **not yet upstream: a weak control alone** |
+| `BT-9` (discovery left running for ever after a legal "inquiry complete" during the stop) | P4, the contract of 5.6 |
+| **an upstream fix by another author** (2026-11-02: discovery stuck after a failed Stop Discovery) | **required:** the control the project did not write, and not used in designing the scenarios |
+| a healthy case, and a permitted awkward ordering | must pass |
+| seeded mutations: a wrong status mapping; a dropped terminal reply; a doubled terminal reply; success while this discovery's scan still runs. Each names the property it should break and what proves the mutated path ran | must not pass; the expected verdict is stated per mutation (a mutation of the harness may rightly give *not reached*) |
+
+**The first cases are the self-tests of 7.5.**
+
+**The comparator.** One native test is written by hand for the hardest control. A detector
+sweep cannot catch a wrong status or a missing event, so it is not the rival; the
+hand-written test is.
+
+### 10.3 What is decided, and by what
+
+**A minimum result is fixed in advance** (everything else is a stretch goal, and "one
+week" is a target, not part of the design): two procedures; one broken-and-fixed control
+plus the independent one; the held-back procedure; refusal, command lost, answer lost and
+late answer; P2, P3, P4 witnessed.
+
+**Three gates.**
+
+| gate | question | this pilot |
+|---|---|---|
+| A, validity | are execution, injection, evidence, monitors and replay trustworthy? | answers it |
+| B, generalisation | does the unchanged mechanism carry to a procedure of another kind? | begins to. Passing allows **one further family of procedures**, not all |
+| C, value | does it give verified reach or prevention at lower human cost than the practical alternative? | gives three numbers toward it, no answer |
+
+**Three numbers, fixed before the start:**
+1. seeded mutants that the generated cases catch and the existing testers miss;
+2. hours to add the held-back procedure, against hours to hand-write its asserted cases;
+3. kernel branches reached by generated cases and by no existing test.
+
+**Also recorded:** new general primitives against code special to one procedure; the size
+and nesting of the data per procedure (the sign of a hidden programming language); cases
+generated, reached, injected, exposed, evaluated; inconclusive and not-reached shares by
+reason; hours per true finding and per dismissed alarm, with the denominator; emulator
+lines changed.
+
+**Outcomes.**
+
+| what is seen | decision |
+|---|---|
+| a control misclassified, an exposure unwitnessed, or a mutation escaping unexplained | repair the experiment; conclude nothing about the design |
+| controls right, the held-back procedure added with data and at most one new *general* primitive, number 2 in the mechanism's favour | extend to one further family |
+| the held-back procedure needs its own sequencing, or the data has grown conditions and callbacks | narrow: a library of primitives for hand-written tests, no generator |
+| the hand-written test gives the same verified scope at lower cost | stop generalising; keep the hooks, monitors and tests that proved useful |
+| results ambiguous because rows or observations are weak | repair those; conclude nothing about the code |
+
+A new defect is a bonus, not a criterion. A new crash that cannot be replayed is recorded
+as a finding and does not count as success of the mechanism. Thirty replays of a failure
+show repeatability in that environment and nothing about other schedules.
+
+### 10.4 Beside the pilot, in its own time box: an audit and one assertion
+
+The whole-stack story that began this work (music; an application opens the microphone and
+the headset changes to its voice profile; the application closes it; music must return)
+crosses three daemons' policies and is the hardest scenario in the stack. It follows the
+pilot. Beside the pilot:
+
+1. read and run PipeWire's seven whole-stack tests; record for each what it asserts, at
+   which end, and whether it is enforced or an expected failure;
+2. add to **one** existing streaming test a check that a *distinct* signal (a different
+   tone per phase and channel, judged by spectral peak and gap length) arrives at the far
+   end. Calibrate the detector on a healthy path, then mute or misroute on purpose and
+   require it to fail.
+
+When the story is later built, its fixture pins the session policy (the policy's own
+switch and restore delays are part of the deadline), it first passes unperturbed, and its
+first perturbation is a bounded disappearance of the peer with an explicit return.
+
+### 10.5 Straight after a passed pilot
+
+One small sequence experiment against a set model (add, remove and list advertising
+instances; a fixed sparse-identifier case first, random sequences after), so that sequence
+generation has a date. Then, in an order the measurements choose: the several-CPU lane on
+the pilot's scenarios; one further family at D1; the story of 10.4; one capability
+experiment for D3 (a supported descriptor set, the real driver binds, one transfer
+pending, one interruption, one recovery).
+
+**What is worked on first, in general,** is weighed by four things and not multiplied into
+a number: how likely defects of the kind are; whether an existing detector reaches them
+(having one is not the same as it running, reaching and asserting); the effect on a user;
+whether a strong oracle can be built. A share of effort is kept for domains nobody yet
+knows how to test, or the suite will keep testing what it already tests well.
+
+## 11. From a finding to prevention and to upstream
+
+**States of a finding:** candidate; reproduced; violation of an established clause
+confirmed; root cause found; fix validated; sent; accepted. A confirmed violation does not
+wait for its root cause. Findings are grouped by likely cause by a rule, and the grouping
+is confirmed by a person; a hundred failing cases of one cause are one entry.
+
+**Every confirmed kind of defect gets a prevention record,** stating exactly what is and
+is not prevented:
+
+| outcome | effect |
+|---|---|
+| the local fix | removes one occurrence |
+| a native regression test | detects that occurrence again |
+| a row, clause, policy or monitor added to the suite | detects new occurrences within a bound |
+| a static rule | flags candidates before they run |
+| a change of interface, type or ownership rule | makes the kind hard to write |
+| "no practical general prevention; dynamic check kept" | a valid outcome |
+
+These are not ranked: a noisy static rule can be worth less than a precise test. A broad
+refactoring is not proposed on speculation; a small, plainly beneficial change need not
+wait for a second occurrence.
+
+**Prevention candidates for the kinds in section 12** (from reviewers; none examined):
+check reply length against a per-opcode table at the one place management replies are
+sent; one completion path for pending commands at endings, always with an error status; a
+typed terminal-result interface for one command family (restricted-integer status types,
+explicit conversions); a lookup that returns a live, owned connection or an error, checked
+under the lock that protects acquisition.
+
+**Outward.** One root cause is one small reviewable series with its test; the kind is
+context in the cover letter. Batches stay small. Each upstream project's current procedure
+for security reports is re-read before such a report. Reach is established before severity
+is claimed: a failure that needs a privileged synthetic controller is not a remote
+vulnerability. Once a monitor is trusted, running the suite on other people's patches is a
+goal in itself.
+
+**Cost.** Ours: hours per confirmed root cause and per dismissed alarm. The reviewers',
+from public data only: days to first human reply and to applied; review rounds; follow-up
+fixes; compared with other people's fixes of similar size. Calendar time is not labour and
+is not presented as such. Maintenance: hours to bring rows, adapters and evidence across an
+upstream release.
+
+## 12. The known defects against the design
+
+A first draft of preparation 1, for fifteen of about forty. The one-line descriptions are
+the project's own and are still being checked against its issue register; a row may move.
+"Reach" asks only whether the adapter could produce the *causal condition*; none of this
+has been run.
+
+| defect | policy | property | adapter | causal condition reachable? |
+|---|---|---|---|---|
+| `BT-8` | ending at a checkpoint | P2 shape, P3 | D1 | yes: a command pending at the emulator when power goes off |
+| `BT-21` | command lost | P2 with table B | D1 | yes, if the kernel's own timeout is witnessed |
+| `BT-9` | interleaving, legal event | P4, contract 5.6 | D1 | yes: an upstream test already does it by hand |
+| `BT-30` | refusal | P2; and the type-domain check | D1, static | probably |
+| `CO-26` | allocation failure, refusal | P2 (a reply owed and not given) | D1 with fault injection | probably; the failing site must be witnessed |
+| `CO-38` | fixed sparse case, then sequences against a set model | a relation between runs | D1 | yes |
+| `CO-02` | interleaving: a second request during an ending | lifetime (P1), P5, P10 | D1 for the ordering; several CPUs for the window | **in part:** the lookup-against-teardown window is not a protocol checkpoint |
+| mesh send path (use after free, wrong request completed, leak at removal) | interleaving and ending, several CPUs | P1, P5, P6 | several CPUs | in part |
+| daemon: reconfigure while a stream close is pending writes freed memory | interleaving at a D-Bus checkpoint | P1 (daemon sanitizer) | D2 | not by D1 |
+| daemon: release during a pending acquire aborts the audio profile for good | interleaving | P4, P10 | D2 | not by D1 |
+| USB driver: deferred transfers leaked or parked when resume fails | ending and failure at the transport | P6, P10 | D3 | needs the capability experiment |
+| USB driver: wrong alternate setting with two voice links | sequence | P8 against the device | D3 with isochronous transfers, or D4 | not with the dummy host controller |
+| controller stops answering during wideband voice | (the firmware fault cannot be produced) | the host's P4, P9, P10 **after** injected silence can | D1 for the host side; D4 for the fault | host side: yes; cause: hardware only |
+| headset treated as LE-only; pairing over the wrong bearer; "connected", no audio | known-deviation peer | P12, P10 (re-pairing needed) | D2 with a scripted peer | not by D1 |
+| three regressions present only in stable kernel lines | none new | any, per line | compatibility lane | yes |
+
+**No fractions are given.** Earlier versions said "about a third" are within reach of D1;
+that cannot be checked from fifteen rows and is withdrawn until preparation 1 is done.
+What the fifteen do show: the pilot exercises the part of the design furthest from the
+audio failures that started the work, which is why 10.4 exists.
+
+## 13. What earlier review rounds settled
+
+Seven outside reviewers took part over four rounds. This is the decision log, not the
+ledger of who said what.
+
+**Settled, unanimously or nearly:**
+
+| decision | where |
+|---|---|
+| independent facets, not one tree; security and scale are campaigns | 3, 6.4 |
+| no promise to find every member of a kind; exhaustive only over a finite listed domain | 2, 6.5 |
+| properties beyond "no detector report": liveness, conservation, correlation, recovery; a relation between layers, never equality | 4 |
+| a normal and a fault contract; breaking an assumption does not keep the normal guarantee | 5.2 |
+| typed status codes catch domain confusion, not a wrong but well-typed mapping; the mapping needs an independent table | 5.5, 8.2 |
+| a pass needs witnesses; more verdicts than two; a result per property | 7 |
+| one representation, an adapter per boundary; not one engine | 6.6 |
+| simulated time is not control of CPU scheduling | 1.2, 9 |
+| reuse before building; crash finding by fuzzing is not rebuilt | 8.2 |
+| the first adapter in C, tried first inside the existing tester | 8.1 |
+| a bounded pilot with gates; it may end with "stop"; it need not find a new defect | 10 |
+| rediscovering known defects is a floor: add fixed revisions, a defect the project did not fix, a held-back procedure, seeded mutations | 10.2 |
+| fix history shows what was found and fixed, not what exists | 10.1 |
+| report by root cause in small pieces; prevention recorded per kind | 11 |
+| no further architectural redesign; the next evidence should be experimental | this document's request |
+
+**Raised and not taken, with the reason:**
+
+| proposal | why not |
+|---|---|
+| monitors inside the kernel (its runtime-verification facility) | offline monitors first; in-kernel only once a monitor is stable |
+| formal models of the hard procedures | allowed where a contract cannot otherwise be settled; none planned before the pilot |
+| state machines learned from the implementation, as oracles | a learned model contains the defects; a cross-check at most |
+| an eight-axis model; a large evidence bundle per finding | too much for a small project to keep filled |
+| capture-recapture estimate of defects remaining | its assumptions (equal detectability, a closed population) do not hold |
+| a balanced comparison of four methods at equal budget in the pilot | too much for the pilot; the hand-written comparator and three numbers stand in |
+| a numerical gate ("one new defect per two procedures") | arbitrary; withdrawn by its author |
+| crash oracles first, semantic ones later | the semantic ones are the suite's own ground |
+
+**Still disputed among reviewers, left to measurement:**
+
+- whether finding or reviewing is the scarcer resource upstream;
+- how soon a whole-stack audio scenario should run (beside the pilot: only the audit);
+- whether one user-mode kernel holding daemon, sound server and peer on simulated time is
+  better than several machines on real time.
+
+## 14. Risks, and what we know to be unverified
+
+**Risks we accept knowingly.**
+
+- **The data becomes a programming language.** Each procedure needs one more condition,
+  callback or exception until the "general" interpreter is a second test language. Guard:
+  rule 6 of section 2; the size of the data is measured; the outcome "library of
+  primitives" exists.
+- **Rows and contracts drift** from the specification and from the code across releases.
+  Guard: provenance; versions on every scenario; maintenance hours measured.
+- **The pilot tests the wrong disturbances.** A well-factored, repeatable suite can explore
+  interruptions the real defects do not depend on. Guard: the causal-condition column of
+  section 12; the lanes of section 9.
+- **The emulator is a bottleneck and a single source of truth.** Kernel and emulator can
+  share a misreading of the specification. Guard: a design question upstream first; a
+  second controller model or hardware for cases that matter.
+- **A private copy of an upstream tree drifts.** Guard: generated cases regenerate from
+  data on each upstream release; upstream artefacts stand alone.
+- **Two adapters in two languages** by the time D2 exists.
+- **The design has been reviewed more than it has been tested.** This is the last round we
+  intend before the preparations of 10.1 produce numbers.
+
+**Unverified in this document.**
+
+| statement | status |
+|---|---|
+| the one-line defect descriptions (appendix A, section 12) | the project's own; being checked against its issue register |
+| table A | read from the documentation; not compared with the kernel for Set Powered and Set Device Class |
+| table B | our reading of status names that the documentation does not define |
+| contract 5.6 | read from documentation and source at one revision; not run |
+| that the history of F5 is legal | from two reviewers' reading of the specification; not read by us |
+| that the existing hooks suffice for the perturbations of 6.3 | believed from the hook interface; preparation 4 |
+| capabilities of every tool marked * in 8.2 | the reviewers' statements |
+| what PipeWire's tests prove about the far end | preparation 10.4 |
+| counts in 1.2 | pattern matching; a few per cent |
+
+## 15. Questions for the reviewer
+
+Please prefer a short answer with a pointer to a source over a long one without.
+
+**Falsify.**
+1. Which statement in sections 1, 4 or 5 is false against a source you can check? Tables
+   A, B and the contract of 5.6 are the most exposed.
+2. Table B: is any "admissible" status wrong, or any "not admissible" one in fact right?
+   Is there a normative source for the meaning of the management status codes that we
+   missed?
+3. Contract 5.6: is any `[doc]` clause not in the documentation, any `[inv]` clause not an
+   invariant, any open question in fact settled somewhere?
+
+**Find a contradiction.**
+4. Which two statements in this document contradict each other?
+5. Does any property of section 4 require an observation that section 7 says cannot be
+   made?
+
+**Expensive to reverse.**
+6. Of these, which would you decide differently before code exists: rows before contracts
+   (5.1); the first adapter inside the existing tester (8.1); a result per property under
+   seven verdicts (7.3); the coverage cell including the property (7.4); three campaigns by
+   whole history (6.4)?
+7. Is the list of twelve properties the right basis for both the oracles and the
+   classification of findings, or should those be two lists?
+8. What will force a change of the scenario format within a year?
+
+**The pilot.**
+9. What can the pilot of section 10 *not* decide, although it claims to?
+10. Are the three numbers of 10.3 the right ones, and can number 2 (hours against a
+    hand-written test) be gamed?
+11. Is the required independent control enough to answer the objection that the project
+    judges itself by its own fixes?
+12. Which self-test is missing from 7.5?
+
+**Open.**
+13. What is the strongest reason not to build this at all?
+14. If only one preparation of 10.1 could be done, which?
+
+## Appendix A: the defect labels used
+
+| label | one line (the project's own description) |
+|---|---|
+| `BT-8` | management commands pending at power-off were answered "success" with an empty payload; the daemon then read fields that were not there. Fixed upstream by the project's patch |
+| `BT-9` | an "inquiry complete" event arriving between the scan-stop command and its answer left discovery marked as running for ever |
+| `BT-21` | a controller command that timed out was reported to userspace as "Authentication Failed" |
+| `BT-30` | a negative kernel error number was passed where a one-byte protocol status was expected |
+| `CO-02` | a new voice-link connect was handed a link object that was being torn down |
+| `CO-26` | a failed "add" in the mesh path was reported to nobody |
+| `CO-38` | a listing of advertising instances compared an instance number with a count, so a lone instance 2 was not listed. Fixed upstream by the project's patch |
+
+## Appendix B: glossary
+
+| term | meaning here |
+|---|---|
+| management interface | the kernel's control socket protocol through which the daemon configures adapters |
+| emulated controller | a software Bluetooth controller in the BlueZ tree that the kernel talks to as if it were hardware |
+| row | the short per-command contract of 5.1 |
+| checkpoint | an observable, holdable point at a boundary, recorded from a healthy run |
+| perturbation | a named disturbance applied at a checkpoint, with the place where it acts |
+| adapter | the code that applies perturbations and observes at one boundary |
+| witness | evidence in the trace that a step of the scenario really happened |
+| bound | the finite set of perturbations, checkpoints and configurations a result covers |
+| campaign | a class of histories: valid, known deviation, hostile |
+| lane | a kind of build and execution with its own detectors and its own claims |
+
+---
+
+*Version 3, complete as of 2026-12-06. Written afresh in four pieces and not edited
+afterwards. It replaces versions 1 and 2. Nothing of the suite has been built or run;
+section 14 lists what in this document is unverified.*
