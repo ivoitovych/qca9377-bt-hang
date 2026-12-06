@@ -41,6 +41,10 @@ more time than is given back.
 
 ## 2. The fault model
 
+Three models are kept apart, related many-to-many: the **defect model** (what is wrong:
+the facets below), the **scenario model** (how it is exposed: section 3) and the
+**prevention model** (how recurrence is stopped: section 9).
+
 A defect, and every generated case, is described by independent facets. No facet is a
 tree; a defect has one value, or several, in each.
 
@@ -95,7 +99,16 @@ flags:
 - the permitted immediate answers, terminal outcomes and side effects, per perturbation;
 - deadlines in simulated time, the allowance for deferred clean-up, a wall-clock escape;
 - the recovery probe; the reset recipe;
-- the known historical defects it must catch, and the seeded mutations that test it.
+- the known historical defects it must catch, and the seeded mutations that test it;
+- **the provenance of each clause:** normative specification; documented interface; an
+  agreed maintainer reading; a structural invariant (a count that must balance);
+  observation of hardware; or existing behaviour. The last is characterisation only and is
+  never used as an oracle.
+
+Across layers a contract is written as **assume and guarantee**: what this layer assumes
+of the one below, and what it then guarantees to the one above. A scenario breaks one
+assumption and checks that the layer fails safely. This avoids one global model of the
+whole stack.
 
 Where the documentation does not say what should happen, the finding is first a **contract
 ambiguity**: the first observed behaviour is neither a bug nor the expected result.
@@ -108,10 +121,16 @@ the generator changes.
 the sources by script and kept apart from the contracts, so that a new upstream value
 appears as an unclassified row and cannot silently change an oracle.
 
-## 4. One perturbation engine
+## 4. One scenario representation, several execution adapters
 
-Not five walkers. One engine with one trace format and one way of reducing a failing
-scenario; the "walkers" of the earlier parts are policies over it:
+Not five walkers, and not one universal engine either. **One representation** of a
+scenario, of the trace and of the verdict; **execution and reduction are specialised per
+boundary** (emulated controller hooks; kernel fault injection; checkpoints on several
+CPUs; D-Bus and process control; USB device emulation; hardware). Delaying an answer from
+the controller and delaying a work item in the kernel mean the same thing and are done in
+quite different ways; shortening a failing management sequence, a race reproducer and a
+hardware suspend failure are three different problems. The "walkers" of the earlier parts
+are generation policies:
 
 | policy | perturbations |
 |---|---|
@@ -149,7 +168,7 @@ The seven invariants of the vision are replaced by these.
 | **Rollback** | after a partial failure the state is one of: rolled back, committed, or a declared degraded state |
 | **Consistency relation** | the states of the layers satisfy a stated relation within a bound; never plain equality (a data link up, a profile not yet connected and an audio node absent can all be right at once) |
 | **Containment** | a failed client, device or adapter does not break an independent one, where the contract promises independence |
-| **Recovery** | once the prerequisites are restored, the procedure-specific probe succeeds within a bound, and again after repeated failure |
+| **Recovery** | once the prerequisites are restored, the procedure-specific probe succeeds within a bound, and again after repeated failure. Recorded with a **grade** (transparent; automatic reconnect; manual reconnect; restart of a service; reboot or power removal) and a **blast radius** (request, connection, profile, device, adapter, daemon, audio system, session): a recovery that resets everything passes a weak probe and fails the user |
 | **Data plane** | where the contract promises a service, a known signal sent is a signal received |
 | **Metamorphic relations** | add then remove equals nothing; power off and on equals a fresh start; an unrelated adapter changes nothing; a harmless delay changes no outcome. Each with its conditions of validity |
 
@@ -211,7 +230,8 @@ defects caught).
 | configuration sampling | constrained covering arrays (NIST's tooling) | constraints must exclude impossible quirk sets |
 | state- and configuration-guided fuzzing | the existing kernel fuzzer; FuzzBT | crash oracles only |
 | specification-derived cases | the qualification test lists and their automation | conformance, not recovery; tooling not Linux-native |
-| streaming tests with a sound server | PipeWire's own tests on the BlueZ test environment | plain streaming, no generated faults |
+| whole-stack tests with a sound server | PipeWire's own tests on the BlueZ test environment: streaming for A2DP, LE Audio and hands-free, a daemon-restart test, profile-switch tests (seven tests, checked 2026-12-06) | hand-written; no generated faults or chosen interruption points; to be audited for what they assert about audio actually arriving |
+| misbehaviour switches for a peer | the emulated host (`bthost`) the existing testers already use | to try |
 
 ## 8. Order of work, and the pilot that decides
 
@@ -236,6 +256,8 @@ anything new, at an acceptable cost in triage?
 *Scope:* the existing kernel tester and emulated controller only. Two or three management
 procedures with different completion forms (candidates: Set Device Class, Start and Stop
 Discovery, power-off with a command pending), plus one held back and used only at the end.
+The held-back procedure must differ in kind (another completion form or ownership pattern):
+procedures that share their underlying machinery show reuse, not generalisation.
 
 *Perturbations:* success; a refusal; silence; an answer just before the deadline; just
 after it; cancellation or power-off while pending.
@@ -252,7 +274,10 @@ completion) that must fail.
 - every counted case has its four witnesses;
 - each chosen known defect fails on its broken revision and passes on its fixed one;
 - the held-back procedure runs on the unchanged engine with data only, no new control code;
-- thirty replays of each failure give the same diagnosis;
+- thirty replays of each failure give the same diagnosis (a stability check, not a flake
+  rate: thirty clean runs still leave about a ten per cent upper bound);
+- counts of generated, reached, injected and asserted cases are kept, so that a result
+  with no findings can be told apart from one that never reached its target;
 - the hours spent on the engine and on each true and false finding are recorded.
 
 *Decision rule:* if the known defects are caught and the held-back procedure needs no new
@@ -260,6 +285,15 @@ code, the engine is extended to all procedures. If every procedure needs its own
 synchronisation, or most injections never reach their point, the abstraction is narrowed
 first. A new defect is a bonus, not the criterion; one new crash with no replay is not a
 success.
+
+**Beside the pilot, one narrow cross-layer story.** Not after all kernel-side work: first
+an audit of what the existing whole-stack tests in the sound server's tree assert, then one
+story from the field (music, microphone opened, music again) with a check that audio
+arrives. It stays narrow until the pilot's decision.
+
+**What is worked on first** is chosen by: how many defects of the kind are likely, times
+the absence of an existing detector, times the effect on a user, times whether a strong
+oracle can be built. Density alone points at ground the fuzzers already hold.
 
 **After the pilot,** in this order unless the pilot says otherwise: the engine across the
 management and connection procedures; random sequences against a small model, with
@@ -272,6 +306,14 @@ that fill its rows.
 
 - Candidates go to the register (`../REGISTER.md`) and are grouped by root cause before a
   person looks; a hundred failing cases from one cause are one entry.
+- **Every confirmed class gets a prevention outcome,** recorded beside its fix: the local
+  repair; a native regression test; a dynamic detector; a static rule; and, where one
+  exists, a change of interface, type or ownership rule that makes the class hard to
+  write. No large refactoring on speculation: the suite first shows that the pattern
+  recurs, then tests the change.
+- What the suite costs and saves is measured at each stage (diagnosis, repair,
+  verification, review), and running it on other people's patches is a goal in its own
+  right.
 - Outward: one root cause, one small reviewable series, with the test or detector that
   finds it. The class is context in the cover letter, never a pile of unreviewed matches.
 - Small batches; the next after the previous is applied.
@@ -294,3 +336,12 @@ that fill its rows.
 ---
 
 *Written 2026-12-06. Changes after this date are listed here.*
+
+- **2026-12-06, after the reviewers' cross-review**
+  (`reviews/2026-12-06T1553Z-defect-discovery-cross-review-findings-and-checks.md`): three
+  models named (section 2); provenance of contract clauses and assume-and-guarantee
+  (section 3); "one engine" restated as one representation with execution adapters
+  (section 4); recovery graded, with blast radius (section 5); the sound server's existing
+  tests described correctly, and the emulated host added (section 7); the held-back
+  procedure, the replay wording, the cross-layer story beside the pilot and the priority
+  rule (section 8); prevention outcomes and cost measurement (section 9).
