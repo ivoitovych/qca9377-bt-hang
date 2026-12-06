@@ -450,6 +450,22 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-06, after the reviewers' research on outside knowledge and on an incremental
+  process**
+  (`reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental-process-findings-and-checks.md`):
+  no new component. **Section 8's pilot is replaced by `../PLAN.md`**: steps of one question
+  each, prediction and stop condition first, something standing alone after each, review of
+  results in place of review of the design. **Section 10's open questions move to
+  `../PLAN.md`; the unverified statements to `../FACTS.md`**, each at a grade. Corrected:
+  the client library may hand a stray reply to another pending request (F-005; sections 3
+  and 6 said a second reply reaches no callback); a functional-test case does not cost a
+  machine start (F-066; section 7). Added to section 4: recorded checkpoints see only what
+  crosses the recorded boundary, and a state change with no controller traffic (F-026) is
+  outside them; after a single fault the run is recorded again, and the points first
+  reached then are the candidates for a second fault. Added to section 7: a reference-model
+  sequence test and a static search for siblings are competing techniques measured beside
+  interruption, not later stages of it. Where the sections above still describe the older
+  plan, this entry and `../PLAN.md` hold.
 - **2026-12-06, after the reviewers' cross-review of the version-2 reviews**
   (`reviews/2026-12-06T1710Z-defect-discovery-cross-review-of-v2-reviews-findings-and-checks.md`).
   Seven of seven: the architecture has passed; no further broad review before results.

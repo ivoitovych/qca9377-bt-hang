@@ -1,4 +1,4 @@
-# Contract: `mgmt.stop-discovery` (draft 3, 2026-12-06)
+# Contract: `mgmt.stop-discovery` (draft 4, 2026-12-06)
 
 **Status: draft.** A *full* contract, which is the exception: most commands get only a row
 (see `README.md` in this directory). This one is full because its state handling is where
@@ -53,8 +53,8 @@ What must still hold. None of these demands that discovery actually stops.
 | F2b | the controller executes the stop and its answer is lost | as F2a for the reply; but the controller has stopped, so the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[read]` |
 | F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[read]` |
 | F4 | the answer is duplicated | as F3 | `[inv]` |
-| F5 | "inquiry complete" arrives while the stop is pending. Exact history, as in the existing upstream test: inquiry and scan run together; the outstanding command is the scan-disable; the inquiry ends *on its own* (nothing was cancelled, so the event is legal) | one Command Complete; discovery ends in a named state; N5 holds | `[read]`; **this is `BT-9`**. An "inquiry complete" after a *successful cancel* would be an illegal history and belongs to the hostile campaign |
-| F5b | a second legal history: the inquiry ends on its own while an **Inquiry Cancel** is outstanding; the controller then answers the cancel with "command disallowed", since nothing is left to cancel. An emulator that answered "success" here would produce an impossible history | the stop is achieved: one Command Complete, Success; N5 holds. The host must not report the disallowed cancel as a failure | `[read]`; the kernel has done this since a fix of 2020 `[char]`. An external control |
+| F5 | "inquiry complete" arrives while the stop is pending. Exact history, as in the existing upstream test: inquiry and scan run together; the outstanding command is the scan-disable; the inquiry ends *on its own* (nothing was cancelled, so the event is legal) | one Command Complete; discovery ends in a named state; N5 holds | `[read]`; **this is `BT-9`**. An "inquiry complete" after a *successful cancel* is an illegal history `[spec]`: "No HCI_Inquiry_Complete event will be generated for the cancelled Inquiry process" (Core 7.0, Vol 4 Part E, 7.1.2). It belongs to the hostile campaign |
+| F5b | a second legal history: the inquiry ends on its own while an **Inquiry Cancel** is outstanding; the controller then answers the cancel with "command disallowed", since nothing is left to cancel. An emulator that answered "success" here would produce an impossible history | the stop is achieved: one Command Complete, Success; N5 holds. The host must not report the disallowed cancel as a failure | `[spec]` for the legality (the cancel is only valid "before the HCI_Inquiry_Complete event occurs", same section); `[read]` for the host's duty; the kernel has done this since a fix of 2020 `[char]`. An external control |
 | F6 | power-off while the stop is pending | at most one Command Complete, with a payload of the documented length; nothing left pending | `[inv]`; **`BT-8`'s kind** |
 | F7 | the requester closes its socket while the stop is pending | no reply is owed; the request does not stay pending for ever; no other socket receives its reply | `[inv]` |
 | all | every deviation | no detector report; bounded ending; after the controller behaves again, N5 holds | `[inv]` |
@@ -79,10 +79,10 @@ a place to interrupt. The table shows the kinds.
 | checkpoint | observed by | controllable? |
 |---|---|---|
 | request written | the tester | yes |
-| stop command(s) arrive at the emulated controller (inquiry cancel, scan disable; which ones depends on the discovery type and the controller) | emulator hook before the command | yes: hold, refuse, drop |
+| stop command(s) arrive at the emulated controller (inquiry cancel, scan disable; which ones depends on the discovery type and the controller) | emulator hook before the command | yes: refuse, drop (a hook returning false: the command is neither executed nor answered, F-061). Hold: not without stalling the emulator (F-062) |
 | the controller has executed the command, answer not yet sent | emulator hook after the command | yes: this is where "answer lost" (F2b) differs from "command lost" (F2a) |
-| the controller's answer leaves | emulator hook before the event | yes: hold, delay, duplicate |
-| Command Complete received | the **raw** control socket (or the monitor channel), not the client library's callback: the library removes a request at its first reply, so a second reply reaches no callback and F3/F4 would be invisible | no |
+| the controller's answer leaves | emulator hook before or after the event | drop: yes (F-061). Delay and duplicate: need the answer kept and sent later, which no hook does today (F-062); step 3 of `PLAN.md` |
+| Command Complete received | the **raw** control socket (or the monitor channel), not the client library's callback: the library completes, with a reply that matches no pending request, the first request pending on the same controller index (`FACTS.md` F-005), so a second reply is handed to whichever request was written next, or dropped, and F3/F4 would be invisible or misattributed | no |
 | Discovering event received | every control socket | no |
 | kernel command timeout | the kernel log or a tracepoint; **not** the tester's own timer | no; must be witnessed for F2 |
 
@@ -99,8 +99,13 @@ sleeps can manufacture the hang it is meant to find.
 keeps raw lengths and bytes, per-source sequence numbers and the clock used.
 
 **Command credits are not a balance.** The controller announces how many commands the host
-may send, and a silent controller legitimately holds one. They are compared with the
+may send, and a silent controller legitimately holds one. After its command timeout the
+kernel itself sets the count back to one (F-020), so the check is that command flow
+resumes, and which path restored it. They are compared with the
 emulator's own ledger, or not claimed.
+
+**Controller truth** for P3 is read from the emulator: its inquiry-scan and LE-scan state
+(F-063). No kernel instrumentation is needed for it.
 
 **Not observable by a tester today:** the kernel's list of pending management commands and
 its command credits. Until a tracepoint or test hook exists, "nothing left pending" is
