@@ -380,3 +380,314 @@ and a Stop Discovery" `[doc]`, so one "off" is not by itself the end of anything
 **An "inquiry complete" after a *successful* cancel** would be an illegal history and
 belongs to the hostile campaign (6.4), with the fault baseline only.
 
+## 6. Scenarios and perturbations
+
+### 6.1 A scenario
+
+Generated; stored fully materialised (the action list, not only a seed); and carrying the
+versions it was made with: the contract or row, the scenario format, the adapter, the
+target revisions and configuration, the reset recipe. The aim is a reliable reconstruction
+of the test after the generator or the adapter changes, not bit-identical replay for ever.
+
+```
+scenario   mgmt.stop-discovery / F5 / controller generation G / bound L1
+targets    P2, P3, P4, P10                      (properties, not yet violated)
+actions    1 power on
+           2 start discovery (type T); wait until inquiry AND scan are witnessed running
+           3 stop discovery
+           4 hold the answer to "LE scan disable", occurrence 1   [checkpoint, recorded]
+           5 send "inquiry complete"            [perturbation; acts: on delivery to the host]
+           6 release the held answer
+           7 wait for the terminal outcome or the contractual deadline
+           8 observe for the post-terminal interval
+           9 recovery probe: start discovery, stop discovery
+expects    exactly one Command Complete of the documented shape; N5
+```
+
+### 6.2 Checkpoints are recorded, not specified
+
+A checkpoint is a place where the adapter can observe and hold: a command arriving at the
+emulated controller, an answer or event leaving it, a management request or reply, later a
+D-Bus call or reply. The healthy case is run once on the revision under test; the commands
+that reach the controller are recorded with opcode and occurrence; each recorded point
+becomes a place to interrupt. This uses existing behaviour to decide where to cut, never
+what is correct.
+
+Checkpoints are **labels, not an order**. A required order between two observations is a
+separate clause of a contract. They are also **not every step of the implementation**: the
+interval between a lookup and taking a reference, or a work item against a timer, is
+invisible at these boundaries and belongs to another lane (section 9).
+
+### 6.3 Perturbations
+
+**A perturbation says where it acts.** For a command sent to the controller there are four
+places, and they are different faults:
+
+| acts | name | controller state | what the host sees |
+|---|---|---|---|
+| before the controller executes the command | command lost | unchanged | silence |
+| before execution, released later | command delayed | changes late | a late answer |
+| after execution, before the answer is sent | answer lost | **changed** | silence |
+| after execution, answer released later | answer delayed | **changed** | a late answer |
+
+"Command lost" and "answer lost" give the same host trace and opposite controller states,
+and so different duties of rollback and different truthful outcomes.
+
+**Timing and content are separate axes.** An answer has a content (success; a refusal with
+a status the command may carry; a status it may not) and a time (at once; before the
+deadline; after it; after cancellation). "Just before the deadline" does not mean
+"success", and which side of the deadline won is witnessed at the target, not assumed from
+when the adapter released the packet.
+
+**The vocabulary,** extensible, grouped by generation policy:
+
+| policy | perturbations |
+|---|---|
+| failure | refusal with a chosen status; command lost; answer lost; transport error; allocation failure at a witnessed site |
+| timing | command or answer delayed to before or after a deadline, or to after cancellation |
+| ending | close; peer loss; power-off; controller removal; death of a process; rfkill |
+| interleaving | a second operation, or a spontaneous legal event, at a checkpoint |
+| duplication and disorder | an answer or event twice; out of order; for an unknown object |
+| restart | of the daemon, the sound server, the controller |
+| configuration | a quirk; a controller generation; a kernel line |
+
+**Holds are queued and released, never slept.** A hook that blocks can manufacture the
+hang it is meant to find. (The existing tester's one delay hook does sleep.)
+
+### 6.4 Campaigns classify whole histories
+
+| campaign | the history is | functional outcome demanded |
+|---|---|---|
+| valid | one the specification permits: every perturbation is a legal move of the controller or peer, which then answers consistently with it | the normal contract, or the fault contract for a legal failure |
+| known deviation | one a real device was seen to produce `[obs]` | the fault contract; a tolerated deviation only if recorded as such |
+| hostile | not permitted by the specification | none |
+
+All three share the fault baseline of 5.2, including authorisation and containment: a
+malformed message does not suspend them, and must not cause an endless wait, unbounded
+growth or a retry storm. A raw injected event is hostile unless the whole history is shown
+legal. Specification legality, real-world observation and the actor's authority are
+separate facts about a history and are recorded separately.
+
+Security and scale are campaigns over the same scenarios (an attacker model chooses the
+perturbations; a long run repeats them), not parts of the model.
+
+### 6.5 Bounds have finite domains
+
+Every result names its bound, and a bound lists its domains: which statuses, which delays
+(for example "one tick before and after each recorded deadline"), which occurrences of a
+checkpoint, which configurations.
+
+- **L1:** every single applicable perturbation at every recorded checkpoint of a procedure.
+- **L2:** pairs of perturbations around one shared resource, chosen from the dependency
+  between objects (the same connection; one adapter's command queue; one USB alternate
+  setting), not from all pairs of operations.
+- **beyond:** random, with the seed and the materialised actions kept.
+
+### 6.6 One representation, an adapter per boundary
+
+There is one representation of scenario, trace and verdict. There is not one engine. Each
+boundary has an adapter that reaches a checkpoint and applies a perturbation in its own
+way, and **declares what it can do**:
+
+| boundary | adapter | example of "answer lost" |
+|---|---|---|
+| controller to kernel | hooks of the emulated controller, simulated time | the event is swallowed after the command ran |
+| inside the kernel | fault injection; test-only checkpoints; several CPUs | not expressible; a different vocabulary applies |
+| daemon and its clients | D-Bus calls and process signals | a reply is withheld |
+| USB transport | an emulated USB device | a transfer completes on the device and its completion is dropped |
+| hardware | power and radio control of a real device | the device is switched off after acting |
+
+A scenario states an **intent** ("interrupt the stop while it is pending"); the adapter
+reports how it **realised** it, or returns *unsupported by the adapter*. A scenario is
+portable along one boundary only. Across boundaries what is shared is the evidence format
+and the verdict vocabulary. Reduction of a failing case is also per adapter: shortening a
+management sequence, a race reproducer and a hardware suspend failure are different
+problems.
+
+## 7. Evidence
+
+### 7.1 The trace
+
+One record per event:
+
+```
+event id; per-source sequence number; source (client socket | emulator | kernel log |
+detector | daemon); clock domain and time; caused-by (when known)
+kind (request, reply, event, command, answer, injected, checkpoint, timeout, report)
+identity: socket, controller index, opcode, occurrence      each observed or inferred
+raw bytes and length; revision of what produced it; any trace loss noted
+```
+
+- **Replies are observed on the wire.** The BlueZ client library removes a request from its
+  pending list at the first reply, so a second reply reaches no callback. A doubled
+  terminal reply (P2) is visible only on the raw control socket or the monitor channel.
+- **Identity is what the protocol carries.** A management reply names the controller and
+  the opcode and carries no request number. Two indistinguishable requests outstanding on
+  one socket cannot be told apart; the scenario uses separate sockets, or the result for
+  P5 is *ambiguous*. A test-side label is never treated as an observed identity.
+- **Absence is a finding only if the observer was alive** through the deadline.
+- **Order is causal where known, by sequence number within a source, and never inferred
+  from timestamps across sources.**
+
+### 7.2 Witnesses
+
+A case counts as having tested its target only with all that apply:
+
+1. the precondition was reached (for example: inquiry and scan seen running);
+2. the stimulus was applied (for a healthy control: no perturbation, and the witness says
+   so);
+3. the target was **exposed** to it (the held answer was really outstanding when the event
+   went in; the timeout that fired was the kernel's);
+4. each targeted property was evaluated.
+
+### 7.3 Verdict, and a result per property
+
+The verdict is one of seven; under it, every targeted property has its own result (passed;
+failed; not evaluated; not applicable; ambiguous).
+
+| verdict | meaning |
+|---|---|
+| pass | all witnesses; every mandatory property passed |
+| fail | an established clause was violated, at any point of the run |
+| inconclusive | observed, but not decidable; **always with a reason**: contract open; observation missing; correlation ambiguous; trace incomplete; timeout source unknown |
+| unsupported | the target lacks the feature, or the adapter cannot apply the perturbation (recorded which) |
+| invalid scenario | the generator produced something the model excludes |
+| not reached | the precondition, checkpoint or exposure never happened, and nothing else failed |
+| harness error | the runner, adapter or collector failed |
+
+Rules that follow:
+
+- **A violation seen before the intended checkpoint is a fail,** with no credit for the
+  intended perturbation. It is not hidden as "not reached".
+- **A watchdog expiry is a fail** if the target had accepted the request and the observer
+  was alive; a harness error only if the harness itself is shown at fault.
+- **One credible violation stands** even if replays pass. Replay stability is recorded in
+  the register, not used to erase evidence.
+- Only *pass* is green. The share of *inconclusive* and *not reached*, by reason, is
+  reported with every result; a rising share means the suite is failing to produce
+  evidence.
+
+### 7.4 Coverage
+
+Coverage and correctness are different measures: a failed case is still coverage. One cell
+is row or contract x checkpoint x perturbation x context **x property**, and its state is a
+position on this line, with the exits kept:
+
+`discovered, applicable, supported by the adapter, generated, reached, injected, target
+exposed, property evaluated`; then separately `passed | failed`. Exits: `excluded` (with
+reason), `not yet modelled`, `ambiguous`.
+
+One passed reply-shape check gives no credit to an unobserved conservation property. There
+is no single percentage.
+
+### 7.5 The suite tests itself first
+
+Before any case about the stack counts, these must hold of the suite:
+
+- a missing checkpoint never yields pass;
+- an injection that was not seen earns no coverage;
+- a doubled terminal reply is seen (this decides the observation point);
+- a lost trace record invalidates what depends on it;
+- a failed reset invalidates the next case;
+- a reduced scenario keeps its failure.
+
+## 8. Components
+
+```
+   hand-written, reviewed                       extracted by script
+ +--------------------------+               +--------------------------+
+ | B  ROWS AND CONTRACTS    |               | A  INVENTORIES           |
+ |    (section 5)           |               |    commands, events,     |
+ +------------+-------------+               |    codes, quirks         |
+              |                             +------------+-------------+
+              +----------------+-------------------------+
+                               v
+                 +---------------------------+
+                 | C  SCENARIO GENERATOR     |  policy, bound, recorded checkpoints
+                 +-------------+-------------+
+                               v  materialised scenarios, versioned
+        +----------------------+----------------------+
+        |  D  ADAPTERS (one per boundary; each declares its capabilities)
+        |     D1 controller boundary: existing management tester + emulated controller
+        |     D2 daemon and sound server: the multi-machine environment
+        |     D3 USB transport: an emulated USB device
+        |     D4 hardware
+        +----------------------+----------------------+
+                               v  E  TRACE, with witnesses
+                 +---------------------------+
+                 | F  PROPERTY MONITORS      |  one small monitor per property
+                 +-------------+-------------+
+                               v  verdict + result per property
+     +-------------------+-----+-----------------+--------------------+
+     v                   v                       v                    v
+ G REPLAY, REDUCE   H COVERAGE CELLS       I REGISTER            J PREVENTION RECORD
+ (per adapter)                             of findings           fix, test, rule, interface
+     |                                                                |
+     +------> native regression test, in the upstream project's form <+
+                               ^
+                               |  every confirmed kind of defect also feeds back into
+                               +--B (a new clause), C (a new policy), F (a new monitor)
+
+ K  STATIC SIDE, independent of the rest: sibling search; a type-domain checker experiment.
+```
+
+### 8.1 Where the first adapter lives
+
+**D1 is tried first as an extension of BlueZ's existing management tester,** in C, in a
+private copy of that tree. That tester already describes each case as data and already
+uses the emulator's hooks. The extension is: a perturbation descriptor (what, where it
+acts, which recorded checkpoint), witness descriptors, and a postcondition callback. A
+separate tester program is made only if this proves structurally wrong, and then the
+reason is evidence. The scenario generator and the monitors stay outside any upstream
+tree.
+
+**Two products, kept apart.** The discovery framework may be heavy and private. What goes
+upstream is small and stands alone: a fix; a native regression test that does not need the
+generator to exist; where useful to them, an emulator feature or a static rule.
+
+**Emulator changes are put to the upstream list as a short design question before they are
+written.** Every new perturbation may need an emulator feature reviewed by the same few
+people who review the fixes; the emulator is a bottleneck to plan for. Which of the
+perturbations of 6.3 need any emulator change at all, given the existing hooks, is one of
+the preparations (10.1).
+
+### 8.2 What is reused
+
+Each is to be tried on one concrete need before the design depends on it. None has yet
+been validated for the role proposed here; entries marked * rest on the reviewers'
+statements, not on our reading.
+
+| need | existing thing | known limit |
+|---|---|---|
+| D1 | BlueZ's management tester and emulated controller; simulated time | protocol boundaries only |
+| misbehaviour of a peer inside D1 | the emulated host the testers already use | to try |
+| D2 | BlueZ's multi-machine functional environment; PipeWire's seven whole-stack tests on it | hand-written; no chosen interruption points |
+| scripted peer | Bumble, a Python Bluetooth host and virtual controller * | each profile behaviour to be checked |
+| second controller model | RootCanal: classic and LE channels, abstracts link-layer negotiation * | not radio fidelity |
+| controller on a simulated radio | Zephyr's controller with BabbleSim * | depends on the protocol under test |
+| D3 | the kernel's Raw Gadget interface with its dummy host controller | **no isochronous transfers** (confirmed in its source), so not the voice path; a host controller's own power behaviour is not emulated |
+| allocation failure | the kernel's per-task fault injection ("fail-nth") | misses work done in another task; the failure site must be witnessed |
+| timer or queued work inside freed memory | the kernel's debug-objects options * | only for object types that are instrumented |
+| diagnostic finding from malformed input | syzkaller; FuzzBT | diagnostic oracles, not the properties of section 4 |
+| sibling search | Coccinelle (shapes), Smatch (value flow), Sparse (types) | long data flow; every hit is a candidate until reviewed |
+| typed status codes | the block layer's restricted-integer status type, as precedent (confirmed in its header) | catches domain confusion, not a wrong mapping |
+| sequence generation and reduction | a property-testing library with rule-based state machines * | needs a reliable reset |
+| quirk combinations | constrained covering arrays * | impossible combinations must be excluded |
+| a second implementation for differential runs | Bumble, Zephyr, Android's stack * | later; a disagreement is a thing to investigate, not a verdict |
+| result export | the kernel's test-result protocol * | richer verdicts must be mapped down |
+| in-kernel mapping test | the Bluetooth subsystem's own self-test file (today: cryptographic vectors only) | to try, for table B |
+
+## 9. Execution lanes
+
+No single build finds everything, and detectors change timing. The lanes make separate
+claims.
+
+| lane | finds | gives up | when |
+|---|---|---|---|
+| deterministic: emulated controller, simulated time | protocol timing; P2, P3, P4, P10 at the controller boundary | real concurrency | the pilot |
+| several CPUs, race detector, lock prover | data races, lock order, waits under locks; the windows that boundaries cannot see | determinism | after the pilot, same scenarios |
+| memory and lifetime: memory-error and leak detectors, debug objects, uninitialised-memory detector where the build supports it | P1, parts of P6 | speed. Each detector configuration is its own compatibility experiment | the sweep before the pilot |
+| whole stack: daemon, sound server, session policy, peer | P8, P12, policy conflicts | isolation of the cause | **beside the pilot: an audit and one assertion only** (10.4) |
+| transport and hardware | the real driver, real suspend, firmware | repeatability | one minimal capability experiment, later |
+| compatibility: chosen kernel lines and daemon versions, by commit | contracts that hold on one line and not another | breadth per run | with the pilot's controls |
+
