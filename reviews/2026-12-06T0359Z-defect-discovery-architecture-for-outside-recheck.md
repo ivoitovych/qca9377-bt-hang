@@ -234,18 +234,18 @@ none of them.
 
 | need | existing thing | known limit |
 |---|---|---|
-| execution substrate for D1 | the Bluetooth daemon's kernel testers and emulated controller, with hooks before and after each command and event, and simulated time under a user-mode kernel | hooks see protocol boundaries only |
-| D2 | the daemon's functional test environment (several virtual machines, real kernel and daemon); the sound server's streaming tests on the same environment | plain streaming, no generated faults; simulated time is slower with several machines |
-| scripted misbehaving peer | a Python Bluetooth host and virtual controller published by a large vendor | each profile behaviour must be checked before use |
-| second controller model | another vendor's virtual controller; an embedded system's controller on a simulated radio | host-visible behaviour only; LE-centred |
-| D3 | the kernel's raw USB gadget interface with its dummy host controller | no isochronous transfers, so not the voice path |
-| allocation failure | the kernel's per-task "fail the nth allocation" control | misses allocations made in another task |
+| execution substrate for D1 | BlueZ's kernel testers and emulated controller, with hooks before and after each command and event, and simulated time under a user-mode kernel | hooks see protocol boundaries only |
+| D2 | the daemon's functional test environment (several virtual machines, real kernel and daemon); PipeWire's streaming tests on the same environment | plain streaming, no generated faults; simulated time is slower with several machines |
+| scripted misbehaving peer | Bumble (a Python Bluetooth host and virtual controller) | each profile behaviour must be checked before use |
+| second controller model | RootCanal; Zephyr's controller on the BabbleSim simulated radio | host-visible behaviour only; LE-centred |
+| D3 | the kernel's Raw Gadget interface with its dummy host controller (`dummy_hcd`) | no isochronous transfers, so not the voice path |
+| allocation failure | the kernel's per-task `fail-nth` control | misses allocations made in another task |
 | timer or queued work inside freed memory | the kernel's debug-objects options | build cost |
-| crash finding from malformed input | the kernel fuzzer; a 2026 state-guided Bluetooth fuzzer | crash oracles only |
-| sibling search | the kernel's semantic-patch tool, its value-flow checker, its annotation checker | long data flow; every hit needs review |
-| sequence generation and reduction | a property-testing library with rule-based state machines | reduction needs a reliable reset |
-| quirk combinations | constrained covering-array tooling | impossible combinations must be excluded by constraints |
-| specification-derived cases | the qualification test lists and their automation | conformance, not recovery |
+| crash finding from malformed input | syzkaller; FuzzBT (2026, state- and configuration-guided) | crash oracles only |
+| sibling search | Coccinelle, Smatch, Sparse | long data flow; every hit needs review |
+| sequence generation and reduction | Hypothesis (rule-based state machines) or an equivalent | reduction needs a reliable reset |
+| quirk combinations | constrained covering arrays (NIST ACTS) | impossible combinations must be excluded by constraints |
+| specification-derived cases | the Bluetooth SIG's qualification test lists and auto-pts | conformance, not recovery |
 
 ### 5.4 Where the runner lives: the one structural choice we want checked
 
@@ -610,6 +610,7 @@ design furthest from where the original pain was.
 
 ---
 
-*Complete as of 2026-12-06. Written in three pieces and not edited afterwards. Nothing in
+*Complete as of 2026-12-06. Written in three pieces; the tools in section 5.3 were given
+their names in a fourth step the same hour; not edited afterwards. Nothing in
 it has been built or run; the worked contract and the acceptance matrix are illustrative
 and are marked so.*
