@@ -268,7 +268,7 @@ plain field beside them.
 | `BT-21`: a command timeout reported to userspace as "authentication failed" | failure reporting (wrong mapping) | silence from below | core to management; request | ordinary use, given a slow controller | original |
 | `BT-9`: an "inquiry complete" event between the scan-stop command and its answer left discovery marked running for ever | progress; agreement between layers | spurious event at a checkpoint | controller to core; discovery state | ordinary use | original |
 
-**Classes added from your reviews** (each a contract-and-trigger pair to probe on purpose):
+**Classes added from the reviews** (each a contract-and-trigger pair to probe on purpose):
 stale completion against a new incarnation; partial commit and rollback; progress and
 fairness; balance; parent-and-child objects; restart and resynchronisation; controller
 messages out of state; duplication and omission; uninitialised bytes to userspace or to the
@@ -774,7 +774,7 @@ goal in its own right once an oracle is trusted.
 | is finding the bottleneck? | 6: no, review is; 2, 8, 9: not established | measured, not assumed (11.1) |
 | cross-layer work late or early? | version 1: after the pilot; all five who address it: early and narrow | beside the pilot (10.5) |
 | type separation | 6: the strongest item, it deletes a class; 2, 8, 9: experiment first | experiment first |
-| simulated time for everything? | 6: one user-mode kernel with daemon, sound server and peer inside; 8: several machines on simulated time are slower | D1 on simulated time; D2's clock left open (question 6 below) |
+| simulated time for everything? | 6: one user-mode kernel with daemon, sound server and peer inside; 8: several machines on simulated time are slower | D1 on simulated time; D2's clock left open (still open) |
 
 **Risks we accept knowingly.**
 - The pilot covers the third of the known defects nearest the kernel's management
@@ -834,6 +834,6 @@ fail, because Y" are the most useful answers.
 ---
 
 *Version 2, complete as of 2026-12-06; it replaces the first architecture document of the
-same day. Built from that document in two steps and not edited afterwards. Nothing in it
+same day. Built from that document in three steps and not edited afterwards. Nothing in it
 has been built or run; the worked contract and the acceptance matrix are illustrative and
 are marked so.*
