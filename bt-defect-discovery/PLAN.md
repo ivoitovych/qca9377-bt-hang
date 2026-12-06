@@ -4,8 +4,9 @@ The defect-discovery suite is not built in one piece. It is built in steps, each
 answers **one** open question with the smallest experiment that can, and each of which leaves
 something useful if the work stops there. This page is the sequence. It replaces the
 one-piece pilot of the architecture documents; the architecture itself
-(`design/part-4-design-after-outside-review.md`, and the 3.1 page in `reviews/`) is otherwise
-unchanged.
+(`design/part-4-design-after-outside-review.md`) is otherwise unchanged. The self-contained
+statement of design and plan together is version 3.2 in `reviews/`
+(`2026-12-06T1755Z-defect-discovery-architecture-v3.2-for-outside-review.md`).
 
 Why: `reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental-process-findings-and-checks.md`.
 
@@ -79,6 +80,7 @@ Each has a named trigger; none is designed further until it fires.
 | a second fault, placed on the recovery path that a first fault opened (recorded by running the single-fault case again) | step 4 ends in "advance" and at least one single-fault case reached code that the healthy run never did |
 | constrained combinations of controller capabilities and quirks | a fixture can show that a combination was really in force |
 | a static lane: for each known defect, search for its siblings (first candidates: translations between error domains, dropped error codes) | may start at any time; it competes with step 2 for the same question, "how many siblings has a known defect?" |
+| an instrumentation sweep of the tests that exist (leak detector, debug objects, undefined-behaviour and uninitialised-memory checkers, allocation failure, sanitizers on daemon and testers), two days at most | may start at any time; dropped from later rounds if the first shows nothing |
 | a sample of thirty to fifty outside defects, drawn by rule | someone other than the author of the suite draws it; the blind control comes from it |
 | concurrency on several processors with the race detector | step 0b shows defects that no order of controller events can reach |
 | a second machine, simulated time across machines | step A4 stands and a disturbance is to be added to it |
