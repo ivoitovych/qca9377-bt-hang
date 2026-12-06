@@ -45,8 +45,11 @@ Three models are kept apart, related many-to-many: the **defect model** (what is
 the facets below), the **scenario model** (how it is exposed: section 3) and the
 **prevention model** (how recurrence is stopped: section 9).
 
-A defect, and every generated case, is described by independent facets. No facet is a
-tree; a defect has one value, or several, in each.
+A **finding** is described by independent facets. No facet is a tree; a finding has one
+value, or several, or "unknown", in each. A generated **scenario** carries only what is
+known before it runs: the property it targets, the trigger it applies, the boundary and
+the context. It has not broken anything yet; "contract broken" and "origin" are filled in
+only after a violation is seen and diagnosed.
 
 | facet | values | it decides |
 |---|---|---|
@@ -105,10 +108,26 @@ flags:
   observation of hardware; or existing behaviour. The last is characterisation only and is
   never used as an oracle.
 
-Across layers a contract is written as **assume and guarantee**: what this layer assumes
-of the one below, and what it then guarantees to the one above. A scenario breaks one
-assumption and checks that the layer fails safely. This avoids one global model of the
-whole stack.
+**Two contracts per procedure, not one.** A guarantee that is conditional on an assumption
+cannot be demanded once the assumption is broken on purpose. So each contract has:
+
+- a **normal contract**: under permitted behaviour of the environment, the functional
+  outcome;
+- a **fault contract**: under each *declared* deviation, what must still hold: memory
+  safety, authorisation, the right owner of every reply, a bounded ending or a declared
+  failure, bounded resources, containment, and recovery once the prerequisites return.
+
+Clauses that are not established are listed as **open** and generate no correctness test.
+Across layers the contracts chain: what one layer guarantees is what the next may assume.
+
+**Every assertion names its observation.** If a tester cannot see a thing (the kernel's
+pending-command list, its command credits), the contract says so and claims only what
+shows from outside, until a tracepoint or test hook exists.
+
+**Checkpoints are labels, not an order.** A required order between two observations is a
+separate, stated clause. **Timing and answer content are separate axes.**
+
+The first real contract is `../contracts/mgmt.stop-discovery.md`.
 
 Where the documentation does not say what should happen, the finding is first a **contract
 ambiguity**: the first observed behaviour is neither a bug nor the expected result.
@@ -146,7 +165,9 @@ then pairs around a shared resource; beyond that, random with a recorded seed.
 
 **Three campaigns are kept apart, with different oracles:** valid but awkward behaviour
 (the specification allows it); known deviations of real devices; hostile or impossible
-behaviour (there the contract is only "no corruption, and recovery or a declared failure").
+behaviour. They differ in the functional outcome they may demand; all three share the
+fault contract's baseline. A malformed message does not suspend authorisation or isolation,
+and must not cause an endless wait, unbounded growth or a retry storm.
 
 **Per command, an applicability table** replaces "every command times every code": its
 completion form (status then event, or complete), the statuses it may carry, what a
@@ -168,7 +189,7 @@ The seven invariants of the vision are replaced by these.
 | **Rollback** | after a partial failure the state is one of: rolled back, committed, or a declared degraded state |
 | **Consistency relation** | the states of the layers satisfy a stated relation within a bound; never plain equality (a data link up, a profile not yet connected and an audio node absent can all be right at once) |
 | **Containment** | a failed client, device or adapter does not break an independent one, where the contract promises independence |
-| **Recovery** | once the prerequisites are restored, the procedure-specific probe succeeds within a bound, and again after repeated failure. Recorded with a **grade** (transparent; automatic reconnect; manual reconnect; restart of a service; reboot or power removal) and a **blast radius** (request, connection, profile, device, adapter, daemon, audio system, session): a recovery that resets everything passes a weak probe and fails the user |
+| **Recovery** | once the prerequisites are restored, the procedure-specific probe succeeds within a bound, and again after repeated failure. The probe runs before any reset. Recorded as **separate dimensions**, not one ordered grade: the action taken; who started it; time to restored service; what else was disturbed (request, connection, profile, device, adapter, daemon, audio system, session); whether a person had to act. An automatic adapter reset can be worse than a manual reconnect of one device |
 | **Data plane** | where the contract promises a service, a known signal sent is a signal received |
 | **Metamorphic relations** | add then remove equals nothing; power off and on equals a fresh start; an unrelated adapter changes nothing; a harmless delay changes no outcome. Each with its conditions of validity |
 
@@ -196,6 +217,18 @@ injected; the target met it; the assertion was evaluated.
 
 Only *pass* is green. *Not reached* is never counted as covered.
 
+Under the verdict, each mandatory property has its own result: passed, failed, not
+evaluated, not applicable, or ambiguous. A pass needs every mandatory property observed
+and passed. *Inconclusive* always carries its reason (contract open, observation missing,
+correlation ambiguous, trace incomplete). A healthy control has no injection, and its
+witness says so. For a timeout, the trace must show **where the timeout came from**: the
+kernel's own command timeout, not the tester's watchdog.
+
+**Settled is defined per contract,** not for the system: no obligation, one-shot work or
+deferred transition relevant to this contract's objects remains, and an observation
+interval after the terminal outcome has passed (it catches a second reply or late damage).
+Liveness is checked while waiting, not after.
+
 ## 7. Lanes, coverage, reuse
 
 **Lanes**, because no single build finds everything and detectors change timing:
@@ -220,7 +253,9 @@ defects caught).
 | need | candidate that exists | known limit |
 |---|---|---|
 | scripted, misbehaving peer | Bumble (a Python host and virtual controller) | profile behaviour needed must be checked per profile |
-| second controller model | RootCanal; Zephyr's controller with a simulated radio | host-visible behaviour only; LE-centred |
+| second controller model | RootCanal (classic and LE channels; abstracts link-layer negotiation) | not physical-radio fidelity; not checked by us |
+| controller on a simulated radio | Zephyr's controller with BabbleSim | depends on the protocol under test; not checked by us |
+| a second host implementation for differential runs | Bumble, Zephyr, Android's stack | later; a disagreement is a thing to investigate, not a verdict on Linux |
 | real USB driver without hardware | Raw Gadget with the dummy host controller | **no isochronous transfers** (confirmed), so not the voice path |
 | allocation failure, systematically | the kernel's per-task `fail-nth` | misses work done in another task |
 | timer or work inside freed memory | the kernel's debug-objects options | build cost |
@@ -228,7 +263,7 @@ defects caught).
 | sibling search | Coccinelle (shapes), Smatch (value flow), Sparse (types) | long data flow exceeds the first; all need review of hits |
 | sequence generation and reduction | a property-testing library with state machines | needs a good reset to reduce reliably |
 | configuration sampling | constrained covering arrays (NIST's tooling) | constraints must exclude impossible quirk sets |
-| state- and configuration-guided fuzzing | the existing kernel fuzzer; FuzzBT | crash oracles only |
+| state- and configuration-guided fuzzing | the existing kernel fuzzer; FuzzBT | diagnostic oracles (memory, lock, hang detectors), not the semantic contracts aimed at here |
 | specification-derived cases | the qualification test lists and their automation | conformance, not recovery; tooling not Linux-native |
 | whole-stack tests with a sound server | PipeWire's own tests on the BlueZ test environment: streaming for A2DP, LE Audio and hands-free, a daemon-restart test, profile-switch tests (seven tests, checked 2026-12-06) | hand-written; no generated faults or chosen interruption points; to be audited for what they assert about audio actually arriving |
 | misbehaviour switches for a peer | the emulated host (`bthost`) the existing testers already use | to try |
@@ -253,7 +288,10 @@ defects caught).
 catch known defects without code written for each, pass their fixed trees, and reach
 anything new, at an acceptable cost in triage?
 
-*Scope:* the existing kernel tester and emulated controller only. Two or three management
+*Scope:* the existing kernel tester and emulated controller only. **First attempt: extend
+the existing management tester** (it already has a data structure per case and uses the
+emulator's hooks) with a perturbation descriptor, checkpoint and witness descriptors and a
+postcondition callback. A separate tester only if that proves structurally wrong. Two or three management
 procedures with different completion forms (candidates: Set Device Class, Start and Stop
 Discovery, power-off with a command pending), plus one held back and used only at the end.
 The held-back procedure must differ in kind (another completion form or ownership pattern):
@@ -274,17 +312,38 @@ completion) that must fail.
 - every counted case has its four witnesses;
 - each chosen known defect fails on its broken revision and passes on its fixed one;
 - the held-back procedure runs on the unchanged engine with data only, no new control code;
-- thirty replays of each failure give the same diagnosis (a stability check, not a flake
-  rate: thirty clean runs still leave about a ten per cent upper bound);
+- thirty replays of each failure give the same diagnosis (repeatability in that
+  environment; it says nothing about other schedules or machines);
+- each seeded mutation names the property it should violate and what proves the mutated
+  path ran;
 - counts of generated, reached, injected and asserted cases are kept, so that a result
   with no findings can be told apart from one that never reached its target;
 - the hours spent on the engine and on each true and false finding are recorded.
 
-*Decision rule:* if the known defects are caught and the held-back procedure needs no new
-code, the engine is extended to all procedures. If every procedure needs its own
-synchronisation, or most injections never reach their point, the abstraction is narrowed
-first. A new defect is a bonus, not the criterion; one new crash with no replay is not a
-success.
+*Minimum result* (anything beyond it is a stretch goal; "one week" is a target, not part
+of the design): two procedures; one broken-and-fixed control under matched toolchain,
+configuration and harness; a held-back third procedure; refusal, silence and late answer;
+one witnessed semantic oracle.
+
+*Three gates, not one decision:*
+
+| gate | question | this pilot |
+|---|---|---|
+| A, validity | are execution, injection, evidence, oracles and replay trustworthy? | answers it |
+| B, generalisation | does the unchanged abstraction carry to a procedure of another kind with modest adapter work? | begins to: passing allows **one further procedure family**, not "all procedures" |
+| C, value | does it give verified reach, prevention or lower human cost beyond the most practical alternative? | cannot answer it |
+
+*Outcomes:* controls work and transfer is cheap: expand to one more family. Semantics sound
+but observation or synchronisation missing: add one justified capability, or narrow. Every
+procedure needs special control logic, or the data grows into a hidden programming
+language: prefer a library of primitives to a generator. A simpler method gives the same
+verified scope at lower cost: prefer it and keep the useful parts. Results ambiguous
+because contracts or observations are weak: repair the experiment; conclude nothing about
+the code. A new defect is a bonus; a new crash that cannot be replayed is not a success.
+
+*Also measured:* new general primitives against code special to one procedure; the size
+and complexity of the data per procedure; for each known defect, the evidence that the
+scenario reaches its **causal condition**, not merely that an injection happened.
 
 **Beside the pilot, one narrow cross-layer story.** Not after all kernel-side work: first
 an audit of what the existing whole-stack tests in the sound server's tree assert, then one
@@ -304,8 +363,11 @@ that fill its rows.
 
 ## 9. What is done with findings
 
-- Candidates go to the register (`../REGISTER.md`) and are grouped by root cause before a
-  person looks; a hundred failing cases from one cause are one entry.
+- Candidates go to the register (`../REGISTER.md`) and are grouped by likely cause before a
+  person looks; a hundred failing cases from one cause are one entry. A reproduced violation
+  of an established clause is a confirmed finding before its root cause is known.
+- Every confirmed class is also asked what it teaches the suite: a new property, a new
+  perturbation, a new oracle, a configuration it depends on.
 - **Every confirmed class gets a prevention outcome,** recorded beside its fix: the local
   repair; a native regression test; a dynamic detector; a static rule; and, where one
   exists, a change of interface, type or ownership rule that makes the class hard to
@@ -337,6 +399,15 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-06, after four reviews of the architecture document, version 2**
+  (`reviews/2026-12-06T1623Z-defect-discovery-architecture-v2-reviews-findings-and-checks.md`):
+  scenarios target, findings classify (section 2); normal and fault contract, open clauses,
+  observation per assertion, the first real contract (section 3); a shared baseline for
+  the three campaigns (section 4); recovery as dimensions (section 5); per-property
+  results, timeout source, "settled" per contract (section 6); reuse table corrected
+  (section 7); extend the existing tester first, a minimum result, three gates, mechanism
+  fidelity (section 8); confirmation before root cause, and what a class teaches
+  (section 9).
 - **2026-12-06, after the reviewers' cross-review**
   (`reviews/2026-12-06T1553Z-defect-discovery-cross-review-findings-and-checks.md`): three
   models named (section 2); provenance of contract clauses and assume-and-guarantee
