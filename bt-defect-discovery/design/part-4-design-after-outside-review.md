@@ -129,6 +129,15 @@ separate, stated clause. **Timing and answer content are separate axes.**
 
 The first real contract is `../contracts/mgmt.stop-discovery.md`.
 
+**A row first, a document only by exception.** Most commands need no contract of their own.
+General properties (section 5) carry most of the weight, and per command a row suffices:
+the documented reply size and statuses, a one-line postcondition over the controller's
+real state, a recovery probe. A full contract is written only where a general rule would
+give a false alarm. Ninety-three long contracts would be the second implementation the
+reviewers warn of. **Checkpoints are recorded from a healthy run, not specified:** existing
+behaviour decides where to cut, never what is correct. **When a procedure does not fit the
+data, it gets a hand-written native test;** the interpreter is not extended for it.
+
 Where the documentation does not say what should happen, the finding is first a **contract
 ambiguity**: the first observed behaviour is neither a bug nor the expected result.
 
@@ -159,6 +168,15 @@ are generation policies:
 | interleaving | a second operation or a spontaneous event at a checkpoint |
 | duplication | a completion or event twice; out of order; for an unknown object |
 | configuration | a quirk, a controller generation, a kernel line |
+
+**A perturbation says where it acts:** before the controller executes the command; after
+execution and before the answer; or on delivery. "Command lost" and "answer lost" look
+alike to the host and leave the controller in opposite states. **A campaign classifies the
+whole history:** in the valid campaign a perturbation is a legal move of the controller
+model, which then answers consistently; a raw injected event is hostile unless the history
+is shown legal. **Holds are queued, never slept.** **A scenario is portable along one
+boundary only;** across boundaries what is shared is the evidence format and the verdict
+vocabulary.
 
 **Bounds are stated.** First every single perturbation at every checkpoint of a procedure;
 then pairs around a shared resource; beyond that, random with a recorded seed.
@@ -192,6 +210,14 @@ The seven invariants of the vision are replaced by these.
 | **Recovery** | once the prerequisites are restored, the procedure-specific probe succeeds within a bound, and again after repeated failure. The probe runs before any reset. Recorded as **separate dimensions**, not one ordered grade: the action taken; who started it; time to restored service; what else was disturbed (request, connection, profile, device, adapter, daemon, audio system, session); whether a person had to act. An automatic adapter reset can be worse than a manual reconnect of one device |
 | **Data plane** | where the contract promises a service, a known signal sent is a signal received |
 | **Metamorphic relations** | add then remove equals nothing; power off and on equals a fresh start; an unrelated adapter changes nothing; a harmless delay changes no outcome. Each with its conditions of validity |
+
+The list of properties is also the list of values of the "contract broken" facet; the two
+must not drift apart. Authorisation and confidentiality are properties even though the
+pilot does not test them. **Deadlines are of three kinds:** contractual; the experiment's
+observation budget; the harness watchdog. Only the first shows a liveness violation.
+**Replies are observed on the wire,** not at a client library's callback, which hides a
+second reply. **Command credits** are compared with the emulator's ledger, not treated as
+a balance.
 
 Detectors (memory, leak, lock, race, uninitialised memory, debug objects) are instruments
 that give evidence for some of these; they are not the definition of correct.
@@ -243,7 +269,8 @@ Liveness is checked while waiting, not after.
 | compatibility | selected kernel lines and daemon versions, by commit, parent against fix | breadth per run |
 
 **Coverage** is a progression per cell, never one percentage:
-`discovered, applicable, generated, reached, injected, asserted, passed or failed`, plus
+`discovered, applicable, supported by the backend, generated, reached, injected, target
+exposed, asserted, passed or failed`, plus
 excluded (with reason) and not yet modelled. It is reported per view: contract, transition,
 interruption, ownership, configuration, and sensitivity (seeded mutations and historical
 defects caught).
@@ -297,8 +324,13 @@ Discovery, power-off with a command pending), plus one held back and used only a
 The held-back procedure must differ in kind (another completion form or ownership pattern):
 procedures that share their underlying machinery show reuse, not generalisation.
 
-*Perturbations:* success; a refusal; silence; an answer just before the deadline; just
-after it; cancellation or power-off while pending.
+*Perturbations:* success; a refusal; command lost; answer lost; an answer just before the
+deadline; just after it; a spontaneous legal event while a command is outstanding;
+power-off while pending.
+
+*The first cases test the suite itself:* a missing checkpoint never passes; an unseen
+injection earns no coverage; a doubled reply is seen on the raw socket; a lost trace
+record invalidates what depends on it; a failed reset invalidates the next case.
 
 *Checked:* terminal outcome and payload, the caller that receives it, clean-up, the
 recovery probe, the detectors.
@@ -341,14 +373,28 @@ verified scope at lower cost: prefer it and keep the useful parts. Results ambig
 because contracts or observations are weak: repair the experiment; conclude nothing about
 the code. A new defect is a bonus; a new crash that cannot be replayed is not a success.
 
+*The rival is the hand-written test,* not the sweep (a sweep cannot catch a wrong status).
+One native test is hand-written for the hardest control, and three numbers are fixed
+before the pilot: seeded mutants the generated cases catch that the existing testers miss;
+hours to add the held-back procedure against hours to hand-write its cases; kernel
+branches reached by generated cases and by no existing test. The held-back procedure and
+the allowed data language are frozen before the start. A control whose "fixed" revision
+is the project's own patch is weak; one upstream fix by another author is required.
+
 *Also measured:* new general primitives against code special to one procedure; the size
 and complexity of the data per procedure; for each known defect, the evidence that the
 scenario reaches its **causal condition**, not merely that an injection happened.
 
-**Beside the pilot, one narrow cross-layer story.** Not after all kernel-side work: first
-an audit of what the existing whole-stack tests in the sound server's tree assert, then one
-story from the field (music, microphone opened, music again) with a check that audio
-arrives. It stays narrow until the pilot's decision.
+**Beside the pilot: an audit, and one assertion.** The whole-stack story (music,
+microphone, music again) crosses three daemons' policies and is the hardest scenario in
+the stack; it follows the pilot. Beside the pilot, in its own time box: read and run the
+seven existing whole-stack tests in the sound server's tree, record what each asserts (they
+already wait for a recorded signal), and add to one streaming test a check that a
+*distinct* signal arrives at the far end.
+
+**Straight after a passed pilot:** one small sequence experiment against a set model (add,
+remove and list advertising instances), so that sequence generation does not slide to the
+end again.
 
 **What is worked on first** is chosen by: how many defects of the kind are likely, times
 the absence of an existing detector, times the effect on a user, times whether a strong
@@ -378,7 +424,12 @@ that fill its rows.
   right.
 - Outward: one root cause, one small reviewable series, with the test or detector that
   finds it. The class is context in the cover letter, never a pile of unreviewed matches.
-- Small batches; the next after the previous is applied.
+- Small batches.
+- **Emulator changes are put upstream as a short design question first,** not kept as
+  private patches. Every new perturbation needs an emulator feature reviewed by the same
+  maintainer, so the emulator is a bottleneck to plan for.
+- Reviewer cost is read from public data (days to first reply and to applied, rounds,
+  follow-up fixes), compared with other people's fixes of similar size.
 - Each upstream's current procedure for security reports is re-read before each such
   report; the procedures differ between projects.
 - Reach is assessed before severity is claimed: a failure that needs a privileged synthetic
@@ -399,6 +450,17 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-06, after reviewers 2, 6 and 7 on version 2**
+  (`reviews/2026-12-06T1635Z-defect-discovery-architecture-v2-reviews-supplement-reviewers-2-6-7.md`):
+  a row first, a contract by exception; recorded checkpoints; hand-written test when the
+  data does not fit (section 3); where a perturbation acts, whole-history campaigns,
+  non-blocking holds, portability along one boundary (section 4); facet and property list
+  unified, three deadlines, replies on the wire, credits (section 5); "target exposed" in
+  coverage (section 7); self-tests first, the hand-written rival and three numbers, an
+  independent control, the audit in place of the story, a dated sequence experiment
+  (section 8); emulator changes as a design question, reviewer cost from public data
+  (section 9). Seven of seven reviewers: no further review round before the pilot's
+  preparations produce numbers.
 - **2026-12-06, after four reviews of the architecture document, version 2**
   (`reviews/2026-12-06T1623Z-defect-discovery-architecture-v2-reviews-findings-and-checks.md`):
   scenarios target, findings classify (section 2); normal and fault contract, open clauses,

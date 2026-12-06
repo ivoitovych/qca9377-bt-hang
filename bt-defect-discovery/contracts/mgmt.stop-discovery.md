@@ -1,6 +1,8 @@
-# Contract: `mgmt.stop-discovery` (draft 1, 2026-12-06)
+# Contract: `mgmt.stop-discovery` (draft 2, 2026-12-06)
 
-**Status: draft.** The first contract of the sub-project, written after three reviewers
+**Status: draft.** A *full* contract, which is the exception: most commands get only a row
+(see `README.md` in this directory). This one is full because its state handling is where
+general rules give false alarms. The first contract of the sub-project, written after three reviewers
 found the illustrative version wrong. It states less than that version on purpose: what
 is established is separated from what is open. No scenario generated from an *open* clause
 counts as a correctness test until the clause is settled.
@@ -36,7 +38,7 @@ between the code and a `[doc]` or `[inv]` clause is visible.
 | N1 | With a discovery of the given type running, the command is accepted and later answered by exactly one Command Complete carrying the address type | `[doc]` `[inv]` |
 | N2 | With no discovery running: Command Complete, Rejected | `[doc]`; the code agrees `[char]` |
 | N3 | With a discovery of another type running: Command Complete, Invalid Parameters | `[doc]`; the code agrees `[char]` |
-| N4 | On Success, the inquiry and the scan belonging to this discovery are no longer running on the controller, and a Discovering "off" for this type has been or is delivered | `[read]` |
+| N4 | On Success, the inquiry and the scan *belonging to this discovery* are no longer running on the controller, and a Discovering "off" for this type has been or is delivered. Not "the controller is not scanning": stopping a discovery makes the kernel re-evaluate passive scanning `[char]`, which may legitimately continue | `[read]` |
 | N5 | After Success, Start Discovery of the same type is accepted | `[read]` |
 | N6 | No order is required between the Command Complete and the Discovering event | `[doc]` is silent; the code changes state before replying and says why `[char]` |
 
@@ -46,11 +48,12 @@ What must still hold. None of these demands that discovery actually stops.
 
 | # | deviation | must hold | mark |
 |---|---|---|---|
-| F1 | the controller refuses the stop command with a status | exactly one Command Complete; its status is the mapping of that status (a separate mapping contract), never Success; afterwards discovery is in a named state: still findable-and-stoppable, or stopped | `[inv]` `[read]` |
-| F2 | the controller never answers | the kernel's own command timeout fires (2 s at this revision `[char]`), witnessed in the trace; then as F1, with the status the mapping contract gives for a timeout | `[inv]`; **the present mapping is the defect `BT-21`** |
+| F1 | the controller refuses the stop command with a status | exactly one Command Complete; its status is one the **mapping table** (`mgmt.status-mapping.md`, an independent table, not the kernel's own) admits for that refusal, never Success; afterwards discovery is in a named state: still findable-and-stoppable, or stopped | `[inv]` `[read]` |
+| F2a | the stop command is lost: the controller never executes it and never answers | the kernel's own command timeout fires (2 s at this revision `[char]`), witnessed in the trace; then as F1, with a status the mapping table admits for a timeout. The controller still scans, so discovery must remain stoppable | `[inv]`; **the present mapping is the defect `BT-21`** |
+| F2b | the controller executes the stop and its answer is lost | as F2a for the reply; but the controller has stopped, so the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[read]` |
 | F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[read]` |
 | F4 | the answer is duplicated | as F3 | `[inv]` |
-| F5 | "inquiry complete" arrives while the stop is pending | one Command Complete; discovery ends in a named state; N5 holds | `[read]`; **this is `BT-9`** |
+| F5 | "inquiry complete" arrives while the stop is pending. Exact history, as in the existing upstream test: inquiry and scan run together; the outstanding command is the scan-disable; the inquiry ends *on its own* (nothing was cancelled, so the event is legal) | one Command Complete; discovery ends in a named state; N5 holds | `[read]`; **this is `BT-9`**. An "inquiry complete" after a *successful cancel* would be an illegal history and belongs to the hostile campaign |
 | F6 | power-off while the stop is pending | at most one Command Complete, with a payload of the documented length; nothing left pending | `[inv]`; **`BT-8`'s kind** |
 | F7 | the requester closes its socket while the stop is pending | no reply is owed; the request does not stay pending for ever; no other socket receives its reply | `[inv]` |
 | all | every deviation | no detector report; bounded ending; after the controller behaves again, N5 holds | `[inv]` |
@@ -67,16 +70,30 @@ What must still hold. None of these demands that discovery actually stops.
 
 ## 5. Checkpoints and what can be observed
 
-Checkpoints are labels, not an order.
+Checkpoints are labels, not an order. They are **recorded, not specified**: the healthy
+case is run once on the revision under test, the commands that reach the emulated
+controller are recorded with their opcode and occurrence, and each recorded point becomes
+a place to interrupt. The table shows the kinds.
 
 | checkpoint | observed by | controllable? |
 |---|---|---|
 | request written | the tester | yes |
 | stop command(s) arrive at the emulated controller (inquiry cancel, scan disable; which ones depends on the discovery type and the controller) | emulator hook before the command | yes: hold, refuse, drop |
+| the controller has executed the command, answer not yet sent | emulator hook after the command | yes: this is where "answer lost" (F2b) differs from "command lost" (F2a) |
 | the controller's answer leaves | emulator hook before the event | yes: hold, delay, duplicate |
-| Command Complete received | the tester's control socket | no |
+| Command Complete received | the **raw** control socket (or the monitor channel), not the client library's callback: the library removes a request at its first reply, so a second reply reaches no callback and F3/F4 would be invisible | no |
 | Discovering event received | every control socket | no |
 | kernel command timeout | the kernel log or a tracepoint; **not** the tester's own timer | no; must be witnessed for F2 |
+
+**Holds never block.** A held command or answer is queued and released later; a hook that
+sleeps can manufacture the hang it is meant to find.
+
+**Absence is a finding only if the observer was alive** through the deadline; the trace
+keeps raw lengths and bytes, per-source sequence numbers and the clock used.
+
+**Command credits are not a balance.** The controller announces how many commands the host
+may send, and a silent controller legitimately holds one. They are compared with the
+emulator's own ledger, or not claimed.
 
 **Not observable by a tester today:** the kernel's list of pending management commands and
 its command credits. Until a tracepoint or test hook exists, "nothing left pending" is
@@ -87,6 +104,11 @@ and N5.
 
 - **Probe:** Start Discovery of the same type, then Stop Discovery, both Success. Run
   before any reset.
+- **Deadlines, three kinds:** the *contractual* one (here only the kernel's command
+  timeout per command, `[char]`; the whole procedure has none documented, see O5); the
+  *observation budget* of the experiment (the sum of the recorded commands' timeouts plus
+  one more); the *harness watchdog* in wall-clock time. Only the first can show a liveness
+  violation; exceeding the second calls for investigation.
 - **Settled, for this contract:** the Command Complete was received (or is not owed), no
   stop command of this request is outstanding at the emulator, and the observation interval
   after it (one command timeout) has passed without a second reply.
@@ -98,7 +120,7 @@ and N5.
 | control | clause |
 |---|---|
 | `BT-9` on a tree before its fix | F5 |
-| `BT-21` on a tree before its fix | F2 with the mapping contract |
-| `BT-8` on a tree before its fix | F6 |
-| the independent fix of 2026-11-02 (`60b10121db`), as a held-out control | F1, F3, O3 |
-| seeded: reply sent twice; reply never sent; Success while the controller still scans | N1, N4 |
+| `BT-21` on a tree before its fix (the fix is the project's own patch, not yet upstream: a weak control alone) | F2a with the mapping table |
+| `BT-8` on a tree before its fix (the fix, `86ef0f58bd`, is the project's own patch, accepted upstream) | F6 |
+| the fix of 2026-11-02 by another author (`60b10121db`): **required**, as the control the project did not write | F1, F3, O3 |
+| seeded: reply sent twice (must be *seen* on the raw socket); reply never sent; Success while this discovery's scan still runs. Each names the clause it should break | N1, N4 |
