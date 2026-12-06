@@ -406,3 +406,210 @@ the materialised actions kept.
 Security and scale are campaigns over the same engine (an attacker model chooses the
 perturbations; a long run repeats them), not parts of the fault model.
 
+## 8. Oracles
+
+These twelve replace the vision's seven invariants. The last column says how the pilot
+would implement each, or that it would not.
+
+| property | statement | in the pilot |
+|---|---|---|
+| safety reports | no unexplained detector report; the enabled detectors are recorded; expected failures are named narrowly | memory-error detector, leak detector, lock prover, kernel warnings |
+| terminal outcome | every accepted request reaches at most one terminal outcome, and it is one the contract permits; delivery is owed only while the caller exists | count and match replies per request on the management socket |
+| truthful success | each success indication's own postcondition holds; acceptance and completion are different promises | compare with the emulated controller's actual state |
+| liveness | every accepted finite procedure resolves within its declared budget of simulated time; a wall-clock watchdog stands behind it, since a deadlocked simulation stops its own clock | deadline per contract; watchdog in the runner |
+| correlation | a completion affects only the request, owner and incarnation it belongs to | two clients; a late answer after a new request, where the protocol makes it interpretable |
+| conservation | credits, references, pending counts and queued work return to the contract's baseline after the allowed clean-up delay | pending-request and command-credit counts before and after; leak detector |
+| rollback | after a partial failure the state is rolled back, committed, or a declared degraded state | for the two-step procedures among those chosen |
+| consistency relation | the layers' states satisfy a stated relation within a bound; never plain equality | kernel against emulated controller only |
+| containment | a failed client, device or adapter does not break an independent one, where independence is promised | not in the pilot |
+| recovery | once prerequisites are restored, the procedure's probe succeeds within a bound, and again after repeated failure | probe after every case; three repeats |
+| data plane | where a service is promised, a known signal sent is a signal received | not in the pilot |
+| metamorphic relations | add then remove equals nothing; power off and on equals a fresh start; a harmless delay changes no outcome; each with its conditions of validity | "a delay within the deadline changes no outcome" |
+
+Detectors are instruments that give evidence for some properties; they do not define
+correct. An oracle is added per procedure and its false-alarm rate is measured before its
+failures are believed. "Quiet", for the consistency relation, means: no outstanding
+request, no one-shot timer pending, simulated time advanced past the longest one-shot
+timeout of the contract.
+
+## 9. Execution lanes
+
+No single build finds everything, and detectors change timing. The lanes make separate
+claims.
+
+| lane | finds | gives up | when |
+|---|---|---|---|
+| deterministic: emulated controller, simulated time | protocol timing, status and payload contracts, cancellation, bounded sequences | real concurrency | the pilot |
+| several CPUs under the race detector and lock prover | data races, lock order, waits under locks | determinism | after the pilot, on the same scenarios |
+| memory and lifetime: memory-error and leak detectors, debug objects, uninitialised-memory detector where supported | lifetime and leak classes, timers and work inside freed memory | speed | the sweep before the pilot, then with each lane |
+| cross-layer: daemon, sound server, session policy, scripted peer, client workload | policy conflicts, data plane, user stories | isolation of the cause | one story after the pilot |
+| transport and hardware | the real driver, real suspend and resume, firmware | repeatability | one minimal slice, later |
+| compatibility: chosen kernel lines and daemon versions, compared by commit, parent against fix | missing dependencies of backports | breadth per run | with the pilot's controls |
+
+## 10. The pilot, and the rule that decides what follows
+
+### 10.1 Before the pilot (days, nothing built)
+
+1. **Acceptance matrix on paper** (a first draft is in 10.4): each known defect against
+   the policy and property that should catch it, and whether emulation can reach it.
+2. **Instrumentation sweep** of the tests that already exist: leak detector, debug
+   objects, uninitialised-memory and undefined-behaviour checkers, nth-allocation failure,
+   sanitizers on the daemon and on the testers themselves.
+3. **Variant analysis** of the known defects, and one value-flow query: a possibly negative
+   value stored into a one-byte status.
+4. **Two tables from the fix history, read by a person:** the age of the commit each fix
+   repairs (if most are recent, testing patches before merge beats searching old code);
+   and who found each class (fuzzer, sanitizer, static tool, user).
+5. **One git query:** per maintained kernel line, commits present whose mainline follow-up
+   fix is absent.
+
+### 10.2 The pilot (one week)
+
+**Question.** Can one small generic perturbation mechanism with a handful of contracts
+catch known defects without code written for each, pass their fixed trees, and reach
+anything new, at an acceptable cost in triage?
+
+**Scope.** Backend D1 only. Two or three management procedures with different completion
+forms (candidates: Set Device Class; Start and Stop Discovery; power-off with a command
+pending), and one more held back and used only on the last day.
+
+**Perturbations.** Success; a refusal with a status the command may carry; silence; an
+answer just before the deadline; just after it; power-off or cancellation while pending.
+
+**Checked.** Terminal outcome and payload; which client receives it; conservation;
+liveness; truthful success against the emulated controller; the recovery probe; the
+detectors.
+
+**Controls.**
+- a known broken revision and its fixed revision under one build, for three defects:
+  `BT-8` (commands pending at power-off answered "success" with an empty payload),
+  `BT-21` (timeout reported as "authentication failed"), then `BT-9` as the harder one;
+- a healthy case and a permitted awkward ordering, which must pass;
+- seeded mutations in the kernel (a wrong status mapping, a dropped completion, a doubled
+  completion) and in the emulated controller (swallow the event a case depends on), which
+  must fail.
+
+### 10.3 Fixed in advance
+
+- Every counted case has its four witnesses.
+- Each chosen known defect fails on its broken revision, for the intended reason, and
+  passes on its fixed one.
+- The held-back procedure runs on the unchanged engine with new data only.
+- Thirty replays of each failure give the same diagnosis.
+- Recorded: hours on the engine; hours per true finding and per false alarm; cases
+  generated, reached, injected, asserted.
+
+**The decision rule.**
+- *Extend the engine to all procedures* if the known defects are caught and the held-back
+  procedure needed no new control code.
+- *Narrow the abstraction first* if each procedure needed its own synchronisation, or most
+  injections never reached their point.
+- *Stop building the engine* and put the effort into the sweep, the static side and
+  hand-written tests if the cheap finders of 10.1 already catch what the pilot catches.
+- A new defect is a bonus, not the criterion. A new crash that cannot be replayed is not a
+  success.
+
+### 10.4 Acceptance matrix, first draft
+
+Drawn from the project's own one-line descriptions, which are still being checked against
+its issue register; a row may move.
+
+| defect (one line) | policy | property | reachable by D1? |
+|---|---|---|---|
+| `BT-8`: commands pending at power-off answered "success", empty payload | ending at a checkpoint | truthful success; terminal outcome (payload) | yes; pilot control |
+| `BT-21`: timeout reported as "authentication failed" | timing: silence | failure reporting (mapping contract) | yes; pilot control |
+| `BT-9`: spontaneous "inquiry complete" during scan stop; discovery never ends | interleaving: spontaneous event | liveness; consistency with the controller | yes; pilot control |
+| `BT-30`: negative error number passed where a status byte is expected | failure: refusal | failure reporting; also the static type check | probably |
+| `CO-26`: a failed "add" in the mesh path reported to nobody | failure: allocation, refusal | terminal outcome | probably |
+| `CO-38`: a lone advertising instance 2 missing from a listing | random sequence against a set model | metamorphic (listing equals the model) | yes, with the sequence generator |
+| `CO-02`: new voice-link connect handed a dying link | interleaving: second request during an ending | lifetime; correlation; recovery | yes, with a voice-link contract; not in the pilot |
+| mesh send path: use after free, wrong request completed, leak at removal | interleaving and ending, several CPUs | safety reports; correlation; conservation | partly; needs the multi-CPU lane |
+| daemon: reconfigure while a stream close is pending writes freed memory | interleaving at a D-Bus checkpoint | safety reports (daemon sanitizer) | no; needs D2 |
+| daemon: release during a pending acquire aborts the audio profile for good | interleaving | recovery; liveness | no; needs D2 |
+| USB driver: deferred transfers leaked or parked when resume fails | ending and failure at the transport | conservation; recovery | no; needs D3 |
+| USB driver: wrong alternate setting with two voice links | sequence | consistency with the device | no; needs isochronous transfers, so hardware |
+| controller stops answering during wideband voice | none | none | no; firmware, hardware lane only |
+| headset treated as LE-only; pairing over the wrong bearer; "connected", no audio | known-deviation peer | data plane; human recovery | no; needs D2 and a scripted peer |
+| three regressions present only in stable kernel lines | none new | any, per line | yes, by the compatibility lane |
+
+Of about forty defects, this first pass puts roughly a third within reach of D1, a third
+behind D2 (daemon and sound server), and the rest behind the transport lane or hardware.
+That proportion is itself a finding we would like checked: the pilot tests the part of the
+design furthest from where the original pain was.
+
+## 11. What is deliberately left out for now
+
+- **No USB emulation** until one minimal slice has shown the real driver bound to an
+  emulated device (one supported descriptor set, one pending transfer, one interruption,
+  one recovery). The voice path is outside it in any case.
+- **No whole-stack coverage report** until it can arrive with tests that fill its rows; a
+  small coverage record per contract from the start.
+- **No broad type-annotation patch.** A checker experiment on a few interfaces and the
+  value-flow query first; a proposal only if they find real members of the class.
+- **No formal model yet.** One, after the pilot, for the procedure that proved hardest.
+- **No second controller or peer implementation** until a scenario needs it.
+- **Field replay, data-plane checks, quirk covering arrays, testing other people's
+  patches:** accepted, scheduled after the pilot's decision.
+- **Reporting:** candidates are grouped by root cause; outward, one root cause is one small
+  series with its test; small batches, the next after the previous is applied; each
+  upstream's procedure for security reports is re-read before such a report; reach is
+  assessed before severity is claimed.
+
+## 12. Where you disagreed with each other, and risks we accept
+
+| question | positions | what we did |
+|---|---|---|
+| coverage report first? | reviewer 1: yes; reviewers 2, 6, 8, 9: no, it finds nothing by itself | per-contract cells from the start; the whole-stack report later |
+| how much to model? | 2 and 8: contracts as the centre; 3 and 9: beware a second implementation; 6: learn the state machines | few contracts, at boundaries; learned or mined state only as a cross-check |
+| are the walkers the core? | 6: yes, they exist nowhere; 1: a narrower investment may capture most of the value | the pilot's decision rule includes "stop building the engine" |
+| type separation | 6: the strongest item, it deletes a class; 2, 8, 9: experiment first | experiment first |
+| simulated time for everything? | 6: one user-mode kernel with daemon, sound server and peer inside; 8: several machines on simulated time are slower | D1 on simulated time; D2's clock left open (question 6 below) |
+
+**Risks we accept knowingly.**
+- The pilot covers the third of the known defects nearest the kernel's management
+  interface, not the audio failures that started the work.
+- Contracts are written by people who know the known defects; held-back cases and seeded
+  mutations reduce that bias and do not remove it.
+- Two runner backends in two languages.
+- A private copy of an upstream tree drifts; generated cases must regenerate from data on
+  each upstream release.
+
+## 13. Questions for the recheck
+
+**On whether we took your review correctly.**
+1. Is any point of yours missing from section 2, or recorded with a meaning you did not
+   intend?
+2. For the points marked "in part" or "not taken" (24, 25, 26, 35, 36): is the reason
+   sound, or did we drop something that the rest depends on?
+
+**On the architecture.**
+3. Does anything in sections 4 to 9 contradict something else in them?
+4. Section 5.4: is a C tester beside the existing ones the right home for the first
+   backend, or would you start from the several-machines environment despite its cost?
+5. Section 6.1: is this the right grain for a contract? What would you add or remove so
+   that it stays a boundary contract and does not grow into a second implementation?
+6. The clock for the cross-layer backend: one user-mode kernel holding everything on
+   simulated time, or several machines on real time? What have you seen work?
+7. Section 6.4: are four witnesses and seven verdicts the right set? Is any verdict going
+   to be abused as a dustbin?
+8. Section 8: which of the twelve properties will raise false alarms as stated? Is the
+   definition of "quiet" usable?
+9. Section 7.4: is the split into three campaigns clean, or will real cases fall between
+   "known deviation" and "hostile"?
+
+**On the pilot.**
+10. Are the three control defects and the candidate procedures a fair test, or too easy?
+11. Is the decision rule of 10.3 one you would accept if the result went against the
+    engine?
+12. Section 10.4: a third of the known defects are reachable by the pilot's backend. Should
+    the first cross-layer story run beside the pilot instead of after it?
+13. What would you measure that we do not?
+
+**Open.**
+14. What in this architecture will we regret in a year?
+
+---
+
+*Complete as of 2026-12-06. Written in three pieces and not edited afterwards. Nothing in
+it has been built or run; the worked contract and the acceptance matrix are illustrative
+and are marked so.*
