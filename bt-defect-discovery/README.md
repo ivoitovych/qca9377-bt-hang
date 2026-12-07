@@ -50,9 +50,14 @@ although the scan before it had printed FAILED):
    `devtools/repo-scan --range <tip of the branch on the remote> HEAD`.
 5. Push to this sub-project's branch only.
 
-The scan's check for wording that describes how the work is done needs a private list that
-is not on every machine; where it is absent the scan says "that check was not run". That
-check is then still owed, and is made where the list is.
+The scan's check for wording that describes how the work is done needs a private list.
+The scan looks for it beside the checkout (`../private-config/publish-wording.txt`, or
+where `BT_PRIVATE_WORDING` points; never inside the checkout, never committed). It is put
+there at the start of each working period, since it changes now and then. A scan counts
+only if its output has the line "no private-list wording in the added lines"; where it
+says "that check was not run", the check is still owed and nothing is pushed. Since
+2026-12-07 the list is available where this sub-project is written, so no push waits for
+another machine. The check was seen to fail once on a range known to hold a listed word.
 
 ## Why
 
