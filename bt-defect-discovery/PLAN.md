@@ -96,6 +96,49 @@ closes; what is known (rows of the fact register); the rival answers; the experi
 by what); prediction, acceptance and stop condition; then the result (data, which ending,
 what was left standing, hours), and what the result does not show.
 
+## Work packages: how an iteration is split so that several can work at once
+
+An iteration answers one question. The work in it is cut into **work packages**, each small
+enough to hand to one implementer and to check without discussion. This is what makes the
+streams, and the work inside a stream, parallel in practice.
+
+**One package is one card:**
+
+| field | content |
+|---|---|
+| id, iteration | for example K1-b |
+| goal | one sentence, naming the one thing that exists afterwards |
+| inputs | exact revisions of everything it builds on; the facts it may rely on, by id |
+| may touch | the files or the one directory it may change; everything else is read-only to it |
+| interface | what it must offer, or which existing interface it must meet |
+| acceptance | a test that **fails before and passes after**, runs inside the testbed, and is read whole |
+| out of scope | what it must not do, however convenient |
+| stop | the condition under which it returns the question instead of an answer |
+| size | about a day; a card that grows past that is split |
+
+**What is never handed out as a package:** what a clause requires, with what authority, and
+how a result is judged. Those are the suite's judgements; they are decided by its owner
+with outside review, and a package receives them as inputs. A package builds an observer;
+it does not decide what the observation means.
+
+**Two packages may run at once** when neither's "may touch" overlaps the other's and neither
+needs the other's unfinished output. A package that needs something not yet built takes it
+as a pinned stub, with the stub's limits written on the card.
+
+**The first cards, as a sketch** (none is started; X1 and K1 need the operator's word):
+
+| card | goal | acceptance | may run beside |
+|---|---|---|---|
+| X1-a | the probes as executable checks, one per route of `COMPONENTS.md`, each trying a real leak against a disposable target | run with no testbed, every probe reports "leaked" | X1-b |
+| X1-b | a launch profile for upstream's virtual-machine runner with coverage off, started without privilege | one existing tester case passes inside it; the declared result directory is written | X1-a |
+| X1-c | the probes run inside the profile, judged from outside; "nothing was measured" where the profile cannot be built | every probe caught; a clean control does not trip | after X1-a, X1-b |
+| K1-a | the unmodified management tester run in the profile on the pinned kernel; its failures recorded as the base | the tester's own output is kept whole; the list of failing cases is reproducible on a second run | T1-a, A1-a |
+| K1-b | a reader of the monitor channel inside the tester, recording each management reply with its socket cookie | on the existing silent-controller case the record shows the reply's form, status and cookie; with the reader's capture cut short, no result claims a complete record | K1-c |
+| K1-c | a way to make the kernel emit one management reply twice (a test hook or a mutant kernel), since a doubled controller answer is not that | the monitor record shows two replies for one request | K1-b |
+| K1-d | the record envelope, first version: what K1-b needs and nothing else | a record written by K1-b validates; one with a field missing does not | K1-b |
+| T1-a | where the two ends of the transport emulation's link run today, read from the project's record | a diagram with each process and the machine it runs on | any |
+| A1-a | the four inputs for the audio check (muted; wrong device; unrelated nonzero; stale) as files with their checksums | each file is what it says, by a check that does not use the audio stack | any |
+
 ## The streams and their iterations
 
 Identifiers of the earlier step plan are given in brackets where an iteration continues one.

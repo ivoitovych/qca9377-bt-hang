@@ -14,17 +14,35 @@ intentions behind them stay.
 
 ## Components
 
-**The intention.** The suite is not one program in which every part knows every other. It
-is small parts, in the manner of a software distribution's packages: each with a stated
-interface, its own tests and its own version, each depending on few others.
+**The intention** (the operator's, restated by him on 2026-12-07 after the reviews). What is
+to be prevented is the way a monolithic system grows: every part tends to acquire a
+dependency on every other, the number of relations grows with the square of the number of
+parts, and a change or a fix anywhere becomes expensive because nothing can be touched
+without touching the rest. Such a system can reach the point where every fix costs weeks,
+and where a later attempt to split it fails because the parts can no longer be told apart.
+The model to follow is the opposite one, a distribution's packages: each has its own
+development cycle, its own tests, a few direct dependencies and a few direct users, and
+lives in that small neighbourhood without knowing the rest.
+
+A tree in which each part uses two others and has one user is the ideal form of this, and
+it is an ideal: it gives strictly linear growth and is not reachable in practice. It is
+kept as the direction. A design in which every part relies on a *limited* number of others
+is already a great deal better than one in which that number grows with the system.
+
+So the suite is small parts, each with a stated interface, its own tests and its own
+version, each depending on few others. The isolation is the plainest example: a part with
+one job, used by every stream, and with tests of its own that show the isolation holds.
 
 **What that buys, and what it does not.** If each part may depend directly on at most *k*
 others, there are at most *k·n* declared dependencies. That is a bound on **declared
 edges**, and nothing more. It does not bound how far a change travels (a chain of *n* parts
 has *n*−1 edges and about *n*²/2 pairs in which one depends on the other), how many users
 of a shared part must be re-tested after a change, or coupling that no declaration shows.
-So the rules below limit coupling; they do not prove that complexity grows linearly, and
-this page no longer says so.
+So the rules below limit coupling and aim at linear growth; they do not prove it. Whether
+the aim is being met is measured, not assumed: at every iteration it is reported who uses
+each shared part and how many users one change touched (rule 8). The reviewers' objection
+was to an earlier sentence of this page that claimed a proof, and to building the
+machinery before the parts; it was not to the aim.
 
 **Rules that are enforced.**
 
