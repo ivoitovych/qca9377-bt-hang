@@ -1174,6 +1174,12 @@ Evidence, with every command and its output: [`results/incident-2026-11-12-1803/
 - **What:** `mgmt_errno_status()` maps `-ETIMEDOUT` to `MGMT_STATUS_AUTH_FAILED`, since `161510ccf91c` (2021-10-27), with no stated reason. `MGMT_STATUS_TIMEOUT` (0x08) exists.
 - **Reproduced:** a new mgmt-tester case, whose emulated controller never answers Write Class of Device, fails on bluetooth-next with 0x05 and passes with the one-line fix. The other 526 mgmt-tester cases, l2cap-tester (144) and smp-tester (8) are unchanged (the logs with their SHA256SUMS were in a work area directory `bt17-mgmt-timeout/` deleted on 2026-11-14; CO-44's package carries the results).
 - **Audit:** pairing paths use the HCI status table, not this function, so they are unaffected. bluetoothd only logs the text for the sync-queued commands; nothing in BlueZ depends on 0x05 for a timeout.
+- **Wider than the first entry said** (added 2026-12-07, prompted by the defect-discovery owner's review findings; checked in `cache/linux-bt-next/net/bluetooth/lib.c`):
+  - The host-side timeout is not the only case: a controller that ANSWERS with HCI 0x08 (Connection Timeout) or
+    0x10 (Connection Accept Timeout) is also affected. `bt_to_errno()` turns exactly those two into `ETIMEDOUT`,
+    so on the errno path they too come out as Authentication Failed.
+  - CO-44's one-line fix covers them. Its complete record (`reviews/2026-12-05T0300Z-…`, lines 65-86) and its
+    kernel message ("statuses that bt_to_errno() turns into ETIMEDOUT") already say so; only this entry lagged.
 
 ## BT-22 — xHCI: ep0 maxpacket update on a slot left Enabled (another author's fix, queued)
 
