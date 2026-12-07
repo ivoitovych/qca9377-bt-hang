@@ -143,10 +143,15 @@ iteration X1, checked from outside the testbed:
 | a child that outlives the run | the process tree is ended and checked from outside |
 | a host-only marker file | unreadable from inside |
 | exhausting memory, disk or processes | limits |
+| the wrong fixture: a run that reaches something other than its intended fixture and still produces plausible output | the fixture identifies itself in the record (a per-run marker), and a result without it is rejected |
 
 **Facts that help.** A Bluetooth socket can be created only in the initial network
 namespace (F-031), so a fresh one cannot open the host's. Upstream's virtual-machine
 runner shares the host's root read-only (F-069).
+
+**The first profile** to be qualified is that virtual-machine runner with coverage off. It
+protects against writes at the guest boundary; the guest can still read the host's files,
+which the marker probe will show, and which may require an outer confinement.
 
 **Facts that do not.** In the user-mode-kernel path the guest is a host process and its
 read-only root is its own setting (F-069): there the namespaces are the boundary, not the

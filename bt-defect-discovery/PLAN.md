@@ -106,6 +106,19 @@ Identifiers of the earlier step plan are given in brackets where an iteration co
 |---|---|---|---|---|---|
 | X1 | the main project's isolating instrument, and upstream's runner as read (F-069: root shared read-only, a coverage directory shared writable, the user-mode guest a host process) | one existing small tester run inside the testbed; a set of probes that *do* leak, each of which must be caught, checked from outside the testbed: a write to a system path; a file created and removed; an inherited writable descriptor; an inherited connected socket; a host daemon's socket, by path and abstract; a device node; a signal to a host process; the runner's writable share; a declared network; a child that outlives the run; a host-only marker that must be unreadable | can an existing test run correctly while undeclared host resources stay out of reach, without privilege and without loosening the host's security settings? | a versioned testbed profile with its own tests; the list of what it protects, what it detects and what it does neither for | it cannot be built on the machine at hand (unprivileged namespaces are restricted on some distributions): the boundary becomes a virtual machine around the whole run. Never an unisolated run |
 
+X1 does not build a general sandbox. It qualifies **the launch profile the next running
+iteration will use**, and each further profile when a stream first needs it. The first
+profile is upstream's virtual-machine runner with coverage off: there the guest boundary
+already protects the host's files against writes (F-069). It does not stop the guest
+*reading* the host's files, so the host-only marker probe decides whether that profile
+needs an outer confinement before K1 may use it. The user-mode runner is not used until it
+is confined from outside, because there the guest is a host process.
+
+**No stream has priority over another.** Most discussion has been about stream K, because
+its questions are the subtle ones. Stream T is the only one whose seed has already found
+defects, so it is where "what does systematic use add to occasional use?" can be asked
+most directly; it is not to wait behind K.
+
 **Stream H: what is known** (base; no code beyond scripts)
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
@@ -121,7 +134,7 @@ Identifiers of the earlier step plan are given in brackets where an iteration co
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
 | K0 | (history) upstream's management tester, with the project's hand-written cases in it: a controller that never answers a class-of-device write (fails on the base with "Authentication Failed", passes with the one-line fix; the other 526 cases unchanged), and the discovery-race tests | — | — | — | — |
-| K1 | X1; K0's silent-controller case | first the **unmodified** tester on the same kernel in the testbed, its failures recorded as the base (the tester's output is read, not the runner's exit status). Then an observer on the **monitor channel** (F-009) around that one case, and one Command Complete sent twice [1] | for one request, which of these does the observer establish, and for which socket (the cookie): *emitted by the kernel*; *received by the requesting socket*; *delivered to its callback*? Recorded on the way, not as further questions: the reply's form, its status, and which of the two timeout paths ran (F-028) | the observer, inside the existing tester; `FACTS.md` rows raised from read to observed; the first record in the envelope format | the monitor channel cannot be read in the guest beside the tester: the observer moves to the requesting socket's receive, and "emitted" is no longer claimed |
+| K1 | X1; K0's silent-controller case | first the **unmodified** tester on the same kernel in the testbed, its failures recorded as the base (the tester's output is read, not the runner's exit status). Then an observer on the **monitor channel** (F-009) around that one case, and one **management** reply seen twice [1]. (A controller answer sent twice is not thereby a doubled management reply; how to produce one at the management boundary, by a test hook or a mutant kernel, is part of this iteration) | for one request, which of these does the observer establish, and for which socket (the cookie): *emitted by the kernel*; *received by the requesting socket*; *delivered to its callback*? Recorded on the way, not as further questions: the reply's form and its status; that the monitor's copy does not show receipt (F-012) and that a Timeout seen only in a callback may be the library's own (F-011); which of the two kernel timeout paths ran, **only where an observation tells them apart** (F-028), and otherwise just "the kernel reported this status while the controller was silent" | the observer, inside the existing tester; `FACTS.md` rows raised from read to observed; the first record in the envelope format | the monitor channel cannot be read in the guest beside the tester: the observer moves to the requesting socket's receive, and "emitted" is no longer claimed |
 | K2 | K1 | around the same case, **three results reported apart**: (a) a kernel timeout is witnessed; (b) the status *agrees or disagrees with the proposed mapping* (the table is ours until the maintainers agree to a row; `contracts/README.md`); (c) the reply's form against the documented one, which is expected to differ on the base **and** on the tree with the status fix (F-027, `REGISTER.md` DD-0001). One healthy run. One mutant chosen on purpose: Timeout changed to Failed, which the table accepts and the existing exact-status case rejects [2] | does reporting the three apart say anything the existing hand-written case does not, and can each be trusted without a person reading the log? | the status table as a file with its marks; the three checks, inside the tester | a person is still needed to tell a target failure from a failed injection: the witnesses are repaired before any second procedure |
 | K3a | K2 | "command lost" against "answer lost" on the same fixture: the class-of-device write dropped before execution, then executed with its answer withheld; the controller's class read back from the emulator [3] | the hooks' behaviour is known (F-061), so the question is the host's: after an answer is lost and the controller *has* changed, does what the host reports stay true? | the clause for "answer lost" observed or corrected, on the simplest command that has one | — |
 | K3b | K3a, and only if a later case needs it | an answer kept and sent later | can that be done without stalling the emulator (F-062)? | a small proposal to upstream's emulator, or the finding that none is needed | it needs an emulator change: proposed upstream on its own; nothing else waits for it |
@@ -175,7 +188,12 @@ consistency relation, containment, authorisation, the data plane; a finding that
 to none of the checked properties is recorded as such, not forced into one.
 
 **Each self-test of the suite is required before the capability it guards is relied on,**
-not all of them in K1.
+not all of them in K1. Added to the list by the reviewers of version 3.3: a reply attributed
+to the wrong socket is noticed; a truncated or overflowed capture is not taken for a
+complete one; a record lost without notice does not yield a claim of absence; a run judged
+against another revision of its contract is refused; a detector that was not active earns
+no claim; a result from the wrong fixture that looks plausible is rejected; the time at
+which a held answer was released is not taken for the time at which the target decided.
 
 ## Controls, the rival, and what a control may claim
 
@@ -223,6 +241,10 @@ and each stream reaches them for itself.
 3. **situations newly verified:** a property checked under an ordering or failure that no
    existing test checks. Kernel branches reached by no existing test are recorded as
    support only.
+
+**A finding keeps three things apart:** the requirement that was violated, the mechanism
+once diagnosed, and how it was detected. The twelve properties name what the suite checks;
+they are not a list every defect must fit.
 
 **Stored for each run** are the results per property with their evidence and the authority
 of the clause each was judged by; a single verdict is computed from them for display and

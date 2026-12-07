@@ -81,7 +81,7 @@ the requested effect is in place.
 |---|---|---|
 | O1 | A second Stop Discovery while the first is pending: which answer? | discovery in the "stopping" state does not count as active, so the second gets Rejected |
 | O2 | Does closing the requester's socket stop the discovery? | no: socket release cleans up only mesh sends; a pending Stop still runs and its reply goes nowhere |
-| O3 | After a failed stop (F1, F2), must discovery be reported as running again? | yes if the inquiry or the active scan is still running, else stopped; changed by the upstream fix of 2026-11-02 |
+| O3 | After a failed stop (F1, F2), must discovery be reported as running again? | yes if the inquiry or the active scan is still running, else stopped; changed by the upstream fix of 2026-11-02. **That fix required the opposite when first posted** ("stopped" also after a failed stop) and changed during review (F-032): the reason a clause here carries its date and why this one stays open |
 | O4 | Which management status should a controller timeout give? | "authentication failed" (`BT-21`); a status named Timeout exists |
 | O5 | What bounds the whole procedure, as opposed to one command? | several commands may be sent in turn, each with its own timeout |
 | O6 | Is any order required between the Command Complete and the Discovering event? | state is changed before the reply is sent |
@@ -100,9 +100,9 @@ a place to interrupt. The table shows the kinds.
 | stop command(s) arrive at the emulated controller (inquiry cancel, scan disable; which ones depends on the discovery type and the controller) | emulator hook before the command | yes: refuse, drop (a hook returning false: the command is neither executed nor answered, F-061). Hold: not without stalling the emulator (F-062) |
 | the controller has executed the command, answer not yet sent | emulator hook after the command | yes: this is where "answer lost" (F2b) differs from "command lost" (F2a) |
 | the controller's answer leaves | emulator hook before or after the event | drop: yes (F-061). Delay and duplicate: need the answer kept and sent later, which no hook does today (F-062); iteration K3b of `PLAN.md` |
-| Command Complete emitted by the kernel | the **monitor channel**: the kernel copies each reply there with the requesting socket's cookie (F-009). A second control socket does **not** receive another socket's reply | no |
+| Command Complete emitted by the kernel | the **monitor channel**: the kernel copies each reply there with the requesting socket's cookie (F-009), whether or not queueing it to the requester succeeded (F-012): it shows emission and the intended socket, not receipt, and the cookie names a socket, not a request. A second control socket does **not** receive another socket's reply | no |
 | Command Complete received by the requester | the requesting socket's own receive, before the client library matches it: the library can hand a reply that matches no pending request to another pending request (F-005) | no |
-| Command Complete delivered to the test | the library's callback; the weakest of the three, and the only one the existing tester has | no |
+| Command Complete delivered to the test | the library's callback; the weakest of the three, and the only one the existing tester has. A Timeout seen here may be the library's own, with no reply from the kernel at all (F-011) | no |
 | Discovering event received | every control socket | no |
 | kernel command timeout | the kernel log or a tracepoint; **not** the tester's own timer | no; must be witnessed for F2 |
 

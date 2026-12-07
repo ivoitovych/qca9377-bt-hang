@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC), second run of that day, after rows were added.
+# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC), third run of that day, after rows were added twice.
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -49,6 +49,38 @@ F-007
   $ git -C $BZ log -1 --format="%h %cs %s" 9015ae322; git -C $BZ log -1 --format="%h %cs %s" 86dfa8e3b
   | 9015ae322 2026-09-21 mgmt-tester: Report unexpected status as test failure
   | 86dfa8e3b 2026-09-21 shared/tester: Count setup failures as test failures
+  exit 0
+
+F-011
+  $ git -C $BZ show $BZR:src/shared/mgmt.c | grep -n -B4 -A2 "request->callback(MGMT_STATUS_TIMEOUT, 0, NULL,"
+  | 185-
+  | 186-	queue_remove_if(request->mgmt->pending_list, NULL, request);
+  | 187-
+  | 188-	if (request->callback)
+  | 189:		request->callback(MGMT_STATUS_TIMEOUT, 0, NULL,
+  | 190-						request->user_data);
+  | 191-
+  exit 0
+
+F-012
+  $ git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_complete/,/^}/p" | grep -n -A9 "err = sock_queue_rcv_skb(sk, skb);"
+  | 36:	err = sock_queue_rcv_skb(sk, skb);
+  | 37-	if (err < 0)
+  | 38-		kfree_skb(skb);
+  | 39-
+  | 40-	if (mskb) {
+  | 41-		hci_send_to_channel(HCI_CHANNEL_MONITOR, mskb,
+  | 42-				    HCI_SOCK_TRUSTED, NULL);
+  | 43-		kfree_skb(mskb);
+  | 44-	}
+  | 45-
+  exit 0
+
+F-085
+  $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -A2 "BUG!: the bcast test is sometimes flaky"
+  | 582:# BUG!: the bcast test is sometimes flaky because BlueZ has a hardcoded
+  | 583-# BUG!: 3 sec DBus timeout and Wireplumber on the VM may not boot up
+  | 584-# BUG!: fast enough
   exit 0
 
 F-020
@@ -399,4 +431,4 @@ F-082
   | 297:  local timeout = Settings.get_int ("bluetooth.autoswitch-restore-timeout")
   exit 0
 
-37 commands run; all exit 0
+40 commands run; all exit 0

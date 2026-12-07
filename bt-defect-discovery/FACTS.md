@@ -15,7 +15,7 @@ extraction command and verbatim output.
 - **Rows graded `doc`, `read` or `ext`:** `tools/facts-evidence.sh` re-derives each from
   clones of the four upstream trees, at the revisions below. It prints, per fact id, the
   command, the output and the exit status. Its unedited output of 2026-12-07 is
-  `FACTS-evidence.txt` (37 commands, all exit 0). No output was redacted.
+  `FACTS-evidence.txt` (40 commands, all exit 0). No output was redacted.
 - **Rows graded `spec`:** the command is given under the table.
 - **F-006** is an inference from F-004 and F-005 and has no command; step 1 of `PLAN.md`
   is what would observe it.
@@ -61,12 +61,14 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-007 | The tester's accounting did not count unexpected statuses and failed set-ups as failures until September 2026 | `ext` | BlueZ `9015ae322`, `86dfa8e3b` | 12-06 |
 | F-008 | The management tester already overlaps requests with `mgmt_send_nowait()`: in the two paths taken by the three cases that set `force_power_off`, and in an add-device/remove-device case | `read` | `tools/mgmt-tester.c` | 12-07 |
 | F-009 | The kernel queues a Command Complete or Command Status to the requesting socket only, and sends a copy to the monitor channel that carries that socket's cookie. Another control socket does not receive it | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()`, `mgmt_cmd_status()` | 12-07 |
-| F-010 | BlueZ's guide to reading traces gives diagnostic meanings for statuses in its pairing section: Authentication Failed, "SMP or SSP authentication did not succeed"; Timeout, "Pairing timed out"; Failed, "Generic failure". Diagnostic text for one procedure, not a rule for all | `doc` | `doc/btmon-mgmt.rst` | 12-07 |
+| F-010 | BlueZ's guide to reading traces has tables of diagnostic meanings for statuses. Its general one: Failed, "Generic failure; check HCI events for root cause"; Authentication Failed, "Pairing or authentication procedure failed"; Timeout, "Operation timed out". (A second table, in its pairing section, reads them for pairing.) Diagnostic text, not a rule for which status a command must return | `doc` | `doc/btmon-mgmt.rst` | 12-07 |
 
 ## The kernel
 
 | Id | Statement | Grade | Where | Date |
 |---|---|---|---|---|
+| F-011 | The client library has a timeout of its own: when it expires, the request's callback is called with status Timeout and an empty payload, without any reply from the kernel. A Timeout seen in a callback is therefore not evidence of what the kernel sent | `read` | `src/shared/mgmt.c`, the request timeout handler | 12-07 |
+| F-012 | The copy of a reply to the monitor channel is sent whether or not queueing it to the requesting socket succeeded. A monitor record shows that the kernel built and emitted a reply and for which socket; it does not show that the client received it. The cookie names a socket, not a request: two like requests on one socket stay indistinguishable | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()` | 12-07 |
 | F-020 | Command timeout is 2 s; on expiry, **if a request is outstanding**, the kernel logs "command 0x%4.4x tx timeout" and cancels the pending synchronous request with a timeout error (otherwise it logs a line without the opcode); it then calls the driver's reset callback **if the driver has one**, sets the command credit count to 1 and restarts the command work | `read` | `hci_core.c`, `hci_cmd_timeout()`; `hci.h` | 12-07 |
 | F-021 | A separate 4 s timer handles a controller that grants no credits, and ends in a controller reset; during controller initialisation it returns without doing so | `read` | `hci_ncmd_timeout()` | 12-07 |
 | F-022 | A timeout error number is reported to the management client as Authentication Failed. **On the event path** controller timeout statuses are reported as Timeout through the status table; on the synchronous path they are not (F-029). This is the timeout-status defect (`BT-21`) | `read` | `mgmt.c`, `mgmt_errno_status()`, `mgmt_status_table[]` | 12-07 |
@@ -74,11 +76,35 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-024 | A failed stop returns discovery to "finding" if the inquiry or the active scan still runs; a completion arriving after the timeout still finishes the stop | `read`, `ext` | `60b10121db` (2026-11-02) | 12-06 |
 | F-025 | A cancel answered "command disallowed" with no inquiry running is treated as success | `read` | `hci_event.c`, `hci_cc_inquiry_cancel()` | 12-06 |
 | F-026 | A state change of an advertising instance can happen with no controller traffic | `ext` | `5548fb51aa` (2026-10-14) | 12-06 |
+| F-032 | The fix of 2026-11-02 changed its own required outcome during review. As first posted (2026-10-27) it moved a failed stop to "stopped" ("Move the discovery to DISCOVERY_STOPPED also when stopping it failed"); from its third version on it goes back to "finding" while the inquiry or active scan still runs, and the fourth narrows when. A contract fixed on the first posting would have called the merged fix a defect | `ext` | the kernel mailing-list archive, postings of 2026-10-27 and 2026-10-30; commands under this table | 12-07 |
+| F-033 | That fix was reproduced by its author with a new management-tester case ("Stop Discovery - Scan Disable Failed 1": the emulator answers the scan-disable with an error) which he offered to send to BlueZ; "only tested with the emulator, not with real controllers". The case is not in BlueZ at the revision above | `ext` | same postings | 12-07 |
 | F-027 | Set Device Class answers a failure of its queued operation with **Command Complete** carrying the mapped status and three bytes of class; only its immediate rejections use Command Status. The documentation (F-003) says Command Status on failure | `read` | `mgmt.c`, `mgmt_class_complete()`, `set_dev_class()` | 12-07 |
 | F-028 | A timed-out command has two sources of its timeout error: the waiter in `__hci_cmd_sync_sk()` returns it when its own wait ends, and `hci_cmd_timeout()` cancels the request with the same error. The log line of F-020 shows that the timer fired, not which of the two produced the status | `read` | `hci_sync.c`; `hci_core.c` | 12-07 |
 | F-029 | On the synchronous path a controller status is turned into an error number (`bt_to_errno()`) and then into a management status (`mgmt_errno_status()`). So the controller's timeout statuses 0x08 and 0x10 become Authentication Failed there, and its authentication failure 0x05 becomes Failed (its error number has no case) | `read` | `lib.c`; `mgmt.c`, `mgmt_status()` | 12-07 |
 | F-030 | When a discovery is stopped, Inquiry Cancel is sent before the scan is disabled, whenever an inquiry is running | `read` | `hci_sync.c`, `hci_stop_discovery_sync()` | 12-07 |
 | F-031 | A Bluetooth socket can be created only in the initial network namespace | `read` | `af_bluetooth.c`, `bt_sock_create()` | 12-07 |
+
+Evidence for F-032 and F-033 (2026-12-07; a public archive of the kernel mailing list; the
+pages were saved and the commands run on the saved copies):
+
+```
+$ for m in 2610.3/07224 2610.3/13743; do curl -sL -A 'curl/8' https://lkml.iu.edu/$m.html | sed 's/<[^>]*>//g' | grep -E '^Date:|Move the discovery|Changes in v[34]:|Go back to DISCOVERY_FINDING instead|Scan Disable Failed 1|Only tested with|send the mgmt-tester case'; done
+Date:  Tue Oct 27 2026 - 12:57:24 EST
+Move the discovery to DISCOVERY_STOPPED also when stopping it failed,
+Scan Disable Failed 1&quot;, in which the emulator answers LE Set Scan Enable
+before. Only tested with the emulator, not with real controllers. I can
+send the mgmt-tester case to BlueZ if you want it.
+Date:  Fri Oct 30 2026 - 00:30:12 EST
+Move the discovery back to DISCOVERY_FINDING when stopping it failed
+Changes in v4:
+Changes in v3:
+- Go back to DISCOVERY_FINDING instead of DISCOVERY_STOPPED when
+Scan Disable Failed 1&quot;, in which the emulator answers the first LE Set
+Only tested with the emulator, not with real controllers. I can send
+exit 0
+```
+
+(`&quot;` in the output is the page's own encoding of a quotation mark, left as fetched.)
 
 ## The specification
 
@@ -128,6 +154,7 @@ saved copy of that fetch, not from a second fetch.
 | F-081 | The daemon-restart test checks, after the restart, that the sound server and the session manager end cleanly (a signal or a nonzero exit raises). It checks nothing about connectivity or audio, and starts no stream before the restart. **Until 2026-12-07 this row said "asserts nothing after the restart"; that was wrong.** It was introduced as an expected failure because the session manager could crash; no such marker is in the file now | `read`, `ext` | same; `094cdbfb7` (2026-09-30) | 12-07 |
 | F-082 | Switch to the headset profile 500 ms after a capture stream links; back 4 000 ms after the last unlinks; both are settings, and the switch can be turned off | `read` | WirePlumber configuration and `autoswitch-bluetooth-profile.lua` | 12-06 |
 | F-083 | The signal check of those tests accepts any recorded block that contains a nonzero byte; the test's own comment says exactness cannot be checked because of encoding and underruns | `read` | `test_streaming.py`, `_record_thread()` | 12-07 |
+| F-085 | The broadcast test carries its own note that it "is sometimes flaky" for a reason in BlueZ, with a workaround in the test | `read` | `test_streaming.py`, comment above the broadcast test | 12-07 |
 | F-084 | The LE Audio profile-switch test makes one switch only: "switching back to the duplex profile does not complete here, the BAP reconfiguration gets no reply from BlueZ and times out" | `read` | `test_streaming.py`, docstring of `test_pipewire_bap_profile_switch` | 12-07 |
 
 ## Other tools
@@ -179,15 +206,16 @@ are not copied here. The ones this sub-project leans on, and where:
 
 | Id | Statement | From |
 |---|---|---|
-| L-01 | The first posted version of the 2026-11-02 fix required "stopped" where the merged one requires "finding"; a later version re-enabled discovery when only a passive-scan disable failed and was rejected. Reported twice by reviewer 1, from the patch series; not read by us | reviewer 1 |
-| L-02 | A tester case "Stop Discovery - Scan Disable Failed 1" accompanies that fix. Not in BlueZ at the revision above | reviewer 1 |
-| L-03 | A report against the daemon: a failed stop leaves its "discovering" flag set | reviewer 1 |
+| L-01 | **Closed 2026-12-07 (F-032)** | — |
+| L-02 | **Closed 2026-12-07 (F-033)** | — |
+| L-03 | A report against the daemon: a failed stop leaves its "discovering" flag set. Two reviewers describe the report's state differently (open since 2024 with a fix referenced in October 2026; closed in July 2025 and cited again in October 2026). Not read by us | reviewers 1, 7 |
 | L-04 | Discovery-state fixes by other authors, June–July 2026. Not found by a search of commit subjects | reviewer 6 |
 | L-05 | A tester patch of 2026-12-03 drops a completion to test for a connection event | reviewer 8 |
 | L-06 | **Closed 2026-12-07 (F-068):** the discovery race is neither history F5 nor F5b of the Stop Discovery contract; it happens when a discovery ends on its own | ours |
 | L-07 | The one-line descriptions of the forty defects in the architecture documents, against the issue register | ours; the maintainer's check |
 | L-08 | The standards body's qualification test material as a source of clauses; whether it can be read without membership | reviewers 2, 8 |
 | L-10 | **Closed 2026-12-07 (F-069)** | — |
+| L-15 | The counts in the design's background (about 1,000 tester cases in 13 programs; ten status codes expected by no test; 29 quirks of which the virtual driver sets 4; 2 of 14 link-policy commands emulated): from `tools/inventory-counts.py` on trees of 2026-11-23, by pattern matching; not re-run at the revisions of this page and without rows here | ours; reviewer 1 |
 | L-13 | Where the two ends of the project's usbip emulation run, and whether a wrong bind can attach to the host's USB stack | reviewer 1 |
 | L-14 | That file descriptors, daemon sockets and device nodes pass through an overlay to the real object | reviewers 6, 9; general knowledge, not checked here |
 | L-09 | An emulated peer that can record received audio to a file | reviewer 9 |
