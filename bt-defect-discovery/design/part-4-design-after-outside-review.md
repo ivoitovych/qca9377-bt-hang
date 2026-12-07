@@ -450,6 +450,20 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-07, version 3.3 of the review document** (`reviews/2026-12-07T0650Z-defect-discovery-architecture-v3.3-for-outside-review.md`),
+  after a self-review of 3.2 against the main project's records and four requirements of
+  the operator. Corrected there (its section 13.2 lists each): the first verdict experiment
+  starts from a hand-written case that already exists; the transport driver's defects were
+  already reproduced by the project's emulation; not all defects were found by hand; the
+  founding failure is shown as far as a missing device-table entry; upstream's automation
+  runs no tester on transport-driver changes; thirteen functional modules. **Added:**
+  the suite as loosely coupled components with their own tests, interfaces and versions,
+  at most three dependencies each, no cycles, none across streams (`../COMPONENTS.md`;
+  section 7 above, the component diagram, shows roles and is no longer the unit of
+  construction); isolation by construction (`../COMPONENTS.md`); the plan as independent
+  streams built in iterations that each start from something working (`../PLAN.md`,
+  replacing the step sequence of 2026-12-06). The design remains a proposal; nothing is
+  empirically established. Version 3.3 is the fullest statement and replaces 3.2.
 - **2026-12-07, after reading the main project's foundations again** (`BRIEF.md` sections 0,
   5, 7, 8, 8a; `docs/upstream-practice.md`): no change to the design. This design is a
   proposal, reviewed as text; nothing in it is empirically established. Recorded in
