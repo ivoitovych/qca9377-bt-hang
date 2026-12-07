@@ -9335,6 +9335,28 @@ if command -v python3 >/dev/null 2>&1; then
         || bad "py-coverage accepted an option it does not implement"
 fi
 
+# devtools/coverage --exclusions-only: THE STALE-RANGE CHECK, WITHOUT THE TRACE (2026-12-06).
+# An exclusion range in devtools/coverage-exclude goes stale when lines are added above it,
+# and devtools/coverage refuses an entry that removes no line, but only after a whole traced
+# run. So it was CI that found tests/run-tests:662-668 (moved to 671-677), and main's checks
+# stayed red for a day. --exclusions-only does the static half alone and does not run this
+# suite, so it can run here: every save's suite run now checks the list. Run without
+# BASH_ENV, as devtools/coverage-exclude treats the tool ("cannot trace itself"): under a
+# coverage run, the trace would count its lines as executed by the suite.
+CXO=$(env -u BASH_ENV devtools/coverage --exclusions-only 2>&1); cxorc=$?
+(( cxorc == 0 )) && [[ "$CXO" == *"exclusion entries removes at least one line"* ]] \
+    && ok "every entry of devtools/coverage-exclude still removes a line (coverage --exclusions-only)" \
+    || bad "devtools/coverage-exclude has an entry that removes nothing, or the check failed (rc=$cxorc): $(grep -A3 'matched NOTHING' <<<"$CXO" | tr '\n' '|')"
+# Its negative control: the list with one planted stale entry must be refused, and named.
+CXD=$(mktemp -d)
+cp devtools/coverage-exclude "$CXD/coverage-exclude-stale"
+printf 'tests/run-tests:1-1     # planted: the shebang line, which nothing executes\n' >> "$CXD/coverage-exclude-stale"
+CXS=$(env -u BASH_ENV BT_COVERAGE_EXCLUDE="$CXD/coverage-exclude-stale" devtools/coverage --exclusions-only 2>&1); cxsrc=$?
+rm -rf "$CXD"
+(( cxsrc == 2 )) && [[ "$CXS" == *"matched NOTHING"* && "$CXS" == *"tests/run-tests:1-1"* ]] \
+    && ok "coverage --exclusions-only refuses a planted stale entry, with exit 2, and names it" \
+    || bad "a planted stale exclusion passed coverage --exclusions-only (rc=$cxsrc)"
+
 echo
 echo "tools/bt-ui-activity — activity counted, never a key named; the heartbeat; display and power"
 echo "──────────────────────────────────────────────────────────────────────────────────────────────"

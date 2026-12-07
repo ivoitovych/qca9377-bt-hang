@@ -5,6 +5,9 @@
 #   devtools/coverage --min 25     also exit non-zero if the total falls below 25%
 #   devtools/coverage --quiet      totals only
 #   devtools/coverage --uncovered [path]   list the lines that never ran
+#   devtools/coverage --exclusions-only    check devtools/coverage-exclude alone, without
+#                                          running the suite: every entry must still remove
+#                                          a line (about a second; the suite runs it)
 #
 # WHY THIS EXISTS.
 #
@@ -68,7 +71,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
-MIN=""; QUIET=0; UNCOV=""; SHOWUNCOV=0; DUMPDIR=""
+MIN=""; QUIET=0; UNCOV=""; SHOWUNCOV=0; DUMPDIR=""; EXCL_ONLY=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --min)   MIN="${2:?--min needs a percentage}"; shift ;;
@@ -93,7 +96,12 @@ while [[ $# -gt 0 ]]; do
         # the same run — the failure this file already had once, when the
         # summary and --uncovered disagreed.
         --dump) DUMPDIR="${2:?--dump needs a directory}"; shift ;;
-        -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+        # --exclusions-only: the static half, the entry check below, without the trace.
+        # WHY (2026-12-06): a range left stale when lines move above it is refused only
+        # after a whole traced run, so it showed first in CI and kept main's checks red
+        # for a day. The suite runs this, so the pre-save check catches it before a push.
+        --exclusions-only) EXCL_ONLY=1 ;;
+        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
         # An unknown flag previously became a positional and was ignored, so a
         # mistyped --min silently reported success. Refuse instead.
         *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -177,6 +185,9 @@ if (( ${#SHFILES[@]} == 0 )); then
 fi
 echo "out of scope (scripts/, retest/, patches/, docs/mesh-tester-ci/, contributions/, results/, not shipped): ${#SHSKIPPED[@]} file(s)" >&2
 
+if (( EXCL_ONLY )); then
+    : > "$WORK/executed"      # nothing ran: the live-code check below passes trivially
+else
 # ── run the suite under trace ─────────────────────────────────────────────
 printf 'running tests/run-tests under trace (%d shell files)...\n' "${#SHFILES[@]}" >&2
 
@@ -234,6 +245,7 @@ grep -oE '@@C@@[^@]*@@[0-9]+@@' "$WORK/trace" 2>/dev/null \
         NF == 2 && index($1, logi) == 1 { $1 = substr($1, length(logi) + 1) }
         NF == 2 && $1 !~ /^\// && $1 !~ /^\.\./ { print $1 "\t" $2 }' \
   | sort -u > "$WORK/executed"
+fi
 
 # ── the exclusion list ────────────────────────────────────────────────────
 #
@@ -464,6 +476,10 @@ if [[ -n "${DEAD_ENTRY// }" ]]; then
     echo "          fix or delete them; an exclusion that excludes nothing is" >&2
     echo "          indistinguishable from one that worked" >&2
     exit 2
+fi
+if (( EXCL_ONLY )); then
+    echo "coverage: every one of the $((EXCL_FILES_N + EXCL_RANGES_N)) exclusion entries removes at least one line"
+    exit 0
 fi
 
 awk -F'\t' 'FNR == NR { ran[$1 "\t" $2] = 1; next } ($1 "\t" $2) in ran' \
