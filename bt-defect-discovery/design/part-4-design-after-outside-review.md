@@ -450,6 +450,25 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-07, after seven reviews of version 3.3**
+  (`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`): all seven say go on to the first running iterations after targeted
+  corrections, and no further design round. **Corrected against source** (each a row of
+  `../FACTS.md` with its command): a reply is observable on the monitor channel, not on a
+  second control socket (F-009; sections 3 and 6 above, and iteration K1); the client
+  library can overlap requests and the tester already does (F-008; F-006 withdrawn); Set
+  Device Class answers a failed operation with Command Complete where the documentation
+  says Command Status (F-027; `../REGISTER.md` DD-0001); the discovery race is not a Stop
+  Discovery history (F-068; the contract's draft 5); a timeout status has two possible
+  sources, and the two status mappings split by path (F-028, F-029). **Withdrawn:** that a
+  bound on dependencies keeps complexity linear; that an overlay captures writes; that a
+  proposed table can yield "violated". **Changed:** isolation as a tested capability with a
+  narrower guarantee, and an iteration X1 before anything runs; components cut out only
+  when needed, checks not shared until a second stream needs one, the record format an
+  envelope only (`../COMPONENTS.md`, rewritten); stream independence and "works" defined;
+  a fifth ending; results per property stored, the single verdict derived (section 6
+  above describes the verdict as the result: that is superseded); a fact grade for derived
+  statements. `../PLAN.md` carries the corrected iterations. Where sections above differ,
+  this entry and those pages hold. Version 3.3 in `reviews/` is not edited.
 - **2026-12-07, version 3.3 of the review document** (`reviews/2026-12-07T0650Z-defect-discovery-architecture-v3.3-for-outside-review.md`),
   after a self-review of 3.2 against the main project's records and four requirements of
   the operator. Corrected there (its section 13.2 lists each): the first verdict experiment

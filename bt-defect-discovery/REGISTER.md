@@ -6,8 +6,10 @@ issue register (`docs/issues.md`) on purpose: that register holds defects met in
 investigated by hand; this one will hold candidates produced in numbers, most of which
 must first be confirmed, de-duplicated against upstream and sorted by class.
 
-**It is empty.** Nothing has been built or run yet. This page fixes the schema and the
-rules before the first entry, so that the first entries do not invent them.
+**It has two entries, both candidates** (2026-12-07). Nothing of the suite has been built
+or run; both came from outside reviewers reading source during a review of the design, and
+were then checked in source here. The schema and rules below were fixed before them.
+"Found by reading" is a method like the others: an entry says so.
 
 ## Identifiers
 
@@ -57,8 +59,39 @@ An entry is promoted only when the operator decides to work on it. Promotion mea
 
 So a defect is never tracked in two places at once.
 
+## Entries
+
+| id | DD-0001 |
+|---|---|
+| class | not assigned yet |
+| component | kernel core, management interface |
+| found by | reading: outside reviewers 6, 7 and 2, in their reviews of the design's version 3.3 (`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`, row 3); checked here in source |
+| what | **Set Device Class answers a failure of its queued operation with Command Complete** (the mapped error status and three bytes of class), where the management documentation says the command "generates a Command Complete event on success or a Command Status event on failure". Only its immediate rejections (not powered, invalid parameters, busy) use Command Status |
+| trees | seen in source at the kernel's Bluetooth tree `cf357cfc02` (2026-11-20) against BlueZ documentation `1adfe662e` (2026-11-18). Not looked for elsewhere |
+| reproducer | none yet. Expected from the main project's existing silent-controller tester case: its reply is a Command Complete. Not run by this sub-project |
+| evidence | `FACTS.md` F-003 and F-027, with their commands in `FACTS-evidence.txt` |
+| status | **candidate**, 2026-12-07. Which side is wrong (the code or the document) is not ours to say; a client that follows the document and waits for Command Status would not see the failure |
+| upstream | not checked |
+| promoted to | — |
+
+| id | DD-0002 |
+|---|---|
+| class | not assigned yet |
+| component | kernel core, management interface |
+| found by | reading: outside reviewer 6, same review (row 6); checked here in source |
+| what | **On the synchronous path a controller's status loses its meaning on the way to the client.** It is turned into an error number and then into a management status by a second table. An authentication failure from the controller (0x05) becomes an error number that table has no case for, and is reported as Failed. (The controller's own timeout statuses 0x08 and 0x10 become Authentication Failed on the same path; that part is the main project's timeout-status defect `BT-21`, which is thereby wider than "the controller is silent", and whose one-line candidate fix covers it) |
+| trees | seen in source at `cf357cfc02`. Not looked for elsewhere |
+| reproducer | none yet |
+| evidence | `FACTS.md` F-022 and F-029, with their commands |
+| status | **candidate**, 2026-12-07. Low on its own: Failed is imprecise, not false. Entered because it is the same loss of meaning as `BT-21` by another route, and a pattern for the static stream |
+| upstream | not checked |
+| promoted to | — |
+
+The widening of `BT-21` is the main project's to record, since that defect and its send
+candidate are there; it is reported to the main maintainer and not tracked here.
+
 ## Counts
 
-When entries exist, this page carries one table: entries per class and per status. That
+Two entries, both `candidate`, class not assigned. When there are more, this page carries one table: entries per class and per status. That
 table is the sub-project's result in one view, and the per-class counts are the base rates
 the classification asks for.

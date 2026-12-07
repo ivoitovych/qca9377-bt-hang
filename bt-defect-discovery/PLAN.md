@@ -13,6 +13,11 @@ Why: `reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental
 
 Nothing below has been run by the suite, because no part of the suite exists. The seeds named in each stream exist and run today; iterations H0 and H1 (reading, and the evidence script) are done.
 
+**Corrected 2026-12-07** after seven reviews of version 3.3 of the review document
+(`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`): where replies are observed (K1); what is judged by a proposed table (K2);
+the discovery race is not a Stop Discovery history (H3, K6); a testbed iteration before
+anything runs (X1); what "independent" and "works" mean; a fifth ending.
+
 **What the design is.** A developed proposal that has been reviewed as text and can be
 revised. No part of it is empirically established: the iterations below are where that would
 begin. "No further structural objection from reviewers" is a statement about review, not
@@ -22,50 +27,68 @@ about the stack.
 
 **Of an iteration.**
 
-1. **Iteration 0 is a seed that already works.** For most streams it exists today: an
+1. **A stream starts from working behaviour.** For most streams a seed exists today: an
    upstream tester, a hand-written case of this project, an emulation built for one
    defect. A seed is typically *occasional*: built for one purpose, with no stated
-   interface, no account of what it did not test, and not re-run on new trees.
-2. **Each later iteration adds one strengthening and leaves the component working.** No
-   iteration passes through a state in which the thing does not run. If a strengthening
-   cannot be had without that, it is split.
+   interface, no account of what it did not test, and not re-run on new trees. **Seeds are
+   history, not iterations of the suite:** nothing is run by this sub-project before
+   iteration X1 has shown that it runs isolated.
+2. **Each iteration adds one strengthening and ends with something that works.** "Works"
+   is required at the accepted end of an iteration, with the previous working revision
+   kept; work in between may be broken. A new component starts with its smallest
+   executable form and one test.
 3. **What "systematic" adds to a seed, in the order it is usually added:** a stated
-   interface and its own tests; witnesses (part 4, section 6), so that a pass means something; a
-   declared domain that is enumerated within a bound (part 4, section 4); an account of what was
-   reached, exposed and evaluated (part 4, section 7); re-runs on new revisions with the difference to
-   the base reported. A seed with none of these can still find a defect, and several did.
-   It cannot say what it did not look at.
+   interface and its own tests; witnesses, so that a pass means something; a declared
+   domain that is enumerated within a bound; an account of what was reached, exposed and
+   evaluated; re-runs on new revisions. A seed with none of these can still find a defect,
+   and several did. It cannot say what it did not look at.
 4. **One open question per iteration:** the one whose answer would change the most of what
-   follows in that stream.
+   follows in that stream. An iteration found to hold two is split.
 5. **Written and dated before the run:** the prediction, what counts as acceptance, and the
-   condition under which something is dropped or narrowed.
-6. **Four possible endings:** advance; repair the experiment; narrow the abstraction; prefer
-   the simpler method. An exhausted budget, a broken fixture or a dead observer is "repair":
-   never a result about the stack, and never a result about the design.
+   condition under which something is dropped or narrowed. A prediction that cannot fail
+   is not one.
+6. **Five possible endings:** advance; repair the experiment; narrow the abstraction; prefer
+   the simpler method; or *could not be made trustworthy within the declared allowance: no
+   conclusion about the target, and this approach is suspended or replaced.* A broken
+   fixture or a dead observer is "repair"; repair that outruns its allowance is the fifth
+   ending, and counts as evidence about the practicality of the approach.
 7. **Nothing shared is built ahead of its second use.** The first case of anything is
-   hand-written inside its own component. A shared piece is extracted when a second
-   component needs the same thing and the extraction is smaller than the copy; it then
-   becomes a component with a version (`COMPONENTS.md`).
+   hand-written inside its own stream. That includes the component machinery itself
+   (`COMPONENTS.md`): no checker, manifest or directory is made before something needs it.
 8. **Something stands alone at the end:** a native test in upstream's form, a static rule,
    an emulator hook, a corrected contract clause, a reproducer, or a negative result
    written down.
-9. **The design changes only through the registers.** A new fact enters the fact register
-   (`FACTS.md`) at its grade; an answered question is closed under "Open questions" with the iteration that
+9. **The design changes only through the registers.** A new fact enters `FACTS.md` at its
+   grade; an answered question is closed under "Open questions" with the iteration that
    answered it; only then is the design, a contract or an interface edited, and the edit
    names the entry.
-10. **What the code does today is never the judge** (the design's rule).
-11. **Review follows results.** A finished iteration's record and data go to two outside
+10. **What the code does today is never the judge.** And a table that is only our reading
+    is not one either: a result against it is "agrees" or "disagrees with the proposed
+    mapping", not "passed" or "violated".
+11. **A violation present on the base and on the changed tree is still a result.** The
+    difference between them identifies a regression or a fix; it does not erase what both
+    show.
+12. **Review follows results.** A finished iteration's record and data go to two outside
     reviewers.
 
 **Of streams.**
 
-12. **Streams are independent.** A stream never waits for another, never takes another's
-    budget, and has no component that depends on another stream's (`COMPONENTS.md`, rule 4). Two
-    people, or the same person at different times, can advance two streams without talking.
-13. **Streams share only the base** (`records`, `facts`, `defects`, `monitors`, `report`).
-    A change to a base component's interface is the one event that touches several streams;
-    it is versioned, and each stream moves to the new version in its own iteration.
-14. **A stream may stop** without consequence for the others. What it left stands.
+13. **Streams are independent in this sense:** each can build, run and check its parts
+    against pinned versions without an unfinished part of another stream. Two things do
+    need coordination and say so where they occur: a conclusion that compares streams or
+    attributes a result to a historical defect, and a change to something shared.
+14. **Streams share little, and say what.** The record envelope, the vocabulary of
+    properties, the fact register and the table of known defects. Checks ("monitors") are
+    *not* shared until a second stream needs the same check (`COMPONENTS.md`).
+15. **A stream may stop** without breaking another stream's working parts. It may leave a
+    comparative question unanswered.
+16. **Every run names the testbed it ran in** and the exact revisions of everything it
+    used, including the contract it was judged by.
+
+**Cost comparisons** record shared investigation time once and each method's time apart.
+Whichever of two methods is written second has learned from the first, so the order is
+reversed on the next comparable procedure before any general claim; one pair is an
+observation.
 
 **The record of an iteration** is one page: the question, and which open question it
 closes; what is known (rows of the fact register); the rival answers; the experiment
@@ -77,85 +100,99 @@ what was left standing, hours), and what the result does not show.
 
 Identifiers of the earlier step plan are given in brackets where an iteration continues one.
 
+**Iteration X1: the testbed** (before any stream runs code; see `COMPONENTS.md`, isolation)
+
+| it. | starts from | adds | question | leaves | narrow or stop if |
+|---|---|---|---|---|---|
+| X1 | the main project's isolating instrument, and upstream's runner as read (F-069: root shared read-only, a coverage directory shared writable, the user-mode guest a host process) | one existing small tester run inside the testbed; a set of probes that *do* leak, each of which must be caught, checked from outside the testbed: a write to a system path; a file created and removed; an inherited writable descriptor; an inherited connected socket; a host daemon's socket, by path and abstract; a device node; a signal to a host process; the runner's writable share; a declared network; a child that outlives the run; a host-only marker that must be unreadable | can an existing test run correctly while undeclared host resources stay out of reach, without privilege and without loosening the host's security settings? | a versioned testbed profile with its own tests; the list of what it protects, what it detects and what it does neither for | it cannot be built on the machine at hand (unprivileged namespaces are restricted on some distributions): the boundary becomes a virtual machine around the whole run. Never an unisolated run |
+
 **Stream H: what is known** (base; no code beyond scripts)
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
 | H0 | the facts read at pinned revisions (**done**) [0a] | — | — | `FACTS.md` | — |
 | H1 | H0 | a command and its output for every row (**done** in the working copy; it found one wrong count) | are the facts re-derivable by someone else? | the evidence script | — |
-| H2 | the project's issue register | the table of known defects by depth: operations, faults and actors each needs; the boundary that could show it, with its qualification (emulated controller; several machines; transport emulation; the real device only); **how each was actually found** (in use; by an emulation; by reading) [0b] | what bounds do the known defects imply, and which instrument found what? | `defects` 0.1; the bounds of the other streams | most defects need more than one fault or more than two actors: single-fault work is demoted and Q moves up |
-| H3 | the original capture of the discovery race | which history of the Stop Discovery contract it is (F5 or F5b) [0c] | — | the control table corrected or confirmed | — |
+| H2 | the project's issue register | the table of known defects: for each, the fewest operations, injected faults and actors it needs, whether it depends on scheduling, which layers; the boundary that could show it, with its qualification (emulated controller; several machines; transport emulation; the real device only); **how it was actually found** (in use; by an emulation; by reading) [0b] | what do the known defects imply for each stream's bound, and which instrument found what? | the defect table; provisional bounds, to be checked against defects found by others | read as a distribution, not by majority: a third of the defects needing one interruption is a reason to do single interruptions; many needing scheduling is a reason for the several-processor work, not for stream Q |
+| H3 | — | **closed by reading, 2026-12-07** (F-068): the discovery race is not a history of the Stop Discovery contract; it arises when a discovery ends on its own through the kernel's scan timeout. Its contract ("a discovery that ends on its own") is to be written when stream K reaches discovery [0c] | — | the contract's draft 5 | — |
+| H4 | the academic fuzzer's published artefact | a bounded look, hours not days: what it can already do at the management interface, if anything | would any planned part duplicate it? | a row or two in `FACTS.md` | — |
 
 **Stream K: the management interface on an emulated controller**
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
-| K0 | upstream's management tester, with the project's hand-written cases in it: a controller that never answers a class-of-device write (fails on the base with "Authentication Failed", passes with the one-line fix; the other 526 cases unchanged), and the discovery-race tests. **They run today** | — | — | — | — |
-| K1 | K0 | first a run of the **unmodified** tester on the same kernel, its failures recorded as the base (the tester's output is read, not the runner's exit status). Then observation: a raw control socket beside the client library; one Command Complete sent twice; a command dropped until the kernel's own timeout; two requests made to overlap at the kernel; a set-up made to fail [1] | can the tester see what the oracles need, and its own blind spots? | `obs-d1` 0.1, `cases-selftest-d1` 0.1; fact F-006 raised from inference to observation | the raw socket cannot be read beside the library without changing the tester's structure: the cases move to a small sibling tester before anything else is written |
-| K2 | K1 and the existing silent-controller case | witnesses and a mapping table around that one case: the kernel's timeout line (F-020), the shape of the reply, the status against the status-mapping table, a following command succeeds; one healthy run; one mutant with another wrong status. **The existing hand-written case is the rival** [2] | does a witnessed, table-judged verdict say anything the existing hand-written case does not, and can it be trusted without a person reading the log? | `contract-mgmt-status` 0.1, `monitors` 0.1, `cases-mgmt-silence` 0.1; the first three-way verdict (violated, passed, not exposed) | a person is still needed to tell a target failure from a failed injection: the witnesses are repaired before any second procedure |
-| K3 | K2 | "command lost" against "answer lost" on one command: the scan-disable during Stop Discovery, with the controller's scan state read from the emulator [3] | do the two differ as the design says? can an answer be kept and sent later without stalling the emulator (F-062)? | `pert-d1` 0.1; clauses F2a and F2b observed or corrected | a delayed answer needs an emulator change: it goes upstream as its own small proposal, and the "delayed" cases wait for it |
-| K4 | K3 | an ending in place of a silence: power-off with a request pending (a broken and a fixed tree exist). The best hand-written native test is written **first**, by the clock; then the row. The same mutants run against both [4] | does the same shape hold, and what does a row cost against a hand-written test? | `cases-mgmt-ending` 0.1; `rig-d1` extracted only if K2 to K4 really share it; hours and mutants for each | the row costs more and catches nothing the hand-written test misses: extraction stops; K2 to K4 remain three ordinary tests |
-| K5 | K4 | a procedure of another completion form (Command Status and a later event), **chosen by someone other than the author of the suite** [5] | does anything shared survive? Counted: new shared lines, new per-procedure lines, new conditions inside data | the count; `rig-d1` at 1.0 or abandoned | the procedure needs its own control flow, or conditions appear inside its row: the row format is frozen and further procedures get hand-written tests on the shared observers |
-| K6 | K5 | discovery, with the Stop Discovery contract and the existing race tests as comparator | does a full contract earn its length? | `contract-mgmt-discovery` 0.1, `cases-mgmt-discovery` 0.1 | — |
+| K0 | (history) upstream's management tester, with the project's hand-written cases in it: a controller that never answers a class-of-device write (fails on the base with "Authentication Failed", passes with the one-line fix; the other 526 cases unchanged), and the discovery-race tests | — | — | — | — |
+| K1 | X1; K0's silent-controller case | first the **unmodified** tester on the same kernel in the testbed, its failures recorded as the base (the tester's output is read, not the runner's exit status). Then an observer on the **monitor channel** (F-009) around that one case, and one Command Complete sent twice [1] | for one request, which of these does the observer establish, and for which socket (the cookie): *emitted by the kernel*; *received by the requesting socket*; *delivered to its callback*? Recorded on the way, not as further questions: the reply's form, its status, and which of the two timeout paths ran (F-028) | the observer, inside the existing tester; `FACTS.md` rows raised from read to observed; the first record in the envelope format | the monitor channel cannot be read in the guest beside the tester: the observer moves to the requesting socket's receive, and "emitted" is no longer claimed |
+| K2 | K1 | around the same case, **three results reported apart**: (a) a kernel timeout is witnessed; (b) the status *agrees or disagrees with the proposed mapping* (the table is ours until the maintainers agree to a row; `contracts/README.md`); (c) the reply's form against the documented one, which is expected to differ on the base **and** on the tree with the status fix (F-027, `REGISTER.md` DD-0001). One healthy run. One mutant chosen on purpose: Timeout changed to Failed, which the table accepts and the existing exact-status case rejects [2] | does reporting the three apart say anything the existing hand-written case does not, and can each be trusted without a person reading the log? | the status table as a file with its marks; the three checks, inside the tester | a person is still needed to tell a target failure from a failed injection: the witnesses are repaired before any second procedure |
+| K3a | K2 | "command lost" against "answer lost" on the same fixture: the class-of-device write dropped before execution, then executed with its answer withheld; the controller's class read back from the emulator [3] | the hooks' behaviour is known (F-061), so the question is the host's: after an answer is lost and the controller *has* changed, does what the host reports stay true? | the clause for "answer lost" observed or corrected, on the simplest command that has one | — |
+| K3b | K3a, and only if a later case needs it | an answer kept and sent later | can that be done without stalling the emulator (F-062)? | a small proposal to upstream's emulator, or the finding that none is needed | it needs an emulator change: proposed upstream on its own; nothing else waits for it |
+| K4 | K3a | an ending in place of a silence: power-off with a request pending (a broken and a fixed tree exist). The rival exists already as a data field of the tester (`force_power_off`, F-008), so this is a row against a row plus what K1 and K2 added [4] | does the shape of K2 hold for an ending, and what does each further situation cost? | the checks reused or not; a paired cost observation | the richer case verifies nothing the existing data field does not, at higher cost: extraction stops; K2 to K4 remain ordinary tests |
+| K5 | K4 | a procedure of another completion form, **chosen by someone other than the author of the suite** from a written catalogue of the completion forms the management interface really has (not a form borrowed from the controller's protocol) [5] | does anything shared survive? Counted: new shared lines, new per-procedure lines, new *control flow* inside data (a declarative condition such as "only if powered" is not control flow; a callback, a loop or a branch on hidden state is) | the count, recorded first for the unchanged mechanism and then after any adaptation | the procedure needs its own control flow in the data: the row format is frozen and further procedures get hand-written tests on the shared observer |
+| K6 | K5 | Stop Discovery with its contract; control: another author's fix of 2026-11-02 (F-024). The discovery race is **not** a control here (H3) | does the full contract judge anything that the shared checks and the row do not? | the contract at a pinned revision; cases | it judges nothing more: the full contract is kept as documentation and no further full contract is written without a case that needs one |
 
 **Stream T: the USB transport**
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
-| T0 | the project's emulation of 2026-11-13: the real transport driver in a virtual machine, bound over usbip to an emulated controller that stops answering at a chosen resume. In two days it found four defects (three in the transport driver, one in the management interface) and reproduced a fifth with a deliberately widened window. **It was built to explain one failure of one laptop, and was not run again as a suite** | — | — | — | — |
-| T1 | T0 | the same scenarios made re-runnable on a current tree by one command, with a base run and a statement of what the emulated device can and cannot do (no isochronous traffic is assumed until shown) | does it still reproduce what it reproduced, and on which trees? | `rig-usb` 0.1 with its own tests | it cannot be made to run unattended: recorded; the stream waits for a person |
+| T0 | (history) the project's emulation of 2026-11-13: the real transport driver in a virtual machine, bound over usbip to an emulated controller that stops answering at a chosen resume. In two days it found four defects (three in the transport driver, one in the management interface) and reproduced a fifth with a deliberately widened window. It was built to explain one failure of one laptop, and was not run again as a suite | — | — | — | — |
+| T1 | X1; T0 | the same scenarios made re-runnable on a current tree, **with both ends of the usbip link inside the testbed** (L-13: as built, one end may sit on the host), a base run, and a statement of what the emulated device can and cannot do | does it still reproduce what it reproduced, on which trees, without touching the host's USB stack? | the rig at its first version, with its own tests | both ends cannot be confined: the stream waits; it does not run with an end on the host. It cannot be made to run unattended: a reproducible assisted run is kept as it is |
 | T2 | T1 | witnesses of exposure (the transfer really was pending; the resume really failed) and the named perturbations it supports | which of the transport defects were reached at their causal condition, and which only at their symptom? | `cases-usb-resume` 0.1 | — |
-| T3 | T2 | enumeration within a bound: each perturbation at each recorded transfer of suspend and resume | does systematic enumeration find anything the occasional scenarios did not? | the first result of this stream that the seed could not have given | nothing new within the bound: the bound and the result are published as they are |
+| T3 | T2 | enumeration within a bound: each perturbation at each recorded transfer of suspend and resume | what does systematic enumeration verify that the occasional scenarios did not, and at what cost? | situations verified, by kind; any violation | nothing further is *verified* (not: nothing new is *found*) at a cost above the hand-written scenarios: the bound and the result are published as they are |
 
 **Stream A: audio through the whole stack**
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
-| A0 | the sound server's seven whole-stack tests; six assert a recorded signal at the receiving machine, the daemon-restart test asserts nothing after the restart (**read**) [A1] | — | — | — | — |
-| A1 | A0 | one existing streaming test run with the stream muted, and once routed to the wrong device [A2] | does the existing signal check fail when it should? | `obs-audio` 0.1: a negative control beside an existing test | the check passes when muted: a finding against the test, reported to its project first |
-| A2 | A1 | a signal assertion after the daemon restart [A3] | can the restart test assert that audio returns? | a change to an existing test | the session manager still crashes there: that is the finding |
-| A3 | A2 | the ordinary story with nothing injected: music; an application opens the microphone and the headset changes to its voice profile; the application closes it; music must return. The policy's switch and restore delays pinned (F-082) and counted in the deadline; a different tone per phase so that stale audio is not taken for fresh [A4] | does the story pass undisturbed? | `cases-audio` 0.1 | the receiving side cannot be observed without a new peer: recorded as missing infrastructure; the story waits |
-| A4 | A3 | one disturbance: a bounded disappearance of the peer with an explicit return | — | — | — |
+| A0 | (history, read not run) the sound server's seven tests in its streaming test file: six assert that something nonzero was recorded at the receiving machine (F-083); the daemon-restart test checks that the sound server and session manager end cleanly and nothing about audio (F-081); the LE Audio switch test makes one switch because the switch back "does not complete" (F-084) [A1] | — | — | — | — |
+| A1 | X1; A0 | one existing streaming test run four ways: muted; routed to the wrong device; with an unrelated nonzero signal at the receiver; with stale content. The last two are expected to pass the existing check (F-083) [A2] | what does the existing check establish, and can a check that knows its signal tell the four apart? | a signal check with its negative controls | the existing check passes where it should not: first judged against what that test claims to check; reported to its project only if it claims more than it does |
+| A2 | A1 | a stream running *before* the daemon restart, and a stated rule for what may be done to reconnect; then a signal check after it [A3] | does audio return after a daemon restart, under that rule? | a change to an existing test, or a new one beside it | whether return is owed at all is not documented: the result is recorded against the stated rule, as an observation |
+| A3 | A1 (not A2) | the ordinary story with nothing injected: music; an application opens the microphone and the headset changes to its voice profile; the application closes it; music must return. Automatic switching left **on** (the existing switch test turns it off). The policy's switch and restore delays pinned (F-082) and counted in the budget; a different tone per phase [A4] | does the story pass undisturbed? | one new functional test | the receiving side cannot be observed without a new peer: recorded as missing infrastructure; the story waits |
+| — | A3 | (a first disturbance of the story is designed only when A3 stands) | — | — | — |
 
 **Stream Q: sequences against a reference model**
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
-| Q0 | upstream's single-advertising-set test and the project's test for the hidden-instance defect: two fixed sequences, hand-written | — | — | — | — |
-| Q1 | Q0 | a mathematical set as the model; generated sequences of add, remove and list with sparse identifiers and re-adding; an existing property-testing tool; the known defect and two mutants as controls [6] | does a tiny model with generated sequences find more per hour than interruption does, for identity and set defects? | `model-advset` 0.1, `cases-advset-seq` 0.1; reduced sequences exported as native tests | it finds neither the control nor a mutant: recorded, and not repeated for other families without a reason |
+| Q0 | (history) upstream's single-advertising-set test and the project's test for the hidden-instance defect: two fixed sequences, hand-written | — | — | — | — |
+| Q1 | X1; Q0 | a mathematical set as the model; generated sequences of add, remove and list with sparse identifiers and re-adding; an existing property-testing tool; **a small adapter of this stream's own** to issue the commands through upstream's tester; the known defect and two mutants as controls [6] | does the model detect its controls and reduce them to sequences short enough to keep as native tests, compared with hand-written sequence tests of the same commands? | the model; reduced sequences exported as native tests | it detects neither the control nor a mutant: recorded, and not repeated for other families without a reason |
 
 **Stream S: static search for siblings**
 
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
 | S0 | two occasional finds: the project's search for device ids missing from the transport driver's table (the kind of omission behind the founding hang), and an outside reviewer's reading that found a negative error number passed as a status byte | — | — | — | — |
-| S1 | S0 | one written pattern, run over the whole management source: an internal error number reaching a place that expects a protocol status | how many siblings has one known defect, and how many of the hits are deliberate? | `static-siblings` 0.1: the rule, the hits, each read | every hit is deliberate or already fixed: recorded; the next pattern is chosen from H2 |
+| S1 | S0 | one written pattern, run over the whole management source: an internal error number reaching a place that expects a protocol status. Its positive control is the known reversed-domain defect; legitimate uses are named beforehand as negatives | how many siblings has one known defect, and how many of the hits are deliberate? | the rule, the hits, each read | the rule misses its own positive control: the rule is wrong, not the code clean |
 
-Every stream can start now, and none needs another. H2 informs the bounds of K, T and Q
-but does not block their first iterations. Perturbations within K2 to K6 are finite: none
-(the healthy control); refusal with each status the command may carry; command lost;
+After X1 every stream can start, and none needs an unfinished part of another. H2 informs
+the bounds of K, T and Q; a stream may run against a provisional bound, and needs H2 only
+to claim that its bound fits the known defects. Perturbations within K2 to K6 are finite:
+none (the healthy control); refusal with each status the command may carry; command lost;
 answer lost; power-off at each recorded checkpoint; one spontaneous legal event at each
-recorded checkpoint. Properties checked there: P1; P2 including shape; P3 against the
-emulator; P4 with the timeout's source witnessed; P5 with two sockets; P10 with its probe;
-P6 only as far as it can be observed. Not in these iterations: P7, P8, P9, P11, P12.
+recorded checkpoint. Properties checked there: safety reports; terminal outcome including
+shape; truthful success against the emulator; liveness only where a deadline is
+established, otherwise an observation budget and the recovery probe; correlation with two
+sockets, by cookie; recovery with its probe. Not in these iterations: rollback, the
+consistency relation, containment, authorisation, the data plane; a finding that belongs
+to none of the checked properties is recorded as such, not forced into one.
+
+**Each self-test of the suite is required before the capability it guards is relied on,**
+not all of them in K1.
 
 ## Controls, the rival, and what a control may claim
 
 | control | used in | why |
 |---|---|---|
-| `BT-21` (a controller timeout reported as "Authentication Failed") | K2 | the status-mapping table. A hand-written tester case for it exists in this project and is the rival there. Its fix is the project's own candidate, **not upstream: a weak control alone** |
+| `BT-21` (a kernel timeout error reported as "Authentication Failed"; on the synchronous path the controller's own timeout statuses too, F-029) | K1, K2 | the status table, which is *proposed*: a control for the observer and for telling results apart, not yet for a verdict of "violated". A hand-written tester case exists and is the rival. Its fix is the project's own candidate, not upstream |
 | `BT-8` (commands pending at power-off answered "success" with an empty payload): broken and fixed revision | K4 | P2 shape, P3. Its fix is the project's own patch, in mainline |
-| `BT-9` (discovery left running for ever after a legal "inquiry complete" during the stop) | K6, after H3 | P4, the Stop Discovery contract. **Its fix is another author's; the native upstream test for it is the project's.** That test is the *comparator* for any generated discovery case, and a generated case that repeats it earns no credit for novelty |
-| an upstream fix by another author (2026-11-02: discovery stuck after a failed Stop Discovery), and the 2020 fix for a disallowed inquiry cancel | K6 | **external calibration controls.** Both were read while the Stop Discovery contract was written, so neither is blind |
+| `BT-9` (a discovery that ends on its own stays marked as running when an "inquiry complete" arrives between the scan-disable of the kernel's scan timeout and its answer; F-068) | not in K6; with the contract for a discovery that ends on its own, when written | truthful state and the recovery probe; no deadline is established, so not liveness. **Its fix is another author's; the native upstream test for it is the project's**, and is the comparator for any generated case of that kind |
+| an upstream fix by another author (2026-11-02: discovery stuck after a failed Stop Discovery), and the 2020 fix for a disallowed inquiry cancel | K6 | **external calibration controls**, the first being the main control of the Stop Discovery contract. Both were read while the contract was written, so neither is blind |
 | two further upstream fixes by other authors (2026: pending state of advertising instances added without controller traffic; pending mesh work on cancel) | Q1 and later | candidates, noted and **not studied**, so that they can still serve |
 | the transport defects found by the project's emulation, on trees before and after their fix candidates | T1 to T3 | the project's own; calibration only |
-| **a blind control:** an upstream fix in these procedures, chosen by someone other than the author of the contracts and withheld until the cases are frozen | before any claim of sensitivity | **required for any claim beyond calibration.** Not yet chosen. If none can be arranged, the iterations claim calibration only, and say so |
+| **a blind control:** an upstream fix in these procedures | before any claim of sensitivity | **required for any claim beyond calibration.** Protocol: eligibility is written down before selection (the boundary, broken and fixed revisions obtainable, enough public information to run it, not used in designing a contract or case); someone other than the author of the suite draws by a stated rule; it is revealed after the cases are frozen; every change after the reveal is recorded; a draw that cannot be supported is recorded, not silently replaced. One such control shows transfer for one example, not a rate. Not yet chosen |
 | a healthy case, and a permitted awkward ordering | every iteration | must pass |
 | seeded mutations: a wrong status mapping; a dropped terminal reply; a doubled terminal reply; success while this discovery's scan still runs. Each names the property it should break, the expected verdict, and what proves the mutated path ran | K2 and K4 | must not pass. A mutation that prevents the set-up rightly gives *not reached*: that is a passed self-test of the harness, not a caught mutant. No mutation score is computed |
 
 **The rival** is a native test written by hand, not a detector sweep: a sweep cannot catch
-a wrong status or a missing event. In K2 the rival already exists; in K4 it is written
-first. It is given the **same observation capability** (raw replies, the timeout's
+a wrong status or a missing event. In K2 and in K4 the rival already exists. It is given the **same observation capability** (replies as emitted, the timeout's
 source), or an apparent advantage of the row would be the observer's. The cost of building
 that capability is counted apart from the cost of adding cases.
 
@@ -177,19 +214,26 @@ and each stream reaches them for itself.
 | D, sustainability | do maintenance, upstream integration and triage stay acceptable across several families, and does the component discipline of `COMPONENTS.md` hold? | none of these iterations. First touched when a contract or an interface has to be carried across an upstream release |
 
 **Three numbers, fixed before K4:**
-1. seeded mutants that the generated cases catch and that both the existing tester and the
-   hand-written rival miss;
-2. hours to add the procedure of K5, against hours to hand-write its asserted cases;
+1. for the same declared set of situations, how many each method verifies (the existing
+   tester; the hand-written rival; the rows), and the marginal cost of one more. (Until
+   2026-12-07 this was "mutants the rows catch and the rival misses", which is near zero by
+   construction once the rival has the same observations.)
+2. hours to add the procedure of K5, against hours to hand-write its asserted cases, with
+   shared investigation time recorded apart and the order reversed on a later procedure;
 3. **situations newly verified:** a property checked under an ordering or failure that no
    existing test checks. Kernel branches reached by no existing test are recorded as
    support only.
 
+**Stored for each run** are the results per property with their evidence and the authority
+of the clause each was judged by; a single verdict is computed from them for display and
+is never the primary record.
+
 **Also recorded at every iteration:** new shared code against code special to one
 procedure; the size and nesting of the data per procedure (the sign of a hidden
-programming language); cases generated, reached, injected, exposed, evaluated;
+programming language); cases generated, reached, stimulus realised (a normal run, an injected fault, a legal event, an active mutation), exposed, evaluated;
 inconclusive and not-reached shares by reason; hours per true finding and per dismissed
-alarm, with the denominator; emulator lines changed; **the number of components and of
-dependencies between them, and every exception to the rules of `COMPONENTS.md`.**
+alarm, with the denominator; emulator lines changed; **for anything shared: who uses it,
+and how many users one change of its interface touched.**
 
 A new defect is a bonus, not a criterion. A new crash that cannot be replayed is recorded
 as a finding and does not count as success of the mechanism. Thirty replays of a failure
@@ -206,7 +250,7 @@ Each has a named trigger; none is designed further until it fires.
 | an instrumentation sweep of the tests that exist (leak detector, debug objects, undefined-behaviour and uninitialised-memory checkers, allocation failure, sanitizers on daemon and testers), two days at most | may start at any time, as a stream of its own; dropped from later rounds if the first shows nothing |
 | a sample of thirty to fifty defects fixed upstream by others, drawn by a written rule over a time window | someone other than the author of the suite draws it; the blind control comes from it |
 | several processors with the race detector | H2 shows defects that no order of controller events can reach |
-| a second machine; simulated time shared between machines | A3 stands and a disturbance is to be added to it |
+| simulated time shared between the machines of the audio environment | A3 stands and a disturbance is to be added to it |
 | isochronous traffic in the transport rig | T2 stands and a voice-path defect is to be reached |
 | real hardware | H2, and a defect that needs it. Only on its owner's word (`COMPONENTS.md`, isolation) |
 | a scenario language; a separate runner; a formal model of a procedure; packaging software for the components | not planned |
@@ -250,22 +294,25 @@ Closed only by an iteration, with its identifier.
 
 | id | question | iteration |
 |---|---|---|
-| Q1 | can raw replies be observed beside the client library in the existing tester? | K1 |
+| Q1 | what does a monitor-channel observer establish about a reply: emitted, received by the requester, delivered to its callback? (Reworded 2026-12-07: a second control socket does not see another socket's replies, F-009) | K1 |
 | Q2 | can a tester timeout be told from the kernel's without a person reading the log? | K1, K2 |
-| Q3 | can two requests be made to overlap at the kernel from one tester? | K1 |
-| Q4 | does a generated row catch a mutant that the existing tester and a hand-written test miss? | K4 |
+| Q3 | can two requests be made to overlap at the kernel from one tester? **Answered by reading, 2026-12-07: yes, with the no-wait send, which the tester already uses (F-008).** To be witnessed in K1 | K1 |
+| Q4 | for the same declared situations, how many does each method verify, and at what marginal cost? (Reworded 2026-12-07) | K4 |
 | Q5 | what does a row cost against a hand-written test, in hours, for the same obligations? | K4 |
 | Q6 | how much is shared between two procedures of different completion form? | K5 |
-| Q7 | can an answer be delayed without stalling the emulator? | K3 |
+| Q7 | can an answer be delayed without stalling the emulator? | K3b |
 | Q8 | what bounds do the known defects imply, and which instrument found which defect? | H2 |
 | Q9 | is delivered audio checked in a way that fails when it should? | A1 |
-| Q10 | which technique finds more per hour for identity and set defects? | Q1 |
+| Q10 | for identity and set defects, does a reference model with generated sequences verify more than hand-written sequence tests of the same commands, at what cost? (Reworded 2026-12-07: it was a comparison with interruption, which has no common measure) | Q1 |
 | Q11 | how large do the per-procedure clauses become beyond the shared block? | K2 to K5, counted |
 | Q12 | do checkpoints recorded from controller traffic miss state changes that matter (F-026)? | Q1, and the second-fault item |
 | Q13 | does systematic enumeration on the transport rig find anything its occasional use did not? | T3 |
-| Q14 | does the bound of three dependencies hold once real components exist, or do exceptions accumulate? | counted at every iteration; judged after K5 and T2 |
-| Q15 | can the isolation described under "Isolation" be built where the work is done, and does it catch every probe? | the first iteration of each stream that runs code |
+| Q14 | once real components exist: how far does one change of a shared interface travel, and do exceptions accumulate? | counted at every iteration; judged after K5 and T2 |
+| Q15 | can the isolation be built where the work is done, and does it catch every probe? | X1 |
 | Q16 | is `records` small enough to stay stable, or does every stream want its own fields in it? | K2, T2, A1: each time one of them first writes a trace |
+
+| Q17 | which of the two timeout paths produces the status a client sees (F-028), and does it matter to a client? | K1 |
+| Q18 | is the Command Complete that Set Device Class sends on a failed operation a defect of the code or of the documentation (DD-0001)? | the maintainers; K2 records it on both trees |
 
 ## What is owed by others
 
@@ -274,3 +321,5 @@ Closed only by an iteration, with its identifier.
 - Someone other than the author of the suite: the procedure of iteration K5; the outside
   sample and the blind control.
 - Two outside reviewers per finished iteration.
+- The operator: whether a sample of thirty to fifty defects fixed upstream by others is to be
+  drawn now, and by whom. Reviewers ask that it start beside the first iterations, not after.

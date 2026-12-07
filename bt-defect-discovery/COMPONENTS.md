@@ -1,188 +1,165 @@
-# Components: small, separately tested, loosely coupled
+# Components and isolation
 
-How the defect-discovery suite is put together: as components in the manner of a software
-distribution's packages, not as one program; and where its code is allowed to run. This
-page is the authority for the component rules, the component map and the isolation rule.
-The plan that builds the components is `PLAN.md`. The same text, self-contained, is
-sections 8.3 to 8.5 of the review document
-`reviews/2026-12-07T0650Z-defect-discovery-architecture-v3.3-for-outside-review.md`.
+How the defect-discovery suite is to be put together, and where its code is allowed to
+run. This page is the authority for both. The plan that builds things is `PLAN.md`.
 
-Nothing here is built. No manifest, no check script and no testbed exists yet; the first
-iteration of each stream that runs code creates what it needs.
+**Nothing here is built.** No component, manifest, check or testbed exists.
 
-## The model
+**Rewritten 2026-12-07** after seven reviews of version 3.3 of the review document
+(`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`).
+The version of this page in that document (its sections 8.3 to 8.5) claimed more than its
+mechanisms give, in two places: that a bound on dependencies keeps complexity linear, and
+that an overlay keeps a process off the host. Both claims are withdrawn below; the
+intentions behind them stay.
 
-The design's diagram (part 4) shows roles. It must not be built as one program in which every part
-knows every other. In such a system each new part tends to acquire a connection to each
-part already there, and the number of connections, which is what has to be understood,
-tested and kept consistent, grows with the square of the number of parts. The suite is
-built instead as **components in the manner of a software distribution's packages**: each
-is small, has a stated interface, carries its own tests, has its own version, and depends
-on few others.
+## Components
 
-**Why this keeps growth linear.** If every component may depend directly on at most *k*
-others, *n* components have at most *k·n* dependencies, whatever *n* becomes. A binary tree
-(*k* = 2, one user each) is the tidy extreme of this. What matters is not the tree shape
-itself but three properties, and they are the rules below: a bound on direct dependencies,
-no cycles, and no dependency between siblings. A component that many others use (the
-record formats, below) does not break linearity; it concentrates risk, so it must be
-small and must change rarely.
+**The intention.** The suite is not one program in which every part knows every other. It
+is small parts, in the manner of a software distribution's packages: each with a stated
+interface, its own tests and its own version, each depending on few others.
 
-**The rules.**
+**What that buys, and what it does not.** If each part may depend directly on at most *k*
+others, there are at most *k·n* declared dependencies. That is a bound on **declared
+edges**, and nothing more. It does not bound how far a change travels (a chain of *n* parts
+has *n*−1 edges and about *n*²/2 pairs in which one depends on the other), how many users
+of a shared part must be re-tested after a change, or coupling that no declaration shows.
+So the rules below limit coupling; they do not prove that complexity grows linearly, and
+this page no longer says so.
 
-1. **A component is one directory** with: a manifest (name, kind, version, what it
-   provides, what it depends on and at which version, what it needs from outside the
-   suite, which iteration it is at); a statement of its interface; its own tests; a
-   change log.
-2. **At most three direct dependencies** on other components of the suite. A fourth is a
-   sign that an intermediate component is missing or that the component does two jobs. An
-   exception is written into the manifest with its reason.
-3. **No cycles.** Dependencies point one way, from cases toward the base.
-4. **No dependency across streams** (`PLAN.md`). Streams meet only in the base. When two
-   streams turn out to need the same thing, it moves into the base as a deliberate,
-   versioned act, and only once both really use it (rule 7 of `PLAN.md`).
-5. **A component is used only through its interface.** No component reads another's
-   files or internal state.
-6. **Each component has its own tests, and they run without any user of the component.**
-   A test of a user is not a test of what it uses. Each test has been seen to fail once
-   (part 4, section 8).
-7. **Versions.** `major.minor`. The major number changes when the interface changes in a
-   way a user can notice; a user's manifest names the major version it was tested with.
-   Below 1.0 the interface may change at every iteration, and each change is logged. What
-   is needed from outside (a revision of the upstream tester, a kernel configuration) is
-   pinned in the manifest in the same way.
-8. **One check enforces rules 2 to 4.** A small script reads the manifests and refuses a
-   cycle, a fourth dependency without a stated exception, and an edge between streams. It
-   is the first thing built, and it is tested with manifests that break each rule. Without
-   it the rules would erode one convenient import at a time.
+**Rules that are enforced.**
 
-**Two things are called "contract", and they are kept apart.** A *procedure contract*
-(`contracts/`) says what the Bluetooth stack owes its clients. A component's *interface* says
-what one part of the suite offers another. Both are written with the first working version
-and revised by later ones; both are versioned. A procedure contract is itself a component
-(of kind "knowledge"), so that a set of cases names the version of the contract it judges
-by, and a revision of the contract is visible as a version change, not as a silent edit.
+1. **No cycles.**
+2. **No import across streams.** A stream's parts are used by that stream only, unless a
+   part has been made shared (rule 6).
+3. **A part is used only through its stated interface.**
+4. **Each part has its own tests, which run without any user of the part,** and each test
+   has been seen to fail once.
+5. **Exact revisions are recorded for every run:** of each part, of everything pinned from
+   outside (the upstream tester, a kernel), of the testbed, and of the contract a run was
+   judged by. A version number says what is meant to be compatible; it does not say what
+   ran. Below 1.0, and for every procedure contract, a user pins the exact revision. A
+   corrected contract produces a new evaluation of the kept observation; the old result
+   is not rewritten.
 
-**Kinds of component.**
+**Rules that are thresholds for a second look.**
 
-| kind | what it is | examples |
+6. **Three tiers.** *Private* to a stream. *Shared* by named streams: an ordinary versioned
+   part with its users listed. *Base*: only what every stream needs. That two streams use
+   something makes it shared, not base.
+7. **A fourth direct dependency needs a written reason.** No wrapper is created to get
+   under the number: a part with four clear dependencies is simpler than one with three
+   and a facade.
+8. **Reported at every iteration:** for each shared part, who uses it and how many users
+   one change of its interface touched; every exception to rules 6 and 7.
+
+**When a part is cut out.** When it has an interface that can be tested alone, and a second
+user or another real reason. Not before: no directory is made for a planned part, and no
+manifest or checking script is written until there are parts to check (`PLAN.md`, rule 7).
+A stream's first working code is one piece.
+
+**Two things are called "contract".** A *procedure contract* (`contracts/`) says what the
+Bluetooth stack owes its clients. A part's *interface* says what one part of the suite
+offers another. Both are written with the first working version and revised later. A
+procedure contract is identified by its exact revision, because a change to it can change
+whether an unchanged trace counts as correct.
+
+**What is expected to be base, and how little.**
+
+| part | content | note |
 |---|---|---|
-| base | formats and vocabulary every stream shares | the record formats |
-| knowledge | what is known or required, as data | the fact register; a procedure contract; the table of known defects |
-| observer | reads one boundary and produces trace records with their health | the raw management socket; the kernel's timeout line; a signal check on received audio |
-| perturber | applies named disturbances at one boundary and witnesses them | hooks of the emulated controller; an emulated USB device |
-| rig | one observer set and one perturber joined behind a single interface: "run this scenario, return its trace" | the adapter of one boundary (the "D" of the diagram) |
-| monitor | judges one property over a trace, given a contract as data | terminal outcome and shape; liveness; correlation |
-| model | a small reference to compare against | a mathematical set for advertising instances |
-| case set | scenarios for one family of procedures, with their expected verdicts | management commands under silence; discovery; audio stories |
-| report | accounting over verdicts | the coverage cells |
+| the record envelope | format version; source; a sequence number local to the source; a reference to a payload whose form belongs to the boundary; the health of the evidence (complete, lossy, observer dead) | socket, controller index and opcode are fields of the management payload, **not** of the envelope. The first version is frozen only after three different streams have each written one trace |
+| the vocabulary of properties and the form of a result | the names of the properties; per property: evaluated or not, agrees or not, by which clause and with what authority | checks themselves are not base |
+| the fact register, the table of known defects | `FACTS.md`; the table of iteration H2 | data |
 
-**Where coupling hides, although no manifest shows it.** A shared fixture whose state one
-case leaves for the next; the one upstream revision everything happens to be run on;
-shared time; a format that one component writes "a little differently". The first is why
-a failed reset invalidates the next case (part 4, section 8); the second and third are pinned per
-component (rule 7); the fourth is why the record formats are a component with a validator
-and not a convention.
+**What is deliberately not base.**
 
-**What this costs, said plainly.** Manifests, versions and a rule check are overhead, and
-for the first few components they cost more than they save. They are kept light on
-purpose: one short file per directory, no packaging software, no registry. The discipline
-is borrowed from distributions; the machinery is not.
+- **Checks ("monitors").** A check of a management reply's form, a check of a USB transfer
+  and a check of an audio signal share a result form and nothing else. Each lives with the
+  stream that needs it until a second stream needs the same check. In stream K the checks
+  are written **inside the native tester**, and the exported trace is for audit; otherwise
+  every check would exist twice, once in the hand-written rival and once outside it.
+- **The observer, the perturber and the rig of one boundary.** In stream K they begin as
+  one piece inside the existing tester, sharing its event loop, and are separated when
+  there is a reason.
+- **A way to run commands.** Each stream that needs one has its own small adapter to the
+  upstream tool it drives (stream Q included); it does not borrow another stream's.
 
-## The component map
+**A sketch of where parts would sit** (not a list of things to create):
 
-Planned components, their dependencies inside the suite, and the thing each starts from.
-"Seed" is something that **already exists and works**, in upstream or in this project;
-most seeds were built for one defect at a time and are occasional, not systematic (`PLAN.md`, rules).
-External requirements (the upstream tester, the emulator, a kernel) are not counted as
-dependencies here; they are pinned in the manifest.
+| stream | begins as one piece containing | may later give up, as shared or base |
+|---|---|---|
+| K, management interface | a monitor-channel observer, hooks at the emulated controller, the checks, the cases; a status table and contracts as data | the observer's record payload; a check, when T or A needs the same one |
+| T, USB transport | the emulation with both ends confined, its scenarios, its checks | — |
+| A, audio | a signal check with its negative controls; the cases | — |
+| Q, sequences | a set model, an adapter to the tester, the cases | — |
+| S, static | rules and their hits | — |
 
-| component | kind | depends on | seed that exists today | stream |
-|---|---|---|---|---|
-| `records` | base | none | the definitions of part 4, sections 2 and 6 | base |
-| `facts` | knowledge | none | `FACTS.md` with its evidence script | base |
-| `defects` | knowledge | `facts` | the project's issue register; the fifteen rows of the review document's section 12 | base |
-| `report` | report | `records` | none | base |
-| `monitors` | monitor | `records` | none; the assertions inside existing hand-written tests show what to check | base |
-| `obs-d1` | observer | `records` | the kernel monitor channel and log, read by hand today | K |
-| `pert-d1` | perturber | `records` | the emulator's four hooks and its scan-state queries, used by a few upstream tests | K |
-| `rig-d1` | rig | `obs-d1`, `pert-d1`, `records` | upstream's management tester as it is | K |
-| `contract-mgmt-status` | knowledge | `facts` | the rows and the status table of the review document's section 5 | K |
-| `contract-mgmt-discovery` | knowledge | `facts`, `contract-mgmt-status` | `contracts/mgmt.stop-discovery.md` | K |
-| `cases-selftest-d1` | case set | `rig-d1`, `monitors` | none | K |
-| `cases-mgmt-silence` | case set | `rig-d1`, `monitors`, `contract-mgmt-status` | the project's hand-written tester case for a silent controller (the timeout-status defect) | K |
-| `cases-mgmt-ending` | case set | `rig-d1`, `monitors`, `contract-mgmt-status` | the fix and reproduction of the power-off defect | K |
-| `cases-mgmt-discovery` | case set | `rig-d1`, `monitors`, `contract-mgmt-discovery` | the project's upstream tests for the discovery race | K |
-| `rig-usb` | rig | `records` | the project's emulation of 2026-11-13: the real USB transport driver in a virtual machine, bound over usbip to an emulated controller that stops answering on request | T |
-| `cases-usb-resume` | case set | `rig-usb`, `monitors` | the scenarios of that emulation | T |
-| `obs-audio` | observer | `records` | the recorded-signal check in the sound server's tests | A |
-| `cases-audio` | case set | `obs-audio`, `monitors` | the sound server's seven whole-stack tests | A |
-| `model-advset` | model | none | none | Q |
-| `cases-advset-seq` | case set | `model-advset`, `records` | upstream's single-advertising-set test; the project's test for the hidden-instance defect | Q |
-| `static-siblings` | (static rules) | `defects` | the project's searches for missing device ids; a defect found by an outside reviewer reading source | S |
+**Where coupling hides although nothing declares it.** A fixture whose state one case
+leaves for the next; the one upstream revision everything happens to run on; shared time;
+a format one part writes "a little differently"; and above all **the testbed**, which every
+stream runs in.
 
-Twenty-one components, twenty-six dependencies; none has more than three; no edge joins
-two streams. `records` is used by eight components directly: it is the one place where a
-change is expensive, which is why its first version defines very little (a trace record, a
-witness, the verdict words) and why it is validated by its own tests.
+## Isolation
 
-```
- cases-mgmt-silence ──┬── rig-d1 ──┬── obs-d1 ──── records
-                      │            └── pert-d1 ─── records
-                      ├── monitors ─────────────── records
-                      └── contract-mgmt-status ─── facts
-```
+**Why.** A suite that drives a kernel, a daemon and devices can damage the machine it runs
+on, and can quietly test that machine in place of its fixture. The main project's own test
+suite did both where an opt-in redirection was missing: one run closed a live trial and
+wrote a fabricated results row; tests read the real system journal for weeks, and one
+wrote twenty lines into it (`FACTS.md`, F-117).
 
-The map is a plan and will be wrong in places. A component is created at the iteration
-that first needs it, not before; the map says where it will sit when it is.
+**The guarantee.** Outside an expressly authorised hardware experiment, running the suite
 
-## Isolation: nothing of the suite can write to the machine it runs on
+- makes no persistent change to the host's files, services or devices, except in one
+  result directory named in advance;
+- reaches no host resource that was not declared. Undeclared resources are **out of
+  reach, not merely read-only**: reading the real journal invalidates an experiment as
+  surely as writing to it;
+- and where this cannot be set up, nothing runs. There is no unisolated fallback.
 
-A suite that drives a kernel, a daemon and devices can damage the machine it runs on, and
-can also quietly test that machine in place of its fixture. The main project's own test
-suite is the warning. It redirected its tools to fixtures one by one, by opt-in switches;
-wherever a switch was missing, a test used the real machine. One run closed a live
-two-hour trial and wrote a results row fabricated by stubs; for weeks tests read the real
-system journal, and one wrote twenty fake lines into it. On a machine where the real
-answers happened to look like empty fixtures, none of this was visible. An isolating
-instrument was built afterwards, and has had to be tightened more than once.
+For a hardware experiment the device, the machine and the permitted actions are named in
+its authorisation; "the owner agreed" is not a description of what may happen.
 
-The lesson taken: **isolation by construction, not by care.** A component is not trusted
-to keep its hands off the host. It is run where the host cannot be reached.
+**Three different things.** *Protection:* the change cannot happen. Required. *Detection:*
+an attempt is reported. Wanted; an overlay gives it only for writes that pass through it
+and leave something behind. *Attribution:* which case did it. Nobody has it yet. A file
+created and removed, a refused write, a request to a host daemon and a write through an
+inherited descriptor leave nothing in an overlay's upper layer. The page no longer says
+that writes are "captured".
 
-1. **The kernel under test is never the host's kernel.** It is a guest: a virtual machine
-   or a user-mode kernel. So no virtual controller, no Bluetooth socket, no radio switch,
-   no attached USB device and no daemon of the suite ever exists on the host. (Upstream's
-   own runner already boots a guest for its testers; how it shares the host's files with
-   that guest is to be read before the first iteration relies on it.)
-2. **What runs on the host side** (starting guests, generating cases, judging traces) runs
-   without privilege, in fresh namespaces: the host's file system read-only under a
-   throwaway overlay; private temporary directories; no host daemon's socket reachable; no
-   network unless the manifest declares it. One output directory, named in advance, is
-   writable.
-3. **Writes are captured, not only forbidden.** Because every real directory sits under a
-   throwaway overlay, an attempted write lands in the overlay's upper layer and nowhere
-   else. After the run, anything there outside the declared output directory is reported,
-   with its path, as a violation. The violation is thereby both harmless and visible.
-4. **No root on the host.** A component that needs it is refused, not accommodated.
-5. **The isolation is itself under test** (part 4, section 8): probes that *do* leak (a write to a
-   system path; an attempt to open a host Bluetooth socket; a call to a host daemon) must
-   each be caught, and a clean control must not trip.
-6. **No fallback.** Where the isolation cannot be built (unprivileged namespaces are
-   switched off on some systems), the run reports "nothing was measured" and stops. It
-   does not run unisolated.
-7. **The testbed is not a component.** As a distribution builds and tests each package in
-   a throwaway environment that no package depends on, the testbed stands outside the
-   dependency graph in the map below. A manifest declares which class it needs: *pure* (reads files,
-   starts no kernel); *guest* (one guest kernel); *guests* (several); *device* (a real
-   machine with real hardware). The last is the hardware regime, runs only on its owner's
-   word, and no component of another class may depend on a component of that class.
-8. **Light.** Kernel namespaces and an overlay; no container product, no images to build,
-   nothing installed on the host. The main project's instrument is the seed; it is adopted
-   as a starting point and probed with this suite's own leaks, not trusted because it
-   exists.
+**What the boundary has to hold against.** Each line is a probe that must be caught in
+iteration X1, checked from outside the testbed:
 
-What this does not cover: a defect in the guest's kernel that escapes the virtual machine
-is outside what a test suite can promise; and the hardware regime, by its nature, acts on a
-real machine.
+| route | protection needed |
+|---|---|
+| a write to a system path | host file systems out of reach or read-only under a disposable layer |
+| an inherited writable descriptor; an inherited connected socket | every descriptor not declared is closed before anything of the suite starts |
+| a host daemon's socket, by path or abstract | private run-time directories and a private network namespace; no system bus |
+| a device node (the radio switch, a real controller, a virtual-controller node) | a minimal private device directory |
+| a signal to a host process | a process namespace |
+| mount changes that spread | private mount propagation |
+| upstream's runner sharing a build directory writable with its guest when coverage is on (F-069) | that share points at disposable storage |
+| a network the manifest declared | a fixture-only network; no route to host services |
+| the two ends of a usbip link (the transport seed) | both ends inside one confined guest or network; never one on the host |
+| a child that outlives the run | the process tree is ended and checked from outside |
+| a host-only marker file | unreadable from inside |
+| exhausting memory, disk or processes | limits |
 
+**Facts that help.** A Bluetooth socket can be created only in the initial network
+namespace (F-031), so a fresh one cannot open the host's. Upstream's virtual-machine
+runner shares the host's root read-only (F-069).
+
+**Facts that do not.** In the user-mode-kernel path the guest is a host process and its
+read-only root is its own setting (F-069): there the namespaces are the boundary, not the
+guest. Unprivileged namespaces are restricted by default on some distributions; whether
+the boundary can be built without privilege and without loosening the host's security
+settings is what X1 finds out. If it cannot, the boundary is a virtual machine around the
+whole run.
+
+**The testbed is outside the dependency graph and inside the discipline.** It has a
+version, its own tests (the probes above, and a clean control that must not trip) and a
+stated list of what it protects, what it detects and what it does neither for. Every run
+records the testbed profile it ran in: a change of testbed can change what a result means
+without any part changing.
+
+**What isolation does not cover.** A defect of a hypervisor or of the host kernel that lets
+a guest out; and the hardware regime, which acts on a real machine by design.

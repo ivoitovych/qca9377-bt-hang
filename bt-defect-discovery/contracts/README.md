@@ -10,8 +10,12 @@ command adds is one row:
 | one line: what Success promises about the controller's real state | the documentation, or an agreed reading |
 | the recovery probe | chosen |
 
-No such table exists yet; it is the first thing the pilot writes, for its two or three
-procedures only.
+No such table exists yet; it is written by iteration K2 of `../PLAN.md`, for its procedure
+only. **One row is already known to disagree with the code:** for Set Device Class the
+documentation says Command Status on failure, and the kernel answers a failed queued
+operation with Command Complete (`../FACTS.md` F-027; `../REGISTER.md` DD-0001). A row
+records what the documentation says; the disagreement is a result, not a reason to change
+the row.
 
 A **full contract** is written only where the general rules would give a false alarm,
 because the procedure has state of its own. So far:
@@ -20,9 +24,12 @@ because the procedure has state of its own. So far:
 |---|---|
 | `mgmt.stop-discovery.md` | discovery has its own state machine, can end on its own, and can be restarted while a stop completes |
 
-**Not yet written:** `mgmt.status-mapping.md`, the independent table of what kind of
-failure from below admits which management statuses. It must not be copied from the
-kernel's own table, or the defect `BT-21` would be judged by the code it is in.
+**Not yet written:** `mgmt.status-mapping.md`, the independent table of which management
+status is *proposed* for which kind of failure from below. It must not be copied from the
+kernel's own table, or the defect `BT-21` would be judged by the code it is in. Until the
+maintainers have agreed to a row, a status that differs from it is reported as
+"disagrees with the proposed mapping", not as a violation. A clause of a full contract
+takes precedence over the table.
 
 Every clause carries its provenance: `[doc]` documented interface, `[inv]` structural
 invariant, `[read]` our reading awaiting confirmation, `[char]` what the code does today,

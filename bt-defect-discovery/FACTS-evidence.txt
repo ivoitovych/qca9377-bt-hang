@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC).
+# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC), second run of that day, after rows were added.
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -210,6 +210,161 @@ F-067
   | 2013:			 * We don't support isochronous.  But if we did,
   exit 0
 
+F-008
+  $ git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^unsigned int mgmt_send_nowait/,/^}/p" | grep -n -E "send_request|pending_list"; git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^static bool can_write_data/,/^}/p" | grep -n -E "reply_queue|jump the queue"; git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -E "mgmt_send_nowait|\.force_power_off = true"
+  | 22:	if (!send_request(mgmt, request))
+  | 7:	request = queue_pop_head(mgmt->reply_queue);
+  | 9:		/* only reply commands can jump the queue */
+  | 19:		/* allow multiple replies to jump the queue */
+  | 20:		can_write = !queue_isempty(mgmt->reply_queue);
+  | 2318:	.force_power_off = true,
+  | 3378:	.force_power_off = true,
+  | 4698:	.force_power_off = true,
+  | 12663:		mgmt_send_nowait(data->mgmt, test->send_opcode, index,
+  | 12797:	mgmt_send_nowait(data->mgmt, MGMT_OP_ADD_DEVICE, data->mgmt_index,
+  | 12801:	mgmt_send_nowait(data->mgmt, MGMT_OP_REMOVE_DEVICE, data->mgmt_index,
+  | 13632:		mgmt_send_nowait(data->mgmt, test->send_opcode, index,
+  exit 0
+
+F-009
+  $ git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_complete/,/^}/p" | grep -n -E "sock_queue_rcv_skb|create_monitor_ctrl_event|HCI_CHANNEL_MONITOR"; git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_status/,/^}/p" | grep -n -E "sock_queue_rcv_skb|HCI_CHANNEL_MONITOR"
+  | 28:	mskb = create_monitor_ctrl_event(hdr->index, hci_sock_get_cookie(sk),
+  | 36:	err = sock_queue_rcv_skb(sk, skb);
+  | 41:		hci_send_to_channel(HCI_CHANNEL_MONITOR, mskb,
+  | 31:	err = sock_queue_rcv_skb(sk, skb);
+  | 36:		hci_send_to_channel(HCI_CHANNEL_MONITOR, mskb,
+  exit 0
+
+F-010
+  $ git -C $BZ show $BZR:doc/btmon-mgmt.rst | sed -n "/Diagnostic Meaning/,/Invalid Parameters/p" | grep -n -A2 -E "^   \* - 0x0[358]"
+  | 2:   * - 0x03
+  | 3-     - Failed
+  | 4-     - Generic failure; check SMP or HCI errors preceding this
+  | --
+  | 8:   * - 0x05
+  | 9-     - Authentication Failed
+  | 10-     - SMP or SSP authentication did not succeed; check SMP Pairing
+  | --
+  | 12:   * - 0x08
+  | 13-     - Timeout
+  | 14-     - Pairing timed out; remote device may have gone out of range
+  | --
+  | 30:   * - 0x03
+  | 31-     - Connection terminated by remote host
+  | 32-     - Remote device initiated the disconnection
+  | --
+  | 116:   * - 0x03
+  | 117-     - Failed
+  | 118-     - Generic failure; check HCI events for root cause
+  | --
+  | 122:   * - 0x05
+  | 123-     - Authentication Failed
+  | 124-     - Pairing or authentication procedure failed
+  | --
+  | 131:   * - 0x08
+  | 132-     - Timeout
+  | 133-     - Operation timed out
+  exit 0
+
+F-027
+  $ git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static void mgmt_class_complete/,/^}/p" | grep -n -A1 "mgmt_cmd_complete"; git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int set_dev_class(/,/^}/p" | grep -n -E "mgmt_cmd_status|mgmt_cmd_complete|mgmt_class_complete"
+  | 7:	mgmt_cmd_complete(cmd->sk, cmd->hdev->id, cmd->opcode,
+  | 8-			  mgmt_status(err), hdev->dev_class, 3);
+  | 11:		return mgmt_cmd_status(sk, hdev->id, MGMT_OP_SET_DEV_CLASS,
+  | 17:		err = mgmt_cmd_status(sk, hdev->id, MGMT_OP_SET_DEV_CLASS,
+  | 23:		err = mgmt_cmd_status(sk, hdev->id, MGMT_OP_SET_DEV_CLASS,
+  | 32:		err = mgmt_cmd_complete(sk, hdev->id, MGMT_OP_SET_DEV_CLASS, 0,
+  | 47:				  mgmt_class_complete);
+  exit 0
+
+F-028
+  $ git -C $K show $KR:net/bluetooth/hci_sync.c | sed -n "/^struct sk_buff \*__hci_cmd_sync_sk/,/^}/p" | grep -n -E "wait_event_interruptible_timeout|bt_to_errno|HCI_REQ_CANCELED|default:|ETIMEDOUT"; git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "req_skb|hci_cmd_sync_cancel_sync|hdev->reset"
+  | 21:	err = wait_event_interruptible_timeout(hdev->req_wait_q,
+  | 30:		err = -bt_to_errno(hdev->req_result);
+  | 33:	case HCI_REQ_CANCELED:
+  | 37:	default:
+  | 38:		err = -ETIMEDOUT;
+  | 6:	if (hdev->req_skb) {
+  | 7:		u16 opcode = hci_skb_opcode(hdev->req_skb);
+  | 11:		hci_cmd_sync_cancel_sync(hdev, ETIMEDOUT);
+  | 16:	if (hdev->reset)
+  | 17:		hdev->reset(hdev);
+  exit 0
+
+F-029
+  $ git -C $K show $KR:net/bluetooth/lib.c | sed -n "/^int bt_to_errno/,/^}/p" | grep -n -A1 -E "case 0x05:|case 0x08:|case 0x10:"; git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static u8 mgmt_status(int err)/,/^}/p" | grep -n -E "err < 0|mgmt_errno_status|mgmt_status_table"; git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static u8 mgmt_errno_status/,/^}/p" | grep -c EACCES || true
+  | 20:	case 0x05:
+  | 21-		return EACCES;
+  | --
+  | 29:	case 0x08:
+  | 30-		return ETIMEDOUT;
+  | --
+  | 49:	case 0x10:
+  | 50-		return ETIMEDOUT;
+  | 3:	if (err < 0)
+  | 4:		return mgmt_errno_status(err);
+  | 6:	if (err < ARRAY_SIZE(mgmt_status_table))
+  | 7:		return mgmt_status_table[err];
+  | 0
+  exit 0
+
+F-030
+  $ git -C $K show $KR:net/bluetooth/hci_sync.c | sed -n "/^int hci_stop_discovery_sync/,/^}/p" | grep -n -E "HCI_INQUIRY|HCI_OP_INQUIRY_CANCEL|hci_scan_disable_sync"
+  | 11:		if (test_bit(HCI_INQUIRY, &hdev->flags)) {
+  | 12:			err = __hci_cmd_sync_status(hdev, HCI_OP_INQUIRY_CANCEL,
+  | 19:			err = hci_scan_disable_sync(hdev);
+  | 31:		err = hci_scan_disable_sync(hdev);
+  exit 0
+
+F-031
+  $ git -C $K show $KR:net/bluetooth/af_bluetooth.c | sed -n "/^static int bt_sock_create/,/^}/p" | grep -n -A1 "init_net"
+  | 6:	if (net != &init_net)
+  | 7-		return -EAFNOSUPPORT;
+  exit 0
+
+F-068
+  $ git -C $BZ log -1 --format=%b 49a70562f | grep -n -E "96d006ae6445|LE Set Scan Enable \(disable\) was sent|scan timeout itself"; git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -A2 "Simultaneous discovery: with HCI_QUIRK_SIMULTANEOUS_DISCOVERY"
+  | 2:96d006ae6445 ("Bluetooth: hci_event: fix simultaneous discovery stuck
+  | 4:arrives after LE Set Scan Enable (disable) was sent but before its
+  | 12:scan timeout itself is not shortened. One second after that command a
+  | 12807:/* Simultaneous discovery: with HCI_QUIRK_SIMULTANEOUS_DISCOVERY the BR/EDR
+  | 12808- * inquiry and the LE scan run together and the kernel's LE scan timeout
+  | 12809- * ends the discovery. The emulator's own Inquiry Complete is suppressed and
+  exit 0
+
+F-069
+  $ git -C $BZ show $BZR:tools/test-runner.c | grep -n -E "id=fsdev-root,path=/,readonly=on|id=fsdev-coverage,path=%s,readonly=off|rootfstype=hostfs|\"hostfs=/\"|argv, \"ro\"|writable for coverage"
+  | 711:	strv_append(argv, "local,id=fsdev-coverage,path=%s,readonly=off,"
+  | 723:	printf("Mounting %s writable for coverage\n", dir);
+  | 745:		strv_append(argv, "local,id=fsdev-root,path=/,readonly=on,"
+  | 1239:	strv_append(&argv, "rootfstype=hostfs");
+  | 1240:	strv_append(&argv, "hostfs=/");
+  | 1241:	strv_append(&argv, "ro");
+  exit 0
+
+F-070
+  $ git -C $BZ show $BZR:emulator/btdev.h | sed -n "/^enum btdev_type/,/};/p" | grep -c BTDEV_TYPE_; git -C $BZ show $BZR:emulator/hciemu.h | sed -n "/^enum hciemu_type/,/};/p" | grep -c HCIEMU_TYPE_
+  | 10
+  | 9
+  exit 0
+
+F-083
+  $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | sed -n "/def _record_thread/,/def pw_record_wait_signal/p" | grep -n -E "anything nonzero|exactness|underruns|any\(list\(block\)\)"
+  | 11:            # If we get anything nonzero, some signal is getting
+  | 12:            # through.  Can't check exactness due to encoding and
+  | 13:            # possibly heavy underruns in VM environment.
+  | 14:            if any(list(block)):
+  exit 0
+
+F-084
+  $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -E "Only one switch|gets no reply from BlueZ"; git -C $PW show $PWR:test/bluezenv/test_streaming.py | sed -n "/    def shutdown/,/^    def /p" | grep -n -E "proc.wait|raise RuntimeError"
+  | 746:    Only one switch: switching back to the duplex profile does not complete
+  | 747:    here, the BAP reconfiguration gets no reply from BlueZ and times out.
+  | 6:            rc = proc.wait()
+  | 12:                raise RuntimeError(f"{name} terminated by signal {sig}")
+  | 14:                raise RuntimeError(f"{name} exited with code {rc}")
+  exit 0
+
 F-080
   $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -E "^def test_|assert host1.pipewire.pw_record_wait_signal"
   | 486:def test_pipewire_a2dp(paired_hosts):
@@ -244,4 +399,4 @@ F-082
   | 297:  local timeout = Settings.get_int ("bluetooth.autoswitch-restore-timeout")
   exit 0
 
-24 commands run; all exit 0
+37 commands run; all exit 0
