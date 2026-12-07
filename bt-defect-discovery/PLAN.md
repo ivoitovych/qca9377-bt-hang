@@ -6,8 +6,8 @@ that start from something that already works. This page is the plan. It replaces
 one-piece pilot of the architecture documents and, since 2026-12-07, the single sequence
 of steps this page held before; the architecture itself
 (`design/part-4-design-after-outside-review.md`) is otherwise unchanged. The self-contained
-statement of design and plan together is version 3.3 in `reviews/`
-(`2026-12-07T0650Z-defect-discovery-architecture-v3.3-for-outside-review.md`).
+statement of design and plan together is version 3.4 in `reviews/`
+(`2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`).
 
 Why: `reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental-process-findings-and-checks.md`.
 
@@ -52,8 +52,11 @@ about the stack.
    conclusion about the target, and this approach is suspended or replaced.* A broken
    fixture or a dead observer is "repair"; repair that outruns its allowance is the fifth
    ending, and counts as evidence about the practicality of the approach.
-7. **Nothing shared is built ahead of its second use.** The first case of anything is
-   hand-written inside its own stream. That includes the component machinery itself
+7. **No general machinery ahead of its second use; the minimum interface for independent
+   work when it is needed.** The first case of anything is hand-written inside its own
+   stream. What two pieces of work need to agree on in order to proceed apart is agreed
+   first and kept as small as it can be; general implementation behind it is extracted
+   when repeated use justifies it. That includes the component machinery itself
    (`COMPONENTS.md`): no checker, manifest or directory is made before something needs it.
 8. **Something stands alone at the end:** a native test in upstream's form, a static rule,
    an emulator hook, a corrected contract clause, a reproducer, or a negative result
@@ -111,7 +114,7 @@ streams, and the work inside a stream, parallel in practice.
 | inputs | exact revisions of everything it builds on; the facts it may rely on, by id |
 | may touch | the files or the one directory it may change; everything else is read-only to it |
 | interface | what it must offer, or which existing interface it must meet |
-| acceptance | a test that **fails before and passes after**, runs inside the testbed, and is read whole |
+| acceptance | a test that **exists before the work starts, fails before and passes after**, runs inside the testbed, is read whole, and is **run by someone other than the implementer, outside the implementer's reach**: a pass reported by the one who did the work is not a pass |
 | out of scope | what it must not do, however convenient |
 | stop | the condition under which it returns the question instead of an answer |
 | size | about a day; a card that grows past that is split |
@@ -122,7 +125,11 @@ with outside review, and a package receives them as inputs. A package builds an 
 it does not decide what the observation means.
 
 **Two packages may run at once** when neither's "may touch" overlaps the other's and neither
-needs the other's unfinished output. A package that needs something not yet built takes it
+needs the other's unfinished output. Where two packages would each have to invent the same
+interface, that interface gets one decision and one owner first: the minimum needed for
+them to work apart, no more (`COMPONENTS.md`, on how stable an interface must be). The
+first wave is parallel across streams, where almost nothing is shared: X1, then K1, T1,
+A1, H2, S1 and Q1 side by side. A package that needs something not yet built takes it
 as a pinned stub, with the stub's limits written on the card.
 
 **The first cards, as a sketch** (none is started; X1 and K1 need the operator's word):

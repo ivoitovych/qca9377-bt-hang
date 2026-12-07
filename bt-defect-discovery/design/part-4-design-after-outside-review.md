@@ -450,6 +450,14 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-07, version 3.4, for sign-off** (`reviews/2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`): version 3.3 with the
+  corrections of the entry below, the cross-review's additions (a part is built and tested
+  seeing only what it declares; three levels of checking; an interface is provisional,
+  candidate, then stable; the acceptance test of a task is run by someone else), the
+  operator's restated aim for the component model, development locality as a requirement,
+  work packages, and the design as numbered decisions with a ballot (`../DECISIONS.md`).
+  It is the fullest statement and replaces 3.3. Sections above that differ from it are
+  superseded.
 - **2026-12-07, after seven reviews of version 3.3**
   (`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`): all seven say go on to the first running iterations after targeted
   corrections, and no further design round. **Corrected against source** (each a row of

@@ -17,8 +17,8 @@ extraction command and verbatim output.
   command, the output and the exit status. Its unedited output of 2026-12-07 is
   `FACTS-evidence.txt` (40 commands, all exit 0). No output was redacted.
 - **Rows graded `spec`:** the command is given under the table.
-- **F-006** is an inference from F-004 and F-005 and has no command; step 1 of `PLAN.md`
-  is what would observe it.
+- **F-006** was an inference and is withdrawn; rows graded `der` have no command of their
+  own and name the rows they rest on.
 - **F-100** (a paper): the command is given under its table.
 - **Checked:** the date column. **Look again:** a `read` or `doc` row when its file changes
   upstream; any row before it is quoted outside this sub-project; all of them when the
@@ -186,7 +186,7 @@ are not copied here. The ones this sub-project leans on, and where:
 | Entry there | Bears on |
 |---|---|
 | T-1, C-1: upstream's kernel CI runs the management tester (and the mesh tester) on any change to the management files | delivery: a native test in that tester runs on later patches without us (`PLAN.md`, what a step leaves) |
-| T-3, C-8: current testers fail many cases on older kernels and some checks fail on the base; "judge only the difference between base and patched" | step 1 needs a run of the unmodified tester first |
+| T-3, C-8: current testers fail many cases on older kernels and some checks fail on the base; "judge only the difference between base and patched" | iteration K1 begins with a run of the unmodified tester |
 | T-5: the BlueZ testers never load the USB transport driver; the project's own evidence for that driver is an emulated USB device bound to the real driver over usbip, with the leak detector and the memory-error detector | the transport adapter (D3): an arrangement already used here, beside the one the design names |
 | T-6: a tester run can end with exit status 0 when the tester failed; read its output | the verdict path of every step; with F-007 |
 | B-1 to B-7: how a BlueZ test that accompanies a kernel fix is posted and named | the form of what a step leaves |

@@ -4,8 +4,8 @@ The design of the defect-discovery suite as a numbered list of decisions, so tha
 reviewer can answer each one separately and so that disagreement is recorded where it
 lies and not spread over a long document. This page is the ballot for a sign-off.
 The text behind each decision is in `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `contracts/`
-and part 4 of the design; the last self-contained statement for outside readers is version
-3.3 in `reviews/`, with two findings pages of 2026-12-07 that correct it.
+and part 4 of the design; the self-contained statement for outside readers, with this ballot as its last section, is
+version 3.4 in `reviews/` (`2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`).
 
 **Nothing here is built or run.**
 
@@ -81,6 +81,10 @@ as it finds something.
 | D22 | The shared record format is an envelope only; payloads belong to their boundary; it is frozen after three different streams have each written a trace | provisional: K1, T1, A1 | K1 |
 | D23 | Checks live with the stream that needs them; in stream K inside the native tester, with the raw evidence kept. A check becomes shared when a second stream needs the same one | provisional: K2, K4 | K2 |
 | D24 | The first adapter is tried inside upstream's existing management tester; a sibling tester only if that proves structurally wrong, and then the reason is evidence | provisional: K1 | K1 |
+| D45 | **Development locality** is a requirement: a part can be understood, changed and verified from its own source, interface and tests and the interfaces of what it declares, so that work can be given out in small tasks to several implementers at once. Measured by how many parts an ordinary change touches | settled | all |
+| D46 | A part is built and tested seeing only what it declares, in the testbed; an undeclared dependency fails | settled; applies from the first part cut out | — |
+| D47 | An interface is provisional (first user defines it; at most two build against it), then candidate (two different users have exercised it), then stable (reviewed, with compatibility tests); only a stable interface is built against by many at once | settled | K4 on |
+| D48 | Three levels of checking: a part's own tests; its direct users' tests when its interface changes; runs across parts at intervals | settled | — |
 | D25 | What reaches upstream is small and stands alone: a fix, a native test, where wanted an emulator feature. Nothing upstream depends on this suite existing | settled | all |
 
 ## E. Isolation
@@ -99,7 +103,7 @@ as it finds something.
 | D30 | Work runs as independent streams (what is known; management interface; USB transport; audio; sequences against a model; static search). Independent means: each builds, runs and checks against pinned versions without an unfinished part of another | settled | all |
 | D31 | Iterations: one question each; prediction, acceptance and stop condition written first; each ends with something that works; five possible endings, one of them "could not be made trustworthy within its allowance: approach suspended" | settled | all |
 | D32 | Each stream starts from something that already works (a seed), which is history and not yet part of the suite; nothing shared is built ahead of its second use | settled | all |
-| D33 | An iteration is split into work packages small enough to be given out in parallel (`PLAN.md`): one goal, pinned inputs, the files it may touch, an acceptance test seen to fail first, what is out of scope. Judgements about what is correct (clauses, authority, verdict rules) are not given out | settled | all |
+| D33 | An iteration is split into work packages small enough to be given out in parallel (`PLAN.md`): one goal, pinned inputs, the files it may touch, an acceptance test that exists beforehand, is seen to fail first and is run outside the implementer's reach, what is out of scope. Judgements about what is correct (clauses, authority, verdict rules) are not given out | settled | all |
 | D34 | Controls: the project's own fixed defects calibrate; a claim beyond calibration needs a control chosen by someone else under a written protocol | settled | K4 on |
 | D35 | Cost comparisons record shared investigation apart, reverse the order of writing on the next procedure, and treat one pair as an observation | settled | K4, K5 |
 | D36 | No stream has priority; the transport stream, whose seed has already found defects, does not wait behind the management stream | settled | T1 |
@@ -132,5 +136,20 @@ as it finds something.
 
 ## Recorded dissent
 
-None yet. One row per dissent: the decision, the reviewer, the dissent in a sentence, the
-observation that would settle it, and the iteration that could supply it.
+One row per dissent: the decision, the reviewer, the dissent in a sentence, the observation
+that would settle it, and the iteration that could supply it. Two were given before the
+ballot, in the reviewers' discussion of the review rounds (2026-12-07):
+
+| Decision | Reviewer | Dissent or reservation | Settled by |
+|---|---|---|---|
+| D22, D23 | 7 | go, with a reservation on the boundary shared by observation and judging: approve a narrow experimental interface now, and require evidence from a second user before several implementers build against it as stable | D47 states this; K1 and K2 supply the first user, T1 or A1 the second |
+| the round itself | 1 | a further version of the whole document invites new commitments for the next round to take apart; the agreed corrections should have been issued as errata and the first tasks started | the sign-off round: if it changes no experiment, boundary, rule of evidence or the isolation guarantee, this dissent was right, and no further round on the whole design is held |
+
+## Two questions to every reviewer, beside the ballot
+
+1. Name any two pieces of work that the plan calls independent and that would, in
+   practice, force their implementers to agree an unsettled interface or to edit the same
+   part.
+2. Does the design let many narrowly scoped, separately testable tasks be given to
+   separate implementers without frequent coordinated changes across unrelated parts? If
+   not, what is the smallest correction?

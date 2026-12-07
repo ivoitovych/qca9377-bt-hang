@@ -33,6 +33,22 @@ So the suite is small parts, each with a stated interface, its own tests and its
 version, each depending on few others. The isolation is the plainest example: a part with
 one job, used by every stream, and with tests of its own that show the isolation holds.
 
+**A second requirement, stated by the operator on 2026-12-07: development locality.** The
+suite is to be built by several implementers at once, each given a small, well-defined
+task. So an implementer must be able to understand, change and verify a part from its own
+source, its interface, its tests and the interfaces of what it declares it uses, without
+knowing the rest of the suite. A task that turns out to need knowledge of unrelated parts
+is evidence of a fault in the decomposition or in the task. Low coupling is therefore not
+only a maintenance property: it sets how much of the work can go on in parallel.
+
+**What makes packages independent, on a closer look.** Not that they have few dependencies
+(a distribution's base library is used by nearly everything) but three things: a stable,
+versioned interface; tests at the package's own boundary; and a build in a clean
+environment, where a dependency that was not declared is simply not there and the build
+fails. A split of a monolith fails where the dependencies are implicit, because there is
+no interface to cut along. The third of these is what the rules below take over (rule 5a),
+and it is the same mechanism as the isolation: one testbed serves both.
+
 **What that buys, and what it does not.** If each part may depend directly on at most *k*
 others, there are at most *k·n* declared dependencies. That is a bound on **declared
 edges**, and nothing more. It does not bound how far a change travels (a chain of *n* parts
@@ -59,6 +75,17 @@ machinery before the parts; it was not to the aim.
    corrected contract produces a new evaluation of the kept observation; the old result
    is not rewritten.
 
+5a. **A part is built and tested seeing only what it declares.** Its tests run in the
+   testbed with its declared inputs present and nothing else of the suite. An undeclared
+   dependency then fails at once, instead of being found by a reviewer. (Required from the
+   first part that is cut out; until then there is one piece per stream and nothing to
+   hide from it.)
+
+**Three levels of checking, not one.** A part's own tests; the tests of its direct users
+when its interface changes; and, at intervals, runs across parts for what no part can show
+alone (two parts can each pass their own tests and disagree about cancellation, order or
+clocks). A part's own tests never stand in for the other two.
+
 **Rules that are thresholds for a second look.**
 
 6. **Three tiers.** *Private* to a stream. *Shared* by named streams: an ordinary versioned
@@ -69,6 +96,18 @@ machinery before the parts; it was not to the aim.
    and a facade.
 8. **Reported at every iteration:** for each shared part, who uses it and how many users
    one change of its interface touched; every exception to rules 6 and 7.
+
+**How stable an interface must be before many build against it.** Work is cheap to give
+out in parallel, and a dozen implementations against a changing interface are a dozen
+incompatible ones. So: an interface is *provisional* while its first user defines it, and
+at most two parts build against it; it is a *candidate* once two different users have
+exercised it; it is *stable*, and may be built against by many at once, when it has been
+reviewed and has compatibility tests of its own. Parallel work inside a stream follows
+this order; across streams the first wave shares almost nothing and needs no such gate.
+
+**A part named in the design is not yet a part in the tree.** The design names
+responsibilities and boundaries; a separately versioned, separately tested part exists
+only once it has earned being cut out.
 
 **When a part is cut out.** When it has an interface that can be tested alone, and a second
 user or another real reason. Not before: no directory is made for a planned part, and no
@@ -166,6 +205,16 @@ iteration X1, checked from outside the testbed:
 **Facts that help.** A Bluetooth socket can be created only in the initial network
 namespace (F-031), so a fresh one cannot open the host's. Upstream's virtual-machine
 runner shares the host's root read-only (F-069).
+
+**Two different things need a boundary.** The kernel under test, with the daemon and the
+emulated controller, runs in a guest: a container would not do there, because containers
+share the host's kernel. The host-side tools (starting guests, generating cases, judging
+records, and the implementers' own work) need a sandbox of their own. For that, a proven
+tool is preferred to a home-grown arrangement of namespaces, which has the least track
+record and, in the main project, needed tightening more than once. What this sub-project
+owns in either case is the probe suite: a small part with its own tests. There may be
+several profiles (file-only work; one guest; several guests; an authorised device), each
+qualified by the same probes.
 
 **The first profile** to be qualified is that virtual-machine runner with coverage off. It
 protects against writes at the guest boundary; the guest can still read the host's files,
