@@ -12,6 +12,11 @@ Why: `reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental
 
 Nothing below has been run. Step 0a is reading and is done; everything else is to do.
 
+**What the design is.** A developed proposal that has been reviewed as text and can be
+revised. No part of it is empirically established: the steps below are where that would
+begin. "No further structural objection from reviewers" is a statement about review, not
+about the stack.
+
 ## Rules
 
 1. **One question per step.** The question is the one whose answer would change the most of
@@ -55,9 +60,9 @@ One page, `steps/NN-short-name.md`:
 | Step | Question | Experiment | Leaves | Narrow or stop if |
 |---|---|---|---|---|
 | **0a** reading | Are the facts the design leans on true at the pinned revisions? | read them | `FACTS.md` (**done 2026-12-06**) | — |
-| **0b** depth of known defects | How many operations, faults and actors does each of our forty defects need at the least, and which boundary could have shown it? | classify from the issue register; no code | a table; from it, the bounds of later steps and which defects no emulated controller can reach | most need more than one fault or more than two actors: single-fault work is demoted and the sequence and concurrency items move up |
+| **0b** depth of known defects | How many operations, faults and actors does each of our forty defects need at the least, and which boundary could have shown it? | classify from the issue register; no code. Reach is stated with its qualification: emulated controller; several machines; transport emulation; the real device only. The founding hang (`BT-1`) is of the last kind: it needs the real controller on its ROM firmware and an isochronous alternate setting | a table; from it, the bounds of later steps and which defects no emulated controller can reach | most need more than one fault or more than two actors: single-fault work is demoted and the sequence and concurrency items move up |
 | **0c** `BT-9`'s history | Is the original capture history F5 or F5b of the Stop Discovery contract? | re-read the capture | the contract's control table corrected or confirmed | — |
-| **1** observation | Can the tester see what the oracles need, and its own blind spots? | in the existing management tester: a raw control socket beside the library; the emulator sends one Command Complete twice; a command is dropped until the kernel's own timeout; two requests made to overlap at the kernel; a set-up made to fail | five small self-tests, upstreamable where they are tests of the tester; `F-006` raised from inference to observation | the raw socket cannot be read beside the library without changing the tester's structure: the cases move to a small sibling tester before anything else is written |
+| **1** observation | Can the tester see what the oracles need, and its own blind spots? | first the **unmodified** tester on the same kernel, its failures recorded as the base (`docs/upstream-practice.md`, T-3 and C-8: only the difference to the base counts; T-6: the tester's output is read, not the runner's exit status). Then, in the existing management tester: a raw control socket beside the library; the emulator sends one Command Complete twice; a command is dropped until the kernel's own timeout; two requests made to overlap at the kernel; a set-up made to fail | five small self-tests, upstreamable where they are tests of the tester; `F-006` raised from inference to observation | the raw socket cannot be read beside the library without changing the tester's structure: the cases move to a small sibling tester before anything else is written |
 | **2** one verdict | Can one semantic verdict be trusted without a person reading the log? | Set Device Class with its controller command dropped (`F-061`), on the tree as it is and with the mapping corrected (`BT-21`, `F-022`); one healthy run; one mutant with another wrong status. Checked: reply shape, status against the mapping table, the kernel's timeout line (`F-020`), a following command succeeds | the mapping table (`contracts/mgmt.status-mapping.md`); a native regression test for `BT-21`; the first three-way verdict (violated, passed, not exposed) | the verdict needs a person to tell a target failure from a failed injection: fix the witnesses before any second procedure |
 | **3** two effects | Do "command lost" and "answer lost" differ as the contract says, on one command? | scan-disable during Stop Discovery: dropped before execution, then executed with the answer withheld; the controller's scan state read from the emulator (`F-063`) | clauses F2a and F2b of the contract observed or corrected; a statement of whether an answer can be kept and sent later without stalling the emulator (`F-062`) | a delayed answer needs an emulator change: it is proposed upstream as its own small patch, and "late answer" cases wait for it |
 | **4** a different disturbance, with a rival | Does the same shape hold for an ending rather than a silence, and what does a row cost against a hand-written test? | power-off with a request pending (`BT-8`'s kind; broken and fixed trees exist). The best hand-written native test is written **first**, by the clock; then the row. The same mutants are run against both | the hand-written test, kept whatever happens; hours for each; mutants caught by each | the row costs more and catches nothing the hand-written test misses: stop extracting; steps 2–4 remain as three ordinary tests |
@@ -78,14 +83,41 @@ Each has a named trigger; none is designed further until it fires.
 | Item | Trigger |
 |---|---|
 | a second fault, placed on the recovery path that a first fault opened (recorded by running the single-fault case again) | step 4 ends in "advance" and at least one single-fault case reached code that the healthy run never did |
-| constrained combinations of controller capabilities and quirks | a fixture can show that a combination was really in force |
-| a static lane: for each known defect, search for its siblings (first candidates: translations between error domains, dropped error codes) | may start at any time; it competes with step 2 for the same question, "how many siblings has a known defect?" |
+| constrained combinations of controller capabilities and quirks | a fixture can show that a combination was really in force. **A device flag is a bundle, not a factor:** the driver flag that cured this project's founding hang sets six behaviours at once (BRIEF section 8, "A flag is not one behaviour"), one of them the quirk that exposes `BT-9`. Combinations are built from the bundles real devices get, and a combination no device flag produces is marked as such |
+| a static stream: for each known defect, search for its siblings (first candidates: translations between error domains, dropped error codes) | may start at any time; it competes with step 2 for the same question, "how many siblings has a known defect?" |
 | an instrumentation sweep of the tests that exist (leak detector, debug objects, undefined-behaviour and uninitialised-memory checkers, allocation failure, sanitizers on daemon and testers), two days at most | may start at any time; dropped from later rounds if the first shows nothing |
 | a sample of thirty to fifty outside defects, drawn by rule | someone other than the author of the suite draws it; the blind control comes from it |
 | concurrency on several processors with the race detector | step 0b shows defects that no order of controller events can reach |
 | a second machine, simulated time across machines | step A4 stands and a disturbance is to be added to it |
 | the transport, real hardware | step 0b, and a defect that needs them |
 | a scenario language, a separate runner, a formal model | not planned |
+
+## Evidence from the main project that bears on the plan (read 2026-12-06 and 12-07)
+
+Recorded for the pending review and for the steps. None of it changes the architecture.
+
+- **The founding defect, and what is and is not shown about it** (BRIEF, foundation and
+  sections 3 and 4). Demonstrated: with the device's id missing from the USB transport
+  driver's table, the first command after a wideband voice stream started got no answer,
+  twelve times; with the upstream table entry in place, 74 links (50 wideband) had no
+  timeout. So the missing entry is the demonstrated practical defect. The leading
+  explanation, that the vendor firmware the entry loads is what cures it, was **not
+  isolated** from the other things the same driver flag sets; what the ROM firmware does
+  wrong is unknown. A suite on emulated controllers does not reach this defect, and a
+  claim that it "covers the hang" would be false.
+- **A recovery observed in use** (BRIEF section 5, last row; `docs/STATUS.md`, `BT-9`): the
+  discovery stuck since 2026-10-04 on the laptop was ended by a power cycle of the adapter
+  on 2026-10-10; the next Start Discovery succeeded 24 ms later. One event, one machine,
+  one kernel. It is a data point for the recovery dimensions (which action restored
+  function), not a rule.
+- **The transport driver has been exercised here already** by an emulated USB device bound
+  to the real driver over usbip (`docs/upstream-practice.md`, T-5). The design names
+  another arrangement for D3; when D3 is reached, this one is the first to look at.
+- **Retractions as a catalogue of how a test system deceives** (BRIEF section 5): a
+  deployment that silently reverted the baseline read as a treatment effect; a search's own
+  filter read as silence; one boot's count read as "never". The suite's witnesses, base run
+  and self-tests exist for these; step records should say which of them a result is
+  protected against.
 
 ## Open questions
 

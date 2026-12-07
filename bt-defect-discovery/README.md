@@ -14,6 +14,46 @@
 **Started 2026-11-26.** This directory may become a project of its own one day. Until then it lives here, beside the
 defects that motivate it.
 
+## Working here: what to read first, and how a change is published
+
+**Reading, when work on this sub-project resumes after a break.** A note of what was done
+last is not the state of the project (BRIEF section 0). The shared foundations are in the
+main project's pages and are read there, not copied here:
+
+1. `BRIEF.md`: the foundation in section 0; section 5 (what was retracted, and why);
+   section 7 (the constraints: evidence, addresses, identifiers, attribution, sending);
+   sections 8 and 8a (the method rules).
+2. `docs/STATUS.md`, its head: the date it was written and what is waiting.
+3. `PLAN.md` and `FACTS.md` here.
+4. `docs/upstream-practice.md` before anything is prepared for an upstream.
+
+How much to read is set by the task. For a change inside this directory, items 1 (sections
+5, 7, 8 as far as not already read and unchanged since) and 3 are enough. Before a claim
+about the main project's state, item 2 on a fresh fetch of `main`. Before a statement that
+rests on a rule, the rule's own sentence is read, not its heading: on 2026-12-06 the rule on
+identifiers was misquoted from its bold lead (it ends "Short SHAs are fine").
+
+**Publishing a change** (corrected 2026-12-07, after a commit of 2026-12-06 was pushed
+although the scan before it had printed FAILED):
+
+1. Check that git's configured identity is the operator's (BRIEF section 7). The scan's
+   e-mail check takes its allowed address from that identity (`devtools/repo-scan`,
+   `ALLOW_MAIL`), so with another identity it fails on the operator's own published
+   Message-IDs.
+2. **Stage first, then scan.** `devtools/repo-scan` with something staged scans the staged
+   additions. With nothing staged it scans tracked files only, and a new file is not read
+   at all.
+3. Read the scan's whole output, not its last line (BRIEF section 8: "Trim output inside
+   the script, never with a pipe"). A FAILED or an incomplete scan stops the change until
+   its cause is known. A later clean run does not clear an earlier failed one.
+4. Commit. Then scan what the push would publish:
+   `devtools/repo-scan --range <tip of the branch on the remote> HEAD`.
+5. Push to this sub-project's branch only.
+
+The scan's check for wording that describes how the work is done needs a private list that
+is not on every machine; where it is absent the scan says "that check was not run". That
+check is then still owed, and is made where the list is.
+
 ## Why
 
 Nearly every defect this project found in Linux Bluetooth was found by hand, on one laptop, in daily use. The defects
@@ -35,10 +75,11 @@ are in the kernel, `bluetoothd`, the sound server, its session policy and the de
 |---|---|
 | `design/part-1-the-suites-that-would-have-caught-these-defects.md` | The project's defects sorted by the test that would have caught each. Seven suites, A to G; about 30 of 40 code defects need only emulation and instrumented builds. |
 | `design/part-2-the-whole-subsystem.md` | Tests derived from a map of the whole subsystem, not from its history. Six inventories; five generators, including a randomised long-sequence walker; invariants as the verdict; coverage reported per inventory. |
-| `design/part-4-design-after-outside-review.md` | **The current design** (2026-12-06), after six outside reviews: a fault model in facets, procedure contracts, one perturbation engine, revised oracles, verdicts with witnesses, lanes, what is reused, and an order of work. Where parts 1 to 3 differ from it, part 4 holds; its pilot (section 8) is replaced by `PLAN.md`. |
+| `design/part-4-design-after-outside-review.md` | **The current design** (2026-12-06), after six outside reviews: a fault model in facets, procedure contracts, one perturbation engine, revised oracles, verdicts with witnesses, execution regimes, what is reused, and an order of work. Where parts 1 to 3 differ from it, part 4 holds; its pilot (section 8) is replaced by `PLAN.md`. |
 | `PLAN.md` | **How the suite is built: in steps**, one open question each, with the prediction and the stop condition written first. The step table, what is not started until a step shows the need, and the open questions. |
 | `FACTS.md` | The fact register: each statement the design leans on, with its grade (specification, documentation, read in source, observed, reproduced, measured, published by others, lead) and where it was checked. |
 | `contracts/mgmt.stop-discovery.md` | The first procedure contract (draft): what is documented, what must hold under each declared fault, what is still open, and what a tester can and cannot observe. Read from the BlueZ documentation and the kernel source. |
+| `PLAN.md` evidence section, `FACTS-evidence.txt`, `tools/facts-evidence.sh` | The script re-derives each fact of `FACTS.md` that was read in a source tree (command, output, exit status); the text file is its unedited output of 2026-12-07. |
 | `REGISTER.md` | The register of candidate defects found by this sub-project: its schema, its life cycle and the rule for promoting an entry into the main project. Empty so far. |
 | `tools/inventory-counts.py` | The script behind the counts in part 3 and behind the fix-history table of the 2026-12-05 review request. Run against checkouts of BlueZ and the kernel; it prints, and changes nothing. |
 | `design/part-3-measured-inventories.md` | The inventories counted in BlueZ master and bluetooth-next of 2026-11-23. It corrects parts 1 and 2, and lists what upstream already has, what is missing and the first contributions. |

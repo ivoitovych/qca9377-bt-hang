@@ -1,0 +1,247 @@
+# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC).
+# Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
+# each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
+
+F-001
+  $ git -C $BZ show $BZR:doc/mgmt-protocol.rst | sed -n "/^Stop Discovery\$/,/^Confirm Name\$/p" | grep -E "generates a Command|^:(Rejected|Invalid|Busy|Not|Failed)"
+  | This command generates a Command Complete event on success or failure.
+  | :Rejected:
+  | :Invalid Parameters:
+  | :Invalid Index:
+  exit 0
+
+F-002
+  $ git -C $BZ show $BZR:doc/mgmt-protocol.rst | grep -n -B2 -A2 "come and go multiple"
+  | 4752-
+  | 4753-This event indicates that the controller has started discovering devices. This
+  | 4754:discovering state can come and go multiple times between a Start Discovery and a
+  | 4755-Stop Discovery commands.
+  | 4756-
+  exit 0
+
+F-003
+  $ git -C $BZ show $BZR:doc/mgmt-protocol.rst | sed -n "/^Set Powered\$/,/^Set Discoverable\$/p;/^Set Device Class\$/,/^Set Local Name\$/p" | grep -E -A1 "^Set (Powered|Device Class)\$|generates a Command" | grep -v -E "^(--|\`+)\$"
+  | Set Powered
+  | This command generates a Command Complete event on success or a Command Status
+  | event on failure.
+  | Set Device Class
+  | This command generates a Command Complete event on success or a Command Status
+  | event on failure.
+  exit 0
+
+F-004
+  $ git -C $BZ show $BZR:src/shared/mgmt.c | grep -n -A12 "^static bool can_write_data" | grep -n -E "pending_list|return"
+  | 10:250-		if (!queue_isempty(mgmt->pending_list))
+  | 11:251-			return false;
+  exit 0
+
+F-005
+  $ git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^static void request_complete/,/^}/p" | grep -n -E "queue_remove_if|match_request|Unable to find|no opcode"
+  | 8:	request = queue_remove_if(mgmt->pending_list,
+  | 9:					match_request_opcode_index, &match);
+  | 11:		DBG(mgmt, "Unable to find request for opcode 0x%04x", opcode);
+  | 13:		/* Attempt to remove with no opcode */
+  | 14:		request = queue_remove_if(mgmt->pending_list,
+  | 15:						match_request_index,
+  exit 0
+
+F-007
+  $ git -C $BZ log -1 --format="%h %cs %s" 9015ae322; git -C $BZ log -1 --format="%h %cs %s" 86dfa8e3b
+  | 9015ae322 2026-09-21 mgmt-tester: Report unexpected status as test failure
+  | 86dfa8e3b 2026-09-21 shared/tester: Count setup failures as test failures
+  exit 0
+
+F-020
+  $ git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "tx timeout|ETIMEDOUT|cmd_cnt|queue_work"; git -C $K show $KR:include/net/bluetooth/hci.h | grep -n -E "define HCI_N?CMD_TIMEOUT"
+  | 9:		bt_dev_err(hdev, "command 0x%4.4x tx timeout", opcode);
+  | 11:		hci_cmd_sync_cancel_sync(hdev, ETIMEDOUT);
+  | 13:		bt_dev_err(hdev, "command tx timeout");
+  | 19:	atomic_set(&hdev->cmd_cnt, 1);
+  | 20:	queue_work(hdev->workqueue, &hdev->cmd_work);
+  | 486:#define HCI_CMD_TIMEOUT		msecs_to_jiffies(2000)	/* 2 seconds */
+  | 487:#define HCI_NCMD_TIMEOUT	msecs_to_jiffies(4000)	/* 4 seconds */
+  exit 0
+
+F-021
+  $ git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_ncmd_timeout/,/^}/p" | grep -n -E "ncmd = 0|hci_reset_dev"
+  | 6:	bt_dev_err(hdev, "Controller not accepting commands anymore: ncmd = 0");
+  | 15:	hci_reset_dev(hdev);
+  exit 0
+
+F-022
+  $ git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static u8 mgmt_errno_status/,/^}/p" | grep -n -A1 "ETIMEDOUT"; git -C $K show $KR:net/bluetooth/mgmt.c | grep -n -E "MGMT_STATUS_TIMEOUT,.*(Connection Timeout|Host Timeout|LMP Response)"
+  | 14:	case -ETIMEDOUT:
+  | 15-		return MGMT_STATUS_AUTH_FAILED;
+  | 226:	MGMT_STATUS_TIMEOUT,		/* Connection Timeout */
+  | 234:	MGMT_STATUS_TIMEOUT,		/* Host Timeout */
+  | 252:	MGMT_STATUS_TIMEOUT,		/* LMP Response Timeout */
+  exit 0
+
+F-023
+  $ git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int stop_discovery(/,/^}/p" | grep -n -B1 -A3 "hci_discovery_active"; git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^void mgmt_cleanup/,/^}/p"
+  | 11-
+  | 12:	if (!hci_discovery_active(hdev)) {
+  | 13-		err = mgmt_cmd_complete(sk, hdev->id, MGMT_OP_STOP_DISCOVERY,
+  | 14-					MGMT_STATUS_REJECTED, &mgmt_cp->type,
+  | 15-					sizeof(mgmt_cp->type));
+  | void mgmt_cleanup(struct sock *sk)
+  | {
+  | 	struct mgmt_mesh_tx *mesh_tx;
+  | 	struct hci_dev *hdev;
+  | 
+  | 	read_lock(&hci_dev_list_lock);
+  | 
+  | 	list_for_each_entry(hdev, &hci_dev_list, list) {
+  | 		do {
+  | 			mesh_tx = mgmt_mesh_next(hdev, sk);
+  | 
+  | 			if (mesh_tx)
+  | 				mesh_send_complete(hdev, mesh_tx, true);
+  | 		} while (mesh_tx);
+  | 	}
+  | 
+  | 	read_unlock(&hci_dev_list_lock);
+  | }
+  exit 0
+
+F-024
+  $ git -C $K log -1 --format="%h %cs %s" 60b10121db; git -C $K log -1 --format=%b 60b10121db | grep -n -E "back to DISCOVERY_FINDING|can still complete afterwards"
+  | 60b10121db 2026-11-02 Bluetooth: MGMT: Fix discovery stuck after a failed Stop Discovery
+  | 12:Move the discovery back to DISCOVERY_FINDING when stopping it failed
+  | 24:A timed out LE Set Scan Enable can still complete afterwards, which
+  exit 0
+
+F-025
+  $ git -C $K show $KR:net/bluetooth/hci_event.c | sed -n "/^static u8 hci_cc_inquiry_cancel/,/^}/p" | grep -n -B3 -A3 "COMMAND_DISALLOWED"
+  | 12-	 * we actually achieve what Inquiry Cancel wants to achieve,
+  | 13-	 * which is to end the last Inquiry session.
+  | 14-	 */
+  | 15:	if (rp->status == HCI_ERROR_COMMAND_DISALLOWED && !test_bit(HCI_INQUIRY, &hdev->flags)) {
+  | 16-		bt_dev_warn(hdev, "Ignoring error of Inquiry Cancel command");
+  | 17-		rp->status = 0x00;
+  | 18-	}
+  exit 0
+
+F-026
+  $ git -C $K log -1 --format="%h %cs %s" 5548fb51aa
+  | 5548fb51aa 2026-10-14 Bluetooth: MGMT: Fix pending state of instances added without HCI traffic
+  exit 0
+
+F-060
+  $ git -C $BZ show $BZR:emulator/hciemu.h | grep -n -E "HCIEMU_HOOK_|typedef bool \(\*hciemu_hook_func_t\)"
+  | 30:	HCIEMU_HOOK_PRE_CMD,
+  | 31:	HCIEMU_HOOK_POST_CMD,
+  | 32:	HCIEMU_HOOK_PRE_EVT,
+  | 33:	HCIEMU_HOOK_POST_EVT,
+  | 92:typedef bool (*hciemu_hook_func_t)(const void *data, uint16_t len,
+  exit 0
+
+F-061
+  $ git -C $BZ show $BZR:emulator/btdev.c | grep -n -A3 -E "run_hooks\(btdev, BTDEV_HOOK_(PRE|POST)_(CMD|EVT)" | grep -v "^--$" | sed -n "1,26p"
+  | 517:	if (run_hooks(btdev, BTDEV_HOOK_POST_CMD, opcode, iov[i -1].iov_base,
+  | 518-							iov[i -1].iov_len))
+  | 519-		send_packet(btdev, iov2, 2 + iovlen);
+  | 520-}
+  | 851:	if (run_hooks(btdev, BTDEV_HOOK_POST_EVT, event, data, len))
+  | 852-		send_packet(btdev, iov, len > 0 ? 3 : 2);
+  | 853-}
+  | 854-
+  | 9606:		if (!run_hooks(btdev, BTDEV_HOOK_PRE_CMD, callback->opcode,
+  | 9607-						callback->data, callback->len))
+  | 9608-			return;
+  | 9609-
+  | 9615:		if (!run_hooks(btdev, BTDEV_HOOK_PRE_EVT, callback->opcode,
+  | 9616-						callback->data, callback->len))
+  | 9617-			return;
+  | 9618-
+  | 9659:		if (!run_hooks(btdev, BTDEV_HOOK_PRE_CMD, callback.opcode,
+  | 9660-						callback.data, callback.len))
+  | 9661-			return;
+  | 9662-
+  | 9668:		if (!run_hooks(btdev, BTDEV_HOOK_PRE_EVT, callback.opcode,
+  | 9669-						callback.data, callback.len))
+  | 9670-			return;
+  | 9671-
+  exit 0
+
+F-062
+  $ git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -B6 "usleep(250000)" | grep -n -E "static bool|usleep"; echo "sleep calls in emulator/btdev.c and emulator/hciemu.c: $(git -C $BZ grep -h -E "usleep|sleep\(" $BZR -- emulator/btdev.c emulator/hciemu.c | wc -l)"
+  | 4:12772-static bool hook_delay_cmd(const void *data, uint16_t len, void *user_data)
+  | 7:12775:	usleep(250000);
+  | sleep calls in emulator/btdev.c and emulator/hciemu.c: 0
+  exit 0
+
+F-063
+  $ git -C $BZ show $BZR:emulator/hciemu.h | grep -n "scan_enable"
+  | 73:uint8_t hciemu_get_central_scan_enable(struct hciemu *hciemu);
+  | 75:uint8_t hciemu_get_central_le_scan_enable(struct hciemu *hciemu);
+  exit 0
+
+F-064
+  $ git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -E "^struct generic_data \{|hciemu_add_hook\(" | sed -n "1,4p"; git -C $BZ log -1 --format="%h %cs %s" 49a70562f
+  | 366:struct generic_data {
+  | 12793:	hciemu_add_hook(data->hciemu, HCIEMU_HOOK_PRE_CMD,
+  | 12990:	if (hciemu_add_hook(data->hciemu, HCIEMU_HOOK_PRE_EVT,
+  | 12993:			hciemu_add_hook(data->hciemu, HCIEMU_HOOK_PRE_CMD,
+  | 49a70562f 2026-10-12 mgmt-tester: Add simultaneous discovery stop tests
+  exit 0
+
+F-065
+  $ git -C $BZ log -1 --format="%h %cs %s" a7e9a42a7; git -C $BZ log -1 --format=%b a7e9a42a7 | grep -n -E "tester +tests|mgmt-tester|l2cap-tester|iso-tester"
+  | a7e9a42a7 2026-10-29 tools/test-runner: Add User Mode Linux support
+  | 18:  tester            tests    KVM    UML    UML -T
+  | 19:  mgmt-tester         514   83.6  111.6     42.6
+  | 20:  l2cap-tester        111    9.6   13.7     10.2
+  | 21:  iso-tester          141   13.7   24.3     16.3
+  exit 0
+
+F-066
+  $ git -C $BZ show $BZR:doc/test-functional.rst | grep -n -E "started lazily|not xfail"; git -C $BZ ls-tree -r --name-only $BZR test/functional | grep -c "/test_.*\.py$"
+  | 193:VM hosts are started lazily and reused between tests where possible, since
+  | 470:	$ test/test-functional -m "not xfail"
+  | 13
+  exit 0
+
+F-067
+  $ git -C $K show $KR:drivers/usb/gadget/udc/dummy_hcd.c | grep -n -i "isochronous"
+  | 23: * Note: The emulation does not include isochronous transfers!
+  | 168:/* we don't provide isochronous endpoints since we don't support them */
+  | 2011:		case PIPE_ISOCHRONOUS:
+  | 2013:			 * We don't support isochronous.  But if we did,
+  exit 0
+
+F-080
+  $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -E "^def test_|assert host1.pipewire.pw_record_wait_signal"
+  | 486:def test_pipewire_a2dp(paired_hosts):
+  | 500:    assert host1.pipewire.pw_record_wait_signal()
+  | 509:def test_pipewire_bluez_restart(paired_hosts):
+  | 534:def test_pipewire_bap_ucast(paired_hosts):
+  | 550:    assert host1.pipewire.pw_record_wait_signal()
+  | 588:def test_pipewire_bap_bcast(hosts):
+  | 620:    assert host1.pipewire.pw_record_wait_signal()
+  | 646:def test_pipewire_hfp(paired_hosts):
+  | 662:    assert host1.pipewire.pw_record_wait_signal()
+  | 700:def test_pipewire_profile_switch(paired_hosts, caplog):
+  | 737:    assert host1.pipewire.pw_record_wait_signal()
+  | 741:def test_pipewire_bap_profile_switch(paired_hosts, caplog):
+  | 764:    assert host1.pipewire.pw_record_wait_signal()
+  exit 0
+
+F-081
+  $ git -C $PW show $PWR:test/bluezenv/test_streaming.py | sed -n "/^def test_pipewire_bluez_restart/,/^bap_ucast_host/p" | grep -c -E "assert|wait_signal"; git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -c xfail; git -C $PW log -1 --format="%h %cs %s" 094cdbfb7; git -C $PW log -1 --format=%b 094cdbfb7 | grep -n -i xfail
+  | 0
+  | 0
+  | 094cdbfb7 2026-09-30 test/bluezenv: add test for bluetoothd restart
+  | 4:under a running PipeWire client, and shuts down; it is marked xfail
+  exit 0
+
+F-082
+  $ git -C $WP show $WPR:src/config/wireplumber.conf.d.examples/bluetooth.conf | grep -n "autoswitch"; git -C $WP show $WPR:src/scripts/device/autoswitch-bluetooth-profile.lua | grep -n "Settings.get_int"
+  | 8:  # bluetooth.autoswitch-to-headset-profile = true
+  | 12:  # bluetooth.autoswitch-switch-timeout = 500
+  | 16:  # bluetooth.autoswitch-restore-timeout = 4000
+  | 272:  local timeout = Settings.get_int ("bluetooth.autoswitch-switch-timeout")
+  | 297:  local timeout = Settings.get_int ("bluetooth.autoswitch-restore-timeout")
+  exit 0
+
+24 commands run; all exit 0

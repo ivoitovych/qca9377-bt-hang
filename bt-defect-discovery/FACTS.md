@@ -1,9 +1,35 @@
 # Fact register
 
 What the design of the defect-discovery suite rests on, one statement per row, each with how
-well it is known. The design (`design/part-4-…`), the contracts and the plan (`PLAN.md`) may
+well it is known. The design (`design/part-4-design-after-outside-review.md`), the contracts and the plan (`PLAN.md`) may
 rely on a row only at its grade. A row is never promoted because several readers agree; it is
 promoted when someone does the thing the next grade names.
+
+## Form, and how a row is re-derived
+
+The form follows the project's register of upstream practice (`docs/upstream-practice.md`):
+one fact per row, with its evidence (the command and the decisive output), where and when
+it was checked, and when to look again. BRIEF section 7 asks the same of every claim: its
+extraction command and verbatim output.
+
+- **Rows graded `doc`, `read` or `ext`:** `tools/facts-evidence.sh` re-derives each from
+  clones of the four upstream trees, at the revisions below. It prints, per fact id, the
+  command, the output and the exit status. Its unedited output of 2026-12-07 is
+  `FACTS-evidence.txt` (24 commands, all exit 0). No output was redacted.
+- **Rows graded `spec`:** the command is given under the table.
+- **F-006** is an inference from F-004 and F-005 and has no command; step 1 of `PLAN.md`
+  is what would observe it.
+- **F-100** (a paper): the command is given under its table.
+- **Checked:** the date column. **Look again:** a `read` or `doc` row when its file changes
+  upstream; any row before it is quoted outside this sub-project; all of them when the
+  revisions below are moved. The kernel revision `cf357cfc02` is a tip of the Bluetooth
+  maintainers' tree, which is rebased (`docs/upstream-practice.md`, P-3): it may not exist
+  later under that id. The three fix commits cited by id (`60b10121db`, `5548fb51aa`,
+  `71af682ba4`) are ancestors of mainline `4843f6873f` (2026-11-21;
+  `git merge-base --is-ancestor <id> 4843f6873f`, exit 0 for each), so those ids are stable.
+
+Until 2026-12-07 this page gave file, function and revision and no command. Writing the
+commands found one error: F-066 said fifteen functional modules; the count is thirteen.
 
 ## Grades
 
@@ -52,6 +78,23 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-040 | "No HCI_Inquiry_Complete event will be generated for the cancelled Inquiry process." | `spec` | Core 7.0, Vol 4 Part E, 7.1.2 | 12-06 |
 | F-041 | Inquiry Cancel "should only be issued after … an HCI_Command_Status event has been received for the Inquiry command, and before the HCI_Inquiry_Complete event occurs" | `spec` | same | 12-06 |
 
+Evidence for F-040 and F-041 (2026-12-06; the page is the standards body's public HTML of
+the Core Specification 7.0, HCI functional specification; 5,656,661 bytes as fetched):
+
+```
+$ curl -sL -A 'curl/8' 'https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core_v7.0/out/en/host-controller-interface/host-controller-interface--hci--functional-specification.html' \
+  | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' \
+  | grep -o -E 'No HCI_Inquiry_Complete event will be generated for the cancelled Inquiry process|should only be issued after the HCI_Inquiry command has been issued, an HCI_Command_Status event has been received for the Inquiry command, and before the HCI_Inquiry_Complete event occurs' \
+  | sort | uniq -c
+      3 No HCI_Inquiry_Complete event will be generated for the cancelled Inquiry process
+      1 should only be issued after the HCI_Inquiry command has been issued, an HCI_Command_Status event has been received for the Inquiry command, and before the HCI_Inquiry_Complete event occurs
+exit 0
+```
+
+The first sentence occurs three times: under Inquiry Cancel (7.1.2), Periodic Inquiry Mode
+(7.1.3) and Exit Periodic Inquiry Mode (7.1.4). The output above was produced from the
+saved copy of that fetch, not from a second fetch.
+
 ## The emulator and the testers
 
 | Id | Statement | Grade | Where | Date |
@@ -62,7 +105,7 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-063 | The emulator reports the controller's scan state: `hciemu_get_central_scan_enable`, `hciemu_get_central_le_scan_enable` | `read` | `emulator/hciemu.h` | 12-06 |
 | F-064 | The management tester is data-driven (`struct generic_data`) and already uses hooks; it has tests for an Inquiry Complete arriving between the scan-disable and its completion | `read` | `tools/mgmt-tester.c`; `49a70562f` | 12-06 |
 | F-065 | 514 management-tester cases: 83.6 s in a virtual machine, 111.6 s under user-mode Linux, 42.6 s with time travel. Two other testers are slower with time travel than in a virtual machine | `ext` | `a7e9a42a7` (2026-10-29) | 12-06 |
-| F-066 | Functional-test machines start lazily and are reused; fifteen functional modules; a marker for known failures | `read` | `doc/test-functional.rst`, `test/functional/` | 12-06 |
+| F-066 | Functional-test machines start lazily and are reused; thirteen functional test modules (corrected 2026-12-07; this row said fifteen, which counted three helper files); a marker for known failures | `read` | `doc/test-functional.rst`, `test/functional/` | 12-06 |
 | F-067 | The emulated USB host controller has no isochronous transfers | `read` | `dummy_hcd.c` | 12-06 |
 
 ## The sound server and the session policy
@@ -78,6 +121,45 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | Id | Statement | Grade | Where | Date |
 |---|---|---|---|---|
 | F-100 | The academic fuzzer for this host stack assumes a hostile controller; on Linux its detectors are the memory, lock and undefined-behaviour checkers, hung-task and stalled-work detection; 18 bugs over two systems; it does not mention the management interface | `ext` | the paper (WOOT 2026) | 12-06 |
+
+Evidence for F-100 (2026-12-06; the paper's PDF from the conference's site, converted with
+`pdftotext -layout`):
+
+```
+$ grep -n -E 'compromised HCI controller|We enabled KASAN|tion, and work queue stalls' paper.txt; grep -c -i 'mgmt' paper.txt
+268:Bluetooth host stack by compromised HCI controller. Thus, […]
+461:[…] We enabled KASAN, lockdep, UBSAN, hung task detec-
+462:[…] tion, and work queue stalls in the Linux kernel, and ASAN in
+0
+```
+
+(`[…]` marks the other column of the two-column page, cut here; `grep -c` exits 1 on a
+count of 0, which is the result.) The "18 bugs over two systems" is from the paper's
+abstract page.
+
+## Related entries in `docs/upstream-practice.md`
+
+That register holds facts about how the upstreams behave, checked by the main work. They
+are not copied here. The ones this sub-project leans on, and where:
+
+| Entry there | Bears on |
+|---|---|
+| T-1, C-1: upstream's kernel CI runs the management tester (and the mesh tester) on any change to the management files | delivery: a native test in that tester runs on later patches without us (`PLAN.md`, what a step leaves) |
+| T-3, C-8: current testers fail many cases on older kernels and some checks fail on the base; "judge only the difference between base and patched" | step 1 needs a run of the unmodified tester first |
+| T-5: the BlueZ testers never load the USB transport driver; the project's own evidence for that driver is an emulated USB device bound to the real driver over usbip, with the leak detector and the memory-error detector | the transport adapter (D3): an arrangement already used here, beside the one the design names |
+| T-6: a tester run can end with exit status 0 when the tester failed; read its output | the verdict path of every step; with F-007 |
+| B-1 to B-7: how a BlueZ test that accompanies a kernel fix is posted and named | the form of what a step leaves |
+| P-3: the Bluetooth maintainers' tree is rebased; quote the mainline id | the ids in this page (see "Form", above) |
+| X-2 (contested): whether a fix to a management status with a client-visible change belongs in stable | `BT-21` and the status-mapping table: a corrected status is itself a visible change |
+| D-1: the sound server's project rules for what is filed there | steps A2 and A3: what leaves for that project is the operator's to write and post |
+| "Reported, unverified": that the kernel CI runs the management tester from BlueZ master, so a new case that needs an unapplied fix fails other people's CI | any native test for an unfixed defect (`BT-21`); unverified there, so a lead here |
+
+**Where the two registers do not say the same thing** (left as they are):
+- the management tester's case count: 531 there (T-3, runs of 2026-11-23), 514 in F-065
+  (upstream's commit of 2026-10-29), "about 530" in the design. Different revisions and
+  different ways of counting; none is wrong for its own date.
+- T-6 and F-007 are different defects of the tester's accounting (the runner's exit
+  status; unexpected statuses and failed set-ups), not one fact told twice.
 
 ## Leads (reported, not checked)
 

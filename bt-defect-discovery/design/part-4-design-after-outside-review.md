@@ -15,7 +15,7 @@ the design changes; changes are dated at the end.
 4. One perturbation engine
 5. Oracles
 6. Verdicts and witnesses
-7. Execution lanes, coverage, and what is reused
+7. Execution regimes, coverage, and what is reused
 8. Order of work, and the pilot that decides
 9. What is done with findings
 10. Open questions
@@ -255,11 +255,11 @@ deferred transition relevant to this contract's objects remains, and an observat
 interval after the terminal outcome has passed (it catches a second reply or late damage).
 Liveness is checked while waiting, not after.
 
-## 7. Lanes, coverage, reuse
+## 7. Regimes, coverage, reuse
 
-**Lanes**, because no single build finds everything and detectors change timing:
+**Regimes**, because no single build finds everything and detectors change timing:
 
-| lane | finds | gives up |
+| regime | finds | gives up |
 |---|---|---|
 | deterministic emulator on simulated time | protocol timing, status and payload contracts, cancellation, bounded sequences | real concurrency |
 | several CPUs under the race detector and lock prover | data races, lock order | determinism |
@@ -450,6 +450,20 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-07, after reading the main project's foundations again** (`BRIEF.md` sections 0,
+  5, 7, 8, 8a; `docs/upstream-practice.md`): no change to the design. This design is a
+  proposal, reviewed as text; nothing in it is empirically established. Recorded in
+  `../PLAN.md` for the review and the steps: a device flag is a bundle of behaviours, not
+  one factor (section 2's context facet; section 4's combinations); the founding hang is
+  reachable only on the real device, and its cause is shown as far as the missing table
+  entry, not as far as the firmware (section 8's acceptance matrix); a base run of the
+  unmodified tester precedes the self-tests; the transport driver has already been
+  exercised here over usbip (section 7's reuse table names another arrangement).
+  `../FACTS.md` now carries a command and its output for each row, after the form of
+  `docs/upstream-practice.md`, and one count is corrected by it: thirteen functional test
+  modules in BlueZ, not fifteen. **That wrong count is also in version 3.2 of the review
+  document (section 1.2 and fact F-066 there), which is not edited; reviewers are to be
+  told.**
 - **2026-12-06, after the reviewers' research on outside knowledge and on an incremental
   process**
   (`reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental-process-findings-and-checks.md`):
