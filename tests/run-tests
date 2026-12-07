@@ -9002,6 +9002,12 @@ echo 999 > "$TR/freegb"
 # creating the file, so waiting for the SECOND `capturing to` covers the log
 # line, the gaps.log write and the new capture file in one condition — by
 # construction rather than by being quick enough.
+# THE CAP IS A FAILURE TIMEOUT, NOT A SPEED LIMIT (2026-12-06). The loop leaves as soon as the
+# marker has appeared, so a passing run is no slower for a generous cap; only a run that
+# really fails waits it out. 8 s was too tight under instrumentation: on 2026-12-06 CI's
+# awk-coverage job, which profiles every awk call, got one capture where two were due, and the
+# re-run passed. One value for the three waits below.
+TR_WAIT_TENTHS=600
 tr_daemon() {   # <marker> <tenths> <count> [env...] — until the marker has appeared <count> times
     local marker="$1" tenths="$2" want="$3"; shift 3
     : > "$TR/cap/gaps.log"; : > "$TR/daemon.log"
@@ -9022,7 +9028,7 @@ tr_daemon() {   # <marker> <tenths> <count> [env...] — until the marker has ap
 }
 
 echo 2048 > "$TR/capkb"
-TRR=$(tr_daemon "capturing to" 80 2 BT_TRACE_MAX_MB=1 BT_TRACE_CHECK_SEC=1)
+TRR=$(tr_daemon "capturing to" "$TR_WAIT_TENTHS" 2 BT_TRACE_MAX_MB=1 BT_TRACE_CHECK_SEC=1)
 TRN=$(ls -1 "$TR/cap"/bt-*.btsnoop 2>/dev/null | wc -l)
 (( TRN >= 2 )) && [[ "$TRR" == *"rotating at"* && "$TRR" == *"stopped"* ]] \
     && ok "bt-trace rotates by restarting btmon, leaving $TRN distinct captures" \
@@ -9051,7 +9057,7 @@ grep -q 'rotate' "$TR/cap/gaps.log" \
 
 # ── the crash counter, which is the point of this supervisor ─────────────
 touch "$TR/btmon-dies"
-TRC=$(tr_daemon "capturing to" 80 2 BT_TRACE_CHECK_SEC=30)
+TRC=$(tr_daemon "capturing to" "$TR_WAIT_TENTHS" 2 BT_TRACE_CHECK_SEC=30)
 [[ "$TRC" == *"btmon exited (#1)"* && "$TRC" == *"of capture lost"* ]] \
     && ok "a btmon crash is counted and the lost capture time is stated" \
     || bad "bt-trace did not report a btmon crash"
@@ -9082,7 +9088,7 @@ grep -q 'total_blind=' "$TR/cap/gaps.log" \
 # prevent. So the count is pinned: with the threshold at 3, exactly 2 btmon-exit
 # gap lines may be written — crashes 1 and 2 — and nothing after.
 printf '#!/bin/sh\nexit 5\n' > "$TR/bin/btmon"
-TRRAP=$(tr_daemon "backing off to" 80 1 BT_TRACE_POLL_SEC=1 BT_TRACE_CHECK_SEC=1 BT_TRACE_RAPID_MAX=3)
+TRRAP=$(tr_daemon "backing off to" "$TR_WAIT_TENTHS" 1 BT_TRACE_POLL_SEC=1 BT_TRACE_CHECK_SEC=1 BT_TRACE_RAPID_MAX=3)
 TRRB=$(grep -c 'btmon-persistent-failure' "$TR/cap/gaps.log" 2>/dev/null || true)
 TRRE=$(grep -c 'btmon-exit' "$TR/cap/gaps.log" 2>/dev/null || true)
 TRRL=$(grep -c 'backing off to' <<<"$TRRAP" || true)
