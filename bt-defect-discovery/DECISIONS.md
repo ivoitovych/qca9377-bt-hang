@@ -5,7 +5,7 @@ reviewer can answer each one separately and so that disagreement is recorded whe
 lies and not spread over a long document. This page is the ballot for a sign-off.
 The text behind each decision is in `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `contracts/`
 and part 4 of the design; the self-contained statement for outside readers, with this ballot as its last section, is
-version 3.4.1 in `reviews/` (`2026-12-07T2359Z-defect-discovery-architecture-v3.4.1-for-sign-off.md`); it replaces 3.4 of 2026-12-07, which had not gone out.
+version 3.4.2 in `reviews/` (`2026-12-08T0001Z-defect-discovery-architecture-v3.4.2-for-sign-off.md`); it replaces 3.4 and 3.4.1 of 2026-12-07, neither of which had gone out.
 
 **Nothing here is built or run.**
 
@@ -19,7 +19,7 @@ For each decision, one of three answers, and nothing else:
 | **GO, dissent recorded** | start, although I would decide otherwise | one or two sentences: what, and what observation would prove me right |
 | **BLOCK** | starting on this basis would make us run a wrong experiment, believe a wrong result, endanger the machine, or commit to something expensive to undo | a concrete counterexample: a source line, a contradiction between two named decisions, or a scenario; and which decision it changes |
 
-**Which text.** A vote names the text it is on (version 3.4.1 of 2026-12-07). Several
+**Which text.** A vote names the text it is on (version 3.4.2 of 2026-12-08). Several
 reviewers attached baselines of their own under the name "3.4"; a vote on another text, an
 earlier opinion, or silence is not a vote on this one.
 
@@ -98,7 +98,7 @@ as it finds something.
 | D22 | The shared record format is an envelope only; payloads belong to their boundary; it is frozen after three different streams have each written a trace | provisional: K1, T1, A1 | K1 |
 | D23 | Checks live with the stream that needs them; in stream K inside the native tester, with the raw evidence kept. A check becomes shared when a second stream needs the same one | provisional: K2, K4 | K2 |
 | D24 | The first adapter is tried inside upstream's existing management tester; a sibling tester only if that proves structurally wrong, and then the reason is evidence | provisional: K1 | K1 |
-| D45 | **Development locality** is a requirement: a part can be understood, changed and verified from its own source, interface and tests and the interfaces of what it declares, so that work can be given out in small tasks to several implementers at once. Measured by how many parts an ordinary change touches | settled | all |
+| D45 | **Development locality** is a requirement: a part can be understood, changed and verified from its own source, interface and tests and the interfaces of what it declares, so that work can be given out in small, well-scoped tasks to several implementers at once, each doable with modest effort and little context, the quality secured by the card and its acceptance test. Measured by how many parts an ordinary change touches | settled | all |
 | D46 | A part is built and tested seeing only what it declares, in the testbed; an undeclared dependency fails | settled; applies from the first part cut out | — |
 | D47 | An interface is provisional (first user defines it; at most two build against it), then candidate (two different users have exercised it), then stable (reviewed, with compatibility tests); only a stable interface is built against by many at once | settled | K4 on |
 | D48 | Three levels of checking: a part's own tests; its direct users' tests when its interface changes; runs across parts at intervals | settled | — |

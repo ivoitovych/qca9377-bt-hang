@@ -41,6 +41,13 @@ knowing the rest of the suite. A task that turns out to need knowledge of unrela
 is evidence of a fault in the decomposition or in the task. Low coupling is therefore not
 only a maintenance property: it sets how much of the work can go on in parallel.
 
+**What the small tasks are for.** Each task is to be small, well shaped and well scoped,
+so that it can be done with modest effort and little context and still be done well. The
+quality is to come from the card (pinned inputs, the files it may touch, an acceptance
+test that exists beforehand and is run by someone else) and not from the implementer
+knowing the whole suite. What counts is the cost of an accepted task, with failed
+attempts, checking and integration included, not the cost of writing it.
+
 **What makes packages independent, on a closer look.** Not that they have few dependencies
 (a distribution's base library is used by nearly everything) but three things: a stable,
 versioned interface; tests at the package's own boundary; and a build in a clean

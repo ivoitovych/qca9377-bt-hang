@@ -450,6 +450,11 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-08, version 3.4.2, for sign-off** (`reviews/2026-12-08T0001Z-defect-discovery-architecture-v3.4.2-for-sign-off.md`): 3.4.1 with one paragraph added at
+  the operator's request: what the small tasks are for (each small, well shaped and well
+  scoped, so that it can be done with modest effort and little context and still be done
+  well; the quality comes from the card and its acceptance test). In `../COMPONENTS.md`
+  and decision D45. **3.4.2 replaces 3.4.1 and is the text for the sign-off round.**
 - **2026-12-07, version 3.4.1, for sign-off** (`reviews/2026-12-07T2359Z-defect-discovery-architecture-v3.4.1-for-sign-off.md`): 3.4 polished after a second
   cross-review that arrived before 3.4 had gone out (findings:
   `reviews/2026-12-07T2359Z-defect-discovery-second-cross-review-findings-and-polish.md`). No decision added. K1 made smaller (a labelled duplicate at
