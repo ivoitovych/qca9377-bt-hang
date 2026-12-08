@@ -32,5 +32,5 @@ maintainers have agreed to a row, a status that differs from it is reported as
 takes precedence over the table.
 
 Every clause carries its provenance: `[doc]` documented interface, `[inv]` structural
-invariant, `[read]` our reading awaiting confirmation, `[char]` what the code does today,
+invariant, `[prop]` our proposed reading, awaiting confirmation (written `[read]` until 2026-12-07), `[char]` what the code does today,
 which is never used to judge it.

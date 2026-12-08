@@ -7,6 +7,10 @@ found the illustrative version wrong. It states less than that version on purpos
 is established is separated from what is open. No scenario generated from an *open* clause
 counts as a correctness test until the clause is settled.
 
+**2026-12-07, no clause changed:** the mark of a clause that is our proposed reading is now
+written `[prop]`. It was `[read]`, which `FACTS.md` uses as a grade for something else (a
+statement read in source).
+
 **Changed in draft 5** (after seven reviews of the architecture document, version 3.3;
 `reviews/` has the findings page of 2026-12-07):
 - the discovery-race defect (`BT-9`) is **not** a history of this procedure and is removed
@@ -25,7 +29,7 @@ Discovery, the Discovering event). Kernel bluetooth-next `cf357cfc02`,
 re-read against the revision under test.
 
 **Provenance marks.** `[doc]` the documented interface. `[inv]` a structural invariant.
-`[read]` our reading, to be confirmed by the maintainers. `[char]` what the code does
+`[prop]` our reading, to be confirmed by the maintainers. `[char]` what the code does
 today: characterisation only, **never used to judge it**; listed so that a difference
 between the code and a `[doc]` or `[inv]` clause is visible.
 
@@ -46,10 +50,10 @@ between the code and a `[doc]` or `[inv]` clause is visible.
 | # | clause | mark |
 |---|---|---|
 | N1 | With a discovery of the given type running, the requester alive and the adapter present throughout, the command is accepted and later answered by exactly one Command Complete carrying the address type | `[doc]` `[inv]` |
-| N2 | With no discovery running: Command Complete, Rejected | that Rejected is one of the three documented errors: `[doc]`. That *this* condition gives *this* error is not in the document: the code does so `[char]`; as a requirement, `[read]` |
-| N3 | With a discovery of another type running: Command Complete, Invalid Parameters | as N2: the error is documented, its condition is not; `[char]`, and `[read]` as a requirement |
-| N4 | On Success, the inquiry and the scan *belonging to this discovery* are no longer running on the controller, and a Discovering "off" for this type has been or is delivered. Not "the controller is not scanning": stopping a discovery makes the kernel re-evaluate passive scanning `[char]`, which may legitimately continue | `[read]` |
-| N5 | After Success, with the adapter still powered, no other discovery started meanwhile and no radio switch or removal, Start Discovery of the same type is accepted | `[read]` |
+| N2 | With no discovery running: Command Complete, Rejected | that Rejected is one of the three documented errors: `[doc]`. That *this* condition gives *this* error is not in the document: the code does so `[char]`; as a requirement, `[prop]` |
+| N3 | With a discovery of another type running: Command Complete, Invalid Parameters | as N2: the error is documented, its condition is not; `[char]`, and `[prop]` as a requirement |
+| N4 | On Success, the inquiry and the scan *belonging to this discovery* are no longer running on the controller, and a Discovering "off" for this type has been or is delivered. Not "the controller is not scanning": stopping a discovery makes the kernel re-evaluate passive scanning `[char]`, which may legitimately continue | `[prop]` |
+| N5 | After Success, with the adapter still powered, no other discovery started meanwhile and no radio switch or removal, Start Discovery of the same type is accepted | `[prop]` |
 | N6 | (not a clause) The document says nothing about the order of the Command Complete and the Discovering event. Silence is not permission: this contract imposes no order and makes none a requirement; see O6. The code changes state before replying and says why `[char]` | none |
 
 ## 3. Fault contract (a declared deviation of the environment)
@@ -58,15 +62,15 @@ What must still hold. None of these demands that discovery actually stops.
 
 | # | deviation | must hold | mark |
 |---|---|---|---|
-| F1 | the controller refuses the stop command with a status | exactly one Command Complete; its status agrees with what the **status table** (`mgmt.status-mapping.md`, an independent and so far *proposed* table) gives for that refusal; not Success, **unless the requested effect is in fact in place** (precedence, below). Proposed, and open as O3: afterwards discovery is in a named state, still findable-and-stoppable or stopped | `[inv]` for the single reply; `[read]` for the rest |
-| F2a | the stop command is lost: the controller never executes it and never answers | a kernel timeout is witnessed in the trace (2 s at this revision `[char]`; which of the two timeout paths produced the status is recorded, F-028); then as F1, with the status the table proposes for a timeout. Unless something else ended it meanwhile, the controller still scans, so discovery should remain stoppable (proposed, O3) | `[inv]` for the single reply; `[read]` for the rest; **the present mapping is the defect `BT-21`** |
-| F2b | the controller executes the stop and its answer is lost | as F2a for the reply; but the controller has stopped, so the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[read]` |
-| F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[read]` |
+| F1 | the controller refuses the stop command with a status | exactly one Command Complete; its status agrees with what the **status table** (`mgmt.status-mapping.md`, an independent and so far *proposed* table) gives for that refusal; not Success, **unless the requested effect is in fact in place** (precedence, below). Proposed, and open as O3: afterwards discovery is in a named state, still findable-and-stoppable or stopped | `[inv]` for the single reply; `[prop]` for the rest |
+| F2a | the stop command is lost: the controller never executes it and never answers | a kernel timeout is witnessed in the trace (2 s at this revision `[char]`; which of the two timeout paths produced the status is recorded, F-028); then as F1, with the status the table proposes for a timeout. Unless something else ended it meanwhile, the controller still scans, so discovery should remain stoppable (proposed, O3) | `[inv]` for the single reply; `[prop]` for the rest; **the present mapping is the defect `BT-21`** |
+| F2b | the controller executes the stop and its answer is lost | as F2a for the reply; but the controller has stopped, so the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[prop]` |
+| F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[prop]` |
 | F4 | the answer is duplicated | as F3 | `[inv]` |
 | F5 | (**hostile**, since draft 5) an "inquiry complete" arrives while the stop's scan-disable is outstanding. In a Stop the Inquiry Cancel goes out before the scan-disable whenever an inquiry runs (F-030), so this event follows a successful cancel, which the specification excludes (F-040). **This is not `BT-9`**: that defect arises when a discovery ends on its own through the kernel's scan timeout, with no Stop sent (F-068), and belongs to a contract not yet written | only the fault baseline: no detector report; at most one Command Complete; a bounded ending; the recovery probe afterwards | `[spec]` for the illegality; `[inv]` |
-| F5b | the inquiry ends on its own while an **Inquiry Cancel** is outstanding, and the controller answers the cancel with "command disallowed" | the stop is achieved as far as the inquiry is concerned: the host must not report the disallowed cancel as a failure of the Stop; whether the whole Stop succeeds still depends on the scan-disable that follows | legality: a real controller did this and the kernel has accepted it since a fix of 2020 `[char]`; the specification's sentence tells the *host* when to send a cancel and prescribes no answer to a late one, so that a controller *must* answer so is `[read]`, not `[spec]`. An external control |
+| F5b | the inquiry ends on its own while an **Inquiry Cancel** is outstanding, and the controller answers the cancel with "command disallowed" | the stop is achieved as far as the inquiry is concerned: the host must not report the disallowed cancel as a failure of the Stop; whether the whole Stop succeeds still depends on the scan-disable that follows | legality: a real controller did this and the kernel has accepted it since a fix of 2020 `[char]`; the specification's sentence tells the *host* when to send a cancel and prescribes no answer to a late one, so that a controller *must* answer so is `[prop]`, not `[spec]`. An external control |
 | F6 | power-off while the stop is pending | requester alive: exactly one Command Complete, with a payload of the documented length, within the observation budget (no contractual deadline is established, O5). Requester gone: no reply owed. In both: nothing left pending, as far as that shows from outside (section 5) | `[inv]`; **`BT-8`'s kind** |
-| F7 | the requester closes its socket while the stop is pending | no reply is owed; no other socket receives its reply `[inv]`. That the request does not stay pending for ever is a liveness obligation without an established bound and without an outside observation today: proposed | `[inv]`, `[read]` |
+| F7 | the requester closes its socket while the stop is pending | no reply is owed; no other socket receives its reply `[inv]`. That the request does not stay pending for ever is a liveness obligation without an established bound and without an outside observation today: proposed | `[inv]`, `[prop]` |
 | all | every deviation | no detector report; bounded ending; after the controller behaves again, N5 holds | `[inv]` |
 
 **Precedence.** Where a clause of this contract and the general status table disagree, the

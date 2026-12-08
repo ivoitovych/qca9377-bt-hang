@@ -5,7 +5,7 @@ reviewer can answer each one separately and so that disagreement is recorded whe
 lies and not spread over a long document. This page is the ballot for a sign-off.
 The text behind each decision is in `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `contracts/`
 and part 4 of the design; the self-contained statement for outside readers, with this ballot as its last section, is
-version 3.4 in `reviews/` (`2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`).
+version 3.4.1 in `reviews/` (`2026-12-07T2359Z-defect-discovery-architecture-v3.4.1-for-sign-off.md`); it replaces 3.4 of 2026-12-07, which had not gone out.
 
 **Nothing here is built or run.**
 
@@ -19,18 +19,35 @@ For each decision, one of three answers, and nothing else:
 | **GO, dissent recorded** | start, although I would decide otherwise | one or two sentences: what, and what observation would prove me right |
 | **BLOCK** | starting on this basis would make us run a wrong experiment, believe a wrong result, endanger the machine, or commit to something expensive to undo | a concrete counterexample: a source line, a contradiction between two named decisions, or a scenario; and which decision it changes |
 
+**Which text.** A vote names the text it is on (version 3.4.1 of 2026-12-07). Several
+reviewers attached baselines of their own under the name "3.4"; a vote on another text, an
+earlier opinion, or silence is not a vote on this one.
+
 **No additions.** A proposal to add a part, a rule or a property is accepted only as a
-BLOCK with its counterexample. "It would also be good to have" is not an answer. A reviewer
-may propose **removing** something at any time.
+BLOCK with its counterexample, and names the owner's requirement that cannot be met
+without it. "It would also be good to have" is not an answer. A reviewer may propose
+**removing** something at any time.
+
+**A conditional go is one of two things.** "Go, once the text is changed" is a BLOCK until
+it is changed. "Go, and watch for this" is a dissent recorded.
 
 **What "go" covers.** A decision marked *provisional* is a go to **try** it in the named
 iteration, not a go to rely on it. A decision marked *open* is not on the ballot; it is
-listed so that nobody takes it for decided.
+listed so that nobody takes it for decided. A go says that the reviewer knows of nothing
+that should stop the work. It starts nothing: the operator starts each iteration.
 
 **When the work starts.** Per stream, not all at once: a stream's first iterations start
-when no BLOCK stands on the decisions they need (last column). Dissent does not hold
-anything up; it is kept in the table at the end and looked at again when its named
-observation exists.
+when no BLOCK stands on the decisions they need (last column). A BLOCK names the
+iterations it holds; the others start. Dissent does not hold anything up; it is kept in
+the table at the end and looked at again when its named observation exists.
+
+**After corrections.** Only the decisions that a BLOCK changed come back, with one
+question: is the objection met, and did the correction break anything beside it? A
+reviewer's other answers stand.
+
+**A bare GO is a complete answer.** Nobody is asked to find something. Seven goes are an
+agreement to proceed, not seven independent checks: reviewers can share a source and a
+mistake, which is why a fact is graded by what was done and not by who agreed (D9).
 
 **When architecture rounds end.** After a sign-off round, a further round on the design as
 a whole is held only if the round before it changed a planned experiment, a boundary
@@ -134,15 +151,49 @@ as it finds something.
 | O7 | How faults are combined beyond single ones | after K4, from H2 |
 | O8 | Whether an answer can be delayed without an emulator change | K3b |
 
+## What reviewers agree on
+
+As summarised by reviewers 1, 2, 3 and 6, each speaking of all seven, in the second cross-review (2026-12-07). These are reports of agreement, **not yet votes on this text**; reviewer 9 did not take part in that exchange.
+
+| # | Agreed | Decisions |
+|---|---|---|
+| 1 | The owner's aims stand, and nobody blocks them: change that stays local; parts with their own tests and versions; work divisible into narrow tasks for several implementers; an isolated testbed; iterations that start from something working | D17, D45, D33, D26, D31, D32 |
+| 2 | Three direct dependencies is a threshold that asks for a written reason, not a cap. The bound on edges is arithmetic; the cost of maintenance is measured, not claimed | D19 |
+| 3 | Three things are kept apart: a role named in the design; a part cut out when it has earned it; a task given to one implementer. Twelve implementers do not require twelve parts | D20, D33 |
+| 4 | Streams are independent in building and running against pinned versions. A fact found in one may correct another, and a conclusion that compares two may wait for both | D30 |
+| 5 | Isolation is a property with tested profiles. The kernel under test is a guest's. The mechanism for host-side work is chosen by probes, the same for every candidate | D26 to D29 |
+| 6 | Nothing shared is built before its second use. The first wave builds no generator, no shared monitor, no checker of parts and no frozen record format | D20, D32 |
+| 7 | A task's pass is established by someone other than its implementer | D33 |
+| 8 | The corrections of fact from the 3.3 round, as listed in the register (where a reply can be observed; overlapping requests; the reply form of Set Device Class; the discovery race; two timeout sources; the status table as a proposal; what the audio check accepts) | D9 |
+| 9 | The answer to this text is one of three: go; go with a dissent recorded; block, with a concrete failure and the smallest correction. A preference for another way is not a block | — |
+
+## Known disagreements, each with its control
+
+Differences between reviewers that are known, are not blocks, and are not resolved by this page. Each has what was decided here and what would reopen it.
+
+| # | Topic | Positions | Decided here | What keeps it under control |
+|---|---|---|---|---|
+| 1 | A further full text, or errata and a start | 1: errata and four tasks at once. 6: one more round, provided it adds nothing. 2, 3, 7, 8, 9: a self-contained text and a ballot | the owner asked for a self-contained text and a go from each reviewer | the stop rule (no further round on the whole design unless this one changes an experiment, a boundary, a rule of evidence or the isolation guarantee) and the rule against additions |
+| 2 | The number of direct dependencies | from a firm cap to "only that undeclared use must fail" | D19: a fourth needs a written reason; no wrapper is built to keep a count | measured each iteration: parts edited, as against only retested, after an interface change |
+| 3 | When an interface is fixed | 1, 6: an interface drawn early becomes the coupling. 2, 9: a minimum must exist before implementers diverge | D47: provisional, candidate, stable | a card that forces two implementers to invent one interface counts against the split (question 1 below) |
+| 4 | A shared record format | 1: none yet. 2, 3, 8: a small envelope with payloads per boundary | D22: an envelope only, provisional, written by K1 for what K1 needs | frozen only after three different streams have each written a trace |
+| 5 | Where a check runs | 6: inside the native tester. 2, 3, 8: so that it can also be re-evaluated later | D23: inside the tester, with the raw evidence kept | a second stream that needs the same check |
+| 6 | The isolation mechanism | 6: a proven tool for host-side work, the virtual machine first. 2, 8: the user-mode path too, once confined from outside. 8: a container is made of the same namespaces and is not stronger for its name | D28 open; D29 | the probes of X1, the same for every candidate |
+| 7 | How wide the first wave is | 1: four tasks. 7: five. 8: eight. 2: nine. Here: X1, then the first iteration of each of six streams | each first iteration is on the ballot by itself (part G). Two of reviewer 1's four are already done by reading (H3; F-080 to F-085) | a go is per stream; the owner starts each iteration; a BLOCK holds only what it names |
+| 8 | When defects fixed by others are sampled | 1: not in the first wave. 2, 8: a small draw early | D34: before any claim beyond calibration, drawn by someone else | it gates no first iteration |
+| 9 | The words of the third answer | 2, 8: "go with conditions". 3, 6, 7: "go, reservation recorded" | a condition that needs the text changed first is a BLOCK; any other is a dissent recorded | — |
+| 10 | Whether upstream is shorter of findings or of review | open between reviewers | not decided | nothing in the first wave depends on it |
+
 ## Recorded dissent
 
 One row per dissent: the decision, the reviewer, the dissent in a sentence, the observation
-that would settle it, and the iteration that could supply it. Two were given before the
+that would settle it, and the iteration that could supply it. Three were given before the
 ballot, in the reviewers' discussion of the review rounds (2026-12-07):
 
 | Decision | Reviewer | Dissent or reservation | Settled by |
 |---|---|---|---|
 | D22, D23 | 7 | go, with a reservation on the boundary shared by observation and judging: approve a narrow experimental interface now, and require evidence from a second user before several implementers build against it as stable | D47 states this; K1 and K2 supply the first user, T1 or A1 the second |
+| D22, D23 | 6 | stated before the ballot (2026-12-07): go on the aims and on a first wave defined by cards, with the same reservation as reviewer 7; a vote on the text itself is to follow | as the row above |
 | the round itself | 1 | a further version of the whole document invites new commitments for the next round to take apart; the agreed corrections should have been issued as errata and the first tasks started | the sign-off round: if it changes no experiment, boundary, rule of evidence or the isolation guarantee, this dissent was right, and no further round on the whole design is held |
 
 ## Two questions to every reviewer, beside the ballot

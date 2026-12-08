@@ -16,6 +16,8 @@ extraction command and verbatim output.
   clones of the four upstream trees, at the revisions below. It prints, per fact id, the
   command, the output and the exit status. Its unedited output of 2026-12-07 is
   `FACTS-evidence.txt` (40 commands, all exit 0). No output was redacted.
+- **Rows graded `rec`** are read from the main project's records; F-118 has its command
+  under its table.
 - **Rows graded `spec`:** the command is given under the table.
 - **F-006** was an inference and is withdrawn; rows graded `der` have no command of their
   own and name the rows they rest on.
@@ -178,6 +180,31 @@ $ grep -n -E 'compromised HCI controller|We enabled KASAN|tion, and work queue s
 count of 0, which is the result.) The "18 bugs over two systems" is from the paper's
 abstract page.
 
+## The main project's own records
+
+Read from the main project's records and not re-run by this sub-project (grade `rec`). Rows F-110 to F-117 stood in version 3.3 of the review document only; they were left out when the register was rebuilt for version 3.4, which still cited F-117. Restored here 2026-12-07, with F-118 added.
+
+| Id | Statement | Grade | Where | Date |
+|---|---|---|---|---|
+| F-110 | A hand-written management-tester case exists in which the emulated controller never answers the class-of-device write; it fails on the base with status 0x05 (Authentication Failed) and passes with a one-line change of the mapping; the tester's other 526 cases are unchanged | `rec` | the issue register, entry for the timeout-status defect (2026-11-13) | 12-07 |
+| F-111 | An emulation built 2026-11-13 (the real transport driver in a virtual machine, bound over usbip to an emulated controller that stops answering at a chosen resume) found three transport-driver defects and the timeout-status defect, and reproduced a fifth defect with a debug-only delay widening its window (3 of 3) | `rec` | the issue register (2026-11-13, 11-14) | 12-07 |
+| F-112 | The founding failure: twelve occurrences, all on wideband voice links; with the upstream device-table entry, 74 links (50 wideband) without a timeout; the entry sets six things in the driver and the experiments removed one of them, so the firmware explanation is "the best reading, not isolated" | `rec` | the project's resume document, foundation | 12-07 |
+| F-113 | The reversed-domain defect (a negative error number passed as a status byte in one management completion) is known from source, found by an outside reviewer, not reproduced | `rec` | the issue register (2026-12-04) | 12-07 |
+| F-114 | Upstream's kernel CI selects testers by changed file: management sources run the management and mesh testers; transport drivers run none; unmatched files run all | `rec` | the project's register of upstream practice (checked there 2026-11-23 against the CI's configuration) | 12-07 |
+| F-115 | Current testers fail many cases on older kernels on base and patched alike; a tester run can end with exit status 0 when the tester failed | `rec` | the same register (checked there 2026-11-23) | 12-07 |
+| F-116 | The discovery race depends on the simultaneous-discovery quirk, which the device-table entry of F-112 sets; its upstream fix is another author's; a discovery stuck by it on the laptop was ended by a power cycle of the adapter (one event) | `rec` | the resume document; the status page | 12-07 |
+| F-117 | The main project's own test suite reached the real machine wherever a redirection was missing: one run closed a live trial and wrote a fabricated results row; tests read the real system journal for weeks and one wrote twenty lines into it. An isolating instrument with a self-test was built afterwards | `rec` | the resume document, rules of the test suite; the instrument's header | 12-07 |
+| F-118 | The transport emulation of F-111 runs wholly inside its guest. The emulated controller is a program started in the guest; it makes a socket pair and hands one end to the guest's own usbip virtual host controller through that controller's `attach` file. There is no usbip server, no network link and no process on the host side of the link. (Inference from this: what would reach a host is the same program started outside a guest, with privilege, on a machine where that virtual host controller is loaded) | `rec` (read in the project's record and script; not run by us) | `results/bt17-emulation-2026-11-13/README.md`; `harness/bt17-emu.py`, `attach()` | 12-07 |
+
+Evidence for F-118 (2026-12-07, in the main repository):
+
+```
+$ grep -n -e 'inside the guest' -e 'socketpair' -e '/attach' results/bt17-emulation-2026-11-13/README.md results/bt17-emulation-2026-11-13/harness/bt17-emu.py
+results/bt17-emulation-2026-11-13/README.md:13:  inside the guest. It speaks usbip to `vhci_hcd`, so the kernel sees a USB device:
+results/bt17-emulation-2026-11-13/harness/bt17-emu.py:120:        kfd, self.sock = socket.socketpair()
+results/bt17-emulation-2026-11-13/harness/bt17-emu.py:121:        with open(base + "/attach", "w") as f:
+```
+
 ## Related entries in `docs/upstream-practice.md`
 
 That register holds facts about how the upstreams behave, checked by the main work. They
@@ -216,6 +243,7 @@ are not copied here. The ones this sub-project leans on, and where:
 | L-08 | The standards body's qualification test material as a source of clauses; whether it can be read without membership | reviewers 2, 8 |
 | L-10 | **Closed 2026-12-07 (F-069)** | — |
 | L-15 | The counts in the design's background (about 1,000 tester cases in 13 programs; ten status codes expected by no test; 29 quirks of which the virtual driver sets 4; 2 of 14 link-policy commands emulated): from `tools/inventory-counts.py` on trees of 2026-11-23, by pattern matching; not re-run at the revisions of this page and without rows here | ours; reviewer 1 |
-| L-13 | Where the two ends of the project's usbip emulation run, and whether a wrong bind can attach to the host's USB stack | reviewer 1 |
+| L-13 | **Closed 2026-12-07 (F-118)** | — |
+| L-16 | Two details given by reviewers and not checked, because the trees stored here hold neither that history nor that driver: that the handling of F-025 dates from a commit of 2020 (`adf1d6926444`); that the virtual controller driver sets no reset callback (F-020). That the USB transport driver sets one on the path the project's device takes is in the project's record (the emulation's description, F-118) | reviewers 1, 2 |
 | L-14 | That file descriptors, daemon sockets and device nodes pass through an overlay to the real object | reviewers 6, 9; general knowledge, not checked here |
 | L-09 | An emulated peer that can record received audio to a file | reviewer 9 |

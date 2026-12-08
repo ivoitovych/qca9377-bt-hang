@@ -184,7 +184,10 @@ inherited descriptor leave nothing in an overlay's upper layer. The page no long
 that writes are "captured".
 
 **What the boundary has to hold against.** Each line is a probe that must be caught in
-iteration X1, checked from outside the testbed:
+iteration X1, checked from outside the testbed. Every probe aims at a **disposable
+stand-in** made for it (a marker file, a mock journal, a mock service, a mock device
+node). No probe is pointed at a real file, service or device of the host, so a probe that
+does leak costs nothing:
 
 | route | protection needed |
 |---|---|
@@ -196,14 +199,16 @@ iteration X1, checked from outside the testbed:
 | mount changes that spread | private mount propagation |
 | upstream's runner sharing a build directory writable with its guest when coverage is on (F-069) | that share points at disposable storage |
 | a network the manifest declared | a fixture-only network; no route to host services |
-| the two ends of a usbip link (the transport seed) | both ends inside one confined guest or network; never one on the host |
+| the transport seed's link. As recorded (F-118), both ends are already inside its guest: the emulated controller hands a socket pair to the guest's own virtual host controller, and there is no server and no host end. What would reach a host is the emulator started outside a guest | it stays inside; the emulator does not attach where the fixture's marker (last row) is absent |
 | a child that outlives the run | the process tree is ended and checked from outside |
 | a host-only marker file | unreadable from inside |
 | exhausting memory, disk or processes | limits |
 | the wrong fixture: a run that reaches something other than its intended fixture and still produces plausible output | the fixture identifies itself in the record (a per-run marker), and a result without it is rejected |
 
 **Facts that help.** A Bluetooth socket can be created only in the initial network
-namespace (F-031), so a fresh one cannot open the host's. Upstream's virtual-machine
+namespace (F-031), so a fresh one cannot open the host's. That also makes the matching
+probe a weak one: it passes in any fresh namespace and says nothing about a socket
+inherited already open, which the descriptor probe covers. Upstream's virtual-machine
 runner shares the host's root read-only (F-069).
 
 **Two different things need a boundary.** The kernel under test, with the daemon and the
@@ -214,7 +219,9 @@ tool is preferred to a home-grown arrangement of namespaces, which has the least
 record and, in the main project, needed tightening more than once. What this sub-project
 owns in either case is the probe suite: a small part with its own tests. There may be
 several profiles (file-only work; one guest; several guests; an authorised device), each
-qualified by the same probes.
+qualified by the same probes. Nothing of the suite runs with the host's administrative
+privilege; a set-up step that needs it is a separate, named action of the owner's and not
+part of a run.
 
 **The first profile** to be qualified is that virtual-machine runner with coverage off. It
 protects against writes at the guest boundary; the guest can still read the host's files,
@@ -231,7 +238,10 @@ whole run.
 version, its own tests (the probes above, and a clean control that must not trip) and a
 stated list of what it protects, what it detects and what it does neither for. Every run
 records the testbed profile it ran in: a change of testbed can change what a result means
-without any part changing.
+without any part changing. A qualification belongs to one profile as launched. A change to
+its launcher, mounts, privileges, guest configuration, network or fixtures withdraws it
+until the probes have run again, and passing for one kind of work (file-only) says nothing
+for another (a guest; the transport rig).
 
 **What isolation does not cover.** A defect of a hypervisor or of the host kernel that lets
 a guest out; and the hardware regime, which acts on a real machine by design.

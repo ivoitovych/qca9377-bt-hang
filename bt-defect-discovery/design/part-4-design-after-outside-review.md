@@ -450,6 +450,15 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-07, version 3.4.1, for sign-off** (`reviews/2026-12-07T2359Z-defect-discovery-architecture-v3.4.1-for-sign-off.md`): 3.4 polished after a second
+  cross-review that arrived before 3.4 had gone out (findings:
+  `reviews/2026-12-07T2359Z-defect-discovery-second-cross-review-findings-and-polish.md`). No decision added. K1 made smaller (a labelled duplicate at
+  the observer's input in place of a kernel that emits a reply twice); card T1-a closed by
+  reading (F-118: the transport emulation runs wholly inside its guest); four sentences on
+  isolation (probes aim at stand-ins; a qualification lapses with its profile; a weak
+  probe named; no administrative privilege); the clause mark `[read]` renamed `[prop]`;
+  register rows F-110 to F-117 restored; the ballot's rules of validity; tables of what
+  reviewers agree on and where they are known to differ. **3.4.1 replaces 3.4.**
 - **2026-12-07, version 3.4, for sign-off** (`reviews/2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`): version 3.3 with the
   corrections of the entry below, the cross-review's additions (a part is built and tested
   seeing only what it declares; three levels of checking; an interface is provisional,
