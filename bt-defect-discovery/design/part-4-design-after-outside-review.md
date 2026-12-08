@@ -450,6 +450,11 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-08, signed off** (`reviews/2026-12-08T0219Z-defect-discovery-architecture-v3.4.5-signed-off-by-all-seven-reviewers.md`): all seven reviewers answer go on version 3.4.5; no
+  block stands; rounds on the whole design are over. Five dissents remain on record, none
+  holding anything, each with the iteration that can settle it (`../DECISIONS.md`). Three
+  sentences of 3.4.5 with older wording are corrected in the living pages and the text is
+  not reissued. Nothing is started: each iteration starts on the operator's word.
 - **2026-12-08, version 3.4.5, with the errata of the recheck** (`reviews/2026-12-08T0051Z-defect-discovery-architecture-v3.4.5-final-with-errata.md`; findings and the
   errata with their old and new wording: `reviews/2026-12-08T0051Z-defect-discovery-recheck-of-v3.4.4-findings-and-errata.md`): six of seven rechecked 3.4.4; five
   go with nothing held, reviewer 3 holds four corrections on sentences that had not caught

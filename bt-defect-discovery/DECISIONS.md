@@ -7,6 +7,12 @@ The text behind each decision is in `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `con
 and part 4 of the design; the self-contained statement for outside readers, with this ballot as its last section, is
 version 3.4.5 in `reviews/` (`2026-12-08T0051Z-defect-discovery-architecture-v3.4.5-final-with-errata.md`): 3.4.3, the text all seven reviewers voted on, corrected after that ballot (3.4.4) and with the errata of the recheck.
 
+**Signed off 2026-12-08.** All seven outside reviewers answer go on version 3.4.5; no block
+stands on any decision. The steps were a ballot on 3.4.3, a recheck of the corrections
+(3.4.4) and a recheck of the errata (3.4.5); the tallies are below, and the sign-off page is
+`reviews/2026-12-08T0219Z-defect-discovery-architecture-v3.4.5-signed-off-by-all-seven-reviewers.md`. A go says that the reviewer knows of nothing that should stop the work. It
+starts nothing: each iteration starts on the operator's word.
+
 **Nothing here is built or run.**
 
 ## Why the design is what it is
@@ -229,7 +235,29 @@ Six of the seven rechecked version 3.4.4 on 2026-12-08. Five answer go with no r
 | 6 | go on all eight | none | D29, D38, and D22 with D23, all withdrawn |
 | 7 | go; three blocks withdrawn | none | none |
 | 8 | go; four blocks withdrawn | none | D13 with D23 kept, for K2 to settle |
-| 9 | not received when this was written | | |
+| 9 | recheck of 3.4.4 not received; answered on 3.4.5 (next table) | | |
+
+## The recheck of version 3.4.5: the sign-off
+
+All seven answered on 2026-12-08. No row is held, and no reviewer asks for a further text
+or a further round on the design; several say that the next thing they should see is an
+iteration's record.
+
+| reviewer | answer on 3.4.5 | blocks withdrawn | dissents |
+|---|---|---|---|
+| 1 | go | — | the dissent on card K1-b withdrawn |
+| 2 | go | (withdrawn at 3.4.4) | D6 withdrawn. Kept, none holding anything: D12, D15, D23 with D13, D34 |
+| 3 | go | the four held at 3.4.4 (C1, C2, C3, C7) | none |
+| 6 | go | — | none |
+| 7 | go | (withdrawn at 3.4.4) | none |
+| 8 | go | (withdrawn at 3.4.4) | one new, on the adapter of Q1 (below). D13 with D23 kept, for K2 |
+| 9 | go | both from the ballot on 3.4.3 (isolation qualification; the monitor's completeness) | none |
+
+Three sentences of version 3.4.5 still use older wording, noted by reviewers 2, 7, 8 and 9
+as not worth another text: the sentence before its contents ("the command behind each
+fact"), the row of iteration H1 ("a command and its output for every row"), and the short
+form of F-009, which omits that the monitor copy can be missing. The decisions (D9; F-013)
+govern. The living pages are corrected; 3.4.5 is not reissued.
 
 ## What reviewers agree on
 
@@ -287,8 +315,9 @@ observation that would show whether the change was enough:
 | D41 | 2 | **withdrawn by reviewer 2 on 2026-12-08: met by the correction of card A1-a.** It was: files can show what the signal comparison does; they cannot show routing or freshness in a live stream | A1's live controls. Taken into the correction of card A1-a |
 | D29 | 6 | **withdrawn by reviewer 6 on 2026-12-08: met.** It was: the bare runner cannot pass the marker probe, because its guest's root is the host's; so the first profile is the runner inside an outer confinement, and the open question of mechanism is on K1's path | taken into the correction. The marker probe on the bare runner would confirm it |
 | D38 | 6 | **withdrawn by reviewer 6 on 2026-12-08: met.** It was: K1-b, K1-c and K1-d cannot run side by side; and "inside the tester" is one file of 16,801 lines | taken into the correction. The first merge of two of these cards |
-| D6 | 2 | agreement between two observation paths that can each lose a reply does not establish completeness: both can lose the same one | evidence that the boundary at which absence is claimed cannot lose the event silently under the conditions tested. Taken into the wording; it matters only when an iteration claims absence or uniqueness |
-| the card of K1-b | 1 | K1-b was allowed beside K1-a, which records the unmodified base; run together on one tree, the base is not unmodified | taken into the correction (K1-b is built into the tree only after the base is recorded). A base log that already contains the observer's call would show the correction was not enough |
+| D6 | 2 | **withdrawn by reviewer 2 on 2026-12-08: met by the wording on corroboration and completeness.** It was: agreement between two observation paths that can each lose a reply does not establish completeness: both can lose the same one | evidence that the boundary at which absence is claimed cannot lose the event silently under the conditions tested. Taken into the wording; it matters only when an iteration claims absence or uniqueness |
+| the card of K1-b | 1 | **withdrawn by reviewer 1 on 2026-12-08: met.** It was: K1-b was allowed beside K1-a, which records the unmodified base; run together on one tree, the base is not unmodified | taken into the correction (K1-b is built into the tree only after the base is recorded). A base log that already contains the observer's call would show the correction was not enough |
+| the adapter of Q1, with card K1-b | 8 | a new file for stream K's observer and a sibling program for stream Q may both need an edit to upstream's one build file for the testers (F-073), so the two can still meet there | two first cards that each claim that build file. Taken into `PLAN.md`: one integration owner edits it, or each stream builds privately until integration |
 | the round itself | 1 | a further version of the whole document invites new commitments for the next round to take apart; the agreed corrections should have been issued as errata and the first tasks started | the test this row set was whether the sign-off round would change an experiment, a boundary, a rule of evidence or the isolation guarantee. It did (the order of X1, the cards of K1, what a monitor record shows), and reviewer 1 answered it with a go. From here only the changed decisions are rechecked; no further round on the whole text is held |
 
 ## Two questions to every reviewer, beside the ballot

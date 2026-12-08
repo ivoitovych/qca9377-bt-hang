@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after two more commands were added (F-015, a second one for F-072).
+# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after two more commands were added (a second one for F-015, F-073).
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -514,4 +514,16 @@ F-072
   | 568325
   exit 0
 
-47 commands run; all exit 0
+F-015
+  $ git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -B1 "mgmt_set_debug(data->mgmt, print_debug"
+  | 539-	if (tester_use_debug()) {
+  | 540:		mgmt_set_debug(data->mgmt, print_debug, "mgmt: ", NULL);
+  exit 0
+
+F-073
+  $ git -C $BZ show $BZR:Makefile.tools | grep -n -E "tools_mgmt_tester_SOURCES|tools/mgmt-tester tools/gap-tester"
+  | 89:					tools/mgmt-tester tools/gap-tester \
+  | 132:tools_mgmt_tester_SOURCES = tools/mgmt-tester.c monitor/bt.h \
+  exit 0
+
+49 commands run; all exit 0

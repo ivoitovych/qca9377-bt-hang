@@ -16,7 +16,7 @@ extraction command and verbatim output.
 - **Rows graded `doc` or `read`, and rows graded `ext` that rest on a commit:**
   `tools/facts-evidence.sh` re-derives each from clones of the four upstream trees, at the
   revisions below. It prints, per fact id, the command, the output and the exit status.
-  Its unedited output of 2026-12-08 is `FACTS-evidence.txt` (47 commands, all exit 0). No
+  Its unedited output of 2026-12-08 is `FACTS-evidence.txt` (49 commands, all exit 0). No
   output was redacted.
 - **Rows graded `ext` that rest on something else** have their own evidence under their
   table and are not covered by that script: F-032 and F-033 (saved pages of a public mail
@@ -69,7 +69,7 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-006 | **Withdrawn 2026-12-07.** It said that two requests submitted through the library do not overlap at the kernel. It was derived from F-004 as then worded and is false: see F-008. What remains from F-005: a doubled reply may be handed to the next pending request or dropped | `der`, withdrawn | — | 12-07 |
 | F-007 | The tester's accounting did not count unexpected statuses and failed set-ups as failures until September 2026 | `ext` | BlueZ `9015ae322`, `86dfa8e3b` | 12-06 |
 | F-008 | The management tester already overlaps requests with `mgmt_send_nowait()`: in the two paths taken by the three cases that set `force_power_off`, and in an add-device/remove-device case | `read` | `tools/mgmt-tester.c` | 12-07 |
-| F-009 | The kernel queues a Command Complete or Command Status to the requesting socket only, and sends a copy to the monitor channel that carries that socket's cookie. Another control socket does not receive it | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()`, `mgmt_cmd_status()` | 12-07 |
+| F-009 | The kernel queues a Command Complete or Command Status to the requesting socket only, and sends a copy to the monitor channel that carries that socket's cookie. Another control socket does not receive it. The copy is not guaranteed: F-013 | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()`, `mgmt_cmd_status()` | 12-07 |
 | F-010 | BlueZ's guide to reading traces has tables of diagnostic meanings for statuses. Its general one: Failed, "Generic failure; check HCI events for root cause"; Authentication Failed, "Pairing or authentication procedure failed"; Timeout, "Operation timed out". (A second table, in its pairing section, reads them for pairing.) Diagnostic text, not a rule for which status a command must return | `doc` | `doc/btmon-mgmt.rst` | 12-07 |
 
 ## The kernel
@@ -80,7 +80,7 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-012 | The copy of a reply to the monitor channel is sent whether or not queueing it to the requesting socket succeeded. A monitor record shows that the kernel built and emitted a reply and for which socket; it does not show that the client received it. The reverse does not hold either: a reply can be queued with no monitor copy (F-013, added 2026-12-08). The cookie names a socket, not a request: two like requests on one socket stay indistinguishable | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()` | 12-07 |
 | F-013 | The monitor copy of a reply is not guaranteed. It is allocated separately from the reply, without waiting; if that allocation fails, the reply is still queued to its socket and no monitor record is made. And a monitor socket that cannot take a record (the copy for it cannot be made, or its receive queue refuses it) loses that record without notice. So a monitor record shows an emission; the absence of one does not show that nothing was emitted | `read` | `net/bluetooth/mgmt_util.c`, `create_monitor_ctrl_event()`, `mgmt_cmd_complete()`; `net/bluetooth/hci_sock.c`, `__hci_send_to_channel()` | 12-08 |
 | F-014 | A socket's cookie is not offered to the socket by any socket option; it is written into monitor records, among them the record of the socket's opening, and those opening records are replayed to a monitor when it opens. An opening record is itself a monitor record and can be missing (F-013) | `read` | `net/bluetooth/hci_sock.c`, `send_monitor_control_replay()`, the `getsockopt` handlers | 12-08 |
-| F-015 | The client library logs each reply it receives, with its form (complete or status), opcode and status, before it matches the reply to a request. The log goes to a debug callback the client sets | `read` | `src/shared/mgmt.c`, `can_read_data()` | 12-08 |
+| F-015 | The client library logs each reply it receives, with its form (complete or status), opcode and status, before it matches the reply to a request. The log goes to a debug callback the client sets; upstream's management tester sets it only when run in its debug mode | `read` | `src/shared/mgmt.c`, `can_read_data()` | 12-08 |
 | F-020 | Command timeout is 2 s; on expiry, **if a request is outstanding**, the kernel logs "command 0x%4.4x tx timeout" and cancels the pending synchronous request with a timeout error (otherwise it logs a line without the opcode); it then calls the driver's reset callback **if the driver has one**, sets the command credit count to 1 and restarts the command work | `read` | `hci_core.c`, `hci_cmd_timeout()`; `hci.h` | 12-07 |
 | F-021 | A separate 4 s timer handles a controller that grants no credits, and ends in a controller reset; during controller initialisation it returns without doing so | `read` | `hci_ncmd_timeout()` | 12-07 |
 | F-022 | A timeout error number is reported to the management client as Authentication Failed. **On the event path** controller timeout statuses are reported as Timeout through the status table; on the synchronous path they are not (F-029). This is the timeout-status defect (`BT-21`) | `read` | `mgmt.c`, `mgmt_errno_status()`, `mgmt_status_table[]` | 12-07 |
@@ -159,6 +159,7 @@ saved copy of that fetch, not from a second fetch.
 | F-070 | The emulator defines ten controller types (one of them the withdrawn AMP type); the tester-facing list has nine | `read` | `emulator/btdev.h`, `emulator/hciemu.h` | 12-07 |
 | F-071 | The emulator offers queries for its address, features, supported commands, scan state and advertising address, and none for the class of device it holds | `read` | `emulator/hciemu.h`, `emulator/btdev.h` | 12-08 |
 | F-072 | Upstream's management tester is one source file of 16,801 lines, and registers its cases inside its own `main()`. (Counted again 2026-12-08 at the full revision id, 568,325 bytes, after one reviewer retrieved 15,584 lines; two other reviewers found 16,801) | `read` | `tools/mgmt-tester.c` | 12-08 |
+| F-073 | Upstream declares the management tester's source list and the tester programs in one build file | `read` | `Makefile.tools` | 12-08 |
 
 ## The sound server and the session policy
 

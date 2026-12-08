@@ -75,5 +75,7 @@ run F-071 'git -C $BZ show $BZR:emulator/hciemu.h | grep -n -o -E "hciemu_get_[a
 run F-072 'git -C $BZ show $BZR:tools/mgmt-tester.c | wc -l'
 run F-015 'git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^static bool can_read_data/,/^}/p" | grep -n -E "DBG\(mgmt|request_complete\(mgmt"'
 run F-072 'git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n "^int main"; git -C $BZ show $BZR:tools/mgmt-tester.c | wc -c'
+run F-015 'git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n -B1 "mgmt_set_debug(data->mgmt, print_debug"'
+run F-073 'git -C $BZ show $BZR:Makefile.tools | grep -n -E "tools_mgmt_tester_SOURCES|tools/mgmt-tester tools/gap-tester"'
 echo "$n commands run; $([ $bad -eq 0 ] && echo all exit 0 || echo SOME NON-ZERO)"
 exit $bad
