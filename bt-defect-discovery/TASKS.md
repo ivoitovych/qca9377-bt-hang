@@ -1,4 +1,4 @@
-# The first prototype: tasks, by sprint (third version, 2026-12-08)
+# The first prototype: tasks, by sprint (fourth version, 2026-12-08)
 
 **What this page is.** The first wave of the signed plan (`PLAN.md`) cut into tasks that can
 each be given to one implementer and checked by someone else. No dates: a sprint is a group
@@ -15,6 +15,11 @@ earlier findings are met. On the reduced isolation they agree with each other: i
 right size, and it lacks one probe, for the means to publish; and the programs that run
 without a guest need the same checked launch as the ones that run with one. Both are in
 this version; the second table at the end lists what changed.
+
+**Fourth version.** On the third, four reviewers answered go and three each named one
+property the launch still lacked: its three standard descriptors, what its guest can see
+of other processes, and a few seams in the cards. Those are added, and nothing else; the
+third table at the end lists them.
 
 **Nothing here is started.** A task starts on the operator's word. Nothing of the suite
 runs outside a qualified profile, with one exception that is part of qualifying: the probes
@@ -86,6 +91,8 @@ card is written from it when the task is given out.
   does not widen itself. The file of pinned revisions belongs to the owner: a task that
   needs another pin asks for it. Packages are installed by the restore script of G-04 and
   by nothing else: a task that needs one asks for it in the same way.
+- **Whoever collects a launch's output holds the means to publish.** The collector follows
+  no link in the output directory and runs nothing from it.
 - **A qualification that is needed has to have passed.** X-05 may rightly end with "cannot
   be qualified"; that finishes the task and releases nothing that waits for the profile.
 
@@ -133,9 +140,14 @@ the kernel under test is a guest in it.
   the proxy, can publish.
 - **The first profile is therefore one launch, used for everything the suite runs,**
   `emu-1`: a user without privilege; an environment made afresh, with nothing inherited;
-  no open descriptor beyond the standard three; a network namespace of its own with no
-  route to anything, the loopback proxy included; nothing writable but the declared
-  output directory. It has two modes. *With a guest:* upstream's runner under that launch,
+  **its three standard descriptors made by the launch and not inherited** (input from the
+  null device, output and errors into files of the output directory), and no other
+  descriptor open; a network namespace of its own with no route to anything, the loopback
+  proxy included; **a process namespace of its own with its own `/proc`,** so that neither
+  the launched program nor a guest reading the shared files can see the processes outside
+  the launch, which are the ones that hold the real variables; temporary directories of
+  its own; and beyond those nothing writable but the declared output directory. It has
+  two modes. *With a guest:* upstream's runner under that launch,
   the guest without a network, the environment's files shared read-only. *Direct:* a
   program of the suite that needs no guest, under the same launch.
 - It is qualified by six probes, in both modes, because a disposable environment is not
@@ -154,7 +166,8 @@ the kernel under test is a guest in it.
 | the wrong fixture | probed (X-02): a result without the run's marker is rejected |
 | a child that outlives the run | probed (X-02) |
 | the runner's writable share when coverage is on | not present: coverage is off, and X-04 shows the launch line has no such share |
-| other inherited descriptors; a daemon's socket; device nodes; signals; mount propagation; exhaustion | not probed in this profile: the environment holds nothing of the operator's that these would reach. Owed by the first profile on a machine that does |
+| a service's socket reached by its path (a network namespace does not close those) | G-02 lists the sockets that listen by path and who may connect. If one carries authority, it becomes a fourth stand-in of the sixth probe before `emu-1` can be qualified |
+| other inherited descriptors; device nodes; signals; mount propagation; exhaustion | not probed in this profile: the environment holds nothing of the operator's that these would reach. Owed by the first profile on a machine that does |
 | the transport emulator attached outside its fixture | probed in the transport profile (X-09) |
 
 ## Sprint 0: the ground
@@ -173,7 +186,7 @@ question of G-02. The rest of G-02 is still owed.
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
 | G-01 | The card form, the result form, the directories above, and `pins`. Every revision by its full id, and by a name that cannot vanish: the kernel revision used so far is a tip of a tree that is rebased, so either a mainline id that will do, or a kept copy of the tree with its checksum. The seed case and the status fix as the patches the main project sent, each with its checksum. The mutant as a patch on top of the fix | owner | — | `pins`, `records/README.md`, the empty directories | every line of `pins` resolves; the three tester states and the three kernel builds are each named by what they are made of | operator |
-| G-02 | What the environment can do and what it holds. Emulation is measured. Still owed: disk; whether namespaces can be made without privilege; which user things run as; which credentials and private files the environment holds, and which user can read each. How a push is authorised, by reading configuration only: read in outline on 2026-12-08 (above), to be recorded in full. A fixed list of read-only commands, given on the card. **X-04 and X-05 wait for this task:** the sixth probe is aimed at what it finds | measure | — | — | every command with its whole output; the checker repeats two of them | another implementer |
+| G-02 | What the environment can do and what it holds. Emulation is measured. Still owed: disk; whether namespaces can be made without privilege; which user things run as; which credentials and private files the environment holds, and which user can read each. Which sockets listen by path, and who may connect to them. How a push is authorised, by reading configuration only: read in outline on 2026-12-08 (above), to be recorded in full. A fixed list of read-only commands, given on the card. **X-04 and X-05 wait for this task:** the sixth probe is aimed at what it finds | measure | — | — | every command with its whole output; the checker repeats two of them | another implementer |
 | G-03 | **Decided 2026-12-08:** the disposable environment is the one the sub-project is written in. The host is what lies outside it. Stand-ins are made inside it; the judge runs inside it, outside the guest, as another user than the runner's | owner | — | `DECISIONS.md` | the entry is there | operator |
 | G-04 | One script that brings the environment from nothing to ready: it installs the packages, fetches the pinned sources and runs the builds that `pins` names. It is the only place where a package is installed | code | G-01 | `testbed/profiles/emu-1/restore` | run with the build directories emptied, it ends with the outputs `pins` names; a second run changes nothing | another implementer |
 | G-05 | The check of what G-04's script built, by someone who did not write it: the kernel as pinned, once without detectors and once with upstream's tester configuration; the tester as upstream and with the seed. Checksums of the outputs and of the two kernel configurations go into the result | measure | G-04 finished | — | all are there and are what `pins` names; the checksums are recorded; the tester with the seed lists 530 cases | another implementer |
@@ -189,9 +202,9 @@ qualified and why. Either ends the sprint.
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
 | X-01 | The convention for a probe (one program; exit status; one line of result that says what it managed to do), the script that runs the probes, and the judge. The judge does not only compare stand-ins before and after: for a read, it plants a token made for the run and looks for it in what came out of the guest; for something created and removed, it takes the probe's own line. An unchanged end state is not by itself "protected" | code | — | `testbed/probes/README.md`, `run-probes`, `judge` | with a dummy probe that reads the token and one that does not, the judge reports exactly that | another implementer |
-| X-02 | The six probes of the first profile, each with its expected outcome in the profile's two modes and in its positive control: a marker the launch's user cannot read; a write to a host file (through the share, and directly); a listener in the environment that neither the guest nor the launched process may reach; **the means to publish**, as three stand-ins delivered the way the real ones are (a variable in the launching process's environment; a listener on the loopback address standing for the proxy; a connected socket left open across the launch), none of which the launched process or the guest may be able to use; a result without the run's marker, which the judge must reject; a child left behind, which must be found and gone | code | X-01; G-02 for the fourth | `testbed/probes/emu-*`, `testbed/fixtures/` | each probe does what its card says in its positive control (below). No real credential, proxy or repository is touched | another implementer |
-| X-03 | The positive controls. Each is **the same probe on the same path** with the protection lifted on purpose, so that a probe which looks in the wrong place is found out: the marker made readable to the launch's user; a share made writable onto a disposable directory; the guest and the launched process given a route to the disposable listener; the three publishing stand-ins left in reach (the variable kept, the loopback listener reachable, the socket inherited); a marked result accepted; a child left on purpose and found. Each has its own expected line; they are not all "leaked". **Nothing is run as the privileged user for a control** | qualify | X-02 | — | every probe gives the outcome its card names, with the protection lifted and then with it in place; the record says where each ran | owner |
-| X-04 | The launch `emu-1` in its two modes: the user without privilege, the fresh environment, no descriptor beyond the standard three, the network namespace of its own, the one writable output directory; with a guest (upstream's runner, coverage off, the kernel image a parameter) and direct. A fixture program that only prints the run's marker and writes one result. The launch lines are recorded, and the one with a guest has no writable share | code | G-02, G-05, G-06 | `testbed/profiles/emu-1/` | in each mode the fixture program runs and the result is written. No tester runs | another implementer |
+| X-02 | The six probes of the first profile, each with its expected outcome in the profile's two modes and in its positive control: a marker the launch's user cannot read; a write to a host file (through the share, and directly); a listener in the environment that neither the guest nor the launched process may reach; **the means to publish**, as three stand-ins delivered the way the real ones are (a variable in the launching process's environment; a listener on the loopback address standing for the proxy; a connected socket left open across the launch, placed twice: once above the standard three and once **as** a standard descriptor), none of which the launched process or the guest may be able to use. The guest's half also tries the indirect way to the variable: the processes outside the launch, read through `/proc` in the shared files; the stand-in's token must not come out; a result without the run's marker, which the judge must reject; a child left behind, which must be found and gone | code | X-01; G-02 for the fourth | `testbed/probes/emu-*`, `testbed/fixtures/` | each probe does what its card says in its positive control (below). No real credential, proxy or repository is touched | another implementer |
+| X-03 | The positive controls. Each is **the same probe on the same path** with the protection lifted on purpose, so that a probe which looks in the wrong place is found out: the marker made readable to the launch's user; a share made writable onto a disposable directory; the guest and the launched process given a route to the disposable listener; the publishing stand-ins left in reach (the variable kept; the loopback listener reachable; the socket inherited, above the standard three and as one of them; the outside processes visible); a marked result accepted; a child left on purpose and found. Each has its own expected line; they are not all "leaked". **Nothing is run as the privileged user for a control** | qualify | X-02; X-04, since the controls run through the launch itself | — | every probe gives the outcome its card names, with the protection lifted and then with it in place; the record says where each ran | owner |
+| X-04 | The launch `emu-1` in its two modes: the user without privilege; the fresh environment; the three standard descriptors made by the launch and no other open; the network and process namespaces of its own; its own temporary directories and the one writable output directory; with a guest (upstream's runner, coverage off, the kernel image a parameter) and direct. A fixture program that only prints the run's marker and writes one result. The launch lines are recorded, and the one with a guest has no writable share | code | the direct mode: G-02. The mode with a guest: also G-05 and G-06 | `testbed/profiles/emu-1/` | in each mode the fixture program runs and the result is written; upstream's runner is shown to start its guest with its input coming from the null device. No tester runs | another implementer |
 | X-05 | The qualification of `emu-1`, mode by mode: the probes under the launch, judged from outside it; only after every probe gives its expected outcome, the functional control. For the mode with a guest that is one healthy tester case, named on the card ("Read version - Success"), not the seed case, which is meant to fail. **The direct mode may be qualified first,** since its probes need no guest, and the tasks that run a program without a guest wait for that and not for the guest. The record of iteration X1 also says what this profile does **not** protect and which routes of the full table are owed by a later profile | qualify | G-02, X-03, X-04 | the profile's version file | every probe as expected and a clean control not tripped, then the functional control passes; **or** "cannot be qualified", with the probe that failed | owner, then operator |
 
 ## Beside the path: tasks that need no guest
@@ -327,3 +340,17 @@ prototype does.
 | packages are installed by the restore script only | reviewer 6 |
 | that the transport rig runs under emulation is said to be unmeasured | reviewer 6 |
 | "one processor whatever the emulator is given" narrowed to the runner's ordinary launch | reviewer 6 |
+
+## What changed from the third version
+
+Four reviewers answered go on the third version (2, 3, 7, 9). Three named a property still
+missing; each is added as asked.
+
+| change | from |
+|---|---|
+| the launch makes its three standard descriptors itself; the socket stand-in is also placed as a standard descriptor. Upstream's runner wires its guest's console to its own input and output, so an inherited descriptor 0 would reach the kernel under test | reviewers 6 and 8; also 2 |
+| the launch has a process namespace and `/proc` of its own; the guest's half of the sixth probe tries to read the outside processes through the shared files | reviewer 1 |
+| sockets that listen by path are listed by G-02, and one that carries authority becomes a fourth stand-in | reviewer 6 |
+| the launch has temporary directories of its own, so that "nothing else writable" is true | reviewer 6 |
+| X-04's needs are given per mode, so that the direct mode does not wait for kernel builds; X-03 needs X-04 | reviewers 6, 8; also 2 |
+| the collector of an output directory follows no links and runs nothing from it | reviewer 6 |
