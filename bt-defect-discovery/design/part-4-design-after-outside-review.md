@@ -450,6 +450,11 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-08, version 3.4.5, with the errata of the recheck** (`reviews/2026-12-08T0051Z-defect-discovery-architecture-v3.4.5-final-with-errata.md`; findings and the
+  errata with their old and new wording: `reviews/2026-12-08T0051Z-defect-discovery-recheck-of-v3.4.4-findings-and-errata.md`): six of seven rechecked 3.4.4; five
+  go with nothing held, reviewer 3 holds four corrections on sentences that had not caught
+  up. Sixteen errata, none changing a decision; one card added (the transport rig's
+  profile) so that no stream waits behind another's. **3.4.5 is the final text.**
 - **2026-12-08, version 3.4.4, corrected after the ballot** (`reviews/2026-12-08T0030Z-defect-discovery-architecture-v3.4.4-for-recheck.md`; findings:
   `reviews/2026-12-08T0030Z-defect-discovery-ballot-on-v3.4.3-findings-and-corrections.md`): all seven reviewers voted on 3.4.3. Two go with dissents, five with blocks
   on single decisions; every block is taken. X1's order (probes first, in a disposable

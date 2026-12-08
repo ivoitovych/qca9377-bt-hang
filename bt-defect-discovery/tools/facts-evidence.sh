@@ -73,5 +73,7 @@ run F-014 'git -C $K show $KR:net/bluetooth/hci_sock.c | grep -n -E "^static voi
 run F-027 'git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int set_dev_class(/,/^}/p" | grep -n -E "MGMT_STATUS_|hdev_is_powered|mgmt_cmd_complete\(sk"'
 run F-071 'git -C $BZ show $BZR:emulator/hciemu.h | grep -n -o -E "hciemu_get_[a-z_]+\("; git -C $BZ show $BZR:emulator/btdev.h | grep -n -o -E "btdev_get_[a-z_]+\("'
 run F-072 'git -C $BZ show $BZR:tools/mgmt-tester.c | wc -l'
+run F-015 'git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^static bool can_read_data/,/^}/p" | grep -n -E "DBG\(mgmt|request_complete\(mgmt"'
+run F-072 'git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n "^int main"; git -C $BZ show $BZR:tools/mgmt-tester.c | wc -c'
 echo "$n commands run; $([ $bad -eq 0 ] && echo all exit 0 || echo SOME NON-ZERO)"
 exit $bad

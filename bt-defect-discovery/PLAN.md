@@ -82,8 +82,9 @@ about the stack.
     against pinned versions without an unfinished part of another stream. Two things do
     need coordination and say so where they occur: a conclusion that compares streams or
     attributes a result to a historical defect, and a change to something shared.
-14. **Streams share little, and say what.** The record envelope, the vocabulary of
-    properties, the fact register and the table of known defects. Checks ("monitors") are
+14. **Streams share little, and say what.** The vocabulary of properties, the fact register
+    and the table of known defects. The record envelope is not among them to begin with:
+    it is private to stream K, and becomes shared when a second stream writes a trace. Checks ("monitors") are
     *not* shared until a second stream needs the same check (`COMPONENTS.md`).
 15. **A stream may stop** without breaking another stream's working parts. It may leave a
     comparative question unanswered.
@@ -128,8 +129,9 @@ it does not decide what the observation means.
 
 **An implementer's own edits are not a run.** The isolation guarantee is about what a run
 of the suite may reach. An implementer changes source in a workspace given for the task,
-sees only what the card declares (D46), and hands the change over. Nothing an implementer
-starts runs outside a qualified profile.
+sees only what the card declares (D46), and hands the change over. Outside the
+qualification payloads of X1 (its probes and a fixture program, against stand-ins),
+nothing an implementer starts runs outside a qualified profile.
 
 **Two packages may run at once** when neither's "may touch" overlaps the other's and neither
 needs the other's unfinished output. Where two packages would each have to invent the same
@@ -155,8 +157,9 @@ the tester's source.
 | X1-a | the probes as programs, one per route of the isolation table, each trying a real leak against a disposable stand-in. One convention for all of them, fixed on this card: exit status and one line of result. The probes that exhaust memory, disk or processes are written to run only under limits | each probe is shown to report "leaked" where the candidate boundary is absent, **in a disposable environment that shares nothing with the host** (for example a virtual machine with its own disk image and no shared directory), never on the host itself | X1-b |
 | X1-b | a launch profile: upstream's virtual-machine runner with coverage off, **inside an outer confinement**, started without privilege. The bare runner shares the host's root with its guest (F-069), so it is known in advance to fail the marker probe; which outer confinement is the open question of mechanism (D28) | the profile starts, runs a fixture program that does nothing but write to the declared result directory, and that directory is written. No Bluetooth tester runs yet | X1-a |
 | X1-c | the probes run inside the profile and judged from outside. Only after every probe is caught: one existing tester case in it, as the functional control | every probe caught; a clean control does not trip; then the tester case passes. "This candidate cannot be qualified" and "nothing was measured" are acceptable results of the card | after X1-a, X1-b |
+| X1-d | the transport rig's launch profile (its guest, with the emulator inside it, F-118), qualified by the probes of X1-a in the same order as X1-b and X1-c. A card of its own, so that stream T does not wait behind the profile of streams K and Q (D36) | as X1-b and X1-c, for this profile | X1-b, X1-c; after X1-a |
 | K1-a | the unmodified management tester run in the profile on the pinned kernel; its failures recorded as the base | the tester's own output is kept whole; the list of failing cases is reproducible on a second run | A1-a, and the first cards of the other streams |
-| K1-b | a reader of the monitor channel, in a new file with a small call from the tester, recording each management reply with its socket cookie in a record of its own. Before it starts, the operator pins **one example record** (the envelope fields and the management payload this iteration needs), which is the whole interface. An input for this card: a socket cannot ask for its cookie; it is read from the monitor's record of the socket's opening, which is replayed to a monitor when it opens (F-014) | on the existing silent-controller case the record shows the reply's form, status and cookie; with the reader's capture cut short, no result claims a complete record | K1-a |
+| K1-b | a reader of the monitor channel, in a new file with a small call from the tester, recording each management reply with its socket cookie in a record of its own. Before it starts, the operator pins **one example record** (the envelope fields and the management payload this iteration needs), which is the whole interface. An input for this card: a socket cannot ask for its cookie; it is read from the monitor's record of the socket's opening, which is replayed to a monitor when it opens (F-014). A second input: the client library's debug output already logs each reply it receives, with its form and status, before matching it to a request (F-015), which gives a count of receipts at the requesting socket with no new code | on the existing silent-controller case the record shows the reply's form, status and cookie; with the reader's capture cut short, no result claims a complete record | after K1-a has recorded the base on the unmodified tree. Its code may be written meanwhile, in its own file; it is not built into the tree that gives the base |
 | K1-c | the observer's sensitivity to a doubled reply: one labelled duplicate record fed in at the observer's input, with the point of insertion recorded. This shows that the observer notices a duplicate at that input and claims nothing about the kernel. A kernel that really emits two (a test hook or a mutant) is built only by an iteration that claims to detect that; a doubled controller answer is not one | the record shows two replies for one request, marked as inserted | **after K1-b:** it feeds the reader's input, which does not exist before |
 | T1-a | **done by reading, 2026-12-07 (F-118):** both ends of the transport emulation's link run inside its guest, and there is no host end. What remains is the guard of the isolation table: the emulator does not attach where the fixture's marker is absent | — | — |
 | A1-a | the inputs for the audio check. Muted, and unrelated nonzero content: files with their checksums. Wrong device, and stale content, cannot be shown by a file (two copies of one recording have one checksum, whatever their labels say): each is a **fixture record** that holds which receiver recorded it, established apart from the label, and an expected signal specific to the run or phase, together with the recorded samples | for the two files: each is what it says, by a check that does not use the audio stack. For the two fixture records: receiver and phase are shown by evidence that is not the label | the files: any. The fixture records need a qualified audio profile |
@@ -178,7 +181,8 @@ already protects the host's files against writes (F-069). It does not stop the g
 *reading* the host's files: the guest's root is the host's root. So the bare runner is
 known in advance to fail the host-only marker probe, and the first profile to qualify is
 that runner inside an outer confinement; the open question of mechanism (D28) is therefore
-on K1's path. **The order inside X1:** the probes are shown to work in a disposable
+on K1's path. (The disposable environment in which the probes are first shown to work is
+itself a candidate for that confinement.) **The order inside X1:** the probes are shown to work in a disposable
 environment that shares nothing with the host; the profile is shown to start, with a
 fixture program; the probes run inside the profile and are judged from outside; only then
 does a Bluetooth tester run in it. The qualification never runs a workload in a profile
@@ -237,7 +241,7 @@ most directly; it is not to wait behind K.
 | it. | starts from | adds | question | leaves | narrow or stop if |
 |---|---|---|---|---|---|
 | Q0 | (history) upstream's single-advertising-set test and the project's test for the hidden-instance defect: two fixed sequences, hand-written | — | — | — | — |
-| Q1 | X1; Q0 | a mathematical set as the model; generated sequences of add, remove and list with sparse identifiers and re-adding; an existing property-testing tool; **a small adapter of this stream's own, in a file or program of its own** (it does not edit the tester's source, where stream K works), to issue the commands through upstream's tester; the known defect and two mutants as controls [6] | does the model detect its controls and reduce them to sequences short enough to keep as native tests, compared with hand-written sequence tests of the same commands? | the model; reduced sequences exported as native tests | it detects neither the control nor a mutant: recorded, and not repeated for other families without a reason |
+| Q1 | X1; Q0 | a mathematical set as the model; generated sequences of add, remove and list with sparse identifiers and re-adding; an existing property-testing tool; **a small adapter of this stream's own, in a file or program of its own** (it does not edit the tester's source, where stream K works). The tester registers its cases inside its own `main()` (F-072), so the adapter is more likely a sibling program built on upstream's shared tester and emulator code than a driver of the existing executable; which form works is part of Q1; the known defect and two mutants as controls [6] | does the model detect its controls and reduce them to sequences short enough to keep as native tests, compared with hand-written sequence tests of the same commands? | the model; reduced sequences exported as native tests | it detects neither the control nor a mutant: recorded, and not repeated for other families without a reason |
 
 **Stream S: static search for siblings**
 
@@ -261,8 +265,9 @@ to none of the checked properties is recorded as such, not forced into one.
 **Each self-test of the suite is required before the capability it guards is relied on,**
 not all of them in K1. Added to the list by the reviewers of version 3.3: a reply attributed
 to the wrong socket is noticed; a truncated or overflowed capture is not taken for a
-complete one; a record lost without notice does not yield a claim of absence; a run judged
-against another revision of its contract is refused; a detector that was not active earns
+complete one; a record lost without notice does not yield a claim of absence; a run is
+never silently judged against another revision of its contract (a deliberate
+re-evaluation is allowed, and recorded as a new one); a detector that was not active earns
 no claim; a result from the wrong fixture that looks plausible is rejected; the time at
 which a held answer was released is not taken for the time at which the target decided.
 
@@ -278,7 +283,7 @@ which a held answer was released is not taken for the time at which the target d
 | the transport defects found by the project's emulation, on trees before and after their fix candidates | T1 to T3 | the project's own; calibration only |
 | **a blind control:** an upstream fix in these procedures | before any claim of sensitivity | **required for any claim beyond calibration.** Protocol: eligibility is written down before selection (the boundary, broken and fixed revisions obtainable, enough public information to run it, not used in designing a contract or case); someone other than the author of the suite draws by a stated rule; it is revealed after the cases are frozen; every change after the reveal is recorded; a draw that cannot be supported is recorded, not silently replaced. One such control shows transfer for one example, not a rate. Not yet chosen |
 | a healthy case and, where the iteration is about ordering, a permitted awkward one | every iteration that judges a procedure | the checks under test come out as predicted for a healthy run. This is a control of the checks, not a verdict of conformance on the stack |
-| seeded mutations, each naming the one check it should change, the predicted result of that check, and what proves the mutated path ran. K2: Timeout changed to Failed (table below). K4: a dropped terminal reply. With later iterations: a doubled terminal reply emitted by the kernel; success while this discovery's scan still runs (K6) | K2, K4, K6 | a mutation counts as detected only by **the check it names**, when that check's own result changes as predicted with the mutated path witnessed. A failure of another check, an inconclusive result or a failed set-up does not count. A mutation that prevents the set-up rightly gives *not reached*: that is a passed self-test of the harness, not a caught mutant. No mutation score is computed |
+| seeded mutations, each naming the one check it should change, the predicted result of that check, and what proves the mutated path ran. K2: Timeout changed to Failed (table below). K4: a dropped terminal reply; the check it names is the count of replies seen by both observers (the monitor and the requesting socket), predicted to go from one to zero. That count is an observation that changes, whatever verdict a missing reply gets while no deadline is established. With later iterations: a doubled terminal reply emitted by the kernel; success while this discovery's scan still runs (K6) | K2, K4, K6 | a mutation counts as detected only by **the check it names**, when that check's own result changes as predicted with the mutated path witnessed. A failure of another check, an inconclusive result or a failed set-up does not count. A mutation that prevents the set-up rightly gives *not reached*: that is a passed self-test of the harness, not a caught mutant. No mutation score is computed |
 
 **What K2's mutant is expected to show** (predicted from reading the source; not observed):
 

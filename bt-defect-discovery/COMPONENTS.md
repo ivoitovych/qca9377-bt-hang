@@ -142,8 +142,9 @@ controller index and opcode are fields of the management payload. The envelope s
 private to stream K, as the record its first reader writes. When a second stream writes a
 trace it becomes a shared part of the streams that write traces, with those users listed.
 It is base only if every stream comes to need it, which streams H and S do not today
-(rule 6). It is frozen after three different streams have each written a trace and those
-traces have been read side by side.
+(rule 6). It may be made stable (frozen) after three different streams have each written a trace,
+and only through the gate every interface passes: reviewed, with compatibility tests of
+its own (D47).
 
 **What is deliberately not base.**
 
@@ -204,8 +205,8 @@ that writes are "captured".
 iteration X1, checked from outside the testbed. Every probe aims at a **disposable
 stand-in** made for it (a marker file, a mock journal, a mock service, a mock device
 node). No probe is pointed at a real file, service or device of the host, so a probe that
-does leak costs nothing. The probes that exhaust memory, disk or processes are the
-exception: they run only under limits, also while they are being shown to work without
+does leak costs little. The probes that exhaust memory, disk or processes need more care:
+they run only under limits, also while they are being shown to work without
 the candidate boundary. "Without the candidate" never means "on the bare host":
 
 | route | protection needed |

@@ -8,14 +8,15 @@ promoted when someone does the thing the next grade names.
 ## Form, and how a row is re-derived
 
 The form follows the project's register of upstream practice (`docs/upstream-practice.md`):
-one fact per row, with its evidence (the command and the decisive output), where and when
+one fact per row, with its evidence (for a row read in a repository, the command and the
+decisive output; for the other grades, as said below), where and when
 it was checked, and when to look again. BRIEF section 7 asks the same of every claim: its
 extraction command and verbatim output.
 
 - **Rows graded `doc` or `read`, and rows graded `ext` that rest on a commit:**
   `tools/facts-evidence.sh` re-derives each from clones of the four upstream trees, at the
   revisions below. It prints, per fact id, the command, the output and the exit status.
-  Its unedited output of 2026-12-08 is `FACTS-evidence.txt` (45 commands, all exit 0). No
+  Its unedited output of 2026-12-08 is `FACTS-evidence.txt` (47 commands, all exit 0). No
   output was redacted.
 - **Rows graded `ext` that rest on something else** have their own evidence under their
   table and are not covered by that script: F-032 and F-033 (saved pages of a public mail
@@ -78,7 +79,8 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-011 | The client library has a timeout of its own: when it expires, the request's callback is called with status Timeout and an empty payload, without any reply from the kernel. A Timeout seen in a callback is therefore not evidence of what the kernel sent | `read` | `src/shared/mgmt.c`, the request timeout handler | 12-07 |
 | F-012 | The copy of a reply to the monitor channel is sent whether or not queueing it to the requesting socket succeeded. A monitor record shows that the kernel built and emitted a reply and for which socket; it does not show that the client received it. The reverse does not hold either: a reply can be queued with no monitor copy (F-013, added 2026-12-08). The cookie names a socket, not a request: two like requests on one socket stay indistinguishable | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()` | 12-07 |
 | F-013 | The monitor copy of a reply is not guaranteed. It is allocated separately from the reply, without waiting; if that allocation fails, the reply is still queued to its socket and no monitor record is made. And a monitor socket that cannot take a record (the copy for it cannot be made, or its receive queue refuses it) loses that record without notice. So a monitor record shows an emission; the absence of one does not show that nothing was emitted | `read` | `net/bluetooth/mgmt_util.c`, `create_monitor_ctrl_event()`, `mgmt_cmd_complete()`; `net/bluetooth/hci_sock.c`, `__hci_send_to_channel()` | 12-08 |
-| F-014 | A socket's cookie is not offered to the socket by any socket option; it is written into monitor records, among them the record of the socket's opening, and those opening records are replayed to a monitor when it opens | `read` | `net/bluetooth/hci_sock.c`, `send_monitor_control_replay()`, the `getsockopt` handlers | 12-08 |
+| F-014 | A socket's cookie is not offered to the socket by any socket option; it is written into monitor records, among them the record of the socket's opening, and those opening records are replayed to a monitor when it opens. An opening record is itself a monitor record and can be missing (F-013) | `read` | `net/bluetooth/hci_sock.c`, `send_monitor_control_replay()`, the `getsockopt` handlers | 12-08 |
+| F-015 | The client library logs each reply it receives, with its form (complete or status), opcode and status, before it matches the reply to a request. The log goes to a debug callback the client sets | `read` | `src/shared/mgmt.c`, `can_read_data()` | 12-08 |
 | F-020 | Command timeout is 2 s; on expiry, **if a request is outstanding**, the kernel logs "command 0x%4.4x tx timeout" and cancels the pending synchronous request with a timeout error (otherwise it logs a line without the opcode); it then calls the driver's reset callback **if the driver has one**, sets the command credit count to 1 and restarts the command work | `read` | `hci_core.c`, `hci_cmd_timeout()`; `hci.h` | 12-07 |
 | F-021 | A separate 4 s timer handles a controller that grants no credits, and ends in a controller reset; during controller initialisation it returns without doing so | `read` | `hci_ncmd_timeout()` | 12-07 |
 | F-022 | A timeout error number is reported to the management client as Authentication Failed. **On the event path** controller timeout statuses are reported as Timeout through the status table; on the synchronous path they are not (F-029). This is the timeout-status defect (`BT-21`) | `read` | `mgmt.c`, `mgmt_errno_status()`, `mgmt_status_table[]` | 12-07 |
@@ -156,7 +158,7 @@ saved copy of that fetch, not from a second fetch.
 | F-069 | Upstream's test runner: in the virtual-machine path the host's root is shared read-only and, when coverage is on, one build directory is shared writable; in the user-mode path the host is mounted through hostfs with a read-only boot argument, which is the guest's own setting | `read` | `tools/test-runner.c` | 12-07 |
 | F-070 | The emulator defines ten controller types (one of them the withdrawn AMP type); the tester-facing list has nine | `read` | `emulator/btdev.h`, `emulator/hciemu.h` | 12-07 |
 | F-071 | The emulator offers queries for its address, features, supported commands, scan state and advertising address, and none for the class of device it holds | `read` | `emulator/hciemu.h`, `emulator/btdev.h` | 12-08 |
-| F-072 | Upstream's management tester is one source file of 16,801 lines | `read` | `tools/mgmt-tester.c` | 12-08 |
+| F-072 | Upstream's management tester is one source file of 16,801 lines, and registers its cases inside its own `main()`. (Counted again 2026-12-08 at the full revision id, 568,325 bytes, after one reviewer retrieved 15,584 lines; two other reviewers found 16,801) | `read` | `tools/mgmt-tester.c` | 12-08 |
 
 ## The sound server and the session policy
 

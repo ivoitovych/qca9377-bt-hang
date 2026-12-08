@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after five commands were added (F-013, F-014, a second one for F-027, F-071, F-072).
+# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after two more commands were added (F-015, a second one for F-072).
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -499,4 +499,19 @@ F-072
   | 16801
   exit 0
 
-45 commands run; all exit 0
+F-015
+  $ git -C $BZ show $BZR:src/shared/mgmt.c | sed -n "/^static bool can_read_data/,/^}/p" | grep -n -E "DBG\(mgmt|request_complete\(mgmt"
+  | 32:		DBG(mgmt, "[0x%04x] command 0x%04x complete: 0x%02x",
+  | 35:		request_complete(mgmt, cc->status, opcode, index, length - 3,
+  | 42:		DBG(mgmt, "[0x%04x] command 0x%02x status: 0x%02x",
+  | 45:		request_complete(mgmt, cs->status, opcode, index, 0, NULL);
+  | 48:		DBG(mgmt, "[0x%04x] event 0x%04x", index, event);
+  exit 0
+
+F-072
+  $ git -C $BZ show $BZR:tools/mgmt-tester.c | grep -n "^int main"; git -C $BZ show $BZR:tools/mgmt-tester.c | wc -c
+  | 14518:int main(int argc, char *argv[])
+  | 568325
+  exit 0
+
+47 commands run; all exit 0
