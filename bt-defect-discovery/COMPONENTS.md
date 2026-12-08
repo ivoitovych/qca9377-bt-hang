@@ -246,7 +246,7 @@ part of a run.
 **Changed 2026-12-08 for the first profile** (`DECISIONS.md`, "Changes after the sign-off";
 `TASKS.md`, "Where it runs"): the prototype runs by emulation inside a disposable environment
 that holds no device of the operator's. For that profile the host is what lies outside the
-environment, there is no outer confinement, and five probes are run in place of the table
+environment, there is no outer confinement, and six probes are run in place of the table
 above; the table is owed in full by the first profile on a machine that holds something of
 the operator's. The paragraph below describes that fuller case.
 

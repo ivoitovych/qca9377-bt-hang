@@ -46,7 +46,9 @@ view when a choice is made.
    probes and the fixture program of iteration X1. No probe is aimed at a real file,
    service or device. How much isolation a profile needs depends on where it runs; the
    first profile, emulation in a disposable environment, needs little, and that little is
-   still tested (`TASKS.md`).
+   still tested (`TASKS.md`). A program of the suite that needs no guest runs through the
+   same checked launch. What the environment can publish to outlives the environment: the
+   means to push are kept out of reach of everything the suite runs.
 7. **Every decision keeps its reason.** A case no rule covers is decided by the reason; a
    rule whose reason no longer holds is open again.
 
@@ -70,9 +72,10 @@ the design rounds) and the earlier versions in `reviews/`. They are history.
 
 The environment in which this sub-project is written and run is rebuilt from nothing now
 and then, and what was installed or built in it is then gone. Before any task that runs
-something, check: is the emulator there (`qemu-system-x86_64 --version`), and do the built
-kernel images and the built tester exist where the task expects them? If not, they are
-installed and built again; `records/2026-12-08-emulation-in-the-cloud-environment.md` lists
+something, check: is the emulator there (`qemu-system-x86_64 --version`), and are the built
+kernel images and the built tester what `pins` and the recorded checksums say they are?
+Finding the files is not enough, and a profile's qualification is run again in a rebuilt
+environment. What is missing is installed and built again; `records/2026-12-08-emulation-in-the-cloud-environment.md` lists
 the packages, the steps and the time each takes (about twenty-five minutes in all, most of
 it two kernel builds). Nothing that matters may exist only there: a result is committed and
 pushed before the work is put down.

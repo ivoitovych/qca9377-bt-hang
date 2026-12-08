@@ -6,7 +6,8 @@ guest kernel and Bluetooth tests at all, without hardware virtualisation, and wh
 cost in time? It answers the emulation question of task G-02 for that environment (the rest
 of that task is still owed) and bears on the decision of G-03.
 
-**Revised once, on 2026-12-08, after six reviewers read it:** the conclusions say less
+**Revised twice on 2026-12-08, after the reviewers read it** (the second time: point 3
+below, and the note on processors at the end)**:** the conclusions say less
 (points 2 and 4 of "What it shows"), what the environment holds is stated, and two later
 checks of the same day are added at the end. No figure was changed.
 
@@ -94,9 +95,11 @@ cases cost under 3 s.
    for 514 cases with hardware virtualisation (F-065) is of the same order, but it is
    another machine, another revision and another count, so this is not a measure of what
    emulation costs. The per-case figures show where the time goes: waiting for timers.
-3. **The detectors are what cost.** With the memory-error detector and the lock prover the
-   whole tester takes about 224 s, some two and a half times longer, and a boot takes 13 s
-   in place of 4. Still every case passes.
+3. **The kernel with the detectors took longer in these runs.** With the memory-error
+   detector and the lock prover the whole tester took about 224 s against 85 to 89 s, and
+   a boot 13 s against 4. The runs differ in more than the detectors (the rest of the
+   configuration, and for some the load), so this is not a measure of the detectors
+   alone. Every case passed.
 4. **A kept guest saves the boot.** A job on a guest that is already up cost 0.6 s of
    overhead (2.5 s with detectors) against 3.8 s (13 s) for a fresh boot. One single case
    run after the whole tester on the same guest passed in the same time as before; that is
@@ -202,7 +205,9 @@ failing case.
 **A guest with several processors.** Giving the emulator two or four processors, by a
 wrapper script as the main project's harness does, left the guest with one: upstream's
 runner starts the kernel with ACPI and the interrupt controller turned off (`acpi=off
-noapic` on its command line), and the kernel then finds one processor. The whole tester
+noapic` on its command line), and the kernel then finds one processor. (The runner's
+source leaves those two parameters out when a PCIe device is passed to the guest; that
+launch was not tried.) The whole tester
 still passed, 529 of 529, in 83.6 s. A guest with several processors therefore needs a
 launch that differs from the runner's; the main project's logs show four-processor guests,
 so a way exists. Not pursued here.
