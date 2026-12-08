@@ -61,6 +61,17 @@ view when a choice is made.
 **Not read without a reason:** `archive/` (the vision as first written, and the dated log of
 the design rounds) and the earlier versions in `reviews/`. They are history.
 
+## If the working environment was rebuilt
+
+The environment in which this sub-project is written and run is rebuilt from nothing now
+and then, and what was installed or built in it is then gone. Before any task that runs
+something, check: is the emulator there (`qemu-system-x86_64 --version`), and do the built
+kernel images and the built tester exist where the task expects them? If not, they are
+installed and built again; `records/2026-12-08-emulation-in-the-cloud-environment.md` lists
+the packages, the steps and the time each takes (about twenty-five minutes in all, most of
+it two kernel builds). Nothing that matters may exist only there: a result is committed and
+pushed before the work is put down.
+
 ## How a change to the design is made now
 
 One dated entry under "Changes after the sign-off" in `DECISIONS.md`: the decision, its

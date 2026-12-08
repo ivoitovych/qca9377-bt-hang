@@ -28,6 +28,19 @@ and 256 MB, the runner's defaults.
 | kernel "plain" | the same with those detectors and the lock debugging turned off | 507 s on four processors |
 | the tester and the runner | BlueZ at the pinned revision `1adfe662e`, `--enable-testing` | 17 s |
 
+**Installed for it** (the distribution's packages; about a minute):
+
+```
+apt-get install -y --no-install-recommends qemu-system-x86 flex libtool automake \
+    libelf-dev libssl-dev libglib2.0-dev libdbus-1-dev libudev-dev libical-dev \
+    libreadline-dev libjson-c-dev python3-docutils cpio
+```
+
+`bison`, `bc`, `make`, `autoconf`, `pkg-config` and the compiler were already present.
+BlueZ was configured with `--enable-testing --enable-experimental --disable-systemd
+--disable-udev --disable-cups --disable-obex --disable-mesh --disable-manpages
+--disable-midi`, and only `tools/mgmt-tester` and `tools/test-runner` were built.
+
 ## Results
 
 All times are wall-clock seconds on the host side. Every case that ran passed, in every
