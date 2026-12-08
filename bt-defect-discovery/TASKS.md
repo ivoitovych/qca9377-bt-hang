@@ -21,6 +21,10 @@ property the launch still lacked: its three standard descriptors, what its guest
 of other processes, and a few seams in the cards. Those are added, and nothing else; the
 third table at the end lists them.
 
+**Confirmed.** All seven reviewers answered go on this fourth version on 2026-12-08, each
+on the points they had raised. None asks to see the plan again; the next thing they are
+shown is the record of the qualification, with its commands and what was observed.
+
 **Nothing here is started.** A task starts on the operator's word. Nothing of the suite
 runs outside a qualified profile, with one exception that is part of qualifying: the probes
 and the fixture program of sprint 1, which exist to be run in a profile that has not yet
