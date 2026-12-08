@@ -27,6 +27,19 @@ packet of deferred TX URBs" (`0aed540213bb`, 2026-11-30), is now in bluetooth-ne
 
 Our old `dev_kfree_skb_any()` would only defer the free to a softirq. No defect.
 
+**CORRECTED 2026-12-08: the answer above is wrong.** It checked when the kernel *warns*, not what the kernel
+*allows*. `include/linux/netdevice.h`, in the comment above `dev_kfree_skb_irq()` and `dev_kfree_skb_any()`,
+forbids calling `kfree_skb()` or `consume_skb()` from hardware interrupt context *or with hardware interrupts
+disabled*. `play_deferred()` runs under `spin_lock_irq(&data->txlock)`.
+- The upstream author's follow-up, "Bluetooth: btusb: use dev_kfree_skb_any() for deferred TX URBs" (bluetooth-next
+  `b4ce41ecea0b`, 2026-12-07), says the same and makes the change. Our original `dev_kfree_skb_any()` was right.
+- **Re-checked on bluetooth-next `37d36a7c7d90`** (2026-12-08, which has that fix):
+  - both patches of this series apply unchanged; patch-ids `8a9f4a2e…` and `a848ade8…`;
+  - W=1 is clean, and checkpatch `--strict` reports only the missing Signed-off-by;
+  - QEMU, 3 runs each way: `bt24` and `bt23` fail on base and pass with the series; `multi` and `dead` pass on both,
+    with 0 leaks; no kernel report.
+  - The logs are kept outside the repository, in the work area of 2026-12-08 (`kernel-queue-20261208/`).
+
 **Checks (2026-12-03):**
 - checkpatch `--strict` in the project's container image: only "Missing Signed-off-by";
 - `btusb_main.o` at W=1 on tip + both patches: no warning.
