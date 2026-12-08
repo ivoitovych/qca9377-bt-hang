@@ -450,6 +450,16 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-08, version 3.4.4, corrected after the ballot** (`reviews/2026-12-08T0030Z-defect-discovery-architecture-v3.4.4-for-recheck.md`; findings:
+  `reviews/2026-12-08T0030Z-defect-discovery-ballot-on-v3.4.3-findings-and-corrections.md`): all seven reviewers voted on 3.4.3. Two go with dissents, five with blocks
+  on single decisions; every block is taken. X1's order (probes first, in a disposable
+  environment; a tester only in a profile that has passed; the runner inside an outer
+  confinement); acceptance by kind of package; K1's cards in sequence and no envelope card;
+  the envelope private to K first; a monitor record shows an emission and not that there
+  was no other (F-013); a mutant is detected only by the check it names; audio controls
+  that need a fixture record; DD-0001 and the register's own description corrected. Stale
+  sentences removed. Dissents and one new known disagreement recorded in `../DECISIONS.md`.
+  **3.4.4 is the text for the recheck of the changed decisions.**
 - **2026-12-08, version 3.4.3, for sign-off** (`reviews/2026-12-08T0006Z-defect-discovery-architecture-v3.4.3-for-sign-off.md`): 3.4.2 with the reasons written in, at
   the operator's request: a short section on the line of thought the rules follow from
   (what went wrong and how it was found; how a test system deceives its makers; how little

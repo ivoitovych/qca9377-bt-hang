@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-07 (UTC), third run of that day, after rows were added twice.
+# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after five commands were added (F-013, F-014, a second one for F-027, F-071, F-072).
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -431,4 +431,72 @@ F-082
   | 297:  local timeout = Settings.get_int ("bluetooth.autoswitch-restore-timeout")
   exit 0
 
-40 commands run; all exit 0
+F-013
+  $ git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^static struct sk_buff \*create_monitor_ctrl_event/,/^}/p" | grep -n -A2 "GFP_ATOMIC"; git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_complete/,/^}/p" | grep -n -A4 "if (mskb) {"; git -C $K show $KR:net/bluetooth/hci_sock.c | sed -n "/^static void __hci_send_to_channel/,/^}/p" | grep -n -A5 "nskb = hci_skb_clone"
+  | 7:	skb = bt_skb_alloc(6 + len, GFP_ATOMIC);
+  | 8-	if (!skb)
+  | 9-		return NULL;
+  | 40:	if (mskb) {
+  | 41-		hci_send_to_channel(HCI_CHANNEL_MONITOR, mskb,
+  | 42-				    HCI_SOCK_TRUSTED, NULL);
+  | 43-		kfree_skb(mskb);
+  | 44-	}
+  | 25:		nskb = hci_skb_clone(skb);
+  | 26-		if (!nskb)
+  | 27-			continue;
+  | 28-
+  | 29-		if (sock_queue_rcv_skb(sk, nskb))
+  | 30-			kfree_skb(nskb);
+  exit 0
+
+F-014
+  $ git -C $K show $KR:net/bluetooth/hci_sock.c | grep -n -E "^static void send_monitor_control_replay|send_monitor_control_replay\(sk\);|put_unaligned_le32\(hci_pi\(sk\)->cookie"; git -C $K show $KR:net/bluetooth/hci_sock.c | sed -n "/^static int hci_sock_getsockopt_old/,/^}/p;/^static int hci_sock_getsockopt(/,/^}/p" | grep -n -E "case [A-Z_]+:"
+  | 475:		put_unaligned_le32(hci_pi(sk)->cookie, skb_put(skb, 4));
+  | 615:	put_unaligned_le32(hci_pi(sk)->cookie, skb_put(skb, 4));
+  | 660:	put_unaligned_le32(hci_pi(sk)->cookie, skb_put(skb, 4));
+  | 688:	put_unaligned_le32(hci_pi(sk)->cookie, skb_put(skb, 4));
+  | 780:static void send_monitor_control_replay(struct sock *mon_sk)
+  | 1413:		send_monitor_control_replay(sk);
+  | 20:	case HCI_DATA_DIR:
+  | 31:	case HCI_TIME_STAMP:
+  | 42:	case HCI_FILTER:
+  | 85:	case BT_SNDMTU:
+  | 86:	case BT_RCVMTU:
+  exit 0
+
+F-027
+  $ git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int set_dev_class(/,/^}/p" | grep -n -E "MGMT_STATUS_|hdev_is_powered|mgmt_cmd_complete\(sk"
+  | 12:				       MGMT_STATUS_NOT_SUPPORTED);
+  | 18:				      MGMT_STATUS_BUSY);
+  | 24:				      MGMT_STATUS_INVALID_PARAMS);
+  | 31:	if (!hdev_is_powered(hdev)) {
+  | 32:		err = mgmt_cmd_complete(sk, hdev->id, MGMT_OP_SET_DEV_CLASS, 0,
+  exit 0
+
+F-071
+  $ git -C $BZ show $BZR:emulator/hciemu.h | grep -n -o -E "hciemu_get_[a-z_]+\("; git -C $BZ show $BZR:emulator/btdev.h | grep -n -o -E "btdev_get_[a-z_]+\("
+  | 51:hciemu_get_client(
+  | 60:hciemu_get_vhci(
+  | 66:hciemu_get_address(
+  | 67:hciemu_get_features(
+  | 68:hciemu_get_commands(
+  | 70:hciemu_get_central_bdaddr(
+  | 71:hciemu_get_client_bdaddr(
+  | 73:hciemu_get_central_scan_enable(
+  | 75:hciemu_get_central_le_scan_enable(
+  | 86:hciemu_get_central_adv_addr(
+  | 77:btdev_get_bdaddr(
+  | 80:btdev_get_features(
+  | 82:btdev_get_commands(
+  | 84:btdev_get_scan_enable(
+  | 86:btdev_get_le_scan_enable(
+  | 88:btdev_get_adv_addr(
+  | 90:btdev_get_mtu(
+  exit 0
+
+F-072
+  $ git -C $BZ show $BZR:tools/mgmt-tester.c | wc -l
+  | 16801
+  exit 0
+
+45 commands run; all exit 0

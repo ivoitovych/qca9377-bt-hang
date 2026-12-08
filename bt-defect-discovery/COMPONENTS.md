@@ -131,9 +131,19 @@ whether an unchanged trace counts as correct.
 
 | part | content | note |
 |---|---|---|
-| the record envelope | format version; source; a sequence number local to the source; a reference to a payload whose form belongs to the boundary; the health of the evidence (complete, lossy, observer dead) | socket, controller index and opcode are fields of the management payload, **not** of the envelope. The first version is frozen only after three different streams have each written one trace |
 | the vocabulary of properties and the form of a result | the names of the properties; per property: evaluated or not, agrees or not, by which clause and with what authority | checks themselves are not base |
 | the fact register, the table of known defects | `FACTS.md`; the table of iteration H2 | data |
+
+**The record envelope is not base to begin with.** Its fields are those of the record
+(format version; source; a sequence number local to the source; clock domain and time,
+which may be absent; a reference to a payload whose form belongs to the boundary; the
+health of the evidence as far as the collector can know it) and no others. Socket,
+controller index and opcode are fields of the management payload. The envelope starts
+private to stream K, as the record its first reader writes. When a second stream writes a
+trace it becomes a shared part of the streams that write traces, with those users listed.
+It is base only if every stream comes to need it, which streams H and S do not today
+(rule 6). It is frozen after three different streams have each written a trace and those
+traces have been read side by side.
 
 **What is deliberately not base.**
 
@@ -194,7 +204,9 @@ that writes are "captured".
 iteration X1, checked from outside the testbed. Every probe aims at a **disposable
 stand-in** made for it (a marker file, a mock journal, a mock service, a mock device
 node). No probe is pointed at a real file, service or device of the host, so a probe that
-does leak costs nothing:
+does leak costs nothing. The probes that exhaust memory, disk or processes are the
+exception: they run only under limits, also while they are being shown to work without
+the candidate boundary. "Without the candidate" never means "on the bare host":
 
 | route | protection needed |
 |---|---|
@@ -232,7 +244,10 @@ part of a run.
 
 **The first profile** to be qualified is that virtual-machine runner with coverage off. It
 protects against writes at the guest boundary; the guest can still read the host's files,
-which the marker probe will show, and which may require an outer confinement.
+because its root is the host's root (F-069). The bare runner therefore fails the marker
+probe by construction, and the profile to qualify is the runner inside an outer
+confinement. Which confinement is the open question of mechanism, which is thereby on the
+path of the first kernel iteration.
 
 **Facts that do not.** In the user-mode-kernel path the guest is a host process and its
 read-only root is its own setting (F-069): there the namespaces are the boundary, not the

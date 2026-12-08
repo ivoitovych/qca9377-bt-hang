@@ -66,7 +66,7 @@ So a defect is never tracked in two places at once.
 | class | not assigned yet |
 | component | kernel core, management interface |
 | found by | reading: outside reviewers 6, 7 and 2, in their reviews of the design's version 3.3 (`reviews/2026-12-07T0755Z-defect-discovery-architecture-v3.3-reviews-findings-and-checks.md`, row 3); checked here in source |
-| what | **Set Device Class answers a failure of its queued operation with Command Complete** (the mapped error status and three bytes of class), where the management documentation says the command "generates a Command Complete event on success or a Command Status event on failure". Only its immediate rejections (not powered, invalid parameters, busy) use Command Status |
+| what | **Set Device Class answers a failure of its queued operation with Command Complete** (the mapped error status and three bytes of class), where the management documentation says the command "generates a Command Complete event on success or a Command Status event on failure". Only its immediate rejections (not supported, busy, invalid parameters) use Command Status. A powered-off adapter is not rejected: it gets Command Complete with success, as the documentation says. (Corrected 2026-12-08: this entry named "not powered" among the rejections, which three reviewers found wrong; F-027) |
 | trees | seen in source at the kernel's Bluetooth tree `cf357cfc02` (2026-11-20) against BlueZ documentation `1adfe662e` (2026-11-18). Not looked for elsewhere |
 | reproducer | none yet. Expected from the main project's existing silent-controller tester case: its reply is a Command Complete. Not run by this sub-project |
 | evidence | `FACTS.md` F-003 and F-027, with their commands in `FACTS-evidence.txt` |

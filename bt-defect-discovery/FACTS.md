@@ -12,10 +12,15 @@ one fact per row, with its evidence (the command and the decisive output), where
 it was checked, and when to look again. BRIEF section 7 asks the same of every claim: its
 extraction command and verbatim output.
 
-- **Rows graded `doc`, `read` or `ext`:** `tools/facts-evidence.sh` re-derives each from
-  clones of the four upstream trees, at the revisions below. It prints, per fact id, the
-  command, the output and the exit status. Its unedited output of 2026-12-07 is
-  `FACTS-evidence.txt` (40 commands, all exit 0). No output was redacted.
+- **Rows graded `doc` or `read`, and rows graded `ext` that rest on a commit:**
+  `tools/facts-evidence.sh` re-derives each from clones of the four upstream trees, at the
+  revisions below. It prints, per fact id, the command, the output and the exit status.
+  Its unedited output of 2026-12-08 is `FACTS-evidence.txt` (45 commands, all exit 0). No
+  output was redacted.
+- **Rows graded `ext` that rest on something else** have their own evidence under their
+  table and are not covered by that script: F-032 and F-033 (saved pages of a public mail
+  archive) and F-100 (a paper). The command shown for F-100 ends in a count of zero, for
+  which `grep -c` exits 1: that is the expected result there, not a failed check.
 - **Rows graded `rec`** are read from the main project's records; F-118 has its command
   under its table.
 - **Rows graded `spec`:** the command is given under the table.
@@ -45,6 +50,7 @@ commands found one error: F-066 said fifteen functional modules; the count is th
 | `meas` | measured, with the method and the numbers kept |
 | `ext` | published by others (a commit message, a paper). Not checked by us beyond reading it |
 | `der` | derived by reasoning from the rows named, not itself in a source. To be observed before anything rests on it |
+| `rec` | read in the main project's own records. Not re-run by this sub-project; no better than the record it comes from |
 | `lead` | reported to us and not yet checked |
 
 Revisions: BlueZ `1adfe662e` (2026-11-18); kernel, Bluetooth tree `cf357cfc02` (2026-11-20);
@@ -70,7 +76,9 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | Id | Statement | Grade | Where | Date |
 |---|---|---|---|---|
 | F-011 | The client library has a timeout of its own: when it expires, the request's callback is called with status Timeout and an empty payload, without any reply from the kernel. A Timeout seen in a callback is therefore not evidence of what the kernel sent | `read` | `src/shared/mgmt.c`, the request timeout handler | 12-07 |
-| F-012 | The copy of a reply to the monitor channel is sent whether or not queueing it to the requesting socket succeeded. A monitor record shows that the kernel built and emitted a reply and for which socket; it does not show that the client received it. The cookie names a socket, not a request: two like requests on one socket stay indistinguishable | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()` | 12-07 |
+| F-012 | The copy of a reply to the monitor channel is sent whether or not queueing it to the requesting socket succeeded. A monitor record shows that the kernel built and emitted a reply and for which socket; it does not show that the client received it. The reverse does not hold either: a reply can be queued with no monitor copy (F-013, added 2026-12-08). The cookie names a socket, not a request: two like requests on one socket stay indistinguishable | `read` | `net/bluetooth/mgmt_util.c`, `mgmt_cmd_complete()` | 12-07 |
+| F-013 | The monitor copy of a reply is not guaranteed. It is allocated separately from the reply, without waiting; if that allocation fails, the reply is still queued to its socket and no monitor record is made. And a monitor socket that cannot take a record (the copy for it cannot be made, or its receive queue refuses it) loses that record without notice. So a monitor record shows an emission; the absence of one does not show that nothing was emitted | `read` | `net/bluetooth/mgmt_util.c`, `create_monitor_ctrl_event()`, `mgmt_cmd_complete()`; `net/bluetooth/hci_sock.c`, `__hci_send_to_channel()` | 12-08 |
+| F-014 | A socket's cookie is not offered to the socket by any socket option; it is written into monitor records, among them the record of the socket's opening, and those opening records are replayed to a monitor when it opens | `read` | `net/bluetooth/hci_sock.c`, `send_monitor_control_replay()`, the `getsockopt` handlers | 12-08 |
 | F-020 | Command timeout is 2 s; on expiry, **if a request is outstanding**, the kernel logs "command 0x%4.4x tx timeout" and cancels the pending synchronous request with a timeout error (otherwise it logs a line without the opcode); it then calls the driver's reset callback **if the driver has one**, sets the command credit count to 1 and restarts the command work | `read` | `hci_core.c`, `hci_cmd_timeout()`; `hci.h` | 12-07 |
 | F-021 | A separate 4 s timer handles a controller that grants no credits, and ends in a controller reset; during controller initialisation it returns without doing so | `read` | `hci_ncmd_timeout()` | 12-07 |
 | F-022 | A timeout error number is reported to the management client as Authentication Failed. **On the event path** controller timeout statuses are reported as Timeout through the status table; on the synchronous path they are not (F-029). This is the timeout-status defect (`BT-21`) | `read` | `mgmt.c`, `mgmt_errno_status()`, `mgmt_status_table[]` | 12-07 |
@@ -80,7 +88,7 @@ PipeWire `20128216d` (2026-11-22); WirePlumber `c6a331d2` (2026-11-21); Core Spe
 | F-026 | A state change of an advertising instance can happen with no controller traffic | `ext` | `5548fb51aa` (2026-10-14) | 12-06 |
 | F-032 | The fix of 2026-11-02 changed its own required outcome during review. As first posted (2026-10-27) it moved a failed stop to "stopped" ("Move the discovery to DISCOVERY_STOPPED also when stopping it failed"); from its third version on it goes back to "finding" while the inquiry or active scan still runs, and the fourth narrows when. A contract fixed on the first posting would have called the merged fix a defect | `ext` | the kernel mailing-list archive, postings of 2026-10-27 and 2026-10-30; commands under this table | 12-07 |
 | F-033 | That fix was reproduced by its author with a new management-tester case ("Stop Discovery - Scan Disable Failed 1": the emulator answers the scan-disable with an error) which he offered to send to BlueZ; "only tested with the emulator, not with real controllers". The case is not in BlueZ at the revision above | `ext` | same postings | 12-07 |
-| F-027 | Set Device Class answers a failure of its queued operation with **Command Complete** carrying the mapped status and three bytes of class; only its immediate rejections use Command Status. The documentation (F-003) says Command Status on failure | `read` | `mgmt.c`, `mgmt_class_complete()`, `set_dev_class()` | 12-07 |
+| F-027 | Set Device Class answers a failure of its queued operation with **Command Complete** carrying the mapped status and three bytes of class; only its immediate rejections use Command Status: Not Supported, Busy and Invalid Parameters. A powered-off adapter is not rejected; it gets Command Complete with success (added 2026-12-08). The documentation (F-003) says Command Status on failure | `read` | `mgmt.c`, `mgmt_class_complete()`, `set_dev_class()` | 12-07 |
 | F-028 | A timed-out command has two sources of its timeout error: the waiter in `__hci_cmd_sync_sk()` returns it when its own wait ends, and `hci_cmd_timeout()` cancels the request with the same error. The log line of F-020 shows that the timer fired, not which of the two produced the status | `read` | `hci_sync.c`; `hci_core.c` | 12-07 |
 | F-029 | On the synchronous path a controller status is turned into an error number (`bt_to_errno()`) and then into a management status (`mgmt_errno_status()`). So the controller's timeout statuses 0x08 and 0x10 become Authentication Failed there, and its authentication failure 0x05 becomes Failed (its error number has no case) | `read` | `lib.c`; `mgmt.c`, `mgmt_status()` | 12-07 |
 | F-030 | When a discovery is stopped, Inquiry Cancel is sent before the scan is disabled, whenever an inquiry is running | `read` | `hci_sync.c`, `hci_stop_discovery_sync()` | 12-07 |
@@ -142,11 +150,13 @@ saved copy of that fetch, not from a second fetch.
 | F-063 | The emulator reports the controller's scan state: `hciemu_get_central_scan_enable`, `hciemu_get_central_le_scan_enable` | `read` | `emulator/hciemu.h` | 12-06 |
 | F-064 | The management tester is data-driven (`struct generic_data`) and already uses hooks; it has tests for an Inquiry Complete arriving between the scan-disable and its completion | `read` | `tools/mgmt-tester.c`; `49a70562f` | 12-06 |
 | F-065 | 514 management-tester cases: 83.6 s in a virtual machine, 111.6 s under user-mode Linux, 42.6 s with time travel. Two other testers are slower with time travel than in a virtual machine | `ext` | `a7e9a42a7` (2026-10-29) | 12-06 |
-| F-066 | Functional-test machines start lazily and are reused; thirteen functional test modules (corrected 2026-12-07; this row said fifteen, which counted three helper files); a marker for known failures | `read` | `doc/test-functional.rst`, `test/functional/` | 12-06 |
+| F-066 | Functional-test machines start lazily and are reused; thirteen functional test modules (corrected 2026-12-07 from fifteen, a miscount; the directory holds sixteen Python files, thirteen named `test_*.py` and three helpers); a marker for known failures | `read` | `doc/test-functional.rst`, `test/functional/` | 12-06 |
 | F-067 | The emulated USB host controller has no isochronous transfers | `read` | `dummy_hcd.c` | 12-06 |
 | F-068 | The project's upstream tests for the discovery race do **not** send Stop Discovery: "the kernel's LE scan timeout ends the discovery", and the Inquiry Complete is injected between the scan-disable that the timeout sends and its Command Complete. Their commit message names the kernel fix `96d006ae6445` (not in the clones read here) | `read`, `ext` | `tools/mgmt-tester.c`; BlueZ `49a70562f` | 12-07 |
 | F-069 | Upstream's test runner: in the virtual-machine path the host's root is shared read-only and, when coverage is on, one build directory is shared writable; in the user-mode path the host is mounted through hostfs with a read-only boot argument, which is the guest's own setting | `read` | `tools/test-runner.c` | 12-07 |
 | F-070 | The emulator defines ten controller types (one of them the withdrawn AMP type); the tester-facing list has nine | `read` | `emulator/btdev.h`, `emulator/hciemu.h` | 12-07 |
+| F-071 | The emulator offers queries for its address, features, supported commands, scan state and advertising address, and none for the class of device it holds | `read` | `emulator/hciemu.h`, `emulator/btdev.h` | 12-08 |
+| F-072 | Upstream's management tester is one source file of 16,801 lines | `read` | `tools/mgmt-tester.c` | 12-08 |
 
 ## The sound server and the session policy
 
@@ -242,7 +252,7 @@ are not copied here. The ones this sub-project leans on, and where:
 | L-07 | The one-line descriptions of the forty defects in the architecture documents, against the issue register | ours; the maintainer's check |
 | L-08 | The standards body's qualification test material as a source of clauses; whether it can be read without membership | reviewers 2, 8 |
 | L-10 | **Closed 2026-12-07 (F-069)** | — |
-| L-15 | The counts in the design's background (about 1,000 tester cases in 13 programs; ten status codes expected by no test; 29 quirks of which the virtual driver sets 4; 2 of 14 link-policy commands emulated): from `tools/inventory-counts.py` on trees of 2026-11-23, by pattern matching; not re-run at the revisions of this page and without rows here | ours; reviewer 1 |
+| L-15 | **No decision rests on these counts; the background says so since 2026-12-08.** The counts in the design's background (about 1,000 tester cases in 13 programs; ten status codes expected by no test; 29 quirks of which the virtual driver sets 4; 2 of 14 link-policy commands emulated): from `tools/inventory-counts.py` on trees of 2026-11-23, by pattern matching; not re-run at the revisions of this page and without rows here | ours; reviewer 1 |
 | L-13 | **Closed 2026-12-07 (F-118)** | — |
 | L-16 | Two details given by reviewers and not checked, because the trees stored here hold neither that history nor that driver: that the handling of F-025 dates from a commit of 2020 (`adf1d6926444`); that the virtual controller driver sets no reset callback (F-020). That the USB transport driver sets one on the path the project's device takes is in the project's record (the emulation's description, F-118) | reviewers 1, 2 |
 | L-14 | That file descriptors, daemon sockets and device nodes pass through an overlay to the real object | reviewers 6, 9; general knowledge, not checked here |

@@ -68,5 +68,10 @@ run F-084 'git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -E "On
 run F-080 'git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -E "^def test_|assert host1.pipewire.pw_record_wait_signal"'
 run F-081 'git -C $PW show $PWR:test/bluezenv/test_streaming.py | sed -n "/^def test_pipewire_bluez_restart/,/^bap_ucast_host/p" | grep -c -E "assert|wait_signal"; git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -c xfail; git -C $PW log -1 --format="%h %cs %s" 094cdbfb7; git -C $PW log -1 --format=%b 094cdbfb7 | grep -n -i xfail'
 run F-082 'git -C $WP show $WPR:src/config/wireplumber.conf.d.examples/bluetooth.conf | grep -n "autoswitch"; git -C $WP show $WPR:src/scripts/device/autoswitch-bluetooth-profile.lua | grep -n "Settings.get_int"'
+run F-013 'git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^static struct sk_buff \*create_monitor_ctrl_event/,/^}/p" | grep -n -A2 "GFP_ATOMIC"; git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_complete/,/^}/p" | grep -n -A4 "if (mskb) {"; git -C $K show $KR:net/bluetooth/hci_sock.c | sed -n "/^static void __hci_send_to_channel/,/^}/p" | grep -n -A5 "nskb = hci_skb_clone"'
+run F-014 'git -C $K show $KR:net/bluetooth/hci_sock.c | grep -n -E "^static void send_monitor_control_replay|send_monitor_control_replay\(sk\);|put_unaligned_le32\(hci_pi\(sk\)->cookie"; git -C $K show $KR:net/bluetooth/hci_sock.c | sed -n "/^static int hci_sock_getsockopt_old/,/^}/p;/^static int hci_sock_getsockopt(/,/^}/p" | grep -n -E "case [A-Z_]+:"'
+run F-027 'git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int set_dev_class(/,/^}/p" | grep -n -E "MGMT_STATUS_|hdev_is_powered|mgmt_cmd_complete\(sk"'
+run F-071 'git -C $BZ show $BZR:emulator/hciemu.h | grep -n -o -E "hciemu_get_[a-z_]+\("; git -C $BZ show $BZR:emulator/btdev.h | grep -n -o -E "btdev_get_[a-z_]+\("'
+run F-072 'git -C $BZ show $BZR:tools/mgmt-tester.c | wc -l'
 echo "$n commands run; $([ $bad -eq 0 ] && echo all exit 0 || echo SOME NON-ZERO)"
 exit $bad

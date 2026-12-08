@@ -7,6 +7,11 @@ found the illustrative version wrong. It states less than that version on purpos
 is established is separated from what is open. No scenario generated from an *open* clause
 counts as a correctness test until the clause is settled.
 
+**2026-12-08, after the ballot on version 3.4.3 of the architecture:** F6 no longer makes
+an answer "within the observation budget" an invariant, and F4 no longer inherits F3's
+proposed expectation as one; absence of a reply is claimed only where completeness is
+supported.
+
 **2026-12-07, no clause changed:** the mark of a clause that is our proposed reading is now
 written `[prop]`. It was `[read]`, which `FACTS.md` uses as a grade for something else (a
 statement read in source).
@@ -66,10 +71,10 @@ What must still hold. None of these demands that discovery actually stops.
 | F2a | the stop command is lost: the controller never executes it and never answers | a kernel timeout is witnessed in the trace (2 s at this revision `[char]`; which of the two timeout paths produced the status is recorded, F-028); then as F1, with the status the table proposes for a timeout. Unless something else ended it meanwhile, the controller still scans, so discovery should remain stoppable (proposed, O3) | `[inv]` for the single reply; `[prop]` for the rest; **the present mapping is the defect `BT-21`** |
 | F2b | the controller executes the stop and its answer is lost | as F2a for the reply; but the controller has stopped, so the state reported afterwards must not claim a discovery that can never be stopped | `[inv]` `[prop]` |
 | F3 | the answer arrives after the timeout | no second Command Complete; nothing is delivered to another request or socket; the controller state it reports is reconciled, so that discovery is not left "stopping" for ever | `[inv]` `[prop]` |
-| F4 | the answer is duplicated | as F3 | `[inv]` |
+| F4 | the answer is duplicated | as F3: no second Command Complete and no delivery elsewhere are invariants; what F3 expects of the state afterwards is proposed | `[inv]` `[prop]` |
 | F5 | (**hostile**, since draft 5) an "inquiry complete" arrives while the stop's scan-disable is outstanding. In a Stop the Inquiry Cancel goes out before the scan-disable whenever an inquiry runs (F-030), so this event follows a successful cancel, which the specification excludes (F-040). **This is not `BT-9`**: that defect arises when a discovery ends on its own through the kernel's scan timeout, with no Stop sent (F-068), and belongs to a contract not yet written | only the fault baseline: no detector report; at most one Command Complete; a bounded ending; the recovery probe afterwards | `[spec]` for the illegality; `[inv]` |
 | F5b | the inquiry ends on its own while an **Inquiry Cancel** is outstanding, and the controller answers the cancel with "command disallowed" | the stop is achieved as far as the inquiry is concerned: the host must not report the disallowed cancel as a failure of the Stop; whether the whole Stop succeeds still depends on the scan-disable that follows | legality: a real controller did this and the kernel has accepted it since a fix of 2020 `[char]`; the specification's sentence tells the *host* when to send a cancel and prescribes no answer to a late one, so that a controller *must* answer so is `[prop]`, not `[spec]`. An external control |
-| F6 | power-off while the stop is pending | requester alive: exactly one Command Complete, with a payload of the documented length, within the observation budget (no contractual deadline is established, O5). Requester gone: no reply owed. In both: nothing left pending, as far as that shows from outside (section 5) | `[inv]`; **`BT-8`'s kind** |
+| F6 | power-off while the stop is pending | requester alive: at most one Command Complete, with a payload of the documented length `[inv]`. That one arrives is a liveness obligation without an established bound (O5): a budget that runs out leaves the result inconclusive and is not a violation (proposed). Requester gone: no reply owed. In both: nothing left pending, as far as that shows from outside (section 5) | `[inv]`, `[prop]`; **`BT-8`'s kind** |
 | F7 | the requester closes its socket while the stop is pending | no reply is owed; no other socket receives its reply `[inv]`. That the request does not stay pending for ever is a liveness obligation without an established bound and without an outside observation today: proposed | `[inv]`, `[prop]` |
 | all | every deviation | no detector report; bounded ending; after the controller behaves again, N5 holds | `[inv]` |
 
@@ -120,7 +125,9 @@ queued.
 **Holds never block.** A held command or answer is queued and released later; a hook that
 sleeps can manufacture the hang it is meant to find.
 
-**Absence is a finding only if the observer was alive** through the deadline; the trace
+**Absence is a finding only where completeness is supported.** That the observer was alive
+is necessary and not enough: the kernel's monitor copy of a reply can be missing
+(`FACTS.md`, F-013). The trace
 keeps raw lengths and bytes, per-source sequence numbers and the clock used.
 
 **Command credits are not a balance.** The controller announces how many commands the host
