@@ -68,6 +68,17 @@ Nothing of the suite runs. **Exit:** it is known which machine runs the suite an
 can do; a disposable environment exists that shares nothing with that machine; the pinned
 sources build inside it.
 
+**Measured ahead of the sprint, at the operator's request (2026-12-08;
+`records/2026-12-08-emulation-in-the-cloud-environment.md`).** The cloud environment in which
+the sub-project is written has no hardware virtualisation, and does not need it: software
+emulation boots the pinned kernel in under four seconds and runs upstream's whole management
+tester, every case passing, in about the time upstream reports with hardware
+virtualisation. That answers G-2 for this environment and gives G-3 its first candidate:
+the cloud environment itself, which is rebuilt from nothing each time and holds no device
+of the operator's. A guest can also be kept up and given jobs one after another, which
+saves the boot; whether state carried from one job to the next is acceptable as evidence
+is a question for the first observation iteration.
+
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
 | G-1 | The card form, the result form, the directories above, and `pins`: BlueZ and kernel revisions as in `FACTS.md`, the one-line status fix as a patch, the mutant (Timeout changed to Failed) as a patch | owner | — | `pins`, `records/README.md`, the empty directories | every line of `pins` resolves to an object; the forms are one page each | operator |

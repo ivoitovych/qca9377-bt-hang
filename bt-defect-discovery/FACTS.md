@@ -48,7 +48,7 @@ commands found one error: F-066 said fifteen functional modules; the count is th
 | `read` | read in source at a revision. Says what the code does, never that it is right |
 | `obs` | observed once in a run we made |
 | `repro` | reproduced: same result on repeated runs, record kept |
-| `meas` | measured, with the method and the numbers kept |
+| `meas` | measured, with the method and the numbers kept. A measurement is of one environment on one day |
 | `ext` | published by others (a commit message, a paper). Not checked by us beyond reading it |
 | `der` | derived by reasoning from the rows named, not itself in a source. To be observed before anything rests on it |
 | `rec` | read in the main project's own records. Not re-run by this sub-project; no better than the record it comes from |
@@ -217,6 +217,14 @@ results/bt17-emulation-2026-11-13/README.md:13:  inside the guest. It speaks usb
 results/bt17-emulation-2026-11-13/harness/bt17-emu.py:120:        kfd, self.sock = socket.socketpair()
 results/bt17-emulation-2026-11-13/harness/bt17-emu.py:121:        with open(base + "/attach", "w") as f:
 ```
+
+## Measured by this sub-project
+
+| Id | Statement | Grade | Where | Date |
+|---|---|---|---|---|
+| F-120 | Without hardware virtualisation, in the cloud environment where this sub-project is written, QEMU's software emulation boots the pinned kernel and runs upstream's whole management tester: 529 of 529 cases pass, in 85 s on a kernel without detectors and in about 224 s on upstream's tester configuration (memory-error detector and lock prover on) | `meas` | `records/2026-12-08-emulation-in-the-cloud-environment.md` | 12-08 |
+| F-121 | A fresh guest costs 3.8 s to boot, run a trivial command and stop (13 s with the detectors); a job given to a guest that is kept up costs 0.6 s of overhead (2.5 s with the detectors). One tester case on a kept guest takes about 0.7 to 1 s | `meas` | the same | 12-08 |
+| F-122 | The time of a tester case is set by the timers it waits for, not by computation: median 0.03 s, nine in ten under 0.15 s, and the slowest are the two simultaneous-discovery cases at 12.3 s each | `meas` | the same | 12-08 |
 
 ## Related entries in `docs/upstream-practice.md`
 
