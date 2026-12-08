@@ -450,6 +450,14 @@ that fill its rows.
 
 *Written 2026-12-06. Changes after this date are listed here.*
 
+- **2026-12-08, version 3.4.3, for sign-off** (`reviews/2026-12-08T0006Z-defect-discovery-architecture-v3.4.3-for-sign-off.md`): 3.4.2 with the reasons written in, at
+  the operator's request: a short section on the line of thought the rules follow from
+  (what went wrong and how it was found; how a test system deceives its makers; how little
+  is known of what is correct; whether the method pays; cheap change and parallel work;
+  what leaves for upstream), and a "because" beside each of the 48 decisions
+  (`../DECISIONS.md`). No decision changed. A case no rule covers is decided by the
+  reason; a rule whose reason no longer holds is open again. **3.4.3 replaces 3.4.2 and is
+  the text for the sign-off round.**
 - **2026-12-08, version 3.4.2, for sign-off** (`reviews/2026-12-08T0001Z-defect-discovery-architecture-v3.4.2-for-sign-off.md`): 3.4.1 with one paragraph added at
   the operator's request: what the small tasks are for (each small, well shaped and well
   scoped, so that it can be done with modest effort and little context and still be done

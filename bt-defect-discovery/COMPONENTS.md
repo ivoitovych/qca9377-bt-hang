@@ -14,7 +14,7 @@ intentions behind them stay.
 
 ## Components
 
-**The intention** (the operator's, restated by him on 2026-12-07 after the reviews). What is
+**The intention** (the operator's, restated on 2026-12-07 after the reviews). What is
 to be prevented is the way a monolithic system grows: every part tends to acquire a
 dependency on every other, the number of relations grows with the square of the number of
 parts, and a change or a fix anywhere becomes expensive because nothing can be touched
