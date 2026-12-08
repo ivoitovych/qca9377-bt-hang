@@ -14,7 +14,8 @@ things stand, what to keep in mind, and what to read next for the task in hand.
   2026-12-08 (`DECISIONS.md`). Rounds on the whole design are over; what reviewers see next
   is an iteration's record.
 - **Nothing of the suite is built or run.** The next thing is the first prototype, cut into
-  tasks in `TASKS.md`. A task starts on the operator's word. One measurement was made ahead
+  tasks in `TASKS.md` (fourth version, confirmed by all seven reviewers). A task starts on
+  the operator's word. One measurement was made ahead
   of the tasks (`records/`, 2026-12-08): software emulation is practical in the environment
   the sub-project is written in, and the prototype will run there.
 - **The first target is the kernel.** The layers above it (the daemon, the sound server,
