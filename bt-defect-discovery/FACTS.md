@@ -224,6 +224,8 @@ results/bt17-emulation-2026-11-13/harness/bt17-emu.py:121:        with open(base
 |---|---|---|---|---|
 | F-120 | Without hardware virtualisation, in the cloud environment where this sub-project is written, QEMU's software emulation boots the pinned kernel and runs upstream's whole management tester: 529 of 529 cases pass, in 85 s on a kernel without detectors and in about 224 s on upstream's tester configuration (memory-error detector and lock prover on) | `meas` | `records/2026-12-08-emulation-in-the-cloud-environment.md` | 12-08 |
 | F-121 | A fresh guest costs 3.8 s to boot, run a trivial command and stop (13 s with the detectors); a job given to a guest that is kept up costs 0.6 s of overhead (2.5 s with the detectors). One tester case on a kept guest takes about 0.7 to 1 s | `meas` | the same | 12-08 |
+| F-123 | The project's case "Set Device Class - Timeout 1" applies to the pinned BlueZ revision and, on the pinned kernel in a fresh emulated guest, fails with "got Authentication Failed (0x05) expected Timeout (0x08)" after 2.06 s. Seen once, not in a qualified profile; it agrees with F-110 | `obs` | the same, "Two later checks" | 12-08 |
+| F-124 | Upstream's runner starts its guest's kernel with ACPI and the interrupt controller off, and the guest then has one processor whatever number the emulator is given | `obs` | the same | 12-08 |
 | F-122 | The time of a tester case is set by the timers it waits for, not by computation: median 0.03 s, nine in ten under 0.15 s, and the slowest are the two simultaneous-discovery cases at 12.3 s each | `meas` | the same | 12-08 |
 
 ## Related entries in `docs/upstream-practice.md`

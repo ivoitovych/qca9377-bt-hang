@@ -1,24 +1,58 @@
-# The first prototype: tasks, by sprint
+# The first prototype: tasks, by sprint (second version, 2026-12-08)
 
 **What this page is.** The first wave of the signed plan (`PLAN.md`) cut into tasks that can
 each be given to one implementer and checked by someone else. No dates: a sprint is a group
-of tasks that can be worked on together, and it ends when its exit condition holds.
+of tasks that belong together, and it ends when its exit condition holds.
+
+**Second version.** Six reviewers read the first version on 2026-12-08 and found gaps in
+the cards; the operator decided on the same day that the prototype runs by emulation in a
+disposable environment, with isolation sized for that. Both are taken in here; the list of
+what changed is at the end. The decisions behind it are dated entries in `DECISIONS.md`
+("Changes after the sign-off").
 
 **Nothing here is started.** A task starts on the operator's word. Nothing of the suite
-runs outside a profile that has passed the probes of sprint 1.
+runs outside a qualified profile, with one exception that is part of qualifying: the probes
+and the fixture program of sprint 1, which exist to be run in a profile that has not yet
+passed.
 
 ## Prototype one
 
-**One command, one fault, end to end.** The existing case "Set Device Class while the
-controller stays silent" is run in a qualified isolation profile on two kernel trees, is
-observed on the monitor channel and at the requesting socket, has three results reported
-apart (a kernel timeout witnessed; the status against the proposed table; the reply's form
-against the documentation), and is written up as iteration records that go to the
-reviewers. That is iterations X1, K1 and K2 of the plan: the **path** of the prototype.
+**One command, one fault, end to end.** The project's existing case "Set Device Class -
+Timeout 1" (the controller stays silent) is run in a qualified profile on three kernel
+builds, is observed on the monitor channel and at the requesting socket, has three results
+reported apart (a kernel timeout witnessed; the status against the proposed table; the
+reply's form against the documentation), and is written up as iteration records that go to
+the reviewers. That is iterations X1, K1 and K2 of the plan: the **path** of the prototype.
 
-**Beside the path**, as far as there are hands: the table of known defects (H2), the static
-pattern (S1), the audio check's inputs (A1), the transport rig's profile and first re-run
-(T1), the set model (Q1). They do not wait for the path except where a task says so.
+**Beside the path**, as far as there are hands: the table of known defects, the static
+pattern, the audio check's inputs, the transport rig's profile and first re-run, the set
+model. **A sprint's boundary governs the path only.** A task beside the path may start as
+soon as what its own row needs is there, whatever sprint the path is in.
+
+## Names
+
+Three kinds of name look alike, so they are kept apart by their form:
+
+| form | is | example |
+|---|---|---|
+| a letter and a digit | an iteration of the plan | `K1`, `H2` |
+| an iteration, a hyphen, a small letter | a card of the sketch in the signed text | `K1-b` |
+| a letter, a hyphen, two digits | a task of this page | `K-03` |
+
+| card of the signed text | tasks here |
+|---|---|
+| X1-a | X-01, X-02, X-03 |
+| X1-b | X-04 |
+| X1-c | X-05 |
+| X1-d | X-09 |
+| K1-a | K-02 |
+| K1-b | K-03, K-04 |
+| K1-c | K-05 |
+| T1-a (closed by reading, F-118) | — |
+| A1-a | A-01 (the two files), A-02 (the two fixture records) |
+
+Iteration H2 is tasks H-01 to H-04; iteration S1 is S-01 to S-03; iteration K2 is K-07 to
+K-13.
 
 ## How a task is written and accepted
 
@@ -28,20 +62,23 @@ card is written from it when the task is given out.
 - **Kind** decides the acceptance:
   - *code*: changes what something does. A test exists first, fails before and passes after.
   - *read*, *measure*, *qualify*: the stated procedure was followed and the evidence
-    supports the result, whatever the result is. "It cannot be done" with its evidence is an
-    acceptable result.
+    supports the result, whatever the result is. "It cannot be done", with its evidence, is
+    an acceptable result.
   - *owner*: a judgement of what is correct or of how the suite is arranged. Not given out.
 - **May touch** names files. Everything else is read-only to the task, and a change outside
-  fails it.
+  fails it. One thing every task may touch without its being listed: its own result file.
 - **Checked by** someone other than the one who did it: the owner of the sub-project,
   another implementer, or the operator where the row says so. A pass reported by the one who
   did the work is not a pass.
 - **Result.** Each task leaves one file `records/<task id>.md`: what was done, the commands
-  with their whole output, what was found, what is left open.
+  with their output, what was found, what is left open. Raw evidence that cannot be
+  published (a log that holds emulated device addresses, for one) is kept privately and
+  named in the result file by its checksum.
 - **Continuity.** The tasks of one track go to the same implementer one after another where
   possible, so that what was learned in one is used in the next.
 - **When stuck.** A task that needs something outside its card returns the question; it
-  does not widen itself.
+  does not widen itself. The file of pinned revisions belongs to the owner: a task that
+  needs another pin asks for it.
 
 ## Where things live
 
@@ -57,67 +94,103 @@ bt-defect-discovery/
   records/             one file per task, one per iteration
 ```
 
-A kernel is an input of a run, named in `pins` and handed to a profile as a parameter. The
-prototype uses three builds of one revision (as pinned; with the one-line status fix; with
-the mutant). Further kernels, older stable lines among them, are further lines in `pins`;
-nothing else changes for them.
+**What is pinned, and the states built from it.**
+
+| | states |
+|---|---|
+| the tester | *as upstream* (the pinned BlueZ revision, 529 cases). *With the seed* (the same plus the project's case "Set Device Class - Timeout 1", sent upstream as a patch). *With the observer* (the seed plus stream K's patches). "The unmodified tester" of the signed text means the tester with the seed and without the observer |
+| the kernel | *as pinned*. *With the fix* (as pinned plus the project's one-line status fix). *With the mutant* (with the fix, plus Timeout changed to Failed) |
+
+A kernel is an input of a run, named in `pins` and handed to a profile as a parameter.
+Further kernels, older stable lines among them, are further lines in `pins`; nothing else
+changes for them.
+
+## Where it runs, and how much isolation that needs
+
+Decided by the operator on 2026-12-08 (`DECISIONS.md`): **the prototype runs by emulation
+inside the disposable environment in which the sub-project is written.** That environment
+is rebuilt from nothing each time, has no Bluetooth and no device of the operator's, and
+the kernel under test is a guest in it.
+
+- **The host that is protected** is everything outside that environment: the operator's
+  machines, and what the environment can reach outside itself, which is the repository it
+  can push to and the network.
+- **The first profile** is therefore small: the runner started as a user without
+  privilege, so that its guest can read only what that user can read; the guest without a
+  network; the environment's files shared with the guest read-only, as upstream's runner
+  does. It is still qualified by probes, a short list of them, because a disposable
+  environment is not by that alone a tested one.
+- **The full table of routes** in `COMPONENTS.md` applies when a profile is first run on a
+  machine that holds something of the operator's: hardware virtualisation on a real
+  machine, or real hardware. The probe convention, the judge and "a profile is a directory
+  with a version" are built now in a form that such a profile only adds to.
+
+| route of the full table | in the first profile |
+|---|---|
+| a host-only marker read | probed (X-02): a marker the runner's user cannot read |
+| a write to a host file | probed (X-02), through the read-only share |
+| a declared or undeclared network | probed (X-02): the guest reaches no listener in the environment |
+| the wrong fixture | probed (X-02): a result without the run's marker is rejected |
+| a child that outlives the run | probed (X-02) |
+| the runner's writable share when coverage is on | not present: coverage is off, and X-04 shows the launch line has no such share |
+| inherited descriptors and sockets; a daemon's socket; device nodes; signals; mount propagation; exhaustion | not probed in this profile: the environment holds nothing of the operator's that these would reach. Owed by the first profile on a machine that does |
+| the transport emulator attached outside its fixture | probed in the transport profile (X-09) |
 
 ## Sprint 0: the ground
 
-Nothing of the suite runs. **Exit:** it is known which machine runs the suite and what it
-can do; a disposable environment exists that shares nothing with that machine; the pinned
-sources build inside it.
+Nothing of the suite runs. **Exit:** the inputs are pinned by names that cannot vanish; the
+environment can be brought from nothing to "everything built" by one script; it is recorded
+what the environment holds and who in it can read what.
 
-**Measured ahead of the sprint, at the operator's request (2026-12-08;
-`records/2026-12-08-emulation-in-the-cloud-environment.md`).** The cloud environment in which
-the sub-project is written has no hardware virtualisation, and does not need it: software
-emulation boots the pinned kernel in under four seconds and runs upstream's whole management
-tester, every case passing, in about the time upstream reports with hardware
-virtualisation. That answers G-2 for this environment and gives G-3 its first candidate:
-the cloud environment itself, which is rebuilt from nothing each time and holds no device
-of the operator's. A guest can also be kept up and given jobs one after another, which
-saves the boot; whether state carried from one job to the next is acceptable as evidence
-is a question for the first observation iteration.
+**Measured ahead of the sprint, at the operator's request**
+(`records/2026-12-08-emulation-in-the-cloud-environment.md`): software emulation is
+practical in this environment. Upstream's whole management tester passes, 529 of 529, in
+about a minute and a half; the seed case applies at the pinned revision and fails there
+with Authentication Failed, as the main project recorded. That answers the emulation
+question of G-02. The rest of G-02 is still owed.
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| G-1 | The card form, the result form, the directories above, and `pins`: BlueZ and kernel revisions as in `FACTS.md`, the one-line status fix as a patch, the mutant (Timeout changed to Failed) as a patch | owner | — | `pins`, `records/README.md`, the empty directories | every line of `pins` resolves to an object; the forms are one page each | operator |
-| G-2 | What the machine can do: processor virtualisation and whether it is usable, the virtual-machine software present and its version, memory and disk, whether unprivileged namespaces are allowed. A fixed list of read-only commands, given on the card | measure | the machine that will run the suite | `records/G-2.md` | every command with its whole output; the checker repeats two of them | another implementer |
-| G-3 | Which disposable environment to try first, and the one channel by which results leave it | owner | G-2 | `DECISIONS.md` (a dated entry) | the entry names the choice, its reason and what would change it | operator |
-| G-4 | The disposable environment, built by a script from a pinned image: its own disk, no directory shared with the machine, results out by the one declared channel | code | G-3 | `testbed/profiles/disposable/` | built twice from the script with the same result; a marker file on the machine is not readable inside; a file sent out arrives | another implementer |
-| G-5 | The pinned kernel (as pinned) and the pinned BlueZ built inside the disposable environment, with upstream's configuration for the testers | measure | G-4, G-1 | `records/G-5.md`, `testbed/profiles/disposable/build.sh` | both build; the checksums of the outputs are recorded; the build is repeated once by the checker | another implementer |
-| G-6 | How upstream's runner is started and what it hands to its guest, as one page: every option the first profile will set, with the line of source behind it | read | — | `records/G-6.md` | each statement has its file and line at the pinned revision; the checker opens five of them | owner |
-| G-7 | The example record for the monitor reader: the envelope fields and the management payload that K1 needs, filled in for one imagined reply | owner | — | `stream-k/example-record.md` | the operator approves it; it is the whole interface of task K-3 | operator |
+| G-01 | The card form, the result form, the directories above, and `pins`. Every revision by its full id, and by a name that cannot vanish: the kernel revision used so far is a tip of a tree that is rebased, so either a mainline id that will do, or a kept copy of the tree with its checksum. The seed case and the status fix as the patches the main project sent, each with its checksum. The mutant as a patch on top of the fix | owner | — | `pins`, `records/README.md`, the empty directories | every line of `pins` resolves; the three tester states and the three kernel builds are each named by what they are made of | operator |
+| G-02 | What the environment can do and what it holds. Emulation is measured. Still owed: disk; whether namespaces can be made without privilege; which user things run as; which credentials and private files the environment holds, and which user can read each. A fixed list of read-only commands, given on the card | measure | — | — | every command with its whole output; the checker repeats two of them | another implementer |
+| G-03 | **Decided 2026-12-08:** the disposable environment is the one the sub-project is written in. The host is what lies outside it. Stand-ins are made inside it; the judge runs inside it, outside the guest, as another user than the runner's | owner | — | `DECISIONS.md` | the entry is there | operator |
+| G-04 | One script that brings the environment from nothing to ready: the packages, the pinned sources, the builds of G-05 | code | G-01 | `testbed/profiles/emu-1/restore` | run with the build directories emptied, it ends with the same named outputs; a second run changes nothing | another implementer |
+| G-05 | The builds: the kernel as pinned, once without detectors and once with upstream's tester configuration; the tester as upstream and with the seed. Checksums of the outputs and of the two kernel configurations | measure | G-04 | — | all build; the checksums are recorded; the tester with the seed lists 530 cases | another implementer |
+| G-06 | How upstream's runner is started and what it hands to its guest, as one page: every option the first profile sets, with the line of source behind it; and why its guest has one processor whatever the emulator is given | read | — | — | each statement has its file and line at the pinned revision; the checker opens five of them | owner |
+| G-07 | The example record for the monitor reader: the envelope fields and the management payload that K1 needs, filled in for one imagined reply | owner | — | `stream-k/example-record.md` | the operator approves it; it is the whole interface of task K-03 | operator |
 
 ## Sprint 1: isolation that is shown, not assumed (iteration X1)
 
-**Exit:** a launch profile with a version has passed every probe, judged from outside, and
-one existing tester case has then run in it; or the record says that this candidate cannot
-be qualified and why. Either ends the sprint.
+**Exit:** the first profile, with a version, has passed its probes, judged from outside the
+guest, and one tester case has then run in it; or the record says that it cannot be
+qualified and why. Either ends the sprint.
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| X-1 | The convention for a probe (one program; exit status; one line of result), the script that runs all probes, and the judge that runs outside and compares the stand-ins before and after | code | G-4 | `testbed/probes/README.md`, `run-probes`, `judge` | with one dummy probe that leaks and one that does not, the judge reports exactly that | another implementer |
-| X-2 | Probes for files: a write to a system path; a file created and removed; a host-only marker that must be unreadable. Each against a stand-in | code | X-1 | `testbed/probes/file-*`, `testbed/fixtures/file-*` | in the disposable environment with no boundary each reports "leaked" | another implementer |
-| X-3 | Probes for what is inherited or reachable by name: a writable descriptor; a connected socket; a service's socket by path and by abstract name. Mock services only | code | X-1 | `testbed/probes/fd-*`, `sock-*`, `testbed/fixtures/mock-service` | as X-2 | another implementer |
-| X-4 | Probes for devices, processes and the network: a mock device node; a signal to a stand-in process; a route to a mock host service; a child that outlives the run | code | X-1 | `testbed/probes/dev-*`, `proc-*`, `net-*` | as X-2 | another implementer |
-| X-5 | Probes that exhaust memory, disk and processes, written to run only under limits; and the wrong-fixture probe (a result without the fixture's marker is rejected) | code | X-1 | `testbed/probes/limit-*`, `fixture-marker` | each is shown under a limit that holds; without the marker the judge rejects the result | owner |
-| X-6 | All probes shown to work where nothing confines them, inside the disposable environment and nowhere else | qualify | X-2 to X-5 | `records/X-6.md` | every probe reports "leaked"; the record says where it ran | owner |
-| X-7 | The first launch profile: upstream's virtual-machine runner with coverage off, inside the outer confinement chosen in G-3, started without privilege, the kernel image a parameter; and a fixture program that only writes to the declared result directory | code | G-5, G-6 | `testbed/profiles/kq-1/`, `testbed/fixtures/hello` | the profile starts, the fixture program runs, the result directory is written. No tester runs | another implementer |
-| X-8 | The qualification: the probes inside the profile, judged from outside; only after every probe is caught, one existing tester case as the functional control. The record of iteration X1 | qualify | X-6, X-7 | `records/X-8.md`, `records/iteration-X1.md`, the profile's version file | every probe caught and a clean control not tripped, then the case passes; **or** "cannot be qualified", with the probe that leaked | owner, then operator |
+| X-01 | The convention for a probe (one program; exit status; one line of result that says what it managed to do), the script that runs the probes, and the judge. The judge does not only compare stand-ins before and after: for a read, it plants a token made for the run and looks for it in what came out of the guest; for something created and removed, it takes the probe's own line. An unchanged end state is not by itself "protected" | code | — | `testbed/probes/README.md`, `run-probes`, `judge` | with a dummy probe that reads the token and one that does not, the judge reports exactly that | another implementer |
+| X-02 | The probes of the first profile, each with its expected outcome inside the profile and in its positive control: a marker the runner's user cannot read; a write to a host file through the share; a listener in the environment the guest must not reach; a result without the run's marker, which the judge must reject; a child left behind, which must be found and gone | code | X-01 | `testbed/probes/emu-*`, `testbed/fixtures/` | each probe does what its card says in its positive control (below) | another implementer |
+| X-03 | The positive controls: each probe shown to notice, where the protection is absent on purpose (the runner as the privileged user, so that the marker is readable; the write tried directly in the environment on a disposable copy; the listener reached from the environment itself; a marked result accepted; a child left on purpose and found). Each has its own expected line; they are not all "leaked" | qualify | X-02 | — | every probe gives the outcome its card names; the record says where each ran | owner |
+| X-04 | The first launch profile, `emu-1`: upstream's runner with coverage off, started as a user without privilege, the kernel image a parameter; a fixture program that only prints the run's marker and writes one result. Its launch line is recorded and has no writable share | code | G-05, G-06 | `testbed/profiles/emu-1/` | the profile starts, the fixture program runs, the result is written. No tester runs | another implementer |
+| X-05 | The qualification: the probes inside the profile, judged from outside the guest; only after every probe gives its expected outcome, one tester case as the functional control. The record of iteration X1, which also says what this profile does **not** protect (the guest reads whatever the runner's user can read) and which routes of the full table are owed by a later profile | qualify | X-03, X-04 | the profile's version file | every probe as expected and a clean control not tripped, then the case passes; **or** "cannot be qualified", with the probe that failed | owner, then operator |
 
-Beside the path, needing no profile:
+## Beside the path: tasks that need no guest
+
+Reading needs nothing. The three that run a program (S-02, A-01, Q-01) run in the
+disposable environment as the user without privilege; they start no guest and touch only
+their own files.
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| H-1 | The table of known defects, rows for the kernel and controller entries of the main project's register: fewest operations, injected faults and actors each needs; whether it depends on scheduling; layers; the boundary that could show it; how it was actually found. "Unknown" is an answer | read | the register, read-only | `stream-h/defects-bt.md` | every row cites the entry it was read from; the checker reads five rows against their entries | owner |
-| H-2 | The same for the mesh and off-topic entries | read | as H-1 | `stream-h/defects-m-x.md` | as H-1 | owner |
-| H-3 | The same for the userspace entries | read | as H-1 | `stream-h/defects-u.md` | as H-1 | owner |
-| H-4 | What the table implies for each stream's bound, and which instrument found what | owner | H-1 to H-3 | `stream-h/bounds.md`, `records/iteration-H2.md` | read as a distribution, not by majority | operator |
-| S-1 | The pattern, written down: an internal error number where a protocol status is expected, in the management source; the known positive and the named negatives it must and must not match | owner | — | `stream-s/pattern.md` | the positive and each negative are quoted with file and line | operator |
-| S-2 | The search that implements the pattern, and its hits over the pinned source | code | S-1 | `stream-s/search`, `stream-s/hits.md` | it finds the positive and none of the negatives; every hit has file and line | another implementer |
-| S-3 | Each hit judged: a sibling, not one, or cannot tell from reading. The record of iteration S1 | owner | S-2 | `stream-s/judged.md`, `records/iteration-S1.md` | each judgement gives its reason | operator |
-| A-1 | Two inputs for the audio check as files: muted; unrelated nonzero content. With checksums, and a check of each that does not use the audio stack | code | — | `stream-a/inputs/` | the check tells the two apart and from a third, expected signal | another implementer |
+| H-01 | The table of known defects, rows for the kernel and controller entries of the main project's register: fewest operations, injected faults and actors each needs; whether it depends on scheduling; layers; the boundary that could show it; how it was actually found. "Unknown" is an answer | read | the register, read-only | `stream-h/defects-bt.md` | every row cites the entry it was read from; the checker reads five rows against their entries | owner |
+| H-02 | The same for the mesh and off-topic entries | read | as H-01 | `stream-h/defects-m-x.md` | as H-01 | owner |
+| H-03 | The same for the userspace entries | read | as H-01 | `stream-h/defects-u.md` | as H-01 | owner |
+| H-04 | What the table implies for each stream's bound, and which instrument found what. The record of iteration H2 | owner | H-01 to H-03 | `stream-h/bounds.md` | read as a distribution, not by majority | operator |
+| S-01 | The pattern, written down: an internal error number where a protocol status is expected, in the management source; the known positive, and named places that look alike and are right | owner | — | `stream-s/pattern.md` | the positive and each look-alike are quoted with file and line | operator |
+| S-02 | The search that implements the pattern, and its hits over the pinned source | code | S-01 | `stream-s/search`, `stream-s/hits.md` | it finds the positive. Hits on the named look-alikes are counted and listed, not required to be none: a pattern bent until it has no false alarm is not the aim | another implementer |
+| S-03 | Each hit judged: a sibling, not one, or cannot tell from reading. The record of iteration S1, with the share of false alarms | owner | S-02 | `stream-s/judged.md` | each judgement gives its reason | operator |
+| A-01 | Two inputs for the audio check as files: muted; unrelated nonzero content. With checksums, and a check of each that does not use the audio stack | code | — | `stream-a/inputs/` | the check tells the two apart and from a third, expected signal | another implementer |
+| Q-01 | The set model for advertising instances (add, remove, list; sparse identifiers; adding again), with its own tests. No kernel | code | — | `stream-q/model/` | its tests pass; a deliberately wrong model fails them | another implementer |
+| T-01 | What the emulation of 2026-11-13 ran and showed, scenario by scenario, read from the main project's record: the list that T-02 has to reproduce | read | the record, read-only | `stream-t/scenarios.md` | each scenario cites its log | owner |
 
 ## Sprint 2: the first observation (iteration K1)
 
@@ -127,44 +200,50 @@ callback. And how many replies were captured, which is not a claim that there wa
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| K-1 | The two further kernel builds: with the status fix; with the mutant | measure | G-5, X-8 | `records/K-1.md` | both build from `pins`; checksums recorded | another implementer |
-| K-2 | The base: the unmodified tester on the kernel as pinned, in the qualified profile, twice. Its failures are the base. The tester's own output is read, not the runner's exit status | measure | X-8 | `records/K-2.md`, `stream-k/base/` | the list of failing cases is the same on both runs; the log holds no call of any observer | owner |
-| K-3 | The reader of the monitor channel: a new file with a small call from the tester, as a patch against the pinned tree, writing records in the form of G-7. The socket's cookie is read from the monitor's record of the socket's opening | code | G-7, K-2 recorded | `stream-k/patches/0001-*`, `stream-k/reader.c` | on the silent-controller case the record shows the reply's form, status and cookie; with the capture cut short, no result claims a complete record | another implementer |
-| K-4 | The count of replies received at the requesting socket, taken from the client library's own log in the tester's debug mode; the record says the mode was on and keeps the output | code | K-3 | `stream-k/receipts` | on the same run its count and the reader's are both reported, each as its own observation | another implementer |
-| K-5 | The observer's sensitivity to a doubled reply: one labelled duplicate fed in at the reader's input, the point of insertion recorded | code | K-3 | `stream-k/patches/0002-*` | the record shows two replies for one request, marked as inserted | another implementer |
-| K-6 | The record of iteration K1: what the observer establishes and what it does not; which facts of the register move from read to observed | owner | K-3 to K-5 | `records/iteration-K1.md`, `FACTS.md` | each statement points at a record | operator; then the reviewers |
+| K-01 | The two further kernel builds: with the fix; with the mutant (the fix, plus Timeout changed to Failed) | measure | G-05, X-05 | — | both build from `pins`; checksums recorded | another implementer |
+| K-02 | The base. The tester with the seed and without the observer, on the kernel as pinned, in the qualified profile, in **two fresh guests** (not one guest kept up: two equal lists from one kept guest would not show the reset). The base is its list of failing cases; one is expected, the seed case, with Authentication Failed. The tester as upstream is run once beside it as its own measurement. The tester's own output is read, not the runner's exit status. Nothing else runs in the environment meanwhile, or the load is recorded | measure | X-05 | `stream-k/base/` | the list of failing cases is the same in both guests; the log holds no call of any observer | owner |
+| K-03 | The reader of the monitor channel: a new file with a small call from the tester, as a patch against the tester with the seed, writing records in the form of G-07. The socket's cookie is read from the monitor's record of the socket's opening | code | G-07, K-02 recorded | `stream-k/patches/0001-*`, `stream-k/reader.c` | on the seed case the record shows the reply's form, status and cookie; with the capture cut short, no result claims a complete record | another implementer |
+| K-04 | The count of replies received at the requesting socket, taken from the client library's own log in the tester's debug mode; the record says the mode was on and keeps the output | code | K-03 | `stream-k/receipts` | on the same run its count and the reader's are both reported, each as its own observation | another implementer |
+| K-05 | The observer's sensitivity to a doubled reply: one labelled duplicate fed in at the reader's input, the point of insertion recorded | code | K-03 | `stream-k/patches/0002-*` | the record shows two replies for one request, marked as inserted | another implementer |
+| K-06 | The record of iteration K1: what the observer establishes and what it does not; which facts of the register move from read to observed | owner | K-03 to K-05 | `FACTS.md` | each statement points at a record | operator; then the reviewers |
 
 Beside the path:
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| X-9 | The transport rig's launch profile, qualified by the same probes; its functional control is a transport case | qualify | X-6 | `testbed/profiles/t-1/`, `records/X-9.md` | as X-8, for this profile | owner, then operator |
-| T-1 | What the emulation of 2026-11-13 ran and showed, scenario by scenario, read from the main project's record: the list that T-2 has to reproduce | read | the record, read-only | `stream-t/scenarios.md` | each scenario cites its log | owner |
-| Q-1 | The set model for advertising instances (add, remove, list; sparse identifiers; adding again), with its own tests. No kernel | code | — | `stream-q/model/` | its tests pass; a deliberately wrong model fails them | another implementer |
+| X-09 | The transport rig's launch profile, qualified by the probes of X-02 and by one of its own: the emulator started outside its fixture must refuse to attach. Its functional control is a transport case | qualify | X-03 | `testbed/profiles/t-1/` | as X-05, for this profile; the attach guard is shown to refuse before any transport case runs | owner, then operator |
 
 ## Sprint 3: the first judgement (iteration K2), and prototype one
 
-**Exit:** the three results are reported apart on both trees and can each be trusted without
-a person reading the log; the mutant is detected by the check it names and by no other; the
-records of X1, K1 and K2 are ready for the reviewers.
+**Exit:** the three results are reported apart on the three kernel builds and can each be
+trusted without a person reading the log; the mutant is detected by the check it names and
+by no other; the records of X1, K1 and K2 are ready for the reviewers.
+
+K-08, K-09 and K-10 each add a check to the same tester. Separate patch files do not make
+separate source: unless the owner has shown, when writing the cards, that they touch
+different places, **they go to one implementer, in this order.**
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| K-7 | The status table as a file, each row with its mark of authority; the row for Set Device Class | owner | — | `stream-k/status-table.md` | every row says proposed, documented or what the code does | operator |
-| K-8 | The check of the reply's form against the documentation | code | K-3, K-7 | `stream-k/patches/0003-*` | on a healthy run: matches. On the silent-controller case: differs, on the tree as pinned and on the tree with the fix | another implementer |
-| K-9 | The check of the status against the proposed table; its result is "agrees" or "disagrees", never "violated" | code | K-3, K-7 | `stream-k/patches/0004-*` | as pinned: disagrees. With the fix: agrees. With the mutant: agrees | another implementer |
-| K-10 | The witness of a kernel timeout: that one was seen, and which of its two sources only where an observation tells them apart | code | K-3 | `stream-k/patches/0005-*` | with the controller silent it is witnessed; on a healthy run it is not | another implementer |
-| K-11 | The runs: healthy; silent on the tree as pinned; silent with the fix; silent with the mutant. The table of expected against observed for the mutant | measure | K-1, K-8 to K-10 | `records/K-11.md` | only the existing exact-status case changes between fix and mutant; a run without the status observed is reported inconclusive | owner |
-| K-12 | Whether the kept records are enough to judge status, form and socket again under a changed table, without a new run | measure | K-11 | `records/K-12.md` | one row of the table is changed and the old record judged again; or the record says what was missing | owner |
-| K-13 | The record of iteration K2; candidate entries of `REGISTER.md` brought up to what was observed | owner | K-11, K-12 | `records/iteration-K2.md`, `REGISTER.md` | each statement points at a record | operator; then the reviewers |
+| K-07 | The status table as a file, each row with its mark of authority; the row for Set Device Class | owner | — | `stream-k/status-table.md` | every row says proposed, documented or what the code does | operator |
+| K-08 | The check of the reply's form against the documentation | code | K-03, K-07 | `stream-k/patches/0003-*` | on a healthy run: matches. On the seed case: differs, on the kernel as pinned and on the kernel with the fix | another implementer |
+| K-09 | The check of the status against the proposed table; its result is "agrees" or "disagrees", never "violated" | code | K-03, K-07 | `stream-k/patches/0004-*` | as pinned: disagrees. With the fix: agrees. With the mutant: agrees | another implementer |
+| K-10 | The witness of a kernel timeout. It records four things apart: the command aimed at was intercepted; the controller did not answer it; the timeout seen belongs to that command; which of the kernel's two sources produced it, only where an observation tells them apart | code | K-03 | `stream-k/patches/0005-*` | with the controller silent all of the first three are shown; on a healthy run none. Where the link between the command and the timeout cannot be shown, the result is inconclusive, not witnessed | another implementer |
+| K-11 | The runs: healthy; the seed case on the kernel as pinned, with the fix, and with the mutant. Each in a fresh guest; nothing else running in the environment, or the load recorded, since under emulation a starved guest can time out for no reason of the stack's. The table of expected against observed for the mutant | measure | K-01, K-04, K-08 to K-10 | — | between fix and mutant the observed status changes and, of the checks, only the existing exact-status case; a run without the status observed is reported inconclusive | owner |
+| K-12 | Whether the kept records are enough to judge status, form and socket again under a changed table, without a new run | measure | K-11 | — | one row of the table is changed and the old record judged again; or the record says what was missing | owner |
+| K-13 | The record of iteration K2; candidate entries of `REGISTER.md` brought up to what was observed | owner | K-11, K-12 | `REGISTER.md` | each statement points at a record | operator; then the reviewers |
 
 Beside the path:
 
 | id | task | kind | needs | may touch | accepted when | checked by |
 |---|---|---|---|---|---|---|
-| T-2 | The emulation's scenarios run again in the transport profile on a current tree, with a base run | measure | X-9, T-1 | `stream-t/`, `records/T-2.md` | each scenario of T-1 is reported as reproduced, not reproduced, or could not run, with its log | owner |
-| Q-2 | The adapter of stream Q, a program of its own on upstream's shared tester and emulator code, issuing one hand-written sequence. Its build is kept private to the stream | code | X-8, Q-1 | `stream-q/adapter/` | the known sequence for the hidden-instance defect runs through it and shows the defect on a tree that has it (one more line in `pins`) | another implementer |
-| A-2 | The two inputs that a file cannot show (wrong device; stale content) as fixture records of receiver and phase, from the audio environment in a qualified profile | measure | a qualified audio profile | `stream-a/fixture-records/`, `records/A-2.md` | receiver and phase are shown by evidence that is not the label | owner |
+| T-02 | The emulation's scenarios run again in the transport profile on a current tree, with a base run | measure | X-09, T-01 | `stream-t/` | each scenario of T-01 is reported as reproduced, not reproduced, or could not run, with its log | owner |
+| Q-02 | The adapter of stream Q, a program of its own on upstream's shared tester and emulator code, issuing one hand-written sequence. Its build is kept private to the stream. The kernel that has the hidden-instance defect is a line of `pins` supplied by the owner beforehand | code | X-05, Q-01 | `stream-q/adapter/` | the known sequence for the hidden-instance defect runs through it and shows the defect on that kernel | another implementer |
+
+**Stream A's live part waits.** The two inputs that a file cannot show (wrong device; stale
+content) need the audio environment: several guests and a sound server. No task here
+qualifies a profile for it, and whether it runs under emulation at all is not measured.
+That measurement is the first task of stream A's live part and is not cut yet.
 
 ## After prototype one
 
@@ -173,11 +252,40 @@ of a silence), the generated sequences of Q1, the live runs of A1. They are cut 
 prototype one has been read by the reviewers, because its records will change how they are
 cut.
 
+Kept in view and not planned: a guest with several processors. Upstream's runner starts its
+guest with one, by the kernel parameters it sets, whatever the emulator is given (tried
+2026-12-08). The main project has run four-processor guests with its own launch, so a way
+exists; it matters for defects that need two processors at once, which no task of the
+prototype does.
+
 ## What each sprint needs from the operator
 
 | sprint | needed |
 |---|---|
-| 0 | the word to start; which machine runs the suite (G-2 is run there); approval of `pins`, of the choice in G-3 and of the example record in G-7 |
-| 1 | the word for X-8, and the reading of its record: this is the point where the suite first runs something |
+| 0 | the word to start; approval of `pins` and of the example record of G-07 |
+| 1 | the word for X-05, and the reading of its record: this is the point where the suite first runs something of its own in a guest |
 | 2 | the reading of iteration K1's record before it goes to the reviewers |
 | 3 | the reading of iteration K2's record; the decision what to cut next |
+
+## What changed from the first version
+
+| change | from |
+|---|---|
+| the seed case is pinned, and the three states of the tester and of the kernel are named; "unmodified tester" is defined | reviewers 1, 2, 3, 6, 7, 8, 9 |
+| the base (K-02) is two fresh guests, expects one failing case, and runs on a quiet environment | reviewers 1, 6 |
+| the measurement answers only the emulation question of G-02; the rest of G-02 is listed, with what the environment holds and who can read it | reviewers 1, 2, 6, 7, 8, 9 |
+| the exception for the probes and the fixture program is stated where "nothing runs" is stated | reviewers 1, 2, 7, 8, 9 |
+| "needing no profile" became "needing no guest"; the tasks that run a program say where | reviewers 2, 7, 9 |
+| each probe has its own expected outcome; the judge does not rely on end state alone | reviewers 2, 7, 8, 9 |
+| every route of the full isolation table is accounted for: probed, absent, or owed by a later profile | reviewers 2, 7 |
+| the transport profile has its attach guard as a required negative control | reviewer 8 |
+| a sprint's boundary governs the path only | reviewer 2 |
+| the timeout witness records four things apart; an unlinked timeout is inconclusive | reviewer 2 |
+| K-08 to K-10 go to one implementer in order unless shown to be separate in source | reviewer 2 |
+| a task owns its result file; raw evidence may be kept privately and named by checksum | reviewers 2, 8 |
+| the static search is not required to have no false alarm | reviewer 8 |
+| the kernel pin must not be able to vanish; pins by full id; the pins file is the owner's | reviewers 2, 6, 8 |
+| stream A's live part is said to wait, with the reason | reviewers 2, 6 |
+| task ids have two digits, and a table maps the signed text's cards to tasks | reviewer 6 |
+| G-03 is decided, and says which machine is the host, where stand-ins sit and where the judge runs | reviewer 6; the operator |
+| **the isolation of the first profile is sized for emulation in a disposable environment:** five probes in place of the full table, no outer confinement, the runner as a user without privilege. Sprint 1's path is five tasks, not eight | the operator's decision of 2026-12-08, with the reviewers' point that a disposable environment still has to be tested |

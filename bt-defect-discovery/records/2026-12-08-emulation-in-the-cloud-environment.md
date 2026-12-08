@@ -3,7 +3,12 @@
 **What this is.** A measurement made at the operator's request, before any task of
 `TASKS.md` was started: can the environment in which this sub-project is written run a
 guest kernel and Bluetooth tests at all, without hardware virtualisation, and what does it
-cost in time? It answers task G-2 for that environment and bears on the choice of task G-3.
+cost in time? It answers the emulation question of task G-02 for that environment (the rest
+of that task is still owed) and bears on the decision of G-03.
+
+**Revised once, on 2026-12-08, after six reviewers read it:** the conclusions say less
+(points 2 and 4 of "What it shows"), what the environment holds is stated, and two later
+checks of the same day are added at the end. No figure was changed.
 
 **What it is not.** Not a run of the suite, and not in a qualified profile. What ran was
 upstream's unmodified management tester, started by upstream's unmodified runner, on a
@@ -84,15 +89,18 @@ cases cost under 3 s.
 
 1. **It works here.** Software emulation boots the pinned kernel in under four seconds and
    runs upstream's whole management tester with every case passing.
-2. **Emulation costs little for this kind of test.** Upstream's published figure for the
-   same tester with hardware virtualisation is 83.6 s for 514 cases (F-065); here it is 85 s
-   for 529. The tests spend their time waiting for timers, not computing.
+2. **Software emulation is practical here for this kind of test.** The whole tester passes
+   in 85 to 89 s without detectors and in about 224 s with them. Upstream's published 83.6 s
+   for 514 cases with hardware virtualisation (F-065) is of the same order, but it is
+   another machine, another revision and another count, so this is not a measure of what
+   emulation costs. The per-case figures show where the time goes: waiting for timers.
 3. **The detectors are what cost.** With the memory-error detector and the lock prover the
    whole tester takes about 224 s, some two and a half times longer, and a boot takes 13 s
    in place of 4. Still every case passes.
-4. **A kept guest saves the boot and nothing else.** A job on a guest that is already up
-   costs 0.6 s of overhead (2.5 s with detectors) against 3.8 s (13 s) for a fresh boot.
-   Running the whole tester did not disturb a later single case on the same guest.
+4. **A kept guest saves the boot.** A job on a guest that is already up cost 0.6 s of
+   overhead (2.5 s with detectors) against 3.8 s (13 s) for a fresh boot. One single case
+   run after the whole tester on the same guest passed in the same time as before; that is
+   one observation, and whether state carries from job to job was not examined.
 5. **A few dozen cases cost seconds,** unless they wait for long timers.
 
 ## Limits of this measurement
@@ -101,7 +109,7 @@ cases cost under 3 s.
   the later ones did not (the figures above are the later ones, except the kept-guest plain
   column, whose whole-tester figure was taken during the build).
 - One guest processor. Defects that need two processors really running at once are not
-  exercised this way; emulating several is possible and was not tried.
+  exercised this way (see the later check below).
 - Under emulation, time in the guest is the host's real time, so timeouts behaved; how far
   timing-sensitive races behave as on hardware is not shown by passing tests.
 - A kept guest carries state from one job to the next. For measurement that is a saving;
@@ -110,7 +118,23 @@ cases cost under 3 s.
 - The cloud environment is rebuilt from nothing each time it is started: QEMU, the build
   tools and the built kernels have to be installed or built again, or prepared by the
   environment's own set-up.
-- The raw logs hold emulated device addresses and are kept privately, not here.
+- It ran as the environment's privileged user, from a directory of that user. The
+  environment holds a checkout of the repository, the means to push to it, and a private
+  file used when publishing; the guest could read what that user can read. A profile for
+  the suite starts the runner as a user without privilege (`TASKS.md`, X-04).
+- All 529 passing is not a base for the prototype: the project's own case was not in that
+  tester. It is in the later check below.
+- The loop that fed jobs to a kept guest is a measuring aid. As an instrument it would need
+  jobs published in one step, a run identifier on every job and result, and stale results
+  refused.
+- The raw logs hold emulated device addresses and are kept privately, not here. The two
+  archives and the two kernel configurations are named by their SHA-256:
+  `7c5840aa76b6224c2ffe8d30f888756c99126596411665a50d153616496490e7` (logs),
+  `9e9d649e1dd8b47302e273d6891322b60a7cea894fcbc46067a24c85e6c2bf70` (logs of the later
+  checks), `c42a8ce8b6141059d9c2621054790e43778faed34d462e35f128b37bdefd716a` (configuration
+  without detectors), `3016a7c2c1296fb5a7a3c9d71036576fb1b9b09f11e4a46ba45215588c5f6fad`
+  (with detectors). After the environment is rebuilt, what is rebuilt is compared with
+  these, not merely found to exist.
 
 ## How it was run
 
@@ -151,3 +175,34 @@ echo "LOOP QUIT uptime=$(cut -d' ' -f1 /proc/uptime)"
 Output was stamped with the host's clock line by line. A selection passed through the
 runner's own argument is split at spaces (a name of several words then selects by its first
 word, which is how the 52 and 115 above came about); a job file does not have that problem.
+
+## Two later checks of the same day
+
+Made after the reviewers' reading, under the rule for a measurement ahead of the tasks
+(`DECISIONS.md`, "Changes after the sign-off"): upstream's tools and a case the project
+already has on record; nothing judged.
+
+**The project's own case at the pinned revision.** The patch the main project sent to
+BlueZ, "mgmt-tester: Add Set Device Class timeout test" (SHA-256
+`fd38b1f7a534a73d47c5db46857d53bf9787d6e5b45b07e0c4e5a93242a5e625`), applies to the pinned
+BlueZ revision; the tester rebuilds in 6 s and then lists 530 cases, the new one being "Set
+Device Class - Timeout 1". On the pinned kernel without detectors, in a fresh guest:
+
+```
+Set Device Class - Timeout 1 - run
+  Unexpected status got Authentication Failed (0x05) expected Timeout (0x08)
+Set Device Class - Timeout 1 - test failed
+Set Device Class - Timeout 1                         Failed       2.057 seconds
+```
+
+That is what the main project recorded for it (F-110), now seen once here. The other 156
+cases selected with it passed. So the base of the prototype is not empty: it is this one
+failing case.
+
+**A guest with several processors.** Giving the emulator two or four processors, by a
+wrapper script as the main project's harness does, left the guest with one: upstream's
+runner starts the kernel with ACPI and the interrupt controller turned off (`acpi=off
+noapic` on its command line), and the kernel then finds one processor. The whole tester
+still passed, 529 of 529, in 83.6 s. A guest with several processors therefore needs a
+launch that differs from the runner's; the main project's logs show four-processor guests,
+so a way exists. Not pursued here.

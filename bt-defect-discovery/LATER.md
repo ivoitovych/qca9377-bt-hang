@@ -144,7 +144,7 @@ recovery (P10), a signal that really arrives (P12).
 | seed | upstream's functional suite (thirteen modules, F-066); the main project's own test for the lost music profile; sanitizer runs of the daemon, if the main project's records show that this is how `U22` to `U27` were found (not read for this page) | none known yet. Candidates: the command-line client driven by script; a panel driven through the desktop's accessibility interface |
 | typical check | P3 and P10 at the D-Bus boundary; a sanitizer silent on endings (close, removal, exit) | P8: the interface's state against the stack's (most of the eight entries above are of this form) |
 | upstream | BlueZ, where the project already contributes | the desktop's projects, with their own rules for reports |
-| could start when | the audio environment's profile is qualified (the same several-machine environment), or on the operator's word | stream D exists: the interface's state needs the daemon's truth to be compared with |
+| could start when | the audio environment's profile is qualified (the same several-machine environment), or on the operator's word | a trustworthy view of the daemon's and the sound server's state exists to compare with. Stream D would give one; existing interfaces and tools may already do, in which case stream U need not wait for stream D (reviewer 2) |
 
 Neither is started or designed further. The operator's decision of 2026-12-08: go through
 what is planned first.
@@ -190,6 +190,25 @@ bt-defect-discovery/
   HISTORY.md     (today design/part-4: the dated log)
   archive/       the vision, parts 1 to 3, with a page saying what replaced each
 ```
+
+### 1.6 Other ways to run, kept open (2026-12-08)
+
+**Said:** for the first development emulation is enough, and under emulation the isolation
+problem is largely solved; it comes back when the suite is run with hardware virtualisation
+on a real machine, or on real hardware. That way must stay open without a costly rework.
+A guest with several processors is also wanted one day, not now.
+
+**How it stands.** Decided and recorded (`DECISIONS.md`, "Changes after the sign-off";
+`TASKS.md`, "Where it runs"). What keeps the way open: a kernel is a parameter of a
+profile; a profile is a directory with a version and its own probes; the probe convention
+and the judge do not know which profile they serve. A profile on a real machine adds its
+probes from the full table and changes nothing else. A guest with several processors needs
+a launch that differs from upstream's runner (F-124); the main project has such a launch.
+
+**Two cautions from the reviewers, for when the time comes.** That a change of mechanism is
+local holds only while the profile's interface and what it promises stay the same; how far
+it really travels is to be counted (reviewer 2). And a split into a project of its own
+needs the things that run, not only the pages: reproducers, patches, fixtures (reviewer 2).
 
 ## 2. The reviewers' closing remarks that bear on the work
 

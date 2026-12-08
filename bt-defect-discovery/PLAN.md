@@ -179,6 +179,11 @@ Identifiers of the earlier step plan are given in brackets where an iteration co
 |---|---|---|---|---|---|
 | X1 | the main project's isolating instrument, and upstream's runner as read (F-069: root shared read-only, a coverage directory shared writable, the user-mode guest a host process) | a set of probes that *do* leak, each aimed at a disposable stand-in, each of which must be caught, checked from outside the testbed: a write to a system path; a file created and removed; an inherited writable descriptor; an inherited connected socket; a host daemon's socket, by path and abstract; a device node; a signal to a host process; the runner's writable share; a declared network; a child that outlives the run; a host-only marker that must be unreadable. Only after every probe is caught: one existing small tester run inside the profile | can an existing test run correctly while undeclared host resources stay out of reach, without privilege and without loosening the host's security settings? | a versioned testbed profile with its own tests; the list of what it protects, what it detects and what it does neither for | it cannot be built on the machine at hand (unprivileged namespaces are restricted on some distributions): the boundary becomes a virtual machine around the whole run. Never an unisolated run |
 
+**Changed 2026-12-08** (`DECISIONS.md`, "Changes after the sign-off"): the first profile is
+emulation inside a disposable environment, with five probes and no outer confinement;
+`TASKS.md` has it. What follows describes the fuller case, which a profile on a real machine
+still owes.
+
 X1 does not build a general sandbox. It qualifies **the launch profile the next running
 iteration will use**, and each further profile when a stream first needs it. The first
 profile is upstream's virtual-machine runner with coverage off: there the guest boundary

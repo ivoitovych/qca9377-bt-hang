@@ -243,6 +243,13 @@ qualified by the same probes. Nothing of the suite runs with the host's administ
 privilege; a set-up step that needs it is a separate, named action of the owner's and not
 part of a run.
 
+**Changed 2026-12-08 for the first profile** (`DECISIONS.md`, "Changes after the sign-off";
+`TASKS.md`, "Where it runs"): the prototype runs by emulation inside a disposable environment
+that holds no device of the operator's. For that profile the host is what lies outside the
+environment, there is no outer confinement, and five probes are run in place of the table
+above; the table is owed in full by the first profile on a machine that holds something of
+the operator's. The paragraph below describes that fuller case.
+
 **The first profile** to be qualified is that virtual-machine runner with coverage off. It
 protects against writes at the guest boundary; the guest can still read the host's files,
 because its root is the host's root (F-069). The bare runner therefore fails the marker

@@ -13,8 +13,10 @@ things stand, what to keep in mind, and what to read next for the task in hand.
 - **The design is signed off.** All seven outside reviewers answered go on version 3.4.5 on
   2026-12-08 (`DECISIONS.md`). Rounds on the whole design are over; what reviewers see next
   is an iteration's record.
-- **Nothing is built or run.** The next thing is the first prototype, cut into tasks in
-  `TASKS.md`. A task starts on the operator's word.
+- **Nothing of the suite is built or run.** The next thing is the first prototype, cut into
+  tasks in `TASKS.md`. A task starts on the operator's word. One measurement was made ahead
+  of the tasks (`records/`, 2026-12-08): software emulation is practical in the environment
+  the sub-project is written in, and the prototype will run there.
 - **The first target is the kernel.** The layers above it (the daemon, the sound server,
   the user interface) hold nearly half of what the main project met; the first wave reaches
   them through one stream only. Widening is kept for later (`LATER.md`).
@@ -40,8 +42,11 @@ view when a choice is made.
    has; a result against our own reading is a disagreement, never a violation.
 5. **A pass is witnessed, and checked by someone else.** An injection that never fired
    proves nothing. A pass reported by the one who did the work is not a pass.
-6. **Nothing of the suite runs outside a qualified profile,** and no probe is aimed at a
-   real file, service or device.
+6. **Nothing of the suite runs outside a qualified profile,** except what qualifies one: the
+   probes and the fixture program of iteration X1. No probe is aimed at a real file,
+   service or device. How much isolation a profile needs depends on where it runs; the
+   first profile, emulation in a disposable environment, needs little, and that little is
+   still tested (`TASKS.md`).
 7. **Every decision keeps its reason.** A case no rule covers is decided by the reason; a
    rule whose reason no longer holds is open again.
 
