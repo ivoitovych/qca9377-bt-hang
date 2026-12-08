@@ -5,9 +5,10 @@ streams, each a small tree of components (`COMPONENTS.md`), each advanced by ite
 that start from something that already works. This page is the plan. It replaces the
 one-piece pilot of the architecture documents and, since 2026-12-07, the single sequence
 of steps this page held before; the architecture itself
-(`design/part-4-design-after-outside-review.md`) is otherwise unchanged. The self-contained
-statement of design and plan together is version 3.4 in `reviews/`
-(`2026-12-07T2336Z-defect-discovery-architecture-v3.4-for-sign-off.md`).
+(now in `archive/`) is otherwise unchanged. The self-contained
+statement of design and plan together is version 3.4.5 in `reviews/`
+(`2026-12-08T0051Z-defect-discovery-architecture-v3.4.5-final-with-errata.md`), signed off
+by all seven reviewers on 2026-12-08. The first wave is cut into tasks in `TASKS.md`.
 
 Why: `reviews/2026-12-06T1734Z-defect-discovery-outside-research-and-incremental-process-findings-and-checks.md`.
 
@@ -370,7 +371,7 @@ Each has a named trigger; none is designed further until it fires.
 | simulated time shared between the machines of the audio environment | A3 stands and a disturbance is to be added to it |
 | isochronous traffic in the transport rig | T2 stands and a voice-path defect is to be reached |
 | real hardware | H2, and a defect that needs it. Only on its owner's word (`COMPONENTS.md`, isolation) |
-| a survey of what others fixed, for classes this project never met (a proposed iteration H5; `LATER.md`, 1.2) | the operator's word; and the withheld controls drawn first, by someone else, so that the survey does not spend them |
+| a survey of what others fixed, for classes this project never met (a proposed iteration H5; `LATER.md`, 1.2) | **kept for later by the operator, 2026-12-08:** after the technique and the tools exist, since what is known to bear fruit is this project's own defects. When it comes: the withheld controls are drawn first, by someone else, so that the survey does not spend them |
 | a stream for the daemon at its D-Bus interface, and after it one for the user interface (`LATER.md`, 1.3). Nearly half of the main project's recorded problems are above the kernel, and the first wave reaches that half only through stream A | the operator's word; for the daemon, a qualified profile of the several-machine environment; for the user interface, the daemon stream, whose state it is compared with |
 | a scenario language; a separate runner; a formal model of a procedure; packaging software for the components | not planned |
 

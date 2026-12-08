@@ -1,0 +1,75 @@
+# Brief: the defect-discovery sub-project
+
+**Read this first, every time work here is picked up after a break.** A note of what was
+done last is not the state of the project. This page is short on purpose; it says where
+things stand, what to keep in mind, and what to read next for the task in hand.
+
+## Where things stand (2026-12-08)
+
+- **What this is.** A suite to find, and where possible prevent, whole kinds of defects in
+  the Linux Bluetooth stack. It grew out of the main project in this repository (one
+  laptop, about sixty-five recorded problems, fixes accepted upstream) and now moves on its
+  own: the main project's `BRIEF.md` is not this sub-project's brief.
+- **The design is signed off.** All seven outside reviewers answered go on version 3.4.5 on
+  2026-12-08 (`DECISIONS.md`). Rounds on the whole design are over; what reviewers see next
+  is an iteration's record.
+- **Nothing is built or run.** The next thing is the first prototype, cut into tasks in
+  `TASKS.md`. A task starts on the operator's word.
+- **The first target is the kernel.** The layers above it (the daemon, the sound server,
+  the user interface) hold nearly half of what the main project met; the first wave reaches
+  them through one stream only. Widening is kept for later (`LATER.md`).
+
+## What to keep in mind, always
+
+These are considerations, not rules that anything checks. They are here so that they are in
+view when a choice is made.
+
+1. **A change should stay local.** Do not build something that falls over when one part of
+   it changes. Before adding anything that others will lean on, ask what would have to
+   change if it turned out wrong. If the answer is "many things", make it smaller, or keep
+   it private to its stream until a second user needs it. No extra work is done for the
+   sake of this; it is a way of choosing between two ways of doing the same work.
+2. **Small tasks, well shaped.** Work is given out as tasks that a regular engineer can do
+   without knowing the rest of the suite: one goal, named files, an acceptance that someone
+   else checks. A task that needs knowledge of unrelated parts is a fault in the cut, not in
+   the implementer.
+3. **Start from what works.** Every stream starts from a tool that already runs, and every
+   iteration ends with something that works. Nothing shared is built before a second use
+   needs it.
+4. **What the code does is not what is correct.** A clause carries the authority it really
+   has; a result against our own reading is a disagreement, never a violation.
+5. **A pass is witnessed, and checked by someone else.** An injection that never fired
+   proves nothing. A pass reported by the one who did the work is not a pass.
+6. **Nothing of the suite runs outside a qualified profile,** and no probe is aimed at a
+   real file, service or device.
+7. **Every decision keeps its reason.** A case no rule covers is decided by the reason; a
+   rule whose reason no longer holds is open again.
+
+## What to read, and when
+
+| for | read |
+|---|---|
+| any work at all | this page; then the task's row in `TASKS.md` and the sprint it is in |
+| a choice that touches the design | the decisions concerned in `DECISIONS.md`, each with its reason; "Changes after the sign-off" at its end |
+| the plan behind a task | the iteration in `PLAN.md`; `COMPONENTS.md` for parts and isolation |
+| a statement of fact | its row in `FACTS.md`, at its grade. Nothing is relied on above its grade |
+| the full statement of the design | version 3.4.5 in `reviews/` (named at the head of `DECISIONS.md`). It is the text that was signed. It is long; it is consulted, not reread |
+| publishing a change | "Working here" in `README.md`: identity, the wording list, stage, scan, commit, scan the range, push |
+| constraints shared with the main project | the main project's `BRIEF.md`, sections 5 and 7 (what was retracted; evidence, addresses, identifiers, sending) |
+| how the work is staffed and run | the sub-project's private working notes, with the full texts of the reviews. Not in this repository |
+
+**Not read without a reason:** `archive/` (the vision as first written, and the dated log of
+the design rounds) and the earlier versions in `reviews/`. They are history.
+
+## How a change to the design is made now
+
+One dated entry under "Changes after the sign-off" in `DECISIONS.md`: the decision, its
+reason, what it replaces, who was asked. The living pages are brought into line. Version
+3.4.5 is not reissued.
+
+## Limits that stand
+
+- Nothing is sent to an upstream, and nothing touches the laptop or real hardware, without
+  the operator's word for that thing.
+- This sub-project's branch only; no change to the main project's pages.
+- No real device addresses, no keys, no transcripts in any page.

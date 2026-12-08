@@ -38,7 +38,9 @@ Two kinds of change are not local, and should not be made to look so:
   sentence had not caught up with a corrected decision elsewhere. That is the house of
   cards the operator means, and it is in the document, not in the design.
 
-**Proposed, for the operator's word:**
+**Decided by the operator, 2026-12-08:** not a requirement. A constant consideration, kept
+in view in `BRIEF.md`; and changes are made as dated entries in `DECISIONS.md` ("Changes
+after the sign-off"). What was proposed:
 
 1. Record agility as a requirement beside development locality (a candidate decision D49):
    *a change to the design is made in one place, with its reason, and what it touches is
@@ -77,7 +79,9 @@ around (D34). So:
    written rule, and they stay unread;
 2. only then is the rest surveyed.
 
-**Proposed, for the operator's word: an iteration H5, "what others fixed".** Reading only;
+**Decided by the operator, 2026-12-08: kept for later,** until the technique and the tools
+exist; what is known to bear fruit is this project's own defects, and that is where to
+start. What was proposed: **an iteration H5, "what others fixed".** Reading only;
 it needs no testbed and can run beside X1.
 
 | | |
@@ -174,7 +178,9 @@ the sub-project, so that they are out of sight when working.
   in pages the sub-project does not own. What helps there is an index: which three pages to
   read, and that the rest is history.
 
-**Proposed layout, for the operator's word:**
+**Done 2026-12-08, as the operator decided:** all four design pages are in `archive/`, each
+name ending in `-backup-` and the time it was put away; the dated log continues as
+"Changes after the sign-off" in `DECISIONS.md`. What was proposed:
 
 ```
 bt-defect-discovery/

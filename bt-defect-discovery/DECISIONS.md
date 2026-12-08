@@ -4,7 +4,7 @@ The design of the defect-discovery suite as a numbered list of decisions, so tha
 reviewer can answer each one separately and so that disagreement is recorded where it
 lies and not spread over a long document. This page is the ballot for a sign-off.
 The text behind each decision is in `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `contracts/`
-and part 4 of the design; the self-contained statement for outside readers, with this ballot as its last section, is
+and, as history, `archive/`; the self-contained statement for outside readers, with this ballot as its last section, is
 version 3.4.5 in `reviews/` (`2026-12-08T0051Z-defect-discovery-architecture-v3.4.5-final-with-errata.md`): 3.4.3, the text all seven reviewers voted on, corrected after that ballot (3.4.4) and with the errata of the recheck.
 
 **Signed off 2026-12-08.** All seven outside reviewers answer go on version 3.4.5; no block
@@ -319,6 +319,20 @@ observation that would show whether the change was enough:
 | the card of K1-b | 1 | **withdrawn by reviewer 1 on 2026-12-08: met.** It was: K1-b was allowed beside K1-a, which records the unmodified base; run together on one tree, the base is not unmodified | taken into the correction (K1-b is built into the tree only after the base is recorded). A base log that already contains the observer's call would show the correction was not enough |
 | the adapter of Q1, with card K1-b | 8 | a new file for stream K's observer and a sibling program for stream Q may both need an edit to upstream's one build file for the testers (F-073), so the two can still meet there | two first cards that each claim that build file. Taken into `PLAN.md`: one integration owner edits it, or each stream builds privately until integration |
 | the round itself | 1 | a further version of the whole document invites new commitments for the next round to take apart; the agreed corrections should have been issued as errata and the first tasks started | the test this row set was whether the sign-off round would change an experiment, a boundary, a rule of evidence or the isolation guarantee. It did (the order of X1, the cards of K1, what a monitor record shows), and reviewer 1 answered it with a go. From here only the changed decisions are rechecked; no further round on the whole text is held |
+
+## Changes after the sign-off
+
+One dated entry per change: the decision, its reason, what it replaces, who was asked. The
+living pages are brought into line with it. Version 3.4.5 is not reissued.
+
+| date | change | reason | replaces | asked |
+|---|---|---|---|---|
+| 2026-12-08 | **Agility is a constant consideration, not a requirement.** Prefer the arrangement that can be changed in one place; before adding something others will lean on, ask what would have to change if it were wrong. Nothing checks it and no extra work is done for it. It stands in `BRIEF.md`, so that it is in view whenever the work is picked up | the operator does not want every move restricted by it, and does not want a structure that falls over when one part changes | the proposal in `LATER.md` 1.1 to make it a numbered decision | the operator |
+| 2026-12-08 | **A change to the design is one entry in this table.** The long text is the signed statement and is consulted; it is not reissued | the last three rounds found about thirty-five places where a sentence of the long text had not followed a corrected decision | new versions of the whole text | the operator |
+| 2026-12-08 | **The survey of other people's fixes is kept for later,** until the technique and the tools exist | what is known to bear fruit is the approach that found this project's own defects; that is where to start | nothing; it was a proposal (`LATER.md` 1.2) | the operator |
+| 2026-12-08 | **The pages of the design rounds are put away** in `archive/`, each name ending in the time it was put away. In reach are `BRIEF.md`, `TASKS.md`, this page, `PLAN.md`, `COMPONENTS.md`, `FACTS.md`, `REGISTER.md`, `LATER.md` and `contracts/` | few pages in reach, so that picking the work up again means reading little; the signed text holds everything the archived pages said | `design/part-1` to `part-4` | the operator |
+| 2026-12-08 | **The first wave is cut into tasks by sprint** in `TASKS.md`, toward a first prototype: one command, one fault, end to end (iterations X1, K1, K2), with the other first iterations beside it. No dates | the sketch of cards in the signed text was not yet something that can be given out | the sketch of first cards in `PLAN.md`, which stays as the outline | the operator |
+| 2026-12-08 | **A kernel is an input of a run,** named in a file of pinned revisions and handed to a profile as a parameter; several kernel versions are several lines of that file | the suite will be run on more than one kernel version, and that must not change any part | nothing | the operator |
 
 ## Two questions to every reviewer, beside the ballot
 

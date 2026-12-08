@@ -18,7 +18,8 @@ defects that motivate it.
 
 **Reading, when work on this sub-project resumes after a break.** A note of what was done
 last is not the state of the project (BRIEF section 0). The shared foundations are in the
-main project's pages and are read there, not copied here:
+main project's pages and are read there, not copied here. **This sub-project's own brief is
+`BRIEF.md` in this directory and comes before the list below:**
 
 1. `BRIEF.md`: the foundation in section 0; section 5 (what was retracted, and why);
    section 7 (the constraints: evidence, addresses, identifiers, attribution, sending);
@@ -78,9 +79,8 @@ are in the kernel, `bluetoothd`, the sound server, its session policy and the de
 
 | file | what it is |
 |---|---|
-| `design/part-1-the-suites-that-would-have-caught-these-defects.md` | The project's defects sorted by the test that would have caught each. Seven suites, A to G; about 30 of 40 code defects need only emulation and instrumented builds. |
-| `design/part-2-the-whole-subsystem.md` | Tests derived from a map of the whole subsystem, not from its history. Six inventories; five generators, including a randomised long-sequence walker; invariants as the verdict; coverage reported per inventory. |
-| `design/part-4-design-after-outside-review.md` | **The current design** (2026-12-06), after six outside reviews: a fault model in facets, procedure contracts, one perturbation engine, revised oracles, verdicts with witnesses, execution regimes, what is reused, and an order of work. Where parts 1 to 3 differ from it, part 4 holds; its pilot (section 8) is replaced by `PLAN.md`. |
+| `BRIEF.md` | **Read first after any break:** where things stand, what to keep in mind always, what to read for the task in hand |
+| `TASKS.md` | **The first prototype as tasks, by sprint:** each task with its kind, what it needs, the files it may touch, how it is accepted and who checks it. No dates |
 | `PLAN.md` | **How the suite is built:** as independent streams, each advanced by iterations that start from something that already works; one open question per iteration, with the prediction and the stop condition written first. The stream tables, the controls, what is not started until an iteration shows the need, and the open questions. |
 | `DECISIONS.md` | **The design as numbered decisions, and the ballot for a sign-off:** each decision marked settled, provisional or open, with the iterations that need it; how a reviewer answers (go; go with recorded dissent; block with a counterexample; no additions); when work starts and when rounds on the whole design end. |
 | `COMPONENTS.md` | **What the suite is to be made of, and where it may run:** small parts in the manner of a distribution's packages (a stated interface, own tests, exact revisions recorded; no cycles, no import across streams), cut out only when needed; and the isolation guarantee with the routes it has to hold against. Nothing of it is built. |
@@ -89,8 +89,8 @@ are in the kernel, `bluetoothd`, the sound server, its session policy and the de
 | `PLAN.md` evidence section, `FACTS-evidence.txt`, `tools/facts-evidence.sh` | The script re-derives each fact of `FACTS.md` that was read in a source tree (command, output, exit status); the text file is its unedited output of 2026-12-07. |
 | `REGISTER.md` | The register of candidate defects found by this sub-project: its schema, its life cycle and the rule for promoting an entry into the main project. Two candidates so far, both found by reading. |
 | `LATER.md` | Kept for later, not decisions: the operator's considerations after the sign-off (a change must stay local; classes of defects from other people's fixes; the layers above the kernel; an archive; a project of its own one day), each with how it stands against the signed design, and the reviewers' closing remarks that an iteration will need |
+| `archive/` | The vision as first written (parts 1 to 3) and the design after outside review with its dated log (part 4), put away 2026-12-08. History; not read without a reason |
 | `tools/inventory-counts.py` | The script behind the counts in part 3 and behind the fix-history table of the 2026-12-05 review request. Run against checkouts of BlueZ and the kernel; it prints, and changes nothing. |
-| `design/part-3-measured-inventories.md` | The inventories counted in BlueZ master and bluetooth-next of 2026-11-23. It corrects parts 1 and 2, and lists what upstream already has, what is missing and the first contributions. |
 
 All three were written by an outside reviewer on 2026-11-23 from this project's record and the upstream sources, and
 moved here unchanged except for links between them. **They are a design, not a result.** Nothing in them has been

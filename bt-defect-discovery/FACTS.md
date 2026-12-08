@@ -1,7 +1,7 @@
 # Fact register
 
 What the design of the defect-discovery suite rests on, one statement per row, each with how
-well it is known. The design (`design/part-4-design-after-outside-review.md`), the contracts and the plan (`PLAN.md`) may
+well it is known. The design (`DECISIONS.md`, `PLAN.md`, `COMPONENTS.md`), the contracts and the plan (`PLAN.md`) may
 rely on a row only at its grade. A row is never promoted because several readers agree; it is
 promoted when someone does the thing the next grade names.
 
