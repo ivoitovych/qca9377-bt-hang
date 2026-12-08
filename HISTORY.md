@@ -5189,6 +5189,54 @@ on any tree without `f99caa0d2467`.
     of margin by the policy (an estimate); and the boot exports that time out.
   - The CO-02 v2 readiness cell had said "checkpatch and CI to do" since 11-16, which was done on 12-03.
 
+## Faster checks, a second suite, and firmware from Qualcomm (2026-12-06 → 12-08)
+
+**The checks before every save (12-06).**
+- **Why the suite now runs before every save:** with a trial open on every boot of the laptop, the suite had never
+  run before a push. CI on main stood red for 16 hours unnoticed.
+- **Where it runs:** the save step now runs the whole suite in the container (`9449af7c`), in parallel (12 workers,
+  `53a3ff7f`).
+- **The test-suite maintainer's speed-up:** `repo-validate` had been starting about 60,000 small processes per run.
+  It went from 68 s to 5 s. The fix taken from them was itself corrected first: a Python warning would have shifted
+  the parser's results.
+- **The result:** a save's suite run went from about 100 s to 30-40 s.
+- **A second cause of red CI:** a coverage exclusion that pointed at moved lines, fixed by the same maintainer
+  (`7a37518a`). One flaky timing check (bt-trace rotation under profiling) was found on the way.
+
+**A second suite, kept apart from the first (12-06).** The project reviewer, now the owner of a new sub-project,
+designs a suite that would find whole classes of Bluetooth defects, not only the ones met by hand.
+- **Landing:** it landed on main as `bt-defect-discovery/` (`96a2f64a`).
+- **Its naming rule:** "the test suite" keeps meaning only `tests/run-tests`. "Discovery" is never written without
+  "defect", because Bluetooth discovery is device scanning.
+- **Checks made for it on main:**
+  - the one-line defect descriptions sent to its outside reviewers, against the registers (`6ee2cd0f`: 2 wrong, 12
+    imprecise);
+  - publish scans of its pending pages;
+  - the outside sample it asked for: 40 of 273 upstream fixes since v7.2, drawn with a fixed seed (`840a58f2`).
+- **Its owner now runs the full publish scan without waiting:** the wording list is fetched as one file.
+
+**Qualcomm answered with firmware (12-07, read 12-08).** Zijun Hu, who had said on 11-26 that the Rome 3.2 files are
+not the intended ones for this part, linked a commit with a QCA9377 rampatch and NVM for board 0x0023.
+- **Checked as data before anything else:**
+  - provenance: an unsigned commit in a new repository, vouched for by a DKIM-verified Qualcomm mail, with the
+    repository's other files byte-identical to linux-firmware's;
+  - structure: the same ROM and even the same patch number, and NVM radio tables that differ;
+  - a scan for USB descriptors that would let a controller pose as a keyboard or a disk: none.
+- **The laptop's kernel would not load the files by itself:** this controller reports no board id.
+- **A test is staged, not run:** hash-checked install and rollback scripts, plus a udev guard that refuses any other
+  device or non-Bluetooth interface on the internal Bluetooth port (`d08d961c`). It waits for the operator and a
+  cold boot.
+
+**What was believed, and corrected.**
+- **CO-43:** on 12-03, the upstream deferred-URB fix's `kfree_skb()` was judged "safe by reading". It is not:
+  interrupts are off there. The upstream author changed it to `dev_kfree_skb_any()` on 12-07, which is what our own
+  version used.
+- **The recovered trial:** the small buffer counts of its later calls were first put down to the debug prints being
+  switched off. They are rsyslog dropping lines during calls; the journal still holds them (`c4bbce8b`).
+- **BT-21:** it also covers controllers that answer with their own timeout statuses. CO-44's record already said so;
+  the register entry lagged (`e0441fbe`).
+- **The journal export:** the fixed tool completed the 9-day boot that had timed out before (12-06 06:34, 2.2 GB).
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
