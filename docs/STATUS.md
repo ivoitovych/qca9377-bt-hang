@@ -474,8 +474,16 @@ Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recove
     in the hour from 12-05 01:00. Setup, air-mode and hang-up lines survived; per-buffer lines did not.
     `evidence/trials/stock-fixed/trial-01/RESULT-boot-6448db78-from-text-logs.md` has the details.
 - **What D-4 leaves open (checked 2026-12-05 18:05 CET):**
-  - **Copy the current text logs.** `syslog` and `kern.log` (from 2026-11-29 01:10, about 3.7 and 3.6 GB) need the
-    same copy after their next weekly rotation.
+  - **DONE 2026-12-08 (05:13 and 05:36): copy the current text logs.** The rotation ran on 12-06 at 00:00.
+    `syslog.1` and `kern.log.1` (2026-11-29 01:10 to 12-06 00:00; 3,719,490,240 and 3,605,489,379 bytes) are in
+    `/root/bt-journal-archive/text-logs/` as `*.until-20261206.zst` (144.8 and 137.4 MB). Both are
+    decompress-verified by SHA-256 and listed in `MANIFEST.tsv`; the 12-03 script was used.
+  - **The next copy is due after the rotation of about 12-13.** The pattern from here on: one copy a week, while the
+    rotated files are still `.1`.
+  - **The export that had timed out completed with the fixed tool:** `boot-6448db78.export.zst`, 2.2 GB, written
+    2026-12-06 06:34. The unit finished with `Result=success`.
+  - The earlier text of this item, kept as history: `syslog` and `kern.log` (from 2026-11-29 01:10, about 3.7 and
+    3.6 GB) needed the same copy after their next weekly rotation.
     - The policy is `/etc/logrotate.d/rsyslog`: `weekly`, `rotate 4`, `delaycompress`, run by `logrotate.timer`
       (next run 2026-12-06 00:00).
     - Rotation is expected then and is not yet observed. The data would then sit as `.1`, then `.2.gz` to `.4.gz`,
