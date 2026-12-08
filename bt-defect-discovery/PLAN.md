@@ -370,6 +370,8 @@ Each has a named trigger; none is designed further until it fires.
 | simulated time shared between the machines of the audio environment | A3 stands and a disturbance is to be added to it |
 | isochronous traffic in the transport rig | T2 stands and a voice-path defect is to be reached |
 | real hardware | H2, and a defect that needs it. Only on its owner's word (`COMPONENTS.md`, isolation) |
+| a survey of what others fixed, for classes this project never met (a proposed iteration H5; `LATER.md`, 1.2) | the operator's word; and the withheld controls drawn first, by someone else, so that the survey does not spend them |
+| a stream for the daemon at its D-Bus interface, and after it one for the user interface (`LATER.md`, 1.3). Nearly half of the main project's recorded problems are above the kernel, and the first wave reaches that half only through stream A | the operator's word; for the daemon, a qualified profile of the several-machine environment; for the user interface, the daemon stream, whose state it is compared with |
 | a scenario language; a separate runner; a formal model of a procedure; packaging software for the components | not planned |
 
 **What is worked on first, in general,** is weighed by four things and not multiplied into
