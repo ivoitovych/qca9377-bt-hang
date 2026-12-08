@@ -1,0 +1,14 @@
+# bt-port-guard.rules — the laptop's internal Bluetooth port (USB 3-3, "fixed", not a socket) may carry only
+# the QCA9377 13d3:3503 and only Bluetooth interfaces (class e0). Anything else that appears there (another
+# device identity after a firmware-driven re-enumeration, or a HID / mass-storage interface) is refused and
+# logged at CRIT. Installed as /etc/udev/rules.d/10-bt-port-guard.rules for the test of the QCA9377 firmware
+# Qualcomm offered on 2026-12-07 (README.md beside this file). Read 2026-12-08: 3-3 is 13d3:3503,
+# removable=fixed, interfaces 3-3:1.0 and 3-3:1.1, both class e0.
+#
+# Limit: an interface that a driver binds before udev processes the event is unbound when this sets
+# authorized=0, so a hostile interface would have a few milliseconds. usbguard (block before any driver
+# binds) closes that window; it is the stronger option and a larger change (README).
+
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", KERNEL=="3-3", ATTR{idVendor}!="13d3", ATTR{authorized}="0", RUN+="/usr/bin/logger -p auth.crit -t bt-port-guard refused-device-vendor-$attr{idVendor}-on-3-3"
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", KERNEL=="3-3", ATTR{idProduct}!="3503", ATTR{authorized}="0", RUN+="/usr/bin/logger -p auth.crit -t bt-port-guard refused-device-product-$attr{idProduct}-on-3-3"
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", KERNEL=="3-3:*", ATTR{bInterfaceClass}!="e0", ATTR{authorized}="0", RUN+="/usr/bin/logger -p auth.crit -t bt-port-guard refused-interface-%k-class-$attr{bInterfaceClass}"
