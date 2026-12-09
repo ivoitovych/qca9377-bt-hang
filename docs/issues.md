@@ -2240,6 +2240,92 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     not a backport candidate for 24.04. **Severity low:** it misleads, but loses no setting. **Next:** reproduce
     with keyboard and mouse (open with Space, open with a click, pointer away from the list), then decide whether a
     GTK 4 report on the deprecated widget is worth filing.
+  - **Seen again 2026-12-09 19:54** (screenshot, the U34 occurrence below): the output device was "Handsfree -
+    联想thinkplus-GM2 pro", and the open list highlighted the first row, "Speakers - Family 17h/19h HD Audio
+    Controller". Same widget, same symptom; nothing new about the cause.
+
+- **U34 — after a reconnect, the earbuds and bluetoothd set up A2DP at the same moment; bluetoothd's own setup fails
+  on the stream the earbuds configured, drops their media channel, and A2DP is gone until the next connection: only
+  "Handsfree" is offered** *(reported 2026-12-09 about 19:53 with a screenshot of GNOME Settings' Sound panel; found
+  in the journal a second time, 2026-12-08 12:25:23, unreported; Lenovo `联想thinkplus-GM2 pro` earbuds; kernel
+  7.0.0-44; the running bluetoothd is CO-03's build, SHA-256 `59d2ea79…a2453` read from `/proc/<pid>/exe` at 19:58)*.
+  - **What was seen:** the earbuds connected, and the Output Device list offered only "Handsfree - 联想thinkplus-GM2
+    pro" and the laptop's speakers; no headphones (A2DP) entry.
+  - **[pw-dump, 19:55]** The card offered no A2DP profile at all: `off`, `headset-head-unit`, `-cvsd`, `-msbc`; active
+    `headset-head-unit-msbc`. So the panel showed the card's real state, as in `U12`'s second occurrence
+    (`scripts/user-pw-dump.sh`, `scripts/pw-card-routes.py`). Chrome was playing to the earbuds.
+  - **[bluetoothd debug log]** The earbuds connected at 19:51:56 with A2DP working (`a2dp-sink … connected` at
+    19:51:57.31). Their side ended the link at 19:52:34 (reason 3), and they reconnected at 19:52:54.95:
+    - 19:52:55.75: the earbuds open the AVDTP signalling channel. From 19:52:56.11 they run their own setup: Discover,
+      then Get All Capabilities for each of the laptop's 14 endpoints.
+    - 19:52:56.886: bluetoothd starts its own setup on the same channel: a Discover (`setup_ref`, `avdtp_ref`). No
+      debug line names its caller. [not identified]
+    - 19:52:58.109: the earbuds' Set Configuration on the laptop's `sbc_xq` endpoint (stream IDLE → CONFIGURED).
+      19:52:58.186: their Open, accepted.
+    - 19:52:58.228: their answer to the laptop's Discover arrives, together with their L2CAP request for the media
+      channel (PSM 25). bluetoothd's own setup now runs `a2dp_config()` for another endpoint, finds the earbuds'
+      stream in the AVDTP session, tries to close it to reconfigure, and fails: `a2dp_config() avdtp_close failed`
+      (19:52:58.236).
+    - 19:52:58.291: the earbuds' media channel is accepted for the failed setup: `transport_cb() bt_io_accept: setup …
+      has no stream`. The channel is dropped, the setup freed, and GLib logs `Invalid file descriptor` with a
+      backtrace.
+    - 19:52:58.886: the policy plugin's A2DP connect is refused: `a2dp-sink profile connect failed … Device or
+      resource busy`.
+    - 19:52:59.887: one second later the AVDTP session is torn down (`connection_lost()`; the stream CONFIGURED →
+      IDLE, the sink CONNECTING → DISCONNECTED). Hands-free and AVRCP stay connected. Nothing retries A2DP.
+  - **[HCI capture]** The same sequence on the air: the earbuds' Discover at 19:52:56.114 and their Get All
+    Capabilities from 19:52:56.425; the laptop's Discover sent at 19:52:56.886 and answered only at 19:52:58.228,
+    after the earbuds' Set Configuration (58.109) and Open (58.186), in the same instant as their media-channel
+    Connection Request (`archive/incidents/20261209-earbuds-a2dp-setup-collision/air-20261209-195254-195301.txt`).
+  - **[source, BlueZ 5.72 as built here]**
+    - `profiles/audio/a2dp.c:3043-3063`: in `a2dp_config()`, with the chosen local endpoint IDLE, any other stream of
+      the session is taken as one to reconfigure, and `avdtp_close()` is called on it.
+    - `profiles/audio/avdtp.c:3690-3691`: `avdtp_close()` refuses a stream below OPEN. The earbuds' stream was
+      CONFIGURED, its Open accepted but its media channel not yet connected. So the laptop's setup fails, and with it
+      the setup that the earbuds' media channel then arrives for.
+    - `a2dp.c:2472-2475` is the guard that logs "has no stream". It is BT-7's patch `0bed9886c`: before it, this path
+      crashed bluetoothd. `EX-041` counted four firings of this guard (2026-08-26, three on 2026-09-02) without
+      tracing what made the stream NULL. This collision is one way it happens; whether it was the cause then is open
+      (see the archive search below).
+    - **A second, smaller defect:** in `transport_cb()`'s `drop` path (`a2dp.c:2491-2493`) `setup_unref()` comes
+      first, and when that frees the setup, `setup_free()` (`:210-213`) shuts the same channel down. The following
+      `g_io_channel_shutdown(io, …)` then acts on a closed descriptor, hence `Invalid file descriptor`. Harmless here
+      (EBADF), but it is a close of a descriptor number that is no longer the channel's.
+  - **Upstream (BlueZ master `7059c22db`, fetched 2026-12-09):**
+    - The same `a2dp_config()` path is unchanged (`a2dp.c:3352-3368`), and so is the `drop` order (`:2769-2771`).
+    - A neighbouring collision was fixed today: `8d20a6266` (Benoît Perrin, "audio: Fix service stuck connecting when
+      stream is released", GitHub #2989: Open against Open, Sony earbuds, BlueZ 5.85). It completes the sink service
+      with `-EAGAIN` when its stream goes back to IDLE, so the policy plugin can retry. It does not change
+      `a2dp_config()`. Whether that retry would have restored A2DP here is not tested.
+    - No patch for the close-below-OPEN step found yet. [patchwork and the list not searched]
+  - **Not U12:** no application opened the microphone, and there was no Abort from a `Release()`. The running build
+    already has U12's fix (`a14d59725`, CO-03).
+  - **Second occurrence, 2026-12-08 12:25:21-24, the same earbuds:** the same lines in the same order. A2DP was gone
+    too. The next connection, 16:07 that day, had A2DP and played (`a2dp-sink … connected`, `SINK_STATE_PLAYING`).
+  - **How often:** 2 of the 23 ACL connections of these earbuds in the journal (which starts 2026-11-30; the first is
+    12-02). Not every
+    connection is a reconnect with both sides starting a setup, so this is not a rate of the race. [counted from
+    `connected_callback()` lines]
+  - **Recovery:** a new connection of the earbuds (back into the case and out again) restored A2DP once (12-08 16:07).
+    Restoring without a reconnect, by `ConnectProfile` for the A2DP sink as for `U12` (`EX-096`), is not tried.
+    That is a live action on the laptop.
+  - **Raw evidence:** `archive/incidents/20261209-earbuds-a2dp-setup-collision/` (git-ignored, real addresses):
+    - bluetoothd and kernel logs for both windows, and the 12-08 16:07 recovery;
+    - the desktop user's journal;
+    - both HCI captures, the btmon cuts and the pw-dump;
+    - `SHA256SUMS`, written by `tmp/a2dp-collision-20261209/collect.sh`.
+  - **Severity medium:** music and video lose stereo quality until the earbuds reconnect; nothing crashes, and calls
+    work.
+  - **Status:** observed twice; mechanism read in the log, on the air and in source; not reproduced; not fixed
+    upstream.
+  - **Next:**
+    1. The archive search for earlier "has no stream" and "avdtp_close failed" lines (BT-7's firings).
+    2. A reproducer in the emulator: a peer that sends Set Configuration and Open while the local Discover is
+       outstanding. CO-03's test fixture already gives a sink a headset's timing.
+    3. Test whether `8d20a6266` alone recovers it.
+    4. A BlueZ patch: a local setup that adopts a stream the remote has configured, instead of closing it below
+       OPEN; and the `drop` order.
+    5. Then the report, with the patch.
 
 ---
 
