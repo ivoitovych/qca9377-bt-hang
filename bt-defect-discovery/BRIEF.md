@@ -87,6 +87,28 @@ One dated entry under "Changes after the sign-off" in `DECISIONS.md`: the decisi
 reason, what it replaces, who was asked. The living pages are brought into line. Version
 3.4.5 is not reissued.
 
+## Names used here
+
+Short identifiers are used across this repository by several hands, and a name that means
+two things has already caused mistakes. These are this sub-project's own; since
+2026-12-09 each has a form no other page of the repository uses.
+
+| form | is | where it is kept |
+|---|---|---|
+| `DEC-01` to `DEC-48` | a decision of the signed design (`DEC-17` is "D17" of version 3.4.5 and of the review pages) | `DECISIONS.md` |
+| `DEC-O1` to `DEC-O8` | a question the decisions leave open on purpose ("O1" to "O8" there) | `DECISIONS.md` |
+| `OQ-01` to `OQ-18` | an open question of the plan ("Q1" to "Q18" of earlier pages) | `PLAN.md` |
+| `TK-X02`, `TK-K03` | a task of the first prototype ("X-02", "K-03" in the reviews of 2026-12-08) | `TASKS.md` |
+| `BD1` to `BD4` | a test boundary: controller to kernel; daemon and audio; USB transport; real hardware ("D1" to "D4" of section 9 of the signed text) | `PLAN.md` |
+| `X1`, `K1`, `H2`, `K3a` | an iteration of the plan; a stream letter and a number. `X1` here is the testbed iteration, not the main project's off-topic issue X1 | `PLAN.md` |
+| `X1-b` | a card of the sketch in the signed text, mapped to tasks in `TASKS.md` | `TASKS.md` |
+| `F-001`, `L-01` | a fact and a lead of the fact register | `FACTS.md` |
+| `DD-0001` | a candidate defect found by this sub-project | `REGISTER.md` |
+| `P1` to `P12` | a property the suite checks | the signed text, section 4 |
+
+The signed text and the review pages keep the names they were written with; the
+equivalences above are how they are read.
+
 ## Limits that stand
 
 - Nothing is sent to an upstream, and nothing touches the laptop or real hardware, without

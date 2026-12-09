@@ -1,4 +1,4 @@
-# Output of tools/facts-evidence.sh, run 2026-12-08 (UTC), after two more commands were added (a second one for F-015, F-073).
+# Output of tools/facts-evidence.sh, run 2026-12-09 (UTC), after the command for F-020 selected the kernel's log lines by their call (bt_dev_err) in place of their text.
 # Arguments: clones of BlueZ, of the kernel's Bluetooth tree (bluetooth-next), of PipeWire and of WirePlumber,
 # each holding the revision the script names. Unedited; lines are cut at 200 columns by the script itself.
 
@@ -84,10 +84,12 @@ F-085
   exit 0
 
 F-020
-  $ git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "tx timeout|ETIMEDOUT|cmd_cnt|queue_work"; git -C $K show $KR:include/net/bluetooth/hci.h | grep -n -E "define HCI_N?CMD_TIMEOUT"
+  $ git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "bt_dev_err|ETIMEDOUT|hdev->reset|cmd_cnt|queue_work"; git -C $K show $KR:include/net/bluetooth/hci.h | grep -n -E "define HCI_N?CMD_TIMEOUT"
   | 9:		bt_dev_err(hdev, "command 0x%4.4x tx timeout", opcode);
   | 11:		hci_cmd_sync_cancel_sync(hdev, ETIMEDOUT);
   | 13:		bt_dev_err(hdev, "command tx timeout");
+  | 16:	if (hdev->reset)
+  | 17:		hdev->reset(hdev);
   | 19:	atomic_set(&hdev->cmd_cnt, 1);
   | 20:	queue_work(hdev->workqueue, &hdev->cmd_work);
   | 486:#define HCI_CMD_TIMEOUT		msecs_to_jiffies(2000)	/* 2 seconds */

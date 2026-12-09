@@ -237,7 +237,7 @@ are not copied here. The ones this sub-project leans on, and where:
 |---|---|
 | T-1, C-1: upstream's kernel CI runs the management tester (and the mesh tester) on any change to the management files | delivery: a native test in that tester runs on later patches without us (`PLAN.md`, what a step leaves) |
 | T-3, C-8: current testers fail many cases on older kernels and some checks fail on the base; "judge only the difference between base and patched" | iteration K1 begins with a run of the unmodified tester |
-| T-5: the BlueZ testers never load the USB transport driver; the project's own evidence for that driver is an emulated USB device bound to the real driver over usbip, with the leak detector and the memory-error detector | the transport adapter (D3): an arrangement already used here, beside the one the design names |
+| T-5: the BlueZ testers never load the USB transport driver; the project's own evidence for that driver is an emulated USB device bound to the real driver over usbip, with the leak detector and the memory-error detector | the transport adapter (BD3): an arrangement already used here, beside the one the design names |
 | T-6: a tester run can end with exit status 0 when the tester failed; read its output | the verdict path of every step; with F-007 |
 | B-1 to B-7: how a BlueZ test that accompanies a kernel fix is posted and named | the form of what a step leaves |
 | P-3: the Bluetooth maintainers' tree is rebased; quote the mainline id | the ids in this page (see "Form", above) |

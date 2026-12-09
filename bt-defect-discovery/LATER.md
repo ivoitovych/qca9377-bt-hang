@@ -20,17 +20,17 @@ from the start and not stated.
 
 | a change of this kind | touches | because |
 |---|---|---|
-| a new stream (another layer, another technique) | its own seed, its own private parts, one more profile to qualify | streams build and run on pinned versions and share almost nothing (D30, D32, D21) |
-| a clause of a contract, or a row of the status table | that contract's next revision; old results are judged again, not rewritten | D13 |
-| the isolation mechanism | the testbed profile and its probes; no part depends on which mechanism it is | D27, D28 |
-| the record's fields | stream K only, until a second stream writes a trace | D22 |
-| a check | the stream it lives in | D23 |
-| a seed replaced by a better one | that stream's first iterations | D32 |
-| an interface between parts | its users, counted at each iteration | D19, D47 |
+| a new stream (another layer, another technique) | its own seed, its own private parts, one more profile to qualify | streams build and run on pinned versions and share almost nothing (DEC-30, DEC-32, DEC-21) |
+| a clause of a contract, or a row of the status table | that contract's next revision; old results are judged again, not rewritten | DEC-13 |
+| the isolation mechanism | the testbed profile and its probes; no part depends on which mechanism it is | DEC-27, DEC-28 |
+| the record's fields | stream K only, until a second stream writes a trace | DEC-22 |
+| a check | the stream it lives in | DEC-23 |
+| a seed replaced by a better one | that stream's first iterations | DEC-32 |
+| an interface between parts | its users, counted at each iteration | DEC-19, DEC-47 |
 
 Two kinds of change are not local, and should not be made to look so:
 
-- **A rule of evidence** (D4 to D9: the code is not the judge; marks of authority; a pass
+- **A rule of evidence** (DEC-04 to DEC-09: the code is not the judge; marks of authority; a pass
   is witnessed; results per property; the fact register). These are few on purpose, and
   every result ever recorded leans on them.
 - **The one long text.** The design itself is modular; its 43,000-word statement is not.
@@ -42,7 +42,7 @@ Two kinds of change are not local, and should not be made to look so:
 in view in `BRIEF.md`; and changes are made as dated entries in `DECISIONS.md` ("Changes
 after the sign-off"). What was proposed:
 
-1. Record agility as a requirement beside development locality (a candidate decision D49):
+1. Record agility as a requirement beside development locality (a candidate decision DEC-49):
    *a change to the design is made in one place, with its reason, and what it touches is
    named before it is made.*
 2. From now on a change is one dated entry in `DECISIONS.md` (the decision, the reason,
@@ -58,7 +58,7 @@ show classes this project never met.
 
 **How it stands.** The idea is in the signed plan in a narrower form: "a sample of thirty
 to fifty defects fixed upstream by others, drawn by a written rule" (`PLAN.md`, not
-started), and decision D34 asks for a control chosen by someone else before any claim
+started), and decision DEC-34 asks for a control chosen by someone else before any claim
 beyond calibration. The main maintainer has offered to draw that sample. What the operator
 adds is a second use of the same material: not only as controls, but as a survey of
 classes.
@@ -73,7 +73,7 @@ register; a lead, not a register row):
 
 **The one constraint is the order.** A fix that has been read in order to design a class
 or a check is spent as a blind control: the suite would be recognising what it was built
-around (D34). So:
+around (DEC-34). So:
 
 1. someone other than the author of the suite draws the withheld controls first, by a
    written rule, and they stay unread;
@@ -94,11 +94,11 @@ it needs no testbed and can run beside X1.
 
 It splits into small cards of one form (a batch of commits, one row each), which is the
 kind of work that can be given out cheaply. What a class *is* stays a judgement of the
-sub-project's owner and is not given out (D33).
+sub-project's owner and is not given out (DEC-33).
 
 **Cautions.** A commit message describes the fix, and often not the trigger. `Fixes:` tags
 favour regressions. Fixes found by the kernel fuzzer are mostly crashes, which is the
-fuzzers' ground (D1) and will be over-represented.
+fuzzers' ground (DEC-01) and will be over-represented.
 
 ### 1.3 The whole stack: kernel, userland, user interface
 
@@ -222,7 +222,7 @@ rechecks that an iteration will need, with where each applies.
 | 2 | whether the split into small tasks is economical is now a matter of measurement on completed packages | the record of every iteration: parts edited, changes outside a card, cost of an accepted package |
 | 3 | the real points of sequence in the first wave are three, and all explicit: X1-a before any qualification; K1-a's base before K1-b is built in; the pinned example record before K1-b | the first cards |
 | 3, 8 | the client library's log of received replies exists only in the tester's debug mode; the record says the mode was on and keeps the output | card K1-b |
-| 6 | the disposable machine that X1-a needs is itself a candidate boundary; inside it even the user-mode runner is confined from outside | X1, decision D28 |
+| 6 | the disposable machine that X1-a needs is itself a candidate boundary; inside it even the user-mode runner is confined from outside | X1, decision DEC-28 |
 | 6 | two sockets opened by one process are told apart in the monitor's records by the order of their opening | card K1-b |
 | 6 | K4's mutant counts by a change of an observation (replies seen by both observers, one to zero), and the witnessed mutated path carries the causal claim | K4 |
 | 7 | the first accepted cards and the cost of merging them will show how well the split holds | after the first wave |

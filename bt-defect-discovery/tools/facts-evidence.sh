@@ -37,7 +37,7 @@ run F-007 'git -C $BZ log -1 --format="%h %cs %s" 9015ae322; git -C $BZ log -1 -
 run F-011 'git -C $BZ show $BZR:src/shared/mgmt.c | grep -n -B4 -A2 "request->callback(MGMT_STATUS_TIMEOUT, 0, NULL,"'
 run F-012 'git -C $K show $KR:net/bluetooth/mgmt_util.c | sed -n "/^int mgmt_cmd_complete/,/^}/p" | grep -n -A9 "err = sock_queue_rcv_skb(sk, skb);"'
 run F-085 'git -C $PW show $PWR:test/bluezenv/test_streaming.py | grep -n -A2 "BUG!: the bcast test is sometimes flaky"'
-run F-020 'git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "tx timeout|ETIMEDOUT|cmd_cnt|queue_work"; git -C $K show $KR:include/net/bluetooth/hci.h | grep -n -E "define HCI_N?CMD_TIMEOUT"'
+run F-020 'git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_cmd_timeout/,/^}/p" | grep -n -E "bt_dev_err|ETIMEDOUT|hdev->reset|cmd_cnt|queue_work"; git -C $K show $KR:include/net/bluetooth/hci.h | grep -n -E "define HCI_N?CMD_TIMEOUT"'
 run F-021 'git -C $K show $KR:net/bluetooth/hci_core.c | sed -n "/^static void hci_ncmd_timeout/,/^}/p" | grep -n -E "ncmd = 0|hci_reset_dev"'
 run F-022 'git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static u8 mgmt_errno_status/,/^}/p" | grep -n -A1 "ETIMEDOUT"; git -C $K show $KR:net/bluetooth/mgmt.c | grep -n -E "MGMT_STATUS_TIMEOUT,.*(Connection Timeout|Host Timeout|LMP Response)"'
 run F-023 'git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^static int stop_discovery(/,/^}/p" | grep -n -B1 -A3 "hci_discovery_active"; git -C $K show $KR:net/bluetooth/mgmt.c | sed -n "/^void mgmt_cleanup/,/^}/p"'

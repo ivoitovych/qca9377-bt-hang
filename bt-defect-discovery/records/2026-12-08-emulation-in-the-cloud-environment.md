@@ -3,8 +3,11 @@
 **What this is.** A measurement made at the operator's request, before any task of
 `TASKS.md` was started: can the environment in which this sub-project is written run a
 guest kernel and Bluetooth tests at all, without hardware virtualisation, and what does it
-cost in time? It answers the emulation question of task G-02 for that environment (the rest
-of that task is still owed) and bears on the decision of G-03.
+cost in time? It answers the emulation question of task TK-G02 for that environment (the rest
+of that task is still owed) and bears on the decision of TK-G03.
+
+**Names changed 2026-12-09** (no other change): the task names of this record take the form
+`TK-G02` (`BRIEF.md`, "Names used here").
 
 **Revised twice on 2026-12-08, after the reviewers read it** (the second time: point 3
 below, and the note on processors at the end)**:** the conclusions say less
@@ -124,7 +127,7 @@ cases cost under 3 s.
 - It ran as the environment's privileged user, from a directory of that user. The
   environment holds a checkout of the repository, the means to push to it, and a private
   file used when publishing; the guest could read what that user can read. A profile for
-  the suite starts the runner as a user without privilege (`TASKS.md`, X-04).
+  the suite starts the runner as a user without privilege (`TASKS.md`, TK-X04).
 - All 529 passing is not a base for the prototype: the project's own case was not in that
   tester. It is in the later check below.
 - The loop that fed jobs to a kept guest is a measuring aid. As an instrument it would need

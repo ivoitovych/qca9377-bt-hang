@@ -144,7 +144,7 @@ trace it becomes a shared part of the streams that write traces, with those user
 It is base only if every stream comes to need it, which streams H and S do not today
 (rule 6). It may be made stable (frozen) after three different streams have each written a trace,
 and only through the gate every interface passes: reviewed, with compatibility tests of
-its own (D47).
+its own (DEC-47).
 
 **What is deliberately not base.**
 

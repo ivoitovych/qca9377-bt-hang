@@ -130,7 +130,7 @@ it does not decide what the observation means.
 
 **An implementer's own edits are not a run.** The isolation guarantee is about what a run
 of the suite may reach. An implementer changes source in a workspace given for the task,
-sees only what the card declares (D46), and hands the change over. Outside the
+sees only what the card declares (DEC-46), and hands the change over. Outside the
 qualification payloads of X1 (its probes and a fixture program, against stand-ins),
 nothing an implementer starts runs outside a qualified profile.
 
@@ -160,9 +160,9 @@ the tester's source.
 | card | goal | acceptance | may run beside |
 |---|---|---|---|
 | X1-a | the probes as programs, one per route of the isolation table, each trying a real leak against a disposable stand-in. One convention for all of them, fixed on this card: exit status and one line of result. The probes that exhaust memory, disk or processes are written to run only under limits | each probe is shown to report "leaked" where the candidate boundary is absent, **in a disposable environment that shares nothing with the host** (for example a virtual machine with its own disk image and no shared directory), never on the host itself | X1-b |
-| X1-b | a launch profile: upstream's virtual-machine runner with coverage off, **inside an outer confinement**, started without privilege. The bare runner shares the host's root with its guest (F-069), so it is known in advance to fail the marker probe; which outer confinement is the open question of mechanism (D28) | the profile starts, runs a fixture program that does nothing but write to the declared result directory, and that directory is written. No Bluetooth tester runs yet | X1-a |
+| X1-b | a launch profile: upstream's virtual-machine runner with coverage off, **inside an outer confinement**, started without privilege. The bare runner shares the host's root with its guest (F-069), so it is known in advance to fail the marker probe; which outer confinement is the open question of mechanism (DEC-28) | the profile starts, runs a fixture program that does nothing but write to the declared result directory, and that directory is written. No Bluetooth tester runs yet | X1-a |
 | X1-c | the probes run inside the profile and judged from outside. Only after every probe is caught: one existing tester case in it, as the functional control | every probe caught; a clean control does not trip; then the tester case passes. "This candidate cannot be qualified" and "nothing was measured" are acceptable results of the card | after X1-a, X1-b |
-| X1-d | the transport rig's launch profile (its guest, with the emulator inside it, F-118), qualified by the probes of X1-a in the same order as X1-b and X1-c. A card of its own, so that stream T does not wait behind the profile of streams K and Q (D36) | as X1-b and X1-c, for this profile; the functional control is a transport case, named when the card is written out | X1-b, X1-c; after X1-a |
+| X1-d | the transport rig's launch profile (its guest, with the emulator inside it, F-118), qualified by the probes of X1-a in the same order as X1-b and X1-c. A card of its own, so that stream T does not wait behind the profile of streams K and Q (DEC-36) | as X1-b and X1-c, for this profile; the functional control is a transport case, named when the card is written out | X1-b, X1-c; after X1-a |
 | K1-a | the unmodified management tester run in the profile on the pinned kernel; its failures recorded as the base | the tester's own output is kept whole; the list of failing cases is reproducible on a second run | A1-a, and the first cards of the other streams |
 | K1-b | a reader of the monitor channel, in a new file with a small call from the tester, recording each management reply with its socket cookie in a record of its own. Before it starts, the operator pins **one example record** (the envelope fields and the management payload this iteration needs), which is the whole interface. An input for this card: a socket cannot ask for its cookie; it is read from the monitor's record of the socket's opening, which is replayed to a monitor when it opens (F-014). A second input: the client library's debug output already logs each reply it receives, with its form and status, before matching it to a request (F-015), which gives a count of receipts at the requesting socket with no new code. The tester passes that log on only in its debug mode, so the iteration's record says that the mode was on and keeps the output; it is one more observation path, not a lossless one | on the existing silent-controller case the record shows the reply's form, status and cookie; with the reader's capture cut short, no result claims a complete record | after K1-a has recorded the base on the unmodified tree. Its code may be written meanwhile, in its own file; it is not built into the tree that gives the base |
 | K1-c | the observer's sensitivity to a doubled reply: one labelled duplicate record fed in at the observer's input, with the point of insertion recorded. This shows that the observer notices a duplicate at that input and claims nothing about the kernel. A kernel that really emits two (a test hook or a mutant) is built only by an iteration that claims to detect that; a doubled controller answer is not one | the record shows two replies for one request, marked as inserted | **after K1-b:** it feeds the reader's input, which does not exist before |
@@ -190,7 +190,7 @@ profile is upstream's virtual-machine runner with coverage off: there the guest 
 already protects the host's files against writes (F-069). It does not stop the guest
 *reading* the host's files: the guest's root is the host's root. So the bare runner is
 known in advance to fail the host-only marker probe, and the first profile to qualify is
-that runner inside an outer confinement; the open question of mechanism (D28) is therefore
+that runner inside an outer confinement; the open question of mechanism (DEC-28) is therefore
 on K1's path. (The disposable environment in which the probes are first shown to work is
 itself a candidate for that confinement.) **The order inside X1:** the probes are shown to work in a disposable
 environment that shares nothing with the host; the profile is shown to start, with a
@@ -406,7 +406,7 @@ Recorded for the pending review and for the iterations. None of it changes the a
   function), not a rule.
 - **The transport driver has been exercised here already** by an emulated USB device bound
   to the real driver over usbip (`docs/upstream-practice.md`, T-5). The design names
-  another arrangement for D3; when D3 is reached, this one is the first to look at.
+  another arrangement for the transport boundary BD3; when BD3 is reached, this one is the first to look at.
 - **Retractions as a catalogue of how a test system deceives** (BRIEF section 5): a
   deployment that silently reverted the baseline read as a treatment effect; a search's own
   filter read as silence; one boot's count read as "never". The suite's witnesses, base run
@@ -419,25 +419,25 @@ Closed only by an iteration, with its identifier.
 
 | id | question | iteration |
 |---|---|---|
-| Q1 | what does a monitor-channel observer establish about a reply: emitted, received by the requester, delivered to its callback? (Reworded 2026-12-07: a second control socket does not see another socket's replies, F-009) | K1 |
-| Q2 | can a tester timeout be told from the kernel's without a person reading the log? | K1, K2 |
-| Q3 | can two requests be made to overlap at the kernel from one tester? **Answered by reading, 2026-12-07: yes, with the no-wait send, which the tester already uses (F-008).** To be witnessed by the first iteration that puts two requests in flight; K1 as narrowed has one | K4 or later |
-| Q4 | for the same declared situations, how many does each method verify, and at what marginal cost? (Reworded 2026-12-07) | K4 |
-| Q5 | what does a row cost against a hand-written test, in hours, for the same obligations? | K4 |
-| Q6 | how much is shared between two procedures of different completion form? | K5 |
-| Q7 | can an answer be delayed without stalling the emulator? | K3b |
-| Q8 | what bounds do the known defects imply, and which instrument found which defect? | H2 |
-| Q9 | is delivered audio checked in a way that fails when it should? | A1 |
-| Q10 | for identity and set defects, does a reference model with generated sequences verify more than hand-written sequence tests of the same commands, at what cost? (Reworded 2026-12-07: it was a comparison with interruption, which has no common measure) | Q1 |
-| Q11 | how large do the per-procedure clauses become beyond the shared block? | K2 to K5, counted |
-| Q12 | do checkpoints recorded from controller traffic miss state changes that matter (F-026)? | Q1, and the second-fault item |
-| Q13 | does systematic enumeration on the transport rig find anything its occasional use did not? | T3 |
-| Q14 | once real components exist: how far does one change of a shared interface travel, and do exceptions accumulate? | counted at every iteration; judged after K5 and T2 |
-| Q15 | can the isolation be built where the work is done, and does it catch every probe? | X1 |
-| Q16 | is the record envelope small enough to stay stable, or does every stream want its own fields in it? | K2, T2, A1: each time one of them first writes a trace |
+| OQ-01 | what does a monitor-channel observer establish about a reply: emitted, received by the requester, delivered to its callback? (Reworded 2026-12-07: a second control socket does not see another socket's replies, F-009) | K1 |
+| OQ-02 | can a tester timeout be told from the kernel's without a person reading the log? | K1, K2 |
+| OQ-03 | can two requests be made to overlap at the kernel from one tester? **Answered by reading, 2026-12-07: yes, with the no-wait send, which the tester already uses (F-008).** To be witnessed by the first iteration that puts two requests in flight; K1 as narrowed has one | K4 or later |
+| OQ-04 | for the same declared situations, how many does each method verify, and at what marginal cost? (Reworded 2026-12-07) | K4 |
+| OQ-05 | what does a row cost against a hand-written test, in hours, for the same obligations? | K4 |
+| OQ-06 | how much is shared between two procedures of different completion form? | K5 |
+| OQ-07 | can an answer be delayed without stalling the emulator? | K3b |
+| OQ-08 | what bounds do the known defects imply, and which instrument found which defect? | H2 |
+| OQ-09 | is delivered audio checked in a way that fails when it should? | A1 |
+| OQ-10 | for identity and set defects, does a reference model with generated sequences verify more than hand-written sequence tests of the same commands, at what cost? (Reworded 2026-12-07: it was a comparison with interruption, which has no common measure) | Q1 |
+| OQ-11 | how large do the per-procedure clauses become beyond the shared block? | K2 to K5, counted |
+| OQ-12 | do checkpoints recorded from controller traffic miss state changes that matter (F-026)? | Q1, and the second-fault item |
+| OQ-13 | does systematic enumeration on the transport rig find anything its occasional use did not? | T3 |
+| OQ-14 | once real components exist: how far does one change of a shared interface travel, and do exceptions accumulate? | counted at every iteration; judged after K5 and T2 |
+| OQ-15 | can the isolation be built where the work is done, and does it catch every probe? | X1 |
+| OQ-16 | is the record envelope small enough to stay stable, or does every stream want its own fields in it? | K2, T2, A1: each time one of them first writes a trace |
 
-| Q17 | which of the two timeout paths produces the status a client sees (F-028), and does it matter to a client? | K1 |
-| Q18 | is the Command Complete that Set Device Class sends on a failed operation a defect of the code or of the documentation (DD-0001)? | the maintainers; K2 records it on both trees |
+| OQ-17 | which of the two timeout paths produces the status a client sees (F-028), and does it matter to a client? | K1 |
+| OQ-18 | is the Command Complete that Set Device Class sends on a failed operation a defect of the code or of the documentation (DD-0001)? | the maintainers; K2 records it on both trees |
 
 ## What is owed by others
 
