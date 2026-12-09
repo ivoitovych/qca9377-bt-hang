@@ -2285,8 +2285,7 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       the setup that the earbuds' media channel then arrives for.
     - `a2dp.c:2472-2475` is the guard that logs "has no stream". It is BT-7's patch `0bed9886c`: before it, this path
       crashed bluetoothd. `EX-041` counted four firings of this guard (2026-08-26, three on 2026-09-02) without
-      tracing what made the stream NULL. This collision is one way it happens; whether it was the cause then is open
-      (see the archive search below).
+      tracing what made the stream NULL. **All four came with this collision** (the archive search below).
     - **A second, smaller defect:** in `transport_cb()`'s `drop` path (`a2dp.c:2491-2493`) `setup_unref()` comes
       first, and when that frees the setup, `setup_free()` (`:210-213`) shuts the same channel down. The following
       `g_io_channel_shutdown(io, …)` then acts on a closed descriptor, hence `Invalid file descriptor`. Harmless here
@@ -2303,7 +2302,16 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
   - **Second occurrence, 2026-12-08 12:25:21-24, the same earbuds:** the same lines in the same order. A2DP was gone
     too. The next connection, 16:07 that day, had A2DP and played (`a2dp-sink … connected`, `SINK_STATE_PLAYING`).
   - **How often:** 2 of the 23 ACL connections of these earbuds in the journal (which starts 2026-11-30; the first is
-    12-02). Not every
+    12-02).
+  - **[the archived boots, 2026-12-09]** `scripts/journal-archive-grep.py 'has no stream|avdtp_close failed'` over
+    every `boot-*.export.zst`: 15 lines in 5 boots.
+    - **Each of `EX-041`'s four "has no stream" lines comes after an `avdtp_close failed` in the same second:**
+      2026-08-26 09:46:24; 2026-09-02 15:38:58, 15:47:14-15 and 19:28:35. So BT-7's a2dp crash, which `0bed9886c`
+      turned into a logged drop, was this collision. The collision itself was never fixed.
+    - **Six more `avdtp_close failed` lines with no media channel after them:** 2026-08-18 18:46:05 and 22:15:00,
+      08-19 15:25:44, 09-02 15:45:51, 09-14 16:42:17, 10-21 00:37:08 and 06:14:48. Which headsets, and whether
+      A2DP was lost each time, are not read. [the lines only]
+    - **In all:** 12 occurrences from 2026-08-18 to 12-09, counting the two in the live journal. Not every
     connection is a reconnect with both sides starting a setup, so this is not a rate of the race. [counted from
     `connected_callback()` lines]
   - **Recovery:** a new connection of the earbuds (back into the case and out again) restored A2DP once (12-08 16:07).
@@ -2316,10 +2324,10 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     - `SHA256SUMS`, written by `tmp/a2dp-collision-20261209/collect.sh`.
   - **Severity medium:** music and video lose stereo quality until the earbuds reconnect; nothing crashes, and calls
     work.
-  - **Status:** observed twice; mechanism read in the log, on the air and in source; not reproduced; not fixed
-    upstream.
+  - **Status:** observed twice, and 12 times in the logs since 2026-08-18; mechanism read in the log, on the air and in
+    source; not reproduced; not fixed upstream.
   - **Next:**
-    1. The archive search for earlier "has no stream" and "avdtp_close failed" lines (BT-7's firings).
+    1. For the ten archived occurrences, read which headset each was and whether A2DP was lost.
     2. A reproducer in the emulator: a peer that sends Set Configuration and Open while the local Discover is
        outstanding. CO-03's test fixture already gives a sink a headset's timing.
     3. Test whether `8d20a6266` alone recovers it.
