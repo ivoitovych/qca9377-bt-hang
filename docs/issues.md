@@ -2376,6 +2376,36 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     flag, so a backend that called it discharging would warn during a charge. Options to weigh: compute a
     peripheral's warning from the percentage when its state is unknown (as already done for mice and keyboards
     when discharging), or infer charging from a rising level.
+  - **Facts for a fix (read 2026-12-11):**
+    - **No layer here can carry "charging":**
+      - The HFP battery indicator (`AT+BIEV=2,n`) is a level from 0 to 100 only.
+      - Apple's `AT+IPHONEACCEV` has a dock-state key besides its 0-9 level, and PipeWire 1.0.5 ignores it
+        (`spa/plugins/bluez5/backend-native.c`, `process_iphoneaccev_indicator()`, `case …_KEY_DOCK_STATE: break;`).
+      - Of `AT+XEVENT=BATTERY,level,nlevels,…,…` PipeWire reads the first two fields only. [what the last two mean
+        is not read]
+      - BlueZ 5.72's `Battery1` and `BatteryProvider1` have `Percentage` and `Source` only.
+      - BlueZ master added an optional, experimental `Charging` property, absent while the state is unknown
+        (`e977e8042`, 2026-08-21, "battery: Add component battery objects"). Neither UPower master nor PipeWire 1.0.5
+        uses it.
+    - **No layer smooths the level:**
+      - PipeWire passes each report on.
+      - BlueZ drops only a value equal to the last one (`src/battery.c:234`).
+      - UPower stores what it gets.
+      - The warning thresholds have no hysteresis: a level moving between 10 and 11 would move the warning level
+        between low and none each time, if the state test let it through.
+    - **This headset's own reports are clean:**
+      - 39 readings from 2026-12-09 to 12-11, every step exactly 1 %.
+      - Two reversals of direction, both real: the charge starting at 18:41 (2 → 3, then +1 a minute) and ending by
+        18:58 (12 → 11).
+      - No value went back and forth.
+      - The Lenovo earbuds reported once (80 %), and another device once (90 %): coarser steps, no history yet.
+    - **Design points for the patch:**
+      - Use a reported charging state where one exists.
+      - Otherwise infer the direction from the level, with a hysteresis of a step or two, so that noise in a
+        device's measurement cannot flap the state or the warning.
+      - Let a sustained movement against the reported state override it, so that one rule serves devices that
+        report charging, devices that do not, and devices that report it wrongly, without a list of models.
+      - (The owner's design, 2026-12-11.)
   - **Raw evidence:** `archive/incidents/20261211-headset-battery-no-warning/` (git-ignored): `upower -d`, the
     battery lines of bluetoothd and of the user journal since 2026-12-09, the versions, `SHA256SUMS` (written by
     `tmp/headset-battery-20261211/collect.sh`).
