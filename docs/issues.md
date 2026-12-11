@@ -2335,6 +2335,60 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
        OPEN; and the `drop` order.
     5. Then the report, with the patch.
 
+- **U35 — a Bluetooth headset's battery level reaches the desktop, but no low-battery warning is ever raised: the
+  Shure AONIC 50 announced "battery low" in the ear while the laptop showed nothing** *(reported 2026-12-11 about
+  01:50; Ubuntu 24.04: UPower 1.90.3-1, gnome-settings-daemon 46.0, GNOME Settings 46.7, gnome-shell 46.0,
+  WirePlumber 0.4.17, PipeWire 1.0.5; the owner's comparison: Android shows a connected headset's battery level)*.
+  - **[user journal] The level arrives, by the standard hands-free indicator:** at 01:48:47.54 WirePlumber logged
+    `RFCOMM << AT+BIEV=2,2` (HF indicator 2, battery level, from HFP 1.7), then "battery level: 2%" and "updating
+    battery", through its BlueZ battery provider.
+  - **[bluetoothd debug log] BlueZ takes it:** `provided_battery_property_changed_cb() … percentage = 2`, then
+    `btd_battery_update()` (01:48:47.54), so `org.bluez.Battery1.Percentage` holds 2.
+  - **[`upower -d`, 01:53] UPower has it:** device `headset_dev_…`, model "Shure AONIC 50", kind headset,
+    `power supply: no`, `percentage: 2%`, **`warning-level: none`**, icon `battery-missing-symbolic`, no `state`
+    line.
+  - **Not a one-off reading:** the journal holds a whole discharge. On 2026-12-10 the level fell from 20 % (02:29)
+    to 4 % (08:39), one step every 20 to 35 minutes; after a charge it fell from 9 % (21:02) to 2 % (01:48).
+    UPower's warning level was never anything but none [`upower -d` read once; the steps from bluetoothd's log].
+  - **[source, UPower 1.90.3 `a9fb6d5`] Why no warning is raised:**
+    - `src/up-daemon.c:700-701`, `up_daemon_compute_warning_level()`: `if (state !=
+      UP_DEVICE_STATE_DISCHARGING) return UP_DEVICE_LEVEL_NONE;`. The percentage is never looked at for a device
+      in any other state.
+    - `src/linux/up-device-bluez.c:215` and `:237-241`: the BlueZ backend sets `power-supply` FALSE, `is-present`
+      and `percentage`, and **never a state**. So every Bluetooth peripheral stays in state unknown, and its warning
+      level is none at any percentage. For Bluetooth devices the thresholds below that line (10 % for mice and
+      keyboards; the configured low and critical percentages otherwise) are unreachable.
+    - **Upstream master** (`c5bf6a4`, 2026-12-10) is the same: the state test is at `up-daemon.c:830`, and the
+      BlueZ backend still sets no state. [an upstream issue not searched: the GitLab web pages refuse this machine]
+  - **What the desktop shows:**
+    - GNOME Settings 46.7 lists every UPower device that is not the laptop's own battery under Power → "Devices"
+      (`panels/power/cc-power-panel.c:238-241`, `add_device()`). So the headset's 2 % is shown there, one panel deep,
+      where nobody looks while listening. [from source; not looked at on screen]
+    - A low-battery notification for a peripheral depends on UPower's warning level, which never changes here. So
+      none can come. [gnome-settings-daemon's power plugin not read]
+    - Whether gnome-shell 46 shows a headset's level anywhere (top bar, Bluetooth menu) is not read.
+  - **So the lower layers work, and the gap is in UPower's policy and in what the desktop shows:**
+    - **headset → hands-free indicator → WirePlumber → BlueZ → UPower:** the level is delivered, every step logged;
+    - **UPower:** never turns a level into a warning for a Bluetooth device;
+    - **the desktop:** shows the level only in Settings → Power, and has no warning to show.
+  - **A fix is not simply "set the state to discharging":** on 2026-12-10 between 18:41 and 18:51 the same headset
+    reported 2 % rising to 12 %, while charging and connected. A hands-free battery indicator carries no charging
+    flag, so a backend that called it discharging would warn during a charge. Options to weigh: compute a
+    peripheral's warning from the percentage when its state is unknown (as already done for mice and keyboards
+    when discharging), or infer charging from a rising level.
+  - **Raw evidence:** `archive/incidents/20261211-headset-battery-no-warning/` (git-ignored): `upower -d`, the
+    battery lines of bluetoothd and of the user journal since 2026-12-09, the versions, `SHA256SUMS` (written by
+    `tmp/headset-battery-20261211/collect.sh`).
+  - **Severity low to medium:** nothing breaks, but the headset dies in the middle of use without the desktop having
+    said anything, although it knew the level.
+  - **Status:** observed; the path read in logs and UPower's source; not reproduced in a VM; not fixed upstream.
+  - **Next:**
+    1. Read gnome-settings-daemon 46's power plugin (which warning levels and kinds notify) and gnome-shell 46's
+       Bluetooth and power indicators.
+    2. Search UPower's issues for this.
+    3. A UPower patch with a test in its test suite (a BlueZ device in state unknown at 2 %).
+    4. Then the report, with the patch.
+
 ---
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
