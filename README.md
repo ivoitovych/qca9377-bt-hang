@@ -1,6 +1,6 @@
 # qca9377-bt-hang
 
-### Linux Bluetooth reliability — from a controller hang to upstream fixes
+### Finding and fixing defects in the Linux Bluetooth stack
 
 [![Linux kernel: 2 fixes accepted, 1 released in v7.3](https://img.shields.io/badge/Linux_kernel-2_fixes_accepted%2C_1_released_in_v7.3-2ea44f)](#accepted-upstream-contributions)
 [![Linux stable: 3 backports released](https://img.shields.io/badge/Linux_stable-3_backports_released-2ea44f)](patches/kernel/bt9-stable/README.md)
@@ -9,17 +9,23 @@
 [![checks](https://github.com/ivoitovych/qca9377-bt-hang/actions/workflows/checks.yml/badge.svg?branch=main&event=push)](https://github.com/ivoitovych/qca9377-bt-hang/actions/workflows/checks.yml)
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue)](LICENSE)
 
-An investigation of Bluetooth failures on Linux, with reproducible evidence, diagnostic
-tools, and **upstream contributions: two Linux Bluetooth kernel fixes (one in mainline, released in
-v7.3; one accepted for the next release), twelve BlueZ commits (four fixes, two cleanups, and six
-test or emulator changes; eleven released in BlueZ 5.88), and three stable backports of another
-author's kernel fix**.
-
-The work began with a Qualcomm Atheros **QCA9377** controller (USB ID `13d3:3503`) that
-stopped answering during hands-free audio and came back only when power was removed.
-Following the failures through the stack found defects in shared kernel and userspace code
-that are not specific to this controller, and a device-table omission that was. Every
+This project finds and fixes defects in the Linux Bluetooth stack: the kernel, BlueZ and the
+desktop audio layers above them. It comes with reproducible evidence and diagnostic tools. Every
 claim here ships with the command that produced it, so a stranger can re-derive it.
+
+**How it grew.** It began in August 2026 with one laptop whose Bluetooth controller (a Qualcomm
+Atheros QCA9377, USB ID `13d3:3503`) stopped answering during hands-free audio and came back only
+when power was removed. That hang had a cause specific to the device: an entry missing from a
+driver table. Following it through the stack, and then testing each fix in daily use, kept
+turning up further defects, and most of them are in code that every Linux Bluetooth adapter
+runs. More than seventy problems are registered so far ([`docs/STATUS.md`](docs/STATUS.md)), each
+with its evidence. Many are traced to their cause in the source, and are fixed upstream or have a
+fix in progress.
+
+**Accepted upstream so far:** two Linux Bluetooth kernel fixes (one in mainline, released in
+v7.3; one accepted for the next release), twelve BlueZ commits (four fixes, two cleanups, and six
+test or emulator changes; eleven released in BlueZ 5.88), three stable backports of another
+author's kernel fix, and one fix in GNOME's gvfs. None of them is specific to that controller.
 
 **What you can get from this repository**
 
