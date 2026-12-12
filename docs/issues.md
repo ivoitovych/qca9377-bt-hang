@@ -2634,8 +2634,9 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - **1 wholly wrong:** ours.
   - **1 partly wrong:** pull request 2926, a four-patch series with patches 1 and 2 in master since 2026-11-25
     (`9de52c6b51c4`, `b0ffc6b92`). Its mail of 12-11 01:16 says the series was never applied.
-  - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`); three went to
-    series already superseded by a newer version.
+  - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`). Three are
+    superseded today, because they were resent after the mail (corrected the same day: this said "already
+    superseded").
 - **Consequence:** a submitter who believes the mail resends an applied patch, which costs the maintainer time. A
   submitter of a partly applied series is not told which patches are still wanted.
 - **Already reported?** No: `bluez/action-ci` has no issues at all, and none of its 11 pull requests is about this
@@ -2648,7 +2649,12 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - Running the sync before the cleanup would also have avoided ours, but not the partly applied case.
 - **Where to send it:** a pull request or an issue on `bluez/action-ci`. Its recent changes came as pull requests and
   were merged (Pauli Virtanen, Bastien Nocera). The repository states no licence.
-- **Severity:** low. **State:** cause found in source; nothing written or posted.
+- **How it was found:** by receiving it. Checking the replies to our mails on 2026-12-12 showed patchwork's "applied"
+  and this mail, for the same patch, 16 hours apart.
+- **Severity:** low.
+- **State, 2026-12-12:** fixed on a local branch, tested, ready for review; nothing posted
+  (`contributions/X9-bluez-ci-bot-resend-mail/`). One change from the sketch above: with no patch pending, the pull
+  request is left to the sync instead of being closed here, because only the sync deletes its branch.
 
 ---
 

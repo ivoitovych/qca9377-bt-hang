@@ -181,5 +181,11 @@ paragraph for CO-35 (`send-20261102/`), CO-11a (`ubuntu/ready-20261102/`) and CO
 
 The threaded read-ahead (`X1…/patch1/`) is kept as a fallback, not submitted.
 
+**Off-topic, BlueZ's CI tooling** (`github.com/bluez/action-ci`). Issue in `docs/issues.md` (X9).
+
+| ID | item | target | state | next step | decides |
+|---|---|---|---|---|---|
+| X9 | [The CI bot asks submitters to resend a series that has been applied](X9-bluez-ci-bot-resend-mail/README.md) | `bluez/action-ci` | **ready for review 2026-12-12, nothing posted:** two commits on `c7d077f185cd`, the pull request text, a unit test (7 of 11 cases fail before, 0 after) and a check with the two real series; not reported by anyone | the review (`reviews/2026-12-12T2000Z-x9-bluez-ci-bot-review-request.md`), then the pull request | the owner, for the pull request |
+
 Items without a link have no dossier yet. One is opened as soon as anything is written about
 the item.
