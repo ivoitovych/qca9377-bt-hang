@@ -9,9 +9,10 @@
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue)](LICENSE)
 
 An investigation of Bluetooth failures on Linux, with reproducible evidence, diagnostic
-tools, and **upstream contributions: a Linux Bluetooth kernel fix (in mainline, released in v7.3),
-eleven BlueZ commits (four fixes, two cleanups, and five test or emulator changes; all released in
-BlueZ 5.88), and three stable backports of another author's kernel fix**.
+tools, and **upstream contributions: two Linux Bluetooth kernel fixes (one in mainline, released in
+v7.3; one accepted for the next release), twelve BlueZ commits (four fixes, two cleanups, and six
+test or emulator changes; eleven released in BlueZ 5.88), and three stable backports of another
+author's kernel fix**.
 
 The work began with a Qualcomm Atheros **QCA9377** controller (USB ID `13d3:3503`) that
 stopped answering during hands-free audio and came back only when power was removed.
@@ -44,6 +45,7 @@ claim here ships with the command that produced it, so a stranger can re-derive 
 | BlueZ | `mgmt-tester: Add simultaneous discovery stop tests`, with `emulator: Add btdev_send_event` and `emulator/vhci: Add vhci_set_quirk_simultaneous_discovery` — a deterministic regression test for the kernel race in which a simultaneous discovery never stops ([`patches/kernel/bt9-stable/`](patches/kernel/bt9-stable/README.md)). | [`f3344d20d904`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=f3344d20d904), [`2942883d2738`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=2942883d2738), [`49a70562f0bf`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=49a70562f0bf) (2026-10-12) |
 | BlueZ | Two cleanups ([`patches/bluez/send-2026-10-18/`](patches/bluez/send-2026-10-18/README.md)): `a2dp: Remove duplicate check in transport_cb` removes the second copy of the check above, and `emulator: Avoid variable length array in send_cmd` clears the smatch warning that BlueZ's CI posted on every patch touching `emulator/btdev.c`. | [`b79d4a887`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=b79d4a887), [`7bc9684dc`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=7bc9684dc) (2026-10-19) |
 | BlueZ | `ioctl-tester: Fix name of the 3-DH packet type test`: two cases were registered under one name, so the second, which runs the 3-DH packet types, could not be selected or told apart in results ([`contributions/CO-34-ioctl-tester-duplicate-name/`](contributions/CO-34-ioctl-tester-duplicate-name/README.md)). | [`3e5b0da969c2`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=3e5b0da969c2) (2026-10-28) |
+| BlueZ | `mgmt-tester: Test a lone advertising instance 2`: the regression test for the Read Advertising Features kernel fix above. It adds only instance 2 and expects the reply to list exactly it; it fails on kernels from 6.1 on without the fix and passes with it. Applied unchanged. | [`766f9ec42a39`](https://git.kernel.org/pub/scm/bluetooth/bluez.git/commit/?id=766f9ec42a39) (2026-12-10; after BlueZ 5.88) |
 
 The two kernel fixes and the three BlueZ fixes in the daemon and its shared code (`a734b06059cb`,
 `0bed9886cff3`, `ae23df052290`) are in code every Linux Bluetooth adapter runs; nothing in them
@@ -51,9 +53,10 @@ is conditional on this controller's USB ID. The fourth fix, `8da7e648a9fb`, and 
 `mgmt-tester` commits are test infrastructure: they make the discovery race reproducible in
 BlueZ's own test suite. "Accepted" means in the subsystem maintainer's
 tree; inclusion in a release, stable backports and distribution packages are later
-milestones, tracked in [`docs/STATUS.md`](docs/STATUS.md). All eleven BlueZ commits are in
+milestones, tracked in [`docs/STATUS.md`](docs/STATUS.md). The eleven BlueZ commits applied before it are in
 **BlueZ 5.88** (tagged 2026-11-05; none was in 5.87:
-[`results/bluez-5.88-release-check-2026-11-07/`](results/bluez-5.88-release-check-2026-11-07/README.md)). Submission history and every
+[`results/bluez-5.88-release-check-2026-11-07/`](results/bluez-5.88-release-check-2026-11-07/README.md)); the twelfth, `766f9ec42a39`, was applied
+after that release. Submission history and every
 link (lore, patchwork, the list's CI bot) are in [`patches/bluez/README.md`](patches/bluez/README.md).
 
 ### Backports and testing of others' patches
@@ -72,18 +75,16 @@ Also: a reply on [BlueZ issue #1554](https://github.com/bluez/bluez/issues/1554#
 (2026-10-09), whose reporter had the same stuck discovery, pointing to the kernel fix; the
 reporter's own capture shows the same event ordering.
 
-**Submitted 2026-10-27, under review** ([`contributions/CO-02-sco-connect-reuses-closing-link/`](contributions/CO-02-sco-connect-reuses-closing-link/README.md)):
+**Submitted 2026-10-27, withdrawn by us on 2026-12-05; a second version is in preparation** ([`contributions/CO-02-sco-connect-reuses-closing-link/`](contributions/CO-02-sco-connect-reuses-closing-link/README.md)):
 "[PATCH 0/3] Bluetooth: hci_conn: fix SCO connection reuse" (with `Cc: stable`): a new SCO connect
 could be handed a link that was being torn down, reported connected and then closed; found from a
 headset codec switch on this laptop, reproduced in QEMU, tested on every affected stable line and
 on the laptop with three headsets. With it, a BlueZ `sco-tester` test that fails without the
 series ([lore](https://lore.kernel.org/linux-bluetooth/20261027165009.2401154-1-yaroslav.voytovych@gmail.com/)).
-As of 2026-11-26 it has had no human review, and the BlueZ CI closed the test's pull request on 11-12 asking for a
-resend, so a v2 is being prepared.
-
-**Submitted 2026-11-26, under review:** the BlueZ test for the kernel fix `1ba14ad45de9` above, "mgmt-tester: Test a
-lone advertising instance 2" (patchwork 15027599; the list's CI passed it). It fails without the fix and passes with
-it; now that the fix is in bluetooth-next, when to apply it is the maintainer's call.
+It had no human review. Our own later testing found that its third patch can deadlock on kernels that lack another
+fix (`f99caa0d2467`), which the stable lines it targets do not have. So on 2026-12-05 we asked on the list that none of
+the three be applied. The second version refuses the closing link instead of waiting for it; it is tested and waits
+for its review round here (`docs/STATUS.md`).
 
 **Outside Bluetooth** ([`contributions/X1-gvfs-cdda-readahead/`](contributions/X1-gvfs-cdda-readahead/README.md)):
 - **Merged:** GNOME gvfs "cdda: Limit paranoia read-ahead to avoid playback stalls", which ends an audio CD's
@@ -170,9 +171,9 @@ upstreamed (CO-25, below).
 
 ## Current direction — 2026-12-01 (a summary; the dated state of each item is its row in `docs/STATUS.md`)
 
-- **Applied 2026-11-30:** `CO-38`, the Read Advertising Features fix, in bluetooth-next unchanged (table above). Its
-  BlueZ test, sent the same day as the fix, waits for the maintainer. Each companion test goes as its own BlueZ mail
-  right after its kernel fix, naming it.
+- **Applied 2026-11-30 and 2026-12-10:** `CO-38`, the Read Advertising Features fix, in bluetooth-next, and its BlueZ
+  test in BlueZ master, both unchanged (table above; updated 2026-12-12). Each companion test goes as its own BlueZ
+  mail right after its kernel fix, naming it.
 - **Next to send, one at a time, each after a focused review round:**
   - `CO-44`, a timed-out management command reported as an authentication failure, with its BlueZ test. Retested
     on the trees of 2026-11-27: its test case fails without the fix and passes with it on all seven, and nothing
@@ -246,7 +247,7 @@ upstreamed (CO-25, below).
 - **Defect discovery as a sub-project:** [`bt-defect-discovery/`](bt-defect-discovery/README.md) holds a design for generated,
   randomised and whole-stack testing of Linux Bluetooth, derived from the defects found here. Design only so far.
 - **Delivery of the accepted changes** into kernel and BlueZ releases and into Ubuntu:
-  tracked. BlueZ 5.88 (2026-11-05) carries all eleven BlueZ commits; Ubuntu 24.04 ships 5.72.
+  tracked. BlueZ 5.88 (2026-11-05) carries the eleven BlueZ commits applied before it; Ubuntu 24.04 ships 5.72.
 - **Desktop audio issues** seen while testing the fixed driver are recorded in
   [`docs/issues.md`](docs/issues.md) (`U1` to `U32`) as leads with evidence. Upstream fixes are
   checked before anything new is written; for PipeWire and WirePlumber the project gathers the

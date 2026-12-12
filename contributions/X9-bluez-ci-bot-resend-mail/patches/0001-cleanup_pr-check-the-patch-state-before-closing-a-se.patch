@@ -1,0 +1,112 @@
+From 82b09ea40cb03aabb109c69a7cb9ab7a97533aa7 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sat, 12 Dec 2026 23:15:00 +0100
+Subject: [PATCH 1/3] cleanup_pr: check the patch state before closing a series
+ PR
+
+A pull request created from a patchwork series is closed once it is older
+than 2 weeks, and the submitter is told that the series was never applied
+and must be resent. Only the age is checked, so this is also sent for a
+series that has been applied:
+
+  2026-12-10 17:38  applied to bluez.git as 766f9ec42a39
+  2026-12-11 16:29  Sync workflow run starts
+  2026-12-11 16:40  patchwork notification: applied
+  2026-12-12 08:22  next Sync workflow run starts
+  2026-12-12 08:23  #2935 closed, "the series was never applied to the tree"
+
+sync_patchwork closes the pull request of a series that has no new patch
+anymore and deletes its branch, but it runs after the cleanup. If the
+state changes between two runs and the pull request crosses the age limit
+meanwhile, the cleanup handles it first. The branch is left behind as
+well.
+
+Read the state of the patches first, with the condition sync_patchwork
+uses to pick the series, and leave the pull request to sync_patchwork if
+none of them is pending.
+
+If the series or the state of a patch cannot be read, do nothing and try
+again in the next run: a failed request says nothing about the series.
+This also covers the series itself, whose pull request was closed without
+a mail in that case. sync_patchwork still closes the pull request of a
+series that doesn't exist anymore.
+
+Link: https://github.com/bluez/bluez/pull/2935
+---
+ cleanup_pr.py | 51 +++++++++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 43 insertions(+), 8 deletions(-)
+
+diff --git a/cleanup_pr.py b/cleanup_pr.py
+index b38a4d2..a06400e 100755
+--- a/cleanup_pr.py
++++ b/cleanup_pr.py
+@@ -192,6 +192,34 @@ def get_series(pw_sid):
+ 
+     return series
+ 
++def get_pending_patches(series):
++    """
++    Get the patches of the series that sync_patchwork still takes as new:
++    in the state 'new' and not archived. Returns None if the state of any
++    of them cannot be determined.
++
++    The patches listed in the series don't include the state, so each of
++    them has to be read.
++    """
++    pending = []
++    patch_id = None
++
++    try:
++        for entry in series['patches']:
++            patch_id = entry['id']
++            patch = pw.get_patch(patch_id)
++            state = patch['state']
++            archived = patch['archived']
++            if not isinstance(state, str) or not isinstance(archived, bool):
++                raise ValueError(f"state {state!r}, archived {archived!r}")
++            if state == 'new' and not archived:
++                pending.append(patch)
++    except Exception as e:
++        log_error(f"Failed to get the state of the patch {patch_id}: {e}")
++        return None
++
++    return pending
++
+ def compose_archive_email(pr, series):
+     """
+     Compose the archive notification email. If the PR was created from a
+@@ -345,16 +373,23 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
+     # the mailing list. Only close them once they get too old.
+     if pw_sid:
+         if days_created > 14:
+-            log_debug("PR from patchwork series is more than 2 weeks. Closing")
++            log_debug("PR from patchwork series is more than 2 weeks")
+             series = get_series(pw_sid)
++            pending = get_pending_patches(series) if series else None
++            if pending is None:
++                # A failure to read patchwork says nothing about the
++                # series: don't close its PR and don't tell anything to
++                # the submitter.
++                log_error(f"Unknown state of SID {pw_sid}. Try the next time")
++                return
++            if not pending:
++                # Applied, superseded, etc. sync_patchwork closes the PR
++                # and deletes its branch, there is nothing to resend.
++                log_info(f"No pending patch in SID {pw_sid}. Skip PR")
++                return
++            log_debug("Closing PR")
+             pr_close(gh, pr)
+-            if series:
+-                send_archive_email(pr, series)
+-            else:
+-                # Without the series there is no message to reply to and
+-                # the generic notification doesn't apply to a PR created
+-                # by the CI itself.
+-                log_error(f"No series for SID {pw_sid}. Skip sending email")
++            send_archive_email(pr, series)
+         return
+ 
+     if days_created < 7:
+-- 
+2.43.0
+

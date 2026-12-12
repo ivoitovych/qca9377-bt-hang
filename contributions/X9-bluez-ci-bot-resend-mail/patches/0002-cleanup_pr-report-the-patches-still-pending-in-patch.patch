@@ -1,0 +1,125 @@
+From f927d5e4f3041efda445af2a351a1da76b10db5a Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sat, 12 Dec 2026 23:15:20 +0100
+Subject: [PATCH 2/3] cleanup_pr: report the patches still pending in patchwork
+
+The mail sent when the pull request of a series is closed says that the
+series was never applied to the tree. The CI doesn't know that: it knows
+that its pull request is old and what patchwork says about the patches.
+
+A series can be applied partly, and its pull request then stays open for
+the remaining patches until it is closed with that message, for example:
+
+  https://github.com/bluez/bluez/pull/2926
+
+  9de52c6b51c4 shared/bap: Remove broadcast sink PACs in bt_bap_remove_pac()
+  b0ffc6b92    unit/test-bap: Check that a broadcast sink PAC can be removed
+
+were applied, the other 2 patches of the series were not. A patch can also
+be applied and still be new in patchwork for a while.
+
+List the patches that patchwork still has as new instead, and ask to
+resend those if they have not been applied.
+---
+ cleanup_pr.py | 36 +++++++++++++++++++++++-------------
+ 1 file changed, 23 insertions(+), 13 deletions(-)
+
+diff --git a/cleanup_pr.py b/cleanup_pr.py
+index a06400e..291610e 100755
+--- a/cleanup_pr.py
++++ b/cleanup_pr.py
+@@ -136,19 +136,22 @@ ARCHIVE_SERIES_EMAIL_MESSAGE = '''This is an automated email and please do not r
+ Dear Submitter,
+ 
+ This series was picked up by the CI more than 2 weeks ago and the pull
+-request created for it is still open, which means the series was never
+-applied to the tree.
++request created for it is still open.
+ 
+    Series:       {title}
+    Pull Request: {url}
+    Created:      {created_at}
+ 
+-The pull request has been closed and no further action is taken on this
+-series.
++Patchwork still lists these patches of the series as new:
+ 
+-If the change should still be considered, it must be resent to the Linux
+-Bluetooth mailing list (linux-bluetooth@vger.kernel.org) so that it is
+-picked up again.
++{pending}
++
++The pull request has been closed and the CI takes no further action on
++this series.
++
++If these patches have not been applied and should still be considered,
++they must be resent to the Linux Bluetooth mailing list
++(linux-bluetooth@vger.kernel.org) so that the CI picks them up again.
+ 
+ ---
+ Regards,
+@@ -220,24 +223,30 @@ def get_pending_patches(series):
+ 
+     return pending
+ 
+-def compose_archive_email(pr, series):
++def compose_archive_email(pr, series=None, pending=None):
+     """
+     Compose the archive notification email. If the PR was created from a
+     patchwork series, the email is sent as a reply to the first patch of
+-    the series so that it lands in the original thread.
++    the series so that it lands in the original thread, and it lists the
++    pending patches of the series, which are required in that case.
+     """
+     headers = {}
+ 
+     if series:
++        if not pending:
++            raise ValueError("No pending patch to notify about")
++
+         patch_1 = series['patches'][0]
+         # Reply to the original submission instead of starting a new thread
+         headers['In-Reply-To'] = patch_1['msgid']
+         headers['References'] = patch_1['msgid']
+ 
+         subject = f"RE: {series['name']}"
++        names = "\n".join(f"   {patch['name']}" for patch in pending)
+         body = ARCHIVE_SERIES_EMAIL_MESSAGE.format(title=series['name'],
+                                                    url=pr.html_url,
+-                                                   created_at=pr.created_at)
++                                                   created_at=pr.created_at,
++                                                   pending=names)
+         submitter = series['submitter']['email']
+     else:
+         subject = ARCHIVE_EMAIL_SUBJECT.format(number=pr.number,
+@@ -255,7 +264,7 @@ def compose_archive_email(pr, series):
+ 
+     return subject, body, headers, submitter
+ 
+-def send_archive_email(pr, series=None):
++def send_archive_email(pr, series=None, pending=None):
+     """
+     Send an email notification when the PR is archived(closed)
+     """
+@@ -263,7 +272,8 @@ def send_archive_email(pr, series=None):
+         log_debug("No email configuration. Skip sending email")
+         return
+ 
+-    subject, body, headers, submitter = compose_archive_email(pr, series)
++    subject, body, headers, submitter = compose_archive_email(pr, series,
++                                                              pending)
+ 
+     receivers = get_archive_receivers(submitter)
+     if not receivers:
+@@ -389,7 +399,7 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
+                 return
+             log_debug("Closing PR")
+             pr_close(gh, pr)
+-            send_archive_email(pr, series)
++            send_archive_email(pr, series, pending)
+         return
+ 
+     if days_created < 7:
+-- 
+2.43.0
+

@@ -91,7 +91,28 @@ In the bot's own container image. GitHub and the mail server are faked in both.
   - `main` produces the mail we received;
   - with the fix, ours gets no mail;
   - the series of pull request 2926 gets a mail listing its patches 3 and 4.
-- **Not tested:** the real workflow on GitHub.
+- **The replay: the whole bot against all 24 real series** (added 2026-12-12, after this request was first written).
+  - **What runs:** the bot's own entry script, unmodified, with both steps in the workflow's order (cleanup, then
+    the patchwork sync). It speaks HTTPS and SMTP to stand-ins for GitHub's API, patchwork and the mail server, in a
+    container with no network.
+  - **The data:** the 24 mails above, each with its pull request, series and patches (94). Each patch is put back
+    into the state it had when its mail went out.
+  - **The control:** the unmodified bot sends 24 mails, and all 24 equal the real ones in subject, recipients,
+    `In-Reply-To` and text.
+  - **With the change:**
+
+    | pull request | original | commit 1 | commits 1 and 2 |
+    |---|---|---|---|
+    | 2935 (ours, applied) | "never applied" mail | no mail; closed by the sync, branch deleted | the same |
+    | 2926 (2 of 4 applied) | "never applied" mail | "never applied" mail | a mail listing patches 3 and 4 |
+    | the other 22 | "never applied" mail | identical mail | identical mail |
+
+  - **Patchwork answering 502** for one series' patches: no mail for it, it stays open, the step exits 0, the other
+    23 are handled as usual.
+  - **Limits:** patchwork tells only today's state, so "the state at the mail" comes from the commit date (accepted)
+    or the repost date (superseded). The stand-ins answer only what the bot asks today; an unknown request fails the
+    run.
+- **Not tested:** the bot on GitHub itself, with the real services.
 
 ## 5. Questions
 
@@ -106,7 +127,9 @@ In the bot's own container image. GitHub and the mail server are faked in both.
 6. **The new mail text** in commit 2: is it clear to a submitter, and is anything in it untrue for some state?
 7. **The repository has no tests.** Offer the unit test, as the text does now, include it, or leave it out?
 8. **The pull request text:** too long, too short, or anything a maintainer would not need?
-9. Anything else that is wrong or that you would do differently.
+9. **Is the replay a fair test?** What would you add to it, and does anything in its design make its result less
+   convincing than it looks?
+10. Anything else that is wrong or that you would do differently.
 
 **Answer format, if it helps:** verdict per item, then findings, each with the place, what is wrong, and what you
 propose.
@@ -339,7 +362,13 @@ index f0179ad..648018c 100755
 >
 > The mail for a series with all its patches pending is unchanged.
 >
-> Tested with fake GitHub and mail objects in the CI image: with the two series above read from patchwork.kernel.org, there is no mail for the first one and the second one lists its patches 3 and 4. It was not run in the Sync workflow itself. I have a small unit test for `cleanup_pr.py` and can add it if you want tests in this repository.
+> Tested by running the whole action in the CI image (`cleanup`, then `patchwork`, as in bluez/bluez's `sync.yml`) against local stand-ins for the GitHub API, Patchwork and the SMTP server. The data is the 24 series that got this mail between 2026-12-03 and 2026-12-12, each patch in the state it had at that time:
+>
+> - unmodified, the action sends the same 24 mails as it did;
+> - with these commits, 22 mails are identical, there is none for #2935, which `sync_patchwork.py` then closes and whose branch it deletes, and the mail for #2926 lists its patches 3 and 4;
+> - if Patchwork returns an error for the patches of one series, that pull request is left for the next run and the others are handled as usual.
+>
+> It was not run on GitHub itself. I can share the replay setup, and I have a small unit test for `cleanup_pr.py` if you want tests in this repository.
 
 ## 8. The unit test
 

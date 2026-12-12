@@ -2655,6 +2655,18 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
 - **State, 2026-12-12:** fixed on a local branch, tested, ready for review; nothing posted
   (`contributions/X9-bluez-ci-bot-resend-mail/`). One change from the sketch above: with no patch pending, the pull
   request is left to the sync instead of being closed here, because only the sync deletes its branch.
+  - **Tested the same day with the whole bot in a container,** against stand-ins for GitHub, patchwork and the mail
+    server, on all 24 series: the unmodified bot sends the 24 real mails again; the fixed one sends 22 identical
+    ones, none for ours, and a list of the pending patches for the partly applied series
+    (`contributions/X9-bluez-ci-bot-resend-mail/test/replay/`).
+  - **Reworked the same evening after the first review round** (one outside reviewer, "submit after changes";
+    `reviews/2026-12-12T2300Z-x9-round1-reviewer-2-findings-and-checks.md`): an answer that cannot be read or judged
+    waits for the next run, the series included; one mail text, which lists the patches patchwork still has as new
+    and no longer says "never applied"; the unit test as a third commit. The replay passes again; round 2 is open.
+- **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
+  `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
+  branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept
+  is not known.
 
 ---
 
