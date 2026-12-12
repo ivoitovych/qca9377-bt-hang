@@ -196,6 +196,55 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > STATUS has every submission row. Nothing was sent between 11-14 and 11-23. What to send, and
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
+> **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapter
+> for 12-08 to 12-13. New text calls the owner "the owner", not "the operator" (his request, 12-09).
+> - **X9, the BlueZ CI bot's false "resend" mail: IN WORK, round 3 to prepare. Nothing posted.**
+>   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`; the local branch is `cleanup-pr-check-patch-state` in
+>     `cache/bluez-action-ci-upstream` (three commits on `c7d077f185cd`).
+>   - Round 2 (`reviews/2026-12-12T2330Z-…-round2-review-request.md`): six reviewers, all "submit after changes".
+>     Their texts are stored outside this repository; **the findings page is not written yet.**
+>   - **To do, agreed by most reviewers:**
+>     1. `sync_patchwork.py` does not close the pull request we leave to it when no patch at all is new
+>        (`libs/patchwork.py` `get_series_by_state()` returns the undefined `series`; `main()` returns before
+>        `cleanup_pullrequest()`). Two reviewers want it fixed in this pull request as its own commit, two want it
+>        separate, two accept either. **The owner decides.** Either way: stop saying the sync always closes it.
+>     2. Take the pending patches' names from the series entry, and check them before closing, so that a bad answer
+>        cannot fail after the close.
+>     3. `get_series()`: an answer that is not a series (a list, for example) must wait, not raise.
+>     4. Reject a blank state. Add cases with one good patch and one bad answer: today the 20 tests still pass with
+>        the type checks removed.
+>     5. The mail: number-neutral, and scoped in time ("When the CI checked, patchwork listed the following as
+>        new"). Reviewers differ on keeping "the CI takes no further action".
+>     6. **Pull request 2926 is NOT partly applied** (checked 12-13: all four in BlueZ master, `2d690b7b4`,
+>        `79162c108`). Two were touched up when applied, so patchwork keeps them "new". Rewrite the example in
+>        commit 2, the pull request text and `docs/issues.md` X9, and check the other 22 series against `git log`.
+>     7. "Applied 12-10 17:38" is the commit time, not the push. Anchor on patchwork's notification (12-11 16:40
+>        UTC) and drop "23 hours".
+>     8. The replay: say that the control compares after normalising the shifted `Created:` line, and that the
+>        series-502 case fails only during the cleanup step; add the cases "no new patch anywhere", a lasting 502, a
+>        second run after the error clears, a 404.
+>     9. The pull request text: remove "Drop it if you don't want tests"; say that rejected, superseded and
+>        under-review series are skipped too; show the mail; explain the 16-hour gap; say why the steps are not
+>        swapped; name the test's two Python packages in the README.
+> - **Upstream (read 2026-12-12):**
+>   - CO-38's BlueZ test APPLIED 12-10 (`766f9ec42a39`); the bot's "resend" mail about it is wrong, nothing to send.
+>   - **CO-25: Zijun Hu's firmware mail of 12-07 is unanswered.** The files are verified and staged
+>     (`contributions/CO-25-qualcomm-rom-report/firmware-20261207/`); the test and any reply are the owner's.
+>   - gvfs !369: no change; a ping is due about 12-17.
+> - **Ready, waiting for the owner:** CO-44 (two rounds, all "send"; still applies to bluetooth-next `683a8aa7362c`;
+>   his `Cc: stable` choice, Signed-off-by, the send). CO-02 v2 (review request written 12-08; re-read it against
+>   the 12-09 tip before it goes to reviewers; whether its round may start before CO-44 is sent is his call).
+> - **The defect-discovery branch:** to merge (a real merge, his decision 12-09) at `81d9345a` or later. Test merge
+>   clean, suite green. **Blocked only by the publish scan's wording list,** which flags the testing term in eight
+>   dated pages; the owner leans to dropping that entry (asked 12-09, not yet confirmed).
+> - **New issues:** U34 (A2DP lost in a setup collision; explains BT-7's a2dp crash; BlueZ patch to write), U35
+>   (headset battery never becomes a warning; UPower patch to write), X9. A neighbouring BlueZ fix `8d20a6266`
+>   (12-09) may help U34; untested.
+> - **The laptop:** stopped abruptly 2026-12-12 20:08:56, booted 20:10:29. A trial `stock-fixed` #1 is open again
+>   since then; the rows of the two boots before it are not checked. STATUS's machine section does not have this yet.
+> - **Not done:** STATUS's header still says "As of 2026-12-05"; the CO-02 v2 register row still says "not built
+>   or tested"; the reviews of 12-05 on these records proposed fixes that wait for the owner's yes.
+>
 > **UPDATE 2026-12-03, 02:45 local (supersedes everything below where they differ).**
 > - **gvfs !369: done on our side; waiting for the maintainer, Ondrej Holy.**
 >   - **Pushed:** the operator force-pushed `5b722652` (= reviewed `f11b5795`, rebased on GNOME master `926dd3c`) to
@@ -297,48 +346,6 @@ Repository health).
 >   - **The CO-25 acknowledgement: SENT 2026-11-27 20:29:02 +0100** by the operator, after three review rounds
 >     (`<20261127193124.2627445-1-yaroslav.voytovych@gmail.com>`; on lore, body byte-identical; STATUS row). CO-44's
 >     focused round is next.
->
-> **UPDATE 2026-11-26, 22:40 UTC (supersedes everything below where they differ).**
-> - **CO-38's BlueZ test SENT** 23:36:10 +0100 by the operator, server 250, to linux-bluetooth
->   (`<20261126223610.1073605-1-yaroslav.voytovych@gmail.com>`; STATUS row). The rule changed today: a companion
->   BlueZ test goes now, as its own mail naming the kernel fix, and when to apply it is the maintainer's call.
->   - **Why:** the maintainer's own practice; BlueZ's `make check` excludes kernel testers.
->   - **Record:** `reviews/2026-11-23T0540Z-bluez-test-with-kernel-fix-practice.md`, addendum, and
->     `reviews/2026-11-26T2215Z-…`.
-> - **CO-38's kernel patch:** the CI's 15 checks all passed; no maintainer reply yet.
->
-> **UPDATE 2026-11-26, 20:00 UTC (supersedes everything below where they differ).** An outside audit of every
-> submission (the operator's mail and GitHub, three reviewers) found replies that the records had missed:
-> - **gvfs !368 MERGED today** (`cb179822b576`, Ondrej Holy; read on GNOME's GitHub mirror).
-> - **gvfs !369 reviewed today, four changes requested** (as three reviewers quote the notification; GitLab
->   refuses this machine). **Next task.**
-> - **CO-25: Zijun Hu answered** at 00:51 UTC (read on lore). The Rome 3.2 rampatch and NVM are **not** the
->   intended QCA9377 firmware. He will try to upstream QCA9377 BTUSB firmware, and the current files may be used as
->   a workaround.
->   - BT-1's fix stands as measured.
->   - BRIEF §0's "loads the QCA rampatch and NVM" is now known to be Qualcomm's workaround, not its intended
->     firmware.
->   - Next: a short acknowledgement (the operator's word); **CO-22 held** until reassessed.
-> - **Not in this project's registers:** the Filelight Noble SRU (LP #2084169) has been "Triaged" since 10-18, with
->   no assignee (Launchpad API). It lives in its own repository.
-> - **Unchanged:** CO-02 needs a v2, not a resend; CO-38 needs nothing yet. The Tenstorrent history is out of scope
->   (the operator).
-> - **Order now:** !369, then the CO-25 acknowledgement, then CO-02 v2 / CO-44.
->
-> **UPDATE 2026-11-26, 16:30 UTC (supersedes everything below where they differ).**
-> - **CO-38 SENT** by the operator, 2026-11-26 17:19:33 +0100, server 250.
->   - **Recipients:** linux-bluetooth; Marcel Holtmann, Luiz Augusto von Dentz, Brian Gix, and stable from the
->     trailer; not linux-kernel.
->   - **Message-ID** `<20261126161933.923041-1-yaroslav.voytovych@gmail.com>`. On lore, the body byte-identical.
->     Recorded in the STATUS row and `docs/sent-mails.tsv`.
->   - **Before the send:** five outside reviewers said "send" on the final text, after two small precision edits
->     and a rewrap (`reviews/2026-11-26T1600Z-co38-recheck-findings-and-checks.md`).
-> - **Next for CO-38:**
->   - watch for replies;
->   - the BlueZ test (lore link filled) goes once the fix is in bluetooth-next, with its notes rewritten then and
->     its own dry run.
-> - **Next in the queue** (one independent kernel thread a day): CO-22 could share today; then CO-44, CO-43, CO-02
->   v2, CO-26 (see the 11-23 night update below).
 >
 > **NIGHT UPDATE (2026-11-23, about 22:30 UTC; it supersedes the lines below where they differ).**
 > Nothing was sent.

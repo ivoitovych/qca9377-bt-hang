@@ -5237,6 +5237,59 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   the register entry lagged (`e0441fbe`).
 - **The journal export:** the fixed tool completed the 9-day boot that had timed out before (12-06 06:34, 2.2 GB).
 
+## A second version retested, a bot that asked for a resend, and a front page brought up to date (2026-12-08 → 12-13)
+
+**What happened.**
+- **CO-02 v2 (12-08).** Regenerated on bluetooth-next `37d36a7c7d90`: one hunk no longer applied because an
+  upstream commit had reworded a comment in its context. The changed lines are identical. Retested in QEMU
+  (sco-tester 31 → 33 of 33, l2cap-tester 152/152, the debug-delay reproducer's race cases fixed). A self-contained
+  review request was written (`reviews/2026-12-08T0730Z-…`). It has not been given to reviewers. On 12-09
+  bluetooth-next took more SCO and `hci_conn` fixes; the patches still apply (12-12), but the request needs a
+  re-read against that tip first.
+- **The defect-discovery sub-project (12-08 → 12-09).** Its design was signed off by seven outside reviewers
+  (version 3.4.5), and its first prototype was cut into tasks. The owner decided that its branch comes to `main`
+  by a real merge, not a squash. Its maintainer renamed the identifiers that collided with this project's and fixed
+  the one suite check its evidence script tripped. The merge was test-run on `81d9345a`: no conflicts, all 1,273
+  checks. It waits for one decision (below).
+- **U34 (12-09).** The Lenovo earbuds came up with only the hands-free profile. The cause is a collision: after a
+  reconnect, the earbuds and bluetoothd each set up A2DP; bluetoothd's own setup tries to close the stream the
+  earbuds configured, fails because that stream is not open yet, and the A2DP session is dropped. The archived
+  journals hold 12 occurrences since 2026-08-18.
+- **U35 (12-11).** The Shure headset said "battery low" at 2 %, and the desktop said nothing. The level does reach
+  UPower; UPower raises a warning only for a device in the state "discharging", and its BlueZ backend never sets a
+  state.
+- **Upstream (read 12-12).** CO-38's BlueZ test was applied unchanged on 12-10 (`766f9ec42a39`). Qualcomm's
+  firmware offer of 12-07 is unanswered and untested. gvfs !369 has no new revision.
+- **X9 (12-12 → 12-13).** Two days after the test was applied, BlueZ's CI bot wrote that it "was never applied"
+  and "must be resent". The bot's cleanup script closes an old pull request on age alone. A fix was written for
+  `bluez/action-ci`, with a unit test and a replay of the whole bot in a container against the 24 real series that
+  got that mail. Round 1 had one reviewer; round 2 had six, all "submit after changes". Nothing is posted.
+- **The laptop (12-12).** It stopped abruptly at 20:08:56 and booted again at 20:10:29. A reboot on 12-08 at 10:13
+  was orderly.
+- **The front page (12-12 → 12-13).** The owner found the badges and the description out of date. The README's
+  opening and the repository's description now present a Linux Bluetooth stack project that began with one
+  controller's hang; CO-02 is shown as withdrawn, and the accepted list has twelve BlueZ commits.
+
+**What was believed, and corrected.**
+- **BT-7's a2dp crash.** Its guard was counted firing four times in August and September without a cause. Each
+  firing comes in the same second as U34's failed close. The crash that `0bed9886cff3` stopped was this collision,
+  and the collision itself was never fixed.
+- **The front page said CO-02 was "under review"** for a week after it was withdrawn on the list (12-05). STATUS and
+  the register were right; the README was not updated with them.
+- **X9, "nothing was lost" in testing.** The first test of the fix used fakes and two real series. The owner asked
+  whether the patch had really been tested; the replay of the whole bot followed, and its control (the unmodified
+  bot reproduces the 24 real mails) is what makes it a test.
+- **X9, the mail.** Round 1 kept the old text "never applied to the tree" for a series with all patches pending. A
+  reviewer pointed out that the bot cannot know that. The mail now lists what patchwork still has as new.
+- **X9, "partly applied".** Pull request 2926 was recorded as having two of four patches applied. All four are in
+  BlueZ master, committed together on 11-25; two were touched up when applied, so patchwork never matched them and
+  they stay "new" (found by a round-2 reviewer, checked in the tree 12-13).
+- **X9, "the sync closes it".** The fix leaves an applied series to the bot's sync step. Four round-2 reviewers
+  found that the sync does not get there when no patch at all is new: a helper returns an undefined name, and the
+  caller returns before its cleanup. The replay did not show it, because 22 other series were still new.
+- **The owner is not "the operator".** The owner asked on 12-09 that the word not be used for him; new text says
+  "the owner". Older text is unchanged.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
@@ -6551,3 +6604,47 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
 >   3. the operator confirms linux-kernel and sends.
 >   The order "Next, in order" below put the laptop run 6th; the operator moved it first.
 >
+
+## BRIEF hand-off blocks of 2026-11-26, 16:30 to 22:40 UTC (moved here verbatim 2026-12-13)
+
+> **UPDATE 2026-11-26, 22:40 UTC (supersedes everything below where they differ).**
+> - **CO-38's BlueZ test SENT** 23:36:10 +0100 by the operator, server 250, to linux-bluetooth
+>   (`<20261126223610.1073605-1-yaroslav.voytovych@gmail.com>`; STATUS row). The rule changed today: a companion
+>   BlueZ test goes now, as its own mail naming the kernel fix, and when to apply it is the maintainer's call.
+>   - **Why:** the maintainer's own practice; BlueZ's `make check` excludes kernel testers.
+>   - **Record:** `reviews/2026-11-23T0540Z-bluez-test-with-kernel-fix-practice.md`, addendum, and
+>     `reviews/2026-11-26T2215Z-…`.
+> - **CO-38's kernel patch:** the CI's 15 checks all passed; no maintainer reply yet.
+>
+> **UPDATE 2026-11-26, 20:00 UTC (supersedes everything below where they differ).** An outside audit of every
+> submission (the operator's mail and GitHub, three reviewers) found replies that the records had missed:
+> - **gvfs !368 MERGED today** (`cb179822b576`, Ondrej Holy; read on GNOME's GitHub mirror).
+> - **gvfs !369 reviewed today, four changes requested** (as three reviewers quote the notification; GitLab
+>   refuses this machine). **Next task.**
+> - **CO-25: Zijun Hu answered** at 00:51 UTC (read on lore). The Rome 3.2 rampatch and NVM are **not** the
+>   intended QCA9377 firmware. He will try to upstream QCA9377 BTUSB firmware, and the current files may be used as
+>   a workaround.
+>   - BT-1's fix stands as measured.
+>   - BRIEF §0's "loads the QCA rampatch and NVM" is now known to be Qualcomm's workaround, not its intended
+>     firmware.
+>   - Next: a short acknowledgement (the operator's word); **CO-22 held** until reassessed.
+> - **Not in this project's registers:** the Filelight Noble SRU (LP #2084169) has been "Triaged" since 10-18, with
+>   no assignee (Launchpad API). It lives in its own repository.
+> - **Unchanged:** CO-02 needs a v2, not a resend; CO-38 needs nothing yet. The Tenstorrent history is out of scope
+>   (the operator).
+> - **Order now:** !369, then the CO-25 acknowledgement, then CO-02 v2 / CO-44.
+>
+> **UPDATE 2026-11-26, 16:30 UTC (supersedes everything below where they differ).**
+> - **CO-38 SENT** by the operator, 2026-11-26 17:19:33 +0100, server 250.
+>   - **Recipients:** linux-bluetooth; Marcel Holtmann, Luiz Augusto von Dentz, Brian Gix, and stable from the
+>     trailer; not linux-kernel.
+>   - **Message-ID** `<20261126161933.923041-1-yaroslav.voytovych@gmail.com>`. On lore, the body byte-identical.
+>     Recorded in the STATUS row and `docs/sent-mails.tsv`.
+>   - **Before the send:** five outside reviewers said "send" on the final text, after two small precision edits
+>     and a rewrap (`reviews/2026-11-26T1600Z-co38-recheck-findings-and-checks.md`).
+> - **Next for CO-38:**
+>   - watch for replies;
+>   - the BlueZ test (lore link filled) goes once the fix is in bluetooth-next, with its notes rewritten then and
+>     its own dry run.
+> - **Next in the queue** (one independent kernel thread a day): CO-22 could share today; then CO-44, CO-43, CO-02
+>   v2, CO-26 (see the 11-23 night update below).

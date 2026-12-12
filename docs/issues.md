@@ -2632,8 +2632,12 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
 - **How often** (`tmp/ci-bot-false-resend-20261212/survey.py`: each such mail in the list archive from 2026-12-03,
   where the local copy starts, against patchwork and the BlueZ tree): 24 mails.
   - **1 wholly wrong:** ours.
-  - **1 partly wrong:** pull request 2926, a four-patch series with patches 1 and 2 in master since 2026-11-25
-    (`9de52c6b51c4`, `b0ffc6b92`). Its mail of 12-11 01:16 says the series was never applied.
+  - **1 more wrong:** pull request 2926, a four-patch series. Its mail of 12-11 01:16 says the series was never
+    applied. **Corrected 2026-12-13** (a round-2 reviewer's finding, checked in the tree): this said "partly wrong",
+    with patches 1 and 2 in master. All four are in master, committed together on 2026-11-25 (`9de52c6b51c4`,
+    `b0ffc6b9241f`, `2d690b7b42ed`, `79162c108911`). Patches 3 and 4 were touched up when applied, so patchwork never
+    matched them and still has them as "new". So that mail is wholly wrong too, and reading patchwork's state alone
+    cannot catch it. The other 22 series are not yet checked against the tree in the same way.
   - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`). Three are
     superseded today, because they were resent after the mail (corrected the same day: this said "already
     superseded").
@@ -2663,6 +2667,11 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
     `reviews/2026-12-12T2300Z-x9-round1-reviewer-2-findings-and-checks.md`): an answer that cannot be read or judged
     waits for the next run, the series included; one mail text, which lists the patches patchwork still has as new
     and no longer says "never applied"; the unit test as a third commit. The replay passes again; round 2 is open.
+  - **Round 2, 2026-12-13:** six outside reviewers, all "submit after changes". The main findings: the sync does not
+    close the pull request left to it when no patch at all is new (an undefined name in `get_series_by_state()`,
+    and an early return in `sync_patchwork.py`); a pending patch without a name would fail after the close; the
+    2926 example above; the mail's plural and tense. The list of what is to do is in `BRIEF.md`'s hand-off of
+    12-13. Not yet reworked.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
   `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
   branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept
