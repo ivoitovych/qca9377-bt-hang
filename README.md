@@ -2,9 +2,10 @@
 
 ### Linux Bluetooth reliability — from a controller hang to upstream fixes
 
-[![Linux kernel: 1 in mainline](https://img.shields.io/badge/Linux_kernel-1_in_mainline-2ea44f)](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=86ef0f58bdec)
-[![Linux stable: 3 backports, 3 released](https://img.shields.io/badge/Linux_stable-3_backports%2C_3_released-2ea44f)](patches/kernel/bt9-stable/README.md)
-[![BlueZ: 11 released in 5.88](https://img.shields.io/badge/BlueZ-11_released_in_5.88-2ea44f)](#accepted-upstream-contributions)
+[![Linux kernel: 2 fixes accepted, 1 released in v7.3](https://img.shields.io/badge/Linux_kernel-2_fixes_accepted%2C_1_released_in_v7.3-2ea44f)](#accepted-upstream-contributions)
+[![Linux stable: 3 backports released](https://img.shields.io/badge/Linux_stable-3_backports_released-2ea44f)](patches/kernel/bt9-stable/README.md)
+[![BlueZ: 12 commits accepted, 11 released in 5.88](https://img.shields.io/badge/BlueZ-12_commits_accepted%2C_11_released_in_5.88-2ea44f)](#accepted-upstream-contributions)
+[![GNOME gvfs: 1 fix merged](https://img.shields.io/badge/GNOME_gvfs-1_fix_merged-2ea44f)](contributions/X1-gvfs-cdda-readahead/README.md)
 [![checks](https://github.com/ivoitovych/qca9377-bt-hang/actions/workflows/checks.yml/badge.svg?branch=main&event=push)](https://github.com/ivoitovych/qca9377-bt-hang/actions/workflows/checks.yml)
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue)](LICENSE)
 
