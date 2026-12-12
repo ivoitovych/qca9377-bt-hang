@@ -2297,6 +2297,10 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       with `-EAGAIN` when its stream goes back to IDLE, so the policy plugin can retry. It does not change
       `a2dp_config()`. Whether that retry would have restored A2DP here is not tested.
     - No patch for the close-below-OPEN step found yet. [patchwork and the list not searched]
+    - A neighbour on the list, 2026-12-04, not applied as of 12-12: Jakob Stender Guldberg, "avdtp: Fix rejected Close
+      dropping A2DP" (linux-bluetooth archive commit `6431766e0`). There the headset rejects a Close that was
+      sent (OnePlus Buds Pro 4, a codec change). Here the Close is never sent. He mentions a further `a2dp.c` change
+      of his that is not in the patch; not seen.
   - **Not U12:** no application opened the microphone, and there was no Abort from a `Release()`. The running build
     already has U12's fix (`a14d59725`, CO-03).
   - **Second occurrence, 2026-12-08 12:25:21-24, the same earbuds:** the same lines in the same order. A2DP was gone
@@ -2602,6 +2606,49 @@ Registered 2026-12-03 (found while testing X6; measured on BIN/CUE images with t
 - **Fix in the library, with a test:** `make check` FAIL → PASS. In the gvfs harness the Track 0 hang and the
   `df0_*` data-track opens are cured. A data-first disc with a pregap still spins when its data track is opened
   (master only). That needs `cdio_paranoia_read_limited()` to give up on an empty span, which is not done.
+
+## X9 — Off-topic: the BlueZ CI bot tells submitters that an applied series "was never applied" and "must be resent"
+
+Registered 2026-12-12, from a mail to us about CO-38's BlueZ test. Not a Bluetooth defect: it is in the project's
+CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-12).
+- **What happened** (all UTC):
+  - 2026-12-10 17:38:07: the test is committed to BlueZ master as `766f9ec42`, unchanged.
+  - 2026-12-11 16:29:17: a run of BlueZ's `sync.yml` workflow starts, the last one for 16 hours.
+  - 2026-12-11 16:40:12: patchwork's bot mails "applied".
+  - 2026-12-12 08:22:19: the next run starts. 08:23:38: it closes pull request 2935. 08:23:40: it mails "This series was
+    picked up by the CI more than 2 weeks ago and the pull request created for it is still open, which means the
+    series was never applied to the tree … it must be resent".
+- **Cause** [read in source]:
+  - `cleanup_pr.py`, `update_pull_request()`: for a pull request made from a patchwork series it tests only
+    `days_created > 14`, then closes it and sends that mail. It fetches the series from patchwork to address the
+    mail, and never looks at the patches' state.
+  - An applied series is normally closed without a mail by `sync_patchwork.py`, `cleanup_pullrequest()`: it closes
+    every pull request whose series has no patch in state "new".
+  - `sync.yml` runs the age-based cleanup **before** that sync. So when a patch is accepted after one run, and its
+    pull request is past two weeks at the next, the cleanup gets there first.
+  - The gap between runs makes this likely. The schedule is every 5 minutes, but GitHub started 3 runs between
+    2026-12-10 17:00 and 12-12 10:00.
+  - The mail itself is recent: added 2026-09-10 (`8ef6a7f4a1`, `720a435437`).
+- **How often** (`tmp/ci-bot-false-resend-20261212/survey.py`: each such mail in the list archive from 2026-12-03,
+  where the local copy starts, against patchwork and the BlueZ tree): 24 mails.
+  - **1 wholly wrong:** ours.
+  - **1 partly wrong:** pull request 2926, a four-patch series with patches 1 and 2 in master since 2026-11-25
+    (`9de52c6b51c4`, `b0ffc6b92`). Its mail of 12-11 01:16 says the series was never applied.
+  - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`); three went to
+    series already superseded by a newer version.
+- **Consequence:** a submitter who believes the mail resends an applied patch, which costs the maintainer time. A
+  submitter of a partly applied series is not told which patches are still wanted.
+- **Already reported?** No: `bluez/action-ci` has no issues at all, and none of its 11 pull requests is about this
+  (2026-12-12). A search of the `bluez` organisation's issues for the mail's words found nothing on it.
+- **Fix, to write:** in `update_pull_request()`, read each patch's state first (`pw.get_patch(id)['state']`; the
+  series reply does not carry it):
+  - none "new": close without the mail;
+  - some accepted: name those still open;
+  - all "new": today's mail.
+  - Running the sync before the cleanup would also have avoided ours, but not the partly applied case.
+- **Where to send it:** a pull request or an issue on `bluez/action-ci`. Its recent changes came as pull requests and
+  were merged (Pauli Virtanen, Bastien Nocera). The repository states no licence.
+- **Severity:** low. **State:** cause found in source; nothing written or posted.
 
 ---
 
