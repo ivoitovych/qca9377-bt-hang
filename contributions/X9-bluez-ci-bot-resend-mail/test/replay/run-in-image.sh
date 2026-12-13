@@ -1,6 +1,7 @@
 #!/bin/bash
 # Inside the replay image: run the bot as bluez/bluez's sync.yml does (cleanup, then patchwork) against the fake world.
-# usage: run-in-image.sh original|commit1|fixed  at-mail|patch-error|series-error
+# usage: run-in-image.sh <variant> <scenario>     (the variants: Dockerfile; the scenarios: fake_world.py)
+# A scenario whose name ends in -then-ok runs the two steps twice, as two workflow runs.
 # Writes /out/<variant>-<scenario>.jsonl (what happened) and .log (the bot's own output).
 set -eu
 variant=$1 scenario=$2
@@ -23,12 +24,17 @@ export ACTION_TOKEN=fake EMAIL_TOKEN=fake PATCHWORK_TOKEN=fake PATCHWORK_USER=1
 export REQUESTS_CA_BUNDLE=/certs/world.crt
 log=/out/$variant-$scenario.log
 : > "$log"
-echo cleanup > "$STATE/step"
-rc=0; /entrypoint.sh cleanup base default master master master kernel >> "$log" 2>&1 || rc=$?
-printf '{"step": "cleanup", "kind": "exit", "code": %s}\n' "$rc" >> "$STATE/events.jsonl"
-if [ "$rc" = 0 ]; then                          # a failed step ends the job: the next one does not run
-    echo patchwork > "$STATE/step"
-    /entrypoint.sh patchwork base default master master master user >> "$log" 2>&1 || rc=$?
-    printf '{"step": "patchwork", "kind": "exit", "code": %s}\n' "$rc" >> "$STATE/events.jsonl"
-fi
+rounds=1
+case "$scenario" in *-then-ok) rounds=2 ;; esac
+for round in $(seq "$rounds"); do
+    echo "$round" > "$STATE/round"
+    echo cleanup > "$STATE/step"
+    rc=0; /entrypoint.sh cleanup base default master master master kernel >> "$log" 2>&1 || rc=$?
+    printf '{"round": %s, "step": "cleanup", "kind": "exit", "code": %s}\n' "$round" "$rc" >> "$STATE/events.jsonl"
+    if [ "$rc" = 0 ]; then                      # a failed step ends the job: the next one does not run
+        echo patchwork > "$STATE/step"
+        /entrypoint.sh patchwork base default master master master user >> "$log" 2>&1 || rc=$?
+        printf '{"round": %s, "step": "patchwork", "kind": "exit", "code": %s}\n' "$round" "$rc" >> "$STATE/events.jsonl"
+    fi
+done
 cp "$STATE/events.jsonl" "/out/$variant-$scenario.jsonl"

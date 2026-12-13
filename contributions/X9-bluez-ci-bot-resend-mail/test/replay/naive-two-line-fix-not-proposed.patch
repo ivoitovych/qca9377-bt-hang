@@ -1,0 +1,27 @@
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index 6aeb3c8..575e091 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -145,7 +145,7 @@ class Patchwork():
+ 
+         patches = self.get_patches_by_state(state, archived)
+         if len(patches) == 0:
+-            return series
++            return series_list
+ 
+         for patch in patches:
+             # Skip if patch has no series
+diff --git a/sync_patchwork.py b/sync_patchwork.py
+index 4e6b790..2df1c53 100755
+--- a/sync_patchwork.py
++++ b/sync_patchwork.py
+@@ -473,8 +473,7 @@ def main():
+     # Process the series, state 1 = NEW
+     new_series = ci_data.pw.get_series_by_state(1)
+     if len(new_series) == 0:
+-        log_info("No new patches/series found. Done. Exit")
+-        return
++        log_info("No new patches/series found")
+ 
+     # Process Series
+     failed = run_series(ci_data, new_series)

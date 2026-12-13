@@ -198,41 +198,28 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >
 > **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapter
 > for 12-08 to 12-13. New text calls the owner "the owner", not "the operator" (his request, 12-09).
-> - **X9, the BlueZ CI bot's false "resend" mail: IN WORK, round 3 to prepare. Nothing posted.**
->   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`; the local branch is `cleanup-pr-check-patch-state` in
->     `cache/bluez-action-ci-upstream` (three commits on `c7d077f185cd`).
->   - Round 2 (`reviews/2026-12-12T2330Z-…-round2-review-request.md`): six reviewers, all "submit after changes".
->     Their texts are stored outside this repository; **the findings page is not written yet.**
->   - **To do, agreed by most reviewers:**
->     1. `sync_patchwork.py` does not close the pull request we leave to it when no patch at all is new
->        (`libs/patchwork.py` `get_series_by_state()` returns the undefined `series`; `main()` returns before
->        `cleanup_pullrequest()`). **OPEN: the owner decides it during the review rounds** (his answer, 12-13; this
->        said "settled" for some hours, which no word of his supported). Recommended by the maintainer and, after
->        reading remarks he made to them, by all six reviewers (three had wanted one pull request): keep it OUT of
->        this pull request, say plainly that the sync's cleanup does not run when no patch is new, fix it apart.
->        That fix is NOT two lines: a reviewer showed that with the early return gone, a malformed `200 {}` answer closes
->        every CI pull request and deletes its branch. It needs the collection checked first. One reviewer would
->        also split decision and mail into two pull requests; the other five keep them together.
->     2. Take the pending patches' names from the series entry, and check them before closing, so that a bad answer
->        cannot fail after the close.
->     3. `get_series()`: an answer that is not a series (a list, for example) must wait, not raise.
->     4. Reject a blank state. Add cases with one good patch and one bad answer: today the 20 tests still pass with
->        the type checks removed.
->     5. The mail: number-neutral, and scoped in time ("When the CI checked, patchwork listed the following as
->        new"). Reviewers differ on keeping "the CI takes no further action".
->     6. **Pull request 2926 is NOT partly applied** (checked 12-13: all four in BlueZ master, `2d690b7b4`,
->        `79162c108`). Patchwork's two notifications of 11-25, read 12-13 in the list archive: version 3's lists
->        the four commits; version 4's says "no matching commit" for patches 3 and 4 (a comment's layout differs),
->        and they stay "new". Rewrite the example in commit 2 and the pull request text. "2 wrong of 24" is a floor
->        inside the archive's window (from 12-03): check the other 22 series against `git log`.
->     7. "Applied 12-10 17:38" is the commit time, not the push. Anchor on patchwork's notification (12-11 16:40
->        UTC) and drop "23 hours".
->     8. The replay: say that the control compares after normalising the shifted `Created:` line, and that the
->        series-502 case fails only during the cleanup step; add the cases "no new patch anywhere", a lasting 502, a
->        second run after the error clears, a 404.
->     9. The pull request text: remove "Drop it if you don't want tests"; say that rejected, superseded and
->        under-review series are skipped too; show the mail; explain the 16-hour gap; say why the steps are not
->        swapped; name the test's two Python packages in the README.
+> - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 3 (12-13). Nothing posted.**
+>   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`. Two patch sets, each a local branch on `c7d077f185cd` in
+>     `cache/bluez-action-ci-upstream`: **A, the mail fix** (`cleanup-pr-check-patch-state`, 3 commits, `patches/`)
+>     and **B, the sync fix** (`sync-empty-new-series`, 4 commits, `patches-sync/`). Earlier tips are kept as
+>     branches (`round0-20261212`, `round2-20261213`); `mutant/*` and `naive-…` there are controls, never proposals.
+>   - **The round-3 request, one document for both:** `reviews/2026-12-13T0245Z-x9-round3-review-request.md`.
+>     Round 2's findings and what was done: `reviews/2026-12-13T0230Z-x9-round2-findings-and-checks.md`. The reviewers'
+>     texts are stored outside this repository. **Next: the owner gives the request to the reviewers.**
+>   - **OPEN, the owner decides during the rounds** (his answer, 12-13): one pull request or two, and the order.
+>     This said "settled" for some hours, which no word of his supported. All six reviewers, after reading remarks he
+>     made to them, favour two. He had both reviewed in one document, as a connected set.
+>   - **Why B is not two lines:** with the undefined name and the early return fixed and nothing else, an answer
+>     `200 {}` to the list of new patches closes every series pull request and deletes its branch (the replay shows
+>     all 24 closed). B's first commit makes such an answer an error. Not written, asked in the review: confirming
+>     each closure by reading that series' patches first.
+>   - **Seven of the 24 mails were wrong, not two** (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`):
+>     the changes of 2935, 2926, 2851, 2856, 2872, 2925 and six of 2930's seven patches were in the tree by commit
+>     date. For six of the seven patchwork still listed patches as new (another version was applied), so A's second
+>     commit, the mail's wording, is what fixes them.
+>   - **Tested, all in containers:** A 23 unit tests (`main` fails 21), B 13 (`main` fails 6); ten variants with one
+>     check removed all fail; the replay of the whole bot, 19 runs, passes every check (`RESULT-20261213.md` in the
+>     dossier's `test/replay/`). Its patch states are reconstructed; its mails are compared after their `Created:` line.
 > - **Upstream (read 2026-12-12):**
 >   - CO-38's BlueZ test APPLIED 12-10 (`766f9ec42a39`); the bot's "resend" mail about it is wrong, nothing to send.
 >   - **CO-25: Zijun Hu's firmware mail of 12-07 is unanswered.** The files are verified and staged

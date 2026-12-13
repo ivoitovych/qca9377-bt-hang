@@ -1,0 +1,59 @@
+From 8adb5ee271e4226d9a57907dd76c2ad9901c02f0 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sun, 13 Dec 2026 03:22:11 +0100
+Subject: [PATCH 1/4] patchwork: don't take a malformed answer for an empty one
+
+get_all() iterates over whatever a page decodes to. An answer that is not
+a list is then not noticed: an object like {} or {"detail": "..."} gives
+no items or its keys, an empty string gives no items.
+
+get_series_by_state() skips a patch that has no 'series' field, although
+patchwork always sends that list, empty for a patch that is in no series.
+The series of such a patch is then missing from the result.
+
+cleanup_pullrequest() in sync_patchwork closes the pull request of every
+series that is not in the result of get_series_by_state() and deletes its
+branch, and a closed pull request is not created again. So an answer that
+cannot be read must not read as "no series" or as "fewer series". Raise
+instead: that ends the run with an error and closes nothing.
+---
+ libs/patchwork.py | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index 6aeb3c8..ac2e5f0 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -78,7 +78,12 @@ class Patchwork():
+ 
+         response = self._get(f'{type}/?{params}')
+         while response:
+-            for entry in response.json():
++            # A page that is not a list is not an answer. Taken as it
++            # comes, it gives no items at all or the keys of an object.
++            page = response.json()
++            if not isinstance(page, list):
++                raise ValueError(f"PW GET {type}: the answer is not a list")
++            for entry in page:
+                 items.append(entry)
+ 
+             if 'Link' not in response.headers:
+@@ -148,9 +153,12 @@ class Patchwork():
+             return series
+ 
+         for patch in patches:
+-            # Skip if patch has no series
+-            if 'series' not in patch:
+-                continue
++            # A patch can be in no series, but it always says so with an
++            # empty list. Without the list this is not a patch, and
++            # skipping it would drop its series from the result.
++            if not isinstance(patch, dict) or \
++               not isinstance(patch.get('series', None), list):
++                raise ValueError("PW patch without the list of its series")
+ 
+             for series in patch['series']:
+                 # Check if series id already exist
+-- 
+2.43.0
+

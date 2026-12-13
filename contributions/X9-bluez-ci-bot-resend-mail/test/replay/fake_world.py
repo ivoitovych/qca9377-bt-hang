@@ -2,11 +2,17 @@
 """Stand-ins for api.github.com, patchwork.kernel.org and smtp.gmail.com, fed with the recorded cases.
 
 usage: fake_world.py <cases.json> <state dir> <scenario>
-  scenario at-mail         each patch in the state it had when its mail was sent
-  scenario patch-error     the same, but patchwork answers 502 for the patches of pull request 2935
-  scenario series-error    the same, but patchwork answers 502 for the series of pull request 2926 during the cleanup
+  scenario at-mail                each patch in the state reconstructed for the time its mail was sent
+  scenario patch-error            the same, but patchwork answers 502 for the patches of pull request 2935
+  scenario series-error           at-mail, but patchwork answers 502 for the series of pull request 2926 during the cleanup
+  scenario series-error-then-ok   the same in the first round of the two steps, and no error in the second round
+  scenario series-error-lasting   the same in both steps
+  scenario series-gone            at-mail, but the series of pull request 2926 and its patches answer 404 and are in no list
+  scenario none-new               only the pull requests whose series has no new patch: patchwork has no new patch at all
+  scenario malformed-empty-young  at-mail, but every pull request is one day old and the list of new patches is answered
+                                  with 200 and the body {}
 
-Every pull request starts open, as old as it was when its mail was sent. What the bot does to this world is appended
+Every pull request starts open, as old as it was when its mail was sent (one day old in the last scenario). What the bot does to this world is appended
 to <state dir>/events.jsonl, with the workflow step read from <state dir>/step. A request the bot is not known to make
 is answered with 404 and recorded as "unexpected".
 """
@@ -16,7 +22,7 @@ import re
 import ssl
 import sys
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from socketserver import StreamRequestHandler, ThreadingTCPServer
@@ -34,15 +40,26 @@ REPO = "/repos/bluez/bluez"
 def event(kind, **kw):
     step = (state_dir / "step").read_text().strip() if (state_dir / "step").exists() else "?"
     with lock, open(state_dir / "events.jsonl", "a") as f:
-        f.write(json.dumps({"step": step, "kind": kind, **kw}) + "\n")
+        f.write(json.dumps({"round": this_round(), "step": step, "kind": kind, **kw}) + "\n")
+
+
+def this_round():
+    return int((state_dir / "round").read_text()) if (state_dir / "round").exists() else 1
 
 
 # the world at the moment the bot runs
 now = datetime.now(timezone.utc)
 prs, branches, series, patches = {}, {}, {}, {}
+gone = set()        # series ids that patchwork does not have any more
 for case in data["cases"]:
+    if scenario == "none-new" and any(p["state_at_mail"] == "new" and not p["archived"] for p in case["patches"]):
+        continue
     pr = copy.deepcopy(case["pr"])
     age = datetime.fromisoformat(case["mailed"]) - datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00"))
+    if scenario == "malformed-empty-young":
+        age = timedelta(days=1)
+    if scenario == "series-gone" and pr["number"] == 2926:
+        gone.add(case["series"]["id"])
     pr.update(state="open", closed_at=None, created_at=(now - age).strftime("%Y-%m-%dT%H:%M:%SZ"))
     prs[pr["number"]] = pr
     branches[pr["head"]["ref"]] = pr["number"]
@@ -51,6 +68,7 @@ for case in data["cases"]:
         p = copy.deepcopy(p)
         p["state"] = p.pop("state_at_mail")
         p["_pr"] = pr["number"]
+        p["_gone"] = case["series"]["id"] in gone
         patches[p["id"]] = p
 
 
@@ -137,19 +155,32 @@ class Web(BaseHTTPRequestHandler):
         m = re.fullmatch(r"/api/series/(\d+)/", path)
         if m and int(m[1]) in series:
             step = (state_dir / "step").read_text().strip()
-            if scenario == "series-error" and step == "cleanup" and f"[PW_SID:{m[1]}]" in prs[2926]["title"]:
+            if int(m[1]) in gone:
+                event("patchwork 404", pr=2926)
+                return self.reply({"detail": "Not found."}, 404)
+            failing = (scenario == "series-error-lasting"
+                       or scenario == "series-error" and step == "cleanup"
+                       or scenario == "series-error-then-ok" and step == "cleanup" and this_round() == 1)
+            if failing and f"[PW_SID:{m[1]}]" in prs[2926]["title"]:
                 event("patchwork 502", pr=2926)
                 return self.reply({"detail": "Bad Gateway"}, 502)
             return self.reply(series[int(m[1])])
         m = re.fullmatch(r"/api/patches/(\d+)/", path)
         if m and int(m[1]) in patches:
             p = patches[int(m[1])]
-            if scenario == "patch-error" and p["_pr"] == 2935:
+            if p["_gone"]:
+                event("patchwork 404", pr=p["_pr"])
+                return self.reply({"detail": "Not found."}, 404)
+            if p["_pr"] == 2935 and scenario == "patch-error":
                 event("patchwork 502", pr=2935)
                 return self.reply({"detail": "Bad Gateway"}, 502)
             return self.reply(p)
         if path == "/api/patches/" and query.get("state") == ["1"] and query.get("archived") == ["false"]:
-            return self.reply([p for p in patches.values() if p["state"] == "new" and not p["archived"]])
+            if scenario == "malformed-empty-young":
+                event("patchwork malformed list")
+                return self.reply({})
+            return self.reply([p for p in patches.values()
+                               if p["state"] == "new" and not p["archived"] and not p["_gone"]])
         return self.unexpected()
 
 

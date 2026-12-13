@@ -14,13 +14,18 @@ run() {
         --add-host api.github.com:127.0.0.1 --add-host patchwork.kernel.org:127.0.0.1 \
         --add-host smtp.gmail.com:127.0.0.1 -v "$OUT:/out" x9-replay "$@"
 }
-for variant in original commit1 fixed; do run /replay/run-in-image.sh "$variant" at-mail; done
-for variant in original fixed; do
-    run /replay/run-in-image.sh "$variant" patch-error
-    run /replay/run-in-image.sh "$variant" series-error
-done
+each() { scenario=$1; shift; for variant in "$@"; do run /replay/run-in-image.sh "$variant" "$scenario"; done; }
+each at-mail                original commit1 fixed both
+each patch-error            original fixed
+each series-error           original fixed
+each series-error-then-ok   fixed
+each series-error-lasting   fixed
+each series-gone            original fixed
+each none-new               original fixed sync both
+each malformed-empty-young  original naive sync
 {
-    echo "bot revisions: original $(run cat /bots/original.rev), commit 1 $(run cat /bots/commit1.rev), fixed $(run cat /bots/fixed.rev)"
+    echo "bot revisions: original $(run cat /bots/original.rev); pull request A: commit 1 $(run cat /bots/commit1.rev)," \
+         "all three $(run cat /bots/fixed.rev); pull request B alone $(run cat /bots/sync.rev); A then B $(run cat /bots/both.rev)"
     echo
     run python3 /replay/compare.py /replay/cases.json /out
 } | tee "$OUT/REPORT.md"

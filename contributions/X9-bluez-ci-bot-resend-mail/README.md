@@ -1,19 +1,11 @@
 # X9: the BlueZ CI bot asks submitters to resend a series that has been applied (off-topic)
 
-**State (2026-12-12, late): three commits and a pull request text, reworked after the first review round; round 2
-is open. Nothing is posted.**
-
-**State (2026-12-13): round 2 is done (six outside reviewers, all "submit after changes"). The commits, the pull
-request text and the replay record here are still the round-2 versions, and the work is paused. Nothing is
-posted.** Known to be wrong or unqualified in them until the rework:
-- pull request 2926 is not "partly applied": all four of its changes are in BlueZ master; patchwork matched
-  version 3 and left version 4's patches 3 and 4 "new";
-- the 24 mails are those of the list archive's window from 2026-12-03; two are shown to be wrong, and the other
-  22 series were not compared with the tree;
-- the replay's patch states are reconstructed from commit and repost dates.
-
-Whether the sync script's own defect goes into the same pull request is open: the owner decides it during the
-review rounds. `docs/issues.md` X9 and `BRIEF.md` have the list of what is to do.
+**State (2026-12-13): two patch sets, ready for review round 3. Nothing is posted.**
+- **Pull request A, the mail fix** (`patches/`, 3 commits, text in `PULL-REQUEST.md`): reworked after round 2.
+- **Pull request B, the sync fix** (`patches-sync/`, 4 commits, text in `PULL-REQUEST-sync.md`): new, from round 2's
+  main finding.
+- **Open, the owner's decision during the review rounds:** whether they go upstream as two pull requests or one.
+  Round 3 reviews both in one document: `reviews/2026-12-13T0245Z-x9-round3-review-request.md`.
 
 - **Project:** `github.com/bluez/action-ci`, branch `main`, base `c7d077f185cd` (2026-11-12). The issue is
   `docs/issues.md` X9.
@@ -35,90 +27,114 @@ BlueZ master has the commit, with the patch-id of the patch as sent. The mail's 
   it is over 14 days old (15 full days). The patches' state is not read.
 - `sync_patchwork.py`, `cleanup_pullrequest()` closes the pull request of a series with no "new" patch, sends no mail
   and deletes the branch. It runs after the cleanup, in both `bluez/bluez` and `bluez/bluetooth-next`.
-- So the wrong mail needs the state to change between two runs, and the pull request to pass the age limit before the
-  next one. The runs are scheduled every 5 minutes, but here they were 16 hours apart.
+- **First way to the false mail:** the state changes between two runs, and the pull request passes the age limit
+  before the next one. The runs are scheduled every 5 minutes, but here they were 16 hours apart.
+- **Second way, the commoner one:** a patch that patchwork has as new is in the tree, because the maintainer applied
+  another version of the series or touched the patch up. Patchwork matches by content and never catches up.
 
-**How often:** 24 such mails on the list from 2026-12-03 (where our archive copy starts) to 12-12:
-- one wholly wrong, ours;
-- one partly wrong, pull request 2926, with 2 of its 4 patches applied;
-- the others correct when they were sent.
+**How often** (`test/tree-comparison-20261213.md`): 24 such mails on the list from 2026-12-03, where our archive copy
+started, to 12-12. **Seven were about changes that were in the tree by commit date:** ours (2935), 2926 (all four
+changes, from its version 3), 2851, 2856, 2872, 2925, and six of the seven patches of 2930. For six of the seven,
+patchwork still listed patches as new. Three more series have commits dated after their mails. For 75 of the 91
+patches that counted as new, no commit of the same subject is in the trees, which does not show they are not applied.
 
-## The fix (`patches/`)
+## Pull request A: the mail fix (`patches/`)
 
 | commit | what |
 |---|---|
-| 1/3 `cleanup_pr: check the patch state before closing a series PR` | Reads each patch's state, with the sync's own rule (new and not archived). None pending: the pull request is left to `sync_patchwork.py`. The series or a patch cannot be read or judged: it waits for the next run. |
-| 2/3 `cleanup_pr: report the patches still pending in patchwork` | One mail text. It no longer says "never applied to the tree", which the CI cannot know. It lists the patches patchwork still has as new. |
-| 3/3 `tests: add tests for cleanup_pr` | `tests/test_cleanup_pr.py` (20 cases) and four README lines. Separate, so that it can be dropped. |
+| 1/3 `cleanup_pr: check the patch state before closing a series PR` | Reads each patch's state, with the sync's own rule (new and not archived). None pending: the pull request is left to `sync_patchwork.py`. The series or a patch cannot be read, or the answer is malformed: it waits for the next run |
+| 2/3 `cleanup_pr: report the patches that patchwork has as new` | One mail text. It no longer says "never applied to the tree", which the CI cannot know. It lists the patches patchwork had as new when the CI looked, with names taken from the series and checked before the close |
+| 3/3 `tests: add tests for cleanup_pr` | `tests/test_cleanup_pr.py` (23 tests) and a README section |
 
-**One existing case changes:** a series that could not be read had its pull request closed without a mail. It now
-waits. The sync still closes the pull request of a series that is gone.
+- **One existing case changes:** a series that could not be read had its pull request closed without a mail. It now
+  waits. The sync still closes the pull request of a series that is gone.
+- **Its limit:** when no patch at all is new in the project, the sync fails before its cleanup, so the pull request
+  of an applied series stays open until some patch is new. That is pull request B's subject.
+
+## Pull request B: the sync fix (`patches-sync/`)
+
+| commit | what |
+|---|---|
+| 1/4 `patchwork: don't take a malformed answer for an empty one` | A page that is not a list raises; a patch without the list of its series raises. The run fails and closes nothing |
+| 2/4 `patchwork: return an empty list when no patch is new` | `return series_list` where the undefined `series` was returned |
+| 3/4 `sync_patchwork: clean up the pull requests when no series is new` | The early return goes: the cleanup runs with the empty list |
+| 4/4 `tests: add tests for sync_patchwork with no new series` | `tests/test_sync_patchwork.py` (13 tests) |
+
+- **Why commit 1 comes first:** with only the two lines fixed, an answer `200 {}` to the list of new patches reads as
+  "no new series", and the cleanup closes every series pull request and deletes its branch. The replay shows it:
+  all 24 closed, 22 of them series with every patch new.
+- **Left open on purpose:** one valid empty answer closes every series pull request. Confirming each closure by
+  reading that series' patches first is possible and is not written; the review and the maintainer are asked.
 
 **Considered and not done:**
 - **Only swapping the two steps in the workflows.** It avoids our case. It needs a change in two other repositories,
-  and a partly applied series still gets the wrong mail.
-- **Closing the applied pull request here.** `pr_close()` does not delete the branch; `sync_patchwork.py` does.
+  and a series whose patches stay new in patchwork still gets the wrong mail.
+- **Closing the applied pull request in the cleanup.** `pr_close()` does not delete the branch; the sync does.
 - **Raising an error when the state cannot be read.** The script would exit 1, and in `bluez/bluez` the failed step
   would skip the patchwork sync after it.
 
-**What it does not cover:**
+**What neither covers:**
 - A patch read as "new" that is applied a moment later. The mail's wording no longer depends on it.
-- Branches of pull requests closed for age are left behind, on `main` and with the change (`docs/issues.md` X9).
+- Branches of pull requests closed for age are left behind (`docs/issues.md` X9).
+- A patchwork error that lasts still fails the sync step, as today.
 
 ## Review
 
 - **Round 1** (`reviews/2026-12-12T2000Z-x9-bluez-ci-bot-review-request.md`): one reviewer, "submit after changes".
   Findings and what was done: `reviews/2026-12-12T2300Z-x9-round1-reviewer-2-findings-and-checks.md`.
-- **Round 2, open:** `reviews/2026-12-12T2330Z-x9-bluez-ci-bot-round2-review-request.md`.
+- **Round 2** (`reviews/2026-12-12T2330Z-x9-bluez-ci-bot-round2-review-request.md`): six reviewers, all "submit after
+  changes", then a cross-review. Findings and what was done:
+  `reviews/2026-12-13T0230Z-x9-round2-findings-and-checks.md`.
+- **Round 3, to ask:** `reviews/2026-12-13T0245Z-x9-round3-review-request.md`, both patch sets.
 
 ## Tests (`test/`)
 
 Upstream's code runs only in a container, in the bot's own image (`bluez-action-ci:c7d077f185cd`).
 
-- **`test_cleanup_pr.py`**, the file of commit 3: fakes, no network (`run-in-container.sh <clone> <rev>…`), 20 cases:
+- **Unit tests,** the files of the two test commits, with fakes and no network
+  (`TESTS="…" test/run-in-container.sh <clone> <rev>…`):
 
-  | revision | result |
-  |---|---|
-  | `main` | 18 fail |
-  | commit 1 | 4 fail: the four that check the mail's text |
-  | commit 2 | all pass |
+  | | `main` | after its first commit | second | third |
+  |---|---|---|---|---|
+  | A, `test_cleanup_pr.py`, 23 tests | 21 fail | 7 fail | all pass | — |
+  | B, `test_sync_patchwork.py`, 13 tests | 6 fail | 3 fail | 2 fail | all pass |
 
+- **Each check removed in turn** (scratch branches `mutant/*` in the local clone, never proposed): six variants of
+  A and four of B. Every one fails the tests.
 - **The replay (`test/replay/`): the whole bot against the 24 real series.**
   - **What runs:** the bot's own `entrypoint.sh`, unmodified, with both steps in the order of `bluez/bluez`'s
     workflow (cleanup, then patchwork). It talks HTTPS and SMTP to stand-ins for `api.github.com`,
     `patchwork.kernel.org` and `smtp.gmail.com` inside the container. No network at run time.
   - **The data (`cases.json`):** every "never applied" mail on the list from 2026-12-03 to 12-12, with its pull
-    request, series and 94 patches, recorded by `record.py`. Each patch is put back into the state it had when its
-    mail went out. Addresses are replaced; of each patch only the file names are kept, and the pull requests'
-    descriptions are left out (`sanitize.py`).
-  - **The control:** the unmodified bot must send the mails the real one sent. It does: 24 of 24 equal in subject,
-    recipients, `In-Reply-To` and text.
-  - **The result (`RESULT-20261212.md`, all checks pass):**
-
-    | pull request | `main` | commit 1 | all commits |
-    |---|---|---|---|
-    | 2935 (ours, applied) | "never applied" mail; closed by the cleanup, branch left | no mail; closed by the patchwork step, branch deleted | the same |
-    | 2926 (2 of 4 applied) | "never applied" mail | "never applied" mail | a mail listing patches 3 and 4 |
-    | the other 22 (all new) | "never applied" mail | the same mail | a mail listing all their patches; same recipients and thread |
-
-  - **Patchwork failing** (502 for one series, or for one series' patches): no mail for it, it stays open, both
-    steps exit 0, and the other 23 are handled as usual.
-  - **The patchwork step makes no new pull request** for a series closed for age.
+    request, series and 94 patches, recorded by `record.py`. Addresses are replaced; of each patch only the file
+    names are kept, and the pull requests' descriptions are left out (`sanitize.py`).
+  - **Six variants of the bot:** unmodified; A's first commit; A; B alone; A then B; and the two-line repair of
+    the sync without B's checks (`naive-two-line-fix-not-proposed.patch`), a control.
+  - **Eight scenarios, 19 runs:** the data as it was; patchwork failing for a patch, for a series in one step, in
+    both steps, and then recovering; a series gone; no new patch anywhere; a malformed list of new patches.
+  - **The result: `RESULT-20261213.md`, all checks pass.** The round-2 result, `RESULT-20261212.md`, is kept; its
+    label "partly applied" for 2926 is wrong.
   - **To repeat it:** `test/replay/run.sh [output dir]`. It builds the image from `test/replay/Dockerfile` (on the
-    bot's own image; the Dockerfile's head says how to build that one), applies `patches/` to a fresh clone of the
-    bot inside the image, and runs the seven runs and the comparison. The build clones the bot once; the runs need no
-    network.
+    bot's own image; the Dockerfile's head says how to build that one), applies `patches/` and `patches-sync/` to a
+    fresh clone of the bot inside the image, runs the unit tests there, then the 19 runs and the comparison. The
+    build clones the bot once; the runs need no network.
   - **Limits:**
-    - Patchwork gives only today's state. "State at the mail" is taken from the commit date (accepted) or the
-      repost date (superseded); patchwork itself learned of each a little later.
+    - Patchwork gives only today's state. "State at the mail" is reconstructed from the commit date (accepted) or
+      the repost date (superseded). The tree comparison shows that this is too kind to the bot.
+    - The control compares mails after their `Created:` line is replaced: the replay shifts each pull request's
+      creation time to keep its age.
     - The stand-ins answer only what the bot asks today; a request they do not know is recorded and fails the run.
+- **The tree comparison:** `series-vs-tree.py` (subjects, from `cases.json`) and `patch-vs-commit.py` (changed
+  lines; it needs the unsanitized record, which is kept outside the repository). Result:
+  `tree-comparison-20261213.md`.
 - **`live_patchwork.py`** (round 1: two real series read live from patchwork.kernel.org) is superseded by the replay
-  and was not run again after the rework.
-- **Not tested:** the bot on GitHub itself, with the real services.
+  and was not run again.
+- **Not tested:** the bot on GitHub itself, with the real services; the kernel side (`bluez/bluetooth-next`).
 
 ## To submit (the owner)
 
-After the review rounds: fork `bluez/action-ci`, push the branch `cleanup-pr-check-patch-state`, and open the pull
-request with the text in `PULL-REQUEST.md`. The local branch is in `cache/bluez-action-ci-upstream` (the round-1
-version is its branch `round0-20261212`); `patches/` applies with `git am`. The repository's commits carry no
-Signed-off-by.
+After the review rounds, and after the decision on one pull request or two: fork `bluez/action-ci`, push
+`cleanup-pr-check-patch-state` (A) and `sync-empty-new-series` (B), and open the pull request or requests with the
+texts in `PULL-REQUEST.md` and `PULL-REQUEST-sync.md`. The local branches are in `cache/bluez-action-ci-upstream`
+(earlier versions: `round0-20261212`, `round2-20261213`); the patches apply with `git am`. The repository's commits
+carry no Signed-off-by.

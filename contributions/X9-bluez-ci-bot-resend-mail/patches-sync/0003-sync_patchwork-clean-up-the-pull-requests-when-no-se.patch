@@ -1,0 +1,46 @@
+From 77bb703295cad9f9f642fcfd705fb49b2bfa0612 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sun, 13 Dec 2026 03:22:11 +0100
+Subject: [PATCH 3/4] sync_patchwork: clean up the pull requests when no series
+ is new
+
+When no series is new, main() returns before cleanup_pullrequest(). The
+pull requests of the series that were applied, superseded or archived
+last then stay open with their branches until some other series turns up
+as new.
+
+Run the cleanup in that case as well. With no new series, every pull
+request created from a series is closed and its branch is deleted. The
+pull requests opened by people are not touched.
+
+Since the previous two commits an answer of patchwork that is not a list
+of patches naming their series ends the run with an error, so it is not
+taken for "no new series".
+---
+ sync_patchwork.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/sync_patchwork.py b/sync_patchwork.py
+index 4e6b790..4085010 100755
+--- a/sync_patchwork.py
++++ b/sync_patchwork.py
+@@ -473,13 +473,13 @@ def main():
+     # Process the series, state 1 = NEW
+     new_series = ci_data.pw.get_series_by_state(1)
+     if len(new_series) == 0:
+-        log_info("No new patches/series found. Done. Exit")
+-        return
++        log_info("No new patches/series found")
+ 
+     # Process Series
+     failed = run_series(ci_data, new_series)
+ 
+-    # Cleanup PR
++    # Cleanup PR. With no new series, the PRs created from a series are
++    # all closed.
+     failed += cleanup_pullrequest(ci_data, new_series)
+ 
+     log_debug("----- DONE -----")
+-- 
+2.43.0
+

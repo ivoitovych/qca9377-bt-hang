@@ -1,31 +1,37 @@
-From f927d5e4f3041efda445af2a351a1da76b10db5a Mon Sep 17 00:00:00 2001
+From 18022e4562b9557caef7ed7f3030a67a33aa2191 Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
-Date: Sat, 12 Dec 2026 23:15:20 +0100
-Subject: [PATCH 2/3] cleanup_pr: report the patches still pending in patchwork
+Date: Sun, 13 Dec 2026 03:19:39 +0100
+Subject: [PATCH 2/3] cleanup_pr: report the patches that patchwork has as new
 
 The mail sent when the pull request of a series is closed says that the
 series was never applied to the tree. The CI doesn't know that: it knows
 that its pull request is old and what patchwork says about the patches.
-
-A series can be applied partly, and its pull request then stays open for
-the remaining patches until it is closed with that message, for example:
+And a patch that is new in patchwork can be in the tree.
 
   https://github.com/bluez/bluez/pull/2926
 
+is v4 of a series whose 4 changes are in bluez.git since 2026-11-25:
+
   9de52c6b51c4 shared/bap: Remove broadcast sink PACs in bt_bap_remove_pac()
-  b0ffc6b92    unit/test-bap: Check that a broadcast sink PAC can be removed
+  b0ffc6b9241f unit/test-bap: Check that a broadcast sink PAC can be removed
+  2d690b7b42ed bap: Don't leak the io of a PA sync that failed
+  79162c108911 bap: Close a pending PA or BIG sync when a sink session ends
 
-were applied, the other 2 patches of the series were not. A patch can also
-be applied and still be new in patchwork for a while.
+Patchwork matched the 4 commits to the patches of v3. For v4 it found no
+matching commit for 3/4 and 4/4, where a comment is laid out differently,
+so those stay new, and on 2026-12-11 the mail about v4 said that the
+series was never applied.
 
-List the patches that patchwork still has as new instead, and ask to
-resend those if they have not been applied.
+List the patches that patchwork had as new when the CI looked, and ask to
+resend what has not been applied. Take the names from the series and
+check them before the pull request is closed, so that a bad answer cannot
+leave a closed pull request without its mail.
 ---
- cleanup_pr.py | 36 +++++++++++++++++++++++-------------
- 1 file changed, 23 insertions(+), 13 deletions(-)
+ cleanup_pr.py | 41 ++++++++++++++++++++++++++++-------------
+ 1 file changed, 28 insertions(+), 13 deletions(-)
 
 diff --git a/cleanup_pr.py b/cleanup_pr.py
-index a06400e..291610e 100755
+index c28b1b4..79f48a9 100755
 --- a/cleanup_pr.py
 +++ b/cleanup_pr.py
 @@ -136,19 +136,22 @@ ARCHIVE_SERIES_EMAIL_MESSAGE = '''This is an automated email and please do not r
@@ -34,7 +40,7 @@ index a06400e..291610e 100755
  This series was picked up by the CI more than 2 weeks ago and the pull
 -request created for it is still open, which means the series was never
 -applied to the tree.
-+request created for it is still open.
++request created for it was still open.
  
     Series:       {title}
     Pull Request: {url}
@@ -42,7 +48,7 @@ index a06400e..291610e 100755
  
 -The pull request has been closed and no further action is taken on this
 -series.
-+Patchwork still lists these patches of the series as new:
++When the CI checked, patchwork listed the following as new:
  
 -If the change should still be considered, it must be resent to the Linux
 -Bluetooth mailing list (linux-bluetooth@vger.kernel.org) so that it is
@@ -52,13 +58,25 @@ index a06400e..291610e 100755
 +The pull request has been closed and the CI takes no further action on
 +this series.
 +
-+If these patches have not been applied and should still be considered,
-+they must be resent to the Linux Bluetooth mailing list
-+(linux-bluetooth@vger.kernel.org) so that the CI picks them up again.
++If any of the above has not been applied and should still be considered,
++it must be resent to the Linux Bluetooth mailing list
++(linux-bluetooth@vger.kernel.org) so that the CI picks it up again.
  
  ---
  Regards,
-@@ -220,24 +223,30 @@ def get_pending_patches(series):
+@@ -218,6 +221,11 @@ def get_pending_patches(series):
+                not isinstance(archived, bool):
+                 raise ValueError(f"state {state!r}, archived {archived!r}")
+             if state == 'new' and not archived:
++                # The name goes into the mail: check it before the PR is
++                # closed, not after
++                name = entry['name']
++                if not isinstance(name, str) or not name.strip():
++                    raise ValueError(f"name {name!r}")
+                 pending.append(entry)
+     except Exception as e:
+         log_error(f"Failed to read the patch {patch_id}: {e}")
+@@ -225,24 +233,30 @@ def get_pending_patches(series):
  
      return pending
  
@@ -92,7 +110,7 @@ index a06400e..291610e 100755
          submitter = series['submitter']['email']
      else:
          subject = ARCHIVE_EMAIL_SUBJECT.format(number=pr.number,
-@@ -255,7 +264,7 @@ def compose_archive_email(pr, series):
+@@ -260,7 +274,7 @@ def compose_archive_email(pr, series):
  
      return subject, body, headers, submitter
  
@@ -101,7 +119,7 @@ index a06400e..291610e 100755
      """
      Send an email notification when the PR is archived(closed)
      """
-@@ -263,7 +272,8 @@ def send_archive_email(pr, series=None):
+@@ -268,7 +282,8 @@ def send_archive_email(pr, series=None):
          log_debug("No email configuration. Skip sending email")
          return
  
@@ -111,7 +129,7 @@ index a06400e..291610e 100755
  
      receivers = get_archive_receivers(submitter)
      if not receivers:
-@@ -389,7 +399,7 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
+@@ -396,7 +411,7 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
                  return
              log_debug("Closing PR")
              pr_close(gh, pr)

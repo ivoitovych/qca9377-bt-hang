@@ -5300,6 +5300,15 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   exceptions. X9's scope had been written down as "settled" on the strength of reviewers' replies to remarks of
   his: he decides it during the review rounds. His wish the same night: keep the reasoning in the records, and
   do not turn it into rules, which limit and waste.
+- **X9 became two patch sets, and seven wrong mails instead of two (12-13).** Round 2's main finding was that
+  the fix leaned on a part of the bot that fails when no patch is new. Repairing that part's two obvious lines
+  turned out to be dangerous: a malformed answer then reads as "nothing is new" and every series pull request
+  is closed for good, which the replay showed with the real bot (all 24). So the sync fix is its own patch set
+  with a guard first, and the owner had both reviewed in one document as a connected set, leaving "one pull
+  request or two" to be decided during the rounds. Comparing the patches with the tree, which reviewers had
+  asked for, showed that seven of the 24 mails were about changes already in the tree, six of them through
+  another version of the series being applied: the reason the mail's wording has to change, not only its
+  condition.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

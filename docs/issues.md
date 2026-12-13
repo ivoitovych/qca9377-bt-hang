@@ -2632,6 +2632,10 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
 - **How often** (`tmp/ci-bot-false-resend-20261212/survey.py`: each such mail in the list archive from 2026-12-03,
   where the local copy starts, against patchwork and the BlueZ tree): 24 mails. That is the count of this window,
   not of the bot's whole history; the weeks before it were not surveyed (noted 2026-12-13).
+  **Compared with the tree on 2026-12-13, the two bullets below undercount:** seven of the 24 mails were about
+  changes that were in BlueZ master by commit date: 2935, 2926, and 2851, 2856, 2872, 2925 and six of the seven
+  patches of 2930, applied from another version of their series (identical changed lines, or one line
+  different for 2925). For six of the seven, patchwork still listed patches as new (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`).
   - **1 wholly wrong:** ours.
   - **1 more wrong:** pull request 2926, a four-patch series. Its mail of 12-11 01:16 says the series was never
     applied. **Corrected 2026-12-13** (a round-2 reviewer's finding, checked in the tree): this said "partly wrong",
@@ -2687,6 +2691,15 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
     is decided by the owner during the review rounds. The maintainer and, after reading remarks the owner made
     to them, all six reviewers recommend keeping it out and fixing it separately; three of the six had wanted
     one pull request before.
+  - **Round 3 prepared, 2026-12-13: two patch sets in one review document** (`reviews/2026-12-13T0245Z-x9-round3-review-request.md`;
+    round 2's findings and what was done: `reviews/2026-12-13T0230Z-x9-round2-findings-and-checks.md`).
+    **A, the mail fix,** reworked: an answer that is not a series waits; names come from the series and are
+    checked before the close; the mail says "When the CI checked, patchwork listed the following as new".
+    **B, the sync fix,** new: a malformed answer is an error, an empty list is returned, and the cleanup runs
+    with it. With only the two obvious lines fixed, an answer `200 {}` closes every series pull request; the
+    replay shows all 24 closed, and B's first commit prevents it. Tests, all in containers: A 23 unit tests
+    (`main` fails 21), B 13 (`main` fails 6), ten variants with one check removed all fail, and the replay's
+    19 runs pass every check. Nothing posted.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
   `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
   branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept

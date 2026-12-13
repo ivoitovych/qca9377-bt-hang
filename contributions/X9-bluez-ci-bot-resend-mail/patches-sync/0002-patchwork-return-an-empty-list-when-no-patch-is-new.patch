@@ -1,0 +1,31 @@
+From 51b610943a72b8e9e724fbb58e56ebc77f40ed05 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sun, 13 Dec 2026 03:22:11 +0100
+Subject: [PATCH 2/4] patchwork: return an empty list when no patch is new
+
+get_series_by_state() returns 'series' when no patch is in the given
+state. That name is not assigned at that point, so the call fails with an
+UnboundLocalError and sync_patchwork ends with an error whenever no patch
+at all is new in the project.
+
+Return the empty list.
+---
+ libs/patchwork.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index ac2e5f0..323bd56 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -150,7 +150,7 @@ class Patchwork():
+ 
+         patches = self.get_patches_by_state(state, archived)
+         if len(patches) == 0:
+-            return series
++            return series_list
+ 
+         for patch in patches:
+             # A patch can be in no series, but it always says so with an
+-- 
+2.43.0
+
