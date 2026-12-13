@@ -123,6 +123,36 @@ class SeriesByStateTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pw.get_series_by_state(1)
 
+    def test_patch_without_an_id(self):
+        for bad in ({"series": []}, {"id": None, "series": []},
+                    {"id": "2", "series": []}, {"id": True, "series": []}):
+            with self.subTest(patch=bad):
+                pw = make_pw({NEW_PATCHES: Answer([bad])})
+                with self.assertRaises(ValueError):
+                    pw.get_series_by_state(1)
+
+    def test_series_without_a_usable_id(self):
+        # sync_patchwork keeps a pull request by comparing this id as a
+        # number: "7" would not keep the pull request of the series 7
+        for bad in ({}, {"id": None}, {"id": "7"}, {"id": 7.0},
+                    {"id": True}, "7", None, 7):
+            with self.subTest(series=bad):
+                pw = make_pw({NEW_PATCHES: Answer([{"id": 1,
+                                                    "series": [bad]}]),
+                              series_url(7): Answer({"id": 7})})
+                with self.assertRaises(ValueError):
+                    pw.get_series_by_state(1)
+
+    def test_answer_for_another_series(self):
+        for detail in ({"id": 8}, {"id": "7"}, {"name": "seven"}, {},
+                       [], None, "seven", {"id": True}):
+            with self.subTest(detail=detail):
+                pw = make_pw({NEW_PATCHES: Answer([{"id": 1,
+                                                    "series": [{"id": 7}]}]),
+                              series_url(7): Answer(detail)})
+                with self.assertRaises(ValueError):
+                    pw.get_series_by_state(1)
+
     def test_patchwork_cannot_be_read(self):
         pw = make_pw({NEW_PATCHES: RuntimeError("GET 502")})
         with self.assertRaises(RuntimeError):
@@ -152,9 +182,11 @@ def make_pr(number, sid=None):
 class SyncTest(unittest.TestCase):
     PRS = (make_pr(1, sid=7), make_pr(2, sid=8), make_pr(3))
 
-    def run_sync(self, new_series, fail=()):
+    def run_sync(self, new_series=None, fail=(), answers=None):
         """Run main() with the given answer of get_series_by_state(), an
-        exception included. Returns the fake GitHub and the exit code."""
+        exception included, or with the real get_series_by_state() over
+        the given answers of patchwork. Returns the fake GitHub and the
+        exit code."""
         gh = self.gh = FakeGithub(self.PRS, fail)
 
         def get_series_by_state(state):
@@ -163,9 +195,11 @@ class SyncTest(unittest.TestCase):
                 raise new_series
             return new_series
 
+        pw = SimpleNamespace(get_series_by_state=get_series_by_state)
+        if answers is not None:
+            pw = make_pw(answers)
         ci_data = SimpleNamespace(
-            gh=gh, src_dir=".",
-            pw=SimpleNamespace(get_series_by_state=get_series_by_state),
+            gh=gh, src_dir=".", pw=pw,
             config={"space": "user", "space_details": {"user": {}}})
         args = SimpleNamespace(config="config.json", repo="bluez/bluez",
                                src_dir=".", branch="master", space="user",
@@ -212,6 +246,51 @@ class SyncTest(unittest.TestCase):
         gh, code = self.run_sync([], fail=(1,))
         self.assertEqual(gh.closed, [2])
         self.assertEqual(code, 1)
+
+    # The same over the answers of patchwork, through the real
+    # get_series_by_state()
+
+    def test_answers_no_new_patch(self):
+        gh, code = self.run_sync(answers={NEW_PATCHES: Answer([])})
+        self.assertEqual(gh.closed, [1, 2])
+        self.assertIn(code, (None, 0))
+
+    def test_answers_one_series_new(self):
+        gh, code = self.run_sync(answers={
+            NEW_PATCHES: Answer([{"id": 1, "series": [{"id": 7}]}]),
+            series_url(7): Answer({"id": 7, "name": "seven"})})
+        self.assertEqual(gh.closed, [2])
+        self.assertIn(code, (None, 0))
+
+    def test_answers_that_cannot_be_trusted_close_nothing(self):
+        new_7 = Answer([{"id": 1, "series": [{"id": 7}]}])
+        for name, answers in (
+                ("the list is an object", {NEW_PATCHES: Answer({})}),
+                ("the list is a string", {NEW_PATCHES: Answer("")}),
+                ("a later page is an object",
+                 {NEW_PATCHES: Answer([], SERVER + "/page2"),
+                  SERVER + "/page2": Answer({})}),
+                ("the list cannot be read",
+                 {NEW_PATCHES: RuntimeError("GET 502")}),
+                ("a patch without its series", {NEW_PATCHES: Answer(
+                    [{"id": 1, "series": [{"id": 7}]}, {"id": 2}]),
+                    series_url(7): Answer({"id": 7})}),
+                ("a patch without an id",
+                 {NEW_PATCHES: Answer([{"series": []}])}),
+                ("the series id is a string", {NEW_PATCHES: Answer(
+                    [{"id": 1, "series": [{"id": "7"}]}]),
+                    series_url("7"): Answer({"id": "7"})}),
+                ("the series is answered with another one",
+                 {NEW_PATCHES: new_7, series_url(7): Answer({"id": 8})}),
+                ("the series is answered with its id as a string",
+                 {NEW_PATCHES: new_7, series_url(7): Answer({"id": "7"})}),
+                ("the series cannot be read",
+                 {NEW_PATCHES: new_7,
+                  series_url(7): RuntimeError("GET 502")})):
+            with self.subTest(name):
+                with self.assertRaises((ValueError, RuntimeError)):
+                    self.run_sync(answers=answers)
+                self.assertEqual(self.gh.closed, [])
 
 
 if __name__ == "__main__":

@@ -35,12 +35,13 @@ def text_of(raw):
 def load(name):
     """What one run did. A step of the second workflow run of a scenario is named "<step>, 2nd run"."""
     run = {"closed": {}, "deleted": {}, "mail": {}, "mail_step": {}, "unexpected": [], "exit": {}, "errors": [],
-           "gone": [], "malformed": 0}
+           "gone": [], "malformed": 0, "wrong_empty": 0, "closes": {}, "mails": {}}
     for line in open(out / f"{name}.jsonl"):
         e = json.loads(line)
         step = e["step"] + (", 2nd run" if e.get("round", 1) == 2 else "")
         if e["kind"] == "closed":
             run["closed"][e["pr"]] = step
+            run["closes"][e["pr"]] = run["closes"].get(e["pr"], 0) + 1
         elif e["kind"] == "branch deleted":
             run["deleted"][e["pr"]] = step
         elif e["kind"] == "exit":
@@ -53,11 +54,14 @@ def load(name):
             run["gone"].append(e["pr"])
         elif e["kind"] == "patchwork malformed list":
             run["malformed"] += 1
+        elif e["kind"] == "patchwork wrong empty list":
+            run["wrong_empty"] += 1
         elif e["kind"] == "mail":
             m, body = text_of(e["raw"])
             pr = int(re.search(r"/pull/(\d+)", body)[1])
             run["mail"][pr] = (m, body, e["to"])
             run["mail_step"][pr] = step
+            run["mails"][pr] = run["mails"].get(pr, 0) + 1
     return run
 
 
@@ -118,7 +122,9 @@ print('  "naive" is the two-line fix of the sync without B\'s checks of the answ
 print("\n## Checks\n")
 print("the environment itself (the original bot must do what the real one did):")
 check(not any(r["unexpected"] for r in runs.values()), f"no request the stand-ins did not know, in any of the {len(runs)} runs")
-check(len(o["mail"]) == len(cases) and set(o["closed"]) == set(by_pr),
+check(all(n == 1 for r in runs.values() for n in list(r["mails"].values()) + list(r["closes"].values())),
+      "no pull request is mailed twice or closed twice, in any run")
+check(sum(o["mails"].values()) == len(cases) and set(o["closed"]) == set(by_pr),
       f"original: {len(cases)} pull requests closed, {len(cases)} mails")
 same = 0
 for pr, case in by_pr.items():
@@ -149,12 +155,13 @@ check(all(envelope(f, pr) == envelope(o, pr) for pr in loud), "same subject, rec
 check(not any("never" in f["mail"][pr][1] for pr in loud), 'no mail says "never applied"')
 check(set(f["closed"]) == set(by_pr), "every pull request is closed by the end of the run")
 check(all(r["exit"] == {"cleanup": 0, "patchwork": 0} for k, r in runs.items() if k.endswith("at-mail")),
-      "both steps exit 0 in every run")
+      "both steps exit 0 in each of the four runs on this data")
 
 print("\npull requests A and B together, the same data:")
 check(both["closed"] == f["closed"] and both["deleted"] == f["deleted"]
-      and {pr: norm(v[1]) for pr, v in both["mail"].items()} == {pr: norm(v[1]) for pr, v in f["mail"].items()},
-      "the same closures, deletions and mails as with A alone")
+      and {pr: norm(v[1]) for pr, v in both["mail"].items()} == {pr: norm(v[1]) for pr, v in f["mail"].items()}
+      and all(envelope(both, pr) == envelope(f, pr) for pr in f["mail"]),
+      "the same closures, deletions and mails (text, subject, recipients, thread) as with A alone")
 
 print("\npatchwork answers 502 for the patches of pull request 2935:")
 eo, ef = runs["original-patch-error"], runs["fixed-patch-error"]
@@ -183,7 +190,9 @@ check(st["closed"].get(2926) == "cleanup, 2nd run" and st["mail_step"].get(2926)
 check(all(code == 0 for code in st["exit"].values()) and len(st["exit"]) == 4, "A: all four steps exit 0")
 
 print("\npatchwork answers 502 for the series of pull request 2926 in both steps (an error that lasts):")
-sl = runs["fixed-series-error-lasting"]
+slo, sl = runs["original-series-error-lasting"], runs["fixed-series-error-lasting"]
+check(slo["closed"].get(2926) == "cleanup" and 2926 not in slo["mail"] and failed_step(slo, "patchwork"),
+      "original: the cleanup step closes pull request 2926 without a mail, and the patchwork step FAILS")
 check(2926 not in sl["closed"] and 2926 not in sl["mail"] and sl["exit"].get("cleanup") == 0,
       "A: the cleanup step leaves pull request 2926 open, sends no mail for it and exits 0")
 check(failed_step(sl, "patchwork"),
@@ -213,6 +222,14 @@ check(q not in nb["mail"] and nb["closed"].get(q) == "patchwork" and nb["deleted
       and nb["exit"] == {"cleanup": 0, "patchwork": 0},
       "A and B: no mail; the patchwork step closes the pull request and deletes its branch; both steps exit 0")
 
+print(f"\nno patch at all is new, and the pull request of the applied series is one day old (B's subject, without A):")
+yo, ys = runs["original-none-new-young"], runs["sync-none-new-young"]
+check(not yo["closed"] and not yo["mail"] and failed_step(yo, "patchwork"),
+      "original: nothing is closed, and the patchwork step FAILS (the undefined name)")
+check(q not in ys["mail"] and ys["closed"].get(q) == "patchwork" and ys["deleted"].get(q) == "patchwork"
+      and ys["exit"] == {"cleanup": 0, "patchwork": 0},
+      "B alone: no mail; the patchwork step closes the pull request and deletes its branch; both steps exit 0")
+
 print(f"\nevery pull request one day old, and patchwork answers the list of new patches with 200 and the body {{}}:")
 mo, mn, ms = (runs[f"{v}-malformed-empty-young"] for v in ("original", "naive", "sync"))
 check(mo["malformed"] > 0 and not mo["closed"] and failed_step(mo, "patchwork"),
@@ -222,6 +239,13 @@ check(set(mn["closed"]) == set(by_pr) and set(mn["deleted"]) == set(by_pr) and m
       f"and deleting their branches, {len([p for p in loud if len(pending[p]) == len(by_pr[p]['patches'])])} of them series with every patch new")
 check(ms["malformed"] > 0 and not ms["closed"] and not ms["deleted"] and failed_step(ms, "patchwork"),
       "B: the patchwork step FAILS on the answer and closes nothing")
+
+print("\nthe same, but the answer is 200 and [] although the patches are new (well-formed and wrong):")
+ve = runs["sync-valid-empty-young"]
+check(ve["wrong_empty"] > 0 and set(ve["closed"]) == set(by_pr) and set(ve["deleted"]) == set(by_pr)
+      and ve["exit"].get("patchwork") == 0,
+      f"B: takes the list at its word and closes all {len(by_pr)} pull requests, deleting their branches. "
+      "This is the limit B states: no check of the answer's form can see it")
 
 print("\n## What changes, per pull request (the data of the mails)\n")
 print("| pull request | its patches in patchwork at mail time (reconstructed) | original | A, first commit | A | A and B |")

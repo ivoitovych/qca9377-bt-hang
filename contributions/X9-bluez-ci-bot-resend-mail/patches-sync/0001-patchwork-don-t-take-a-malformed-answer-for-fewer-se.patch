@@ -1,0 +1,88 @@
+From 9691a8ead32ccebd169cc90e7a89ae6f77941d4c Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sun, 13 Dec 2026 04:48:37 +0100
+Subject: [PATCH 1/4] patchwork: don't take a malformed answer for fewer series
+
+get_all() iterates over whatever a page decodes to. An answer that is not
+a list is then not noticed: an object like {} or {"detail": "..."} gives
+no items or its keys, an empty string gives no items.
+
+get_series_by_state() skips a patch that has no 'series' field, although
+patchwork always sends that list, empty for a patch that is in no series.
+It doesn't check the id of a series either, in the patch or in what
+get_series() returns for it, while sync_patchwork compares that id as a
+number. The series of such a patch, a series whose id comes as a string
+or a series answered with another one is then missing from the result.
+
+cleanup_pullrequest() in sync_patchwork closes the pull request of every
+series that is not in the result of get_series_by_state() and deletes its
+branch, and a closed pull request is not created again. So an answer that
+cannot be read must not read as "no series" or as "fewer series". Raise
+instead: that ends the run with an error and closes nothing.
+
+This cannot tell a well-formed list that is too short from a true one.
+---
+ libs/patchwork.py | 37 ++++++++++++++++++++++++++++++-------
+ 1 file changed, 30 insertions(+), 7 deletions(-)
+
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index 6aeb3c8..dd5d48b 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -78,7 +78,12 @@ class Patchwork():
+ 
+         response = self._get(f'{type}/?{params}')
+         while response:
+-            for entry in response.json():
++            # A page that is not a list is not an answer. Taken as it
++            # comes, it gives no items at all or the keys of an object.
++            page = response.json()
++            if not isinstance(page, list):
++                raise ValueError(f"PW GET {type}: the answer is not a list")
++            for entry in page:
+                 items.append(entry)
+ 
+             if 'Link' not in response.headers:
+@@ -148,15 +153,33 @@ class Patchwork():
+             return series
+ 
+         for patch in patches:
+-            # Skip if patch has no series
+-            if 'series' not in patch:
+-                continue
++            # A patch can be in no series, but it always says so with an
++            # empty list. Without the list or without an id this is not a
++            # patch, and skipping it would drop its series from the result.
++            if not isinstance(patch, dict) or \
++               type(patch.get('id', None)) is not int or \
++               not isinstance(patch.get('series', None), list):
++                raise ValueError("PW patch without an id or the list of its series")
+ 
+             for series in patch['series']:
++                # sync_patchwork keeps the PR of a series by the id of what
++                # is returned here, compared as a number. A series without
++                # such an id, or answered with another one, would be dropped
++                # from the result as well.
++                sid = series['id'] if isinstance(series, dict) and \
++                    'id' in series else None
++                if type(sid) is not int:
++                    raise ValueError(f"PW patch {patch['id']}: series id {sid!r}")
++
+                 # Check if series id already exist
+-                if series['id'] not in series_ids:
+-                    series_ids.append(series['id'])
+-                    series_list.append(self.get_series(series['id']))
++                if sid not in series_ids:
++                    detail = self.get_series(sid)
++                    if not isinstance(detail, dict) or \
++                       type(detail.get('id', None)) is not int or \
++                       detail['id'] != sid:
++                        raise ValueError(f"PW GET series/{sid}: not that series")
++                    series_ids.append(sid)
++                    series_list.append(detail)
+ 
+         return series_list
+ 
+-- 
+2.43.0
+

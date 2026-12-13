@@ -1,6 +1,6 @@
-From 18022e4562b9557caef7ed7f3030a67a33aa2191 Mon Sep 17 00:00:00 2001
+From 166a1980f7704b298d1e3e56fe4e35560a350f4d Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
-Date: Sun, 13 Dec 2026 03:19:39 +0100
+Date: Sun, 13 Dec 2026 04:49:38 +0100
 Subject: [PATCH 2/3] cleanup_pr: report the patches that patchwork has as new
 
 The mail sent when the pull request of a series is closed says that the
@@ -10,7 +10,8 @@ And a patch that is new in patchwork can be in the tree.
 
   https://github.com/bluez/bluez/pull/2926
 
-is v4 of a series whose 4 changes are in bluez.git since 2026-11-25:
+is v4 of a series whose 4 changes are in bluez.git, in commits dated
+2026-11-25:
 
   9de52c6b51c4 shared/bap: Remove broadcast sink PACs in bt_bap_remove_pac()
   b0ffc6b9241f unit/test-bap: Check that a broadcast sink PAC can be removed
@@ -19,19 +20,26 @@ is v4 of a series whose 4 changes are in bluez.git since 2026-11-25:
 
 Patchwork matched the 4 commits to the patches of v3. For v4 it found no
 matching commit for 3/4 and 4/4, where a comment is laid out differently,
-so those stay new, and on 2026-12-11 the mail about v4 said that the
+so those stayed new, and on 2026-12-11 the mail about v4 said that the
 series was never applied.
 
 List the patches that patchwork had as new when the CI looked, and ask to
-resend what has not been applied. Take the names from the series and
-check them before the pull request is closed, so that a bad answer cannot
-leave a closed pull request without its mail.
+resend what has not been applied.
+
+Take the names from the series, and compose the mail before the pull
+request is closed. If what patchwork sent is not enough for it (a pending
+patch without a name, a series without the message id of its first patch
+or without its submitter), the pull request is left alone in this run
+instead of being closed without its mail. A series whose name is null
+gets the name of its first patch, as in sync_patchwork. Without an email
+configuration no mail is composed, and the pull request is closed as
+before.
 ---
- cleanup_pr.py | 41 ++++++++++++++++++++++++++++-------------
- 1 file changed, 28 insertions(+), 13 deletions(-)
+ cleanup_pr.py | 73 ++++++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 55 insertions(+), 18 deletions(-)
 
 diff --git a/cleanup_pr.py b/cleanup_pr.py
-index c28b1b4..79f48a9 100755
+index 2bae626..2f24e2c 100755
 --- a/cleanup_pr.py
 +++ b/cleanup_pr.py
 @@ -136,19 +136,22 @@ ARCHIVE_SERIES_EMAIL_MESSAGE = '''This is an automated email and please do not r
@@ -64,8 +72,8 @@ index c28b1b4..79f48a9 100755
  
  ---
  Regards,
-@@ -218,6 +221,11 @@ def get_pending_patches(series):
-                not isinstance(archived, bool):
+@@ -222,6 +225,11 @@ def get_pending_patches(series):
+                state != state.strip() or not isinstance(archived, bool):
                  raise ValueError(f"state {state!r}, archived {archived!r}")
              if state == 'new' and not archived:
 +                # The name goes into the mail: check it before the PR is
@@ -76,7 +84,7 @@ index c28b1b4..79f48a9 100755
                  pending.append(entry)
      except Exception as e:
          log_error(f"Failed to read the patch {patch_id}: {e}")
-@@ -225,24 +233,30 @@ def get_pending_patches(series):
+@@ -229,25 +237,44 @@ def get_pending_patches(series):
  
      return pending
  
@@ -88,6 +96,7 @@ index c28b1b4..79f48a9 100755
 -    the series so that it lands in the original thread.
 +    the series so that it lands in the original thread, and it lists the
 +    pending patches of the series, which are required in that case.
++    Raises if what patchwork sent for the series is not enough for it.
      """
      headers = {}
  
@@ -96,21 +105,39 @@ index c28b1b4..79f48a9 100755
 +            raise ValueError("No pending patch to notify about")
 +
          patch_1 = series['patches'][0]
++        # The name of a series can be null: use the one of its first
++        # patch then, as sync_patchwork does
++        title = series['name']
++        if title is None:
++            title = patch_1['name']
++        msgid = patch_1['msgid']
++        submitter = series['submitter']['email']
++        for what, value in (('name', title), ('msgid', msgid)):
++            if not isinstance(value, str) or not value.strip():
++                raise ValueError(f"{what} {value!r}")
++        if submitter is not None and not isinstance(submitter, str):
++            raise ValueError(f"submitter {submitter!r}")
++
          # Reply to the original submission instead of starting a new thread
-         headers['In-Reply-To'] = patch_1['msgid']
-         headers['References'] = patch_1['msgid']
+-        headers['In-Reply-To'] = patch_1['msgid']
+-        headers['References'] = patch_1['msgid']
++        headers['In-Reply-To'] = msgid
++        headers['References'] = msgid
  
-         subject = f"RE: {series['name']}"
+-        subject = f"RE: {series['name']}"
+-        body = ARCHIVE_SERIES_EMAIL_MESSAGE.format(title=series['name'],
++        subject = f"RE: {title}"
 +        names = "\n".join(f"   {patch['name']}" for patch in pending)
-         body = ARCHIVE_SERIES_EMAIL_MESSAGE.format(title=series['name'],
++        body = ARCHIVE_SERIES_EMAIL_MESSAGE.format(title=title,
                                                     url=pr.html_url,
 -                                                   created_at=pr.created_at)
+-        submitter = series['submitter']['email']
 +                                                   created_at=pr.created_at,
 +                                                   pending=names)
-         submitter = series['submitter']['email']
      else:
          subject = ARCHIVE_EMAIL_SUBJECT.format(number=pr.number,
-@@ -260,7 +274,7 @@ def compose_archive_email(pr, series):
+                                                title=pr.title)
+@@ -264,7 +291,7 @@ def compose_archive_email(pr, series):
  
      return subject, body, headers, submitter
  
@@ -119,7 +146,7 @@ index c28b1b4..79f48a9 100755
      """
      Send an email notification when the PR is archived(closed)
      """
-@@ -268,7 +282,8 @@ def send_archive_email(pr, series=None):
+@@ -272,7 +299,8 @@ def send_archive_email(pr, series=None):
          log_debug("No email configuration. Skip sending email")
          return
  
@@ -129,8 +156,19 @@ index c28b1b4..79f48a9 100755
  
      receivers = get_archive_receivers(submitter)
      if not receivers:
-@@ -396,7 +411,7 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
+@@ -398,9 +426,18 @@ def update_pull_request(gh, pr, days_created, magic_line, pw_sid=None):
+                 # sync_patchwork closes such a PR and deletes its branch.
+                 log_info(f"No pending patch in SID {pw_sid}. Skip PR")
                  return
++            # Compose the mail before the PR is closed: if what patchwork
++            # sent is not enough for it, the PR would be closed without it
++            if email_config:
++                try:
++                    compose_archive_email(pr, series, pending)
++                except Exception as e:
++                    log_error(f"Failed to compose the mail for SID {pw_sid}: "
++                              f"{e}. Retry on the next run")
++                    return
              log_debug("Closing PR")
              pr_close(gh, pr)
 -            send_archive_email(pr, series)

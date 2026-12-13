@@ -1,6 +1,6 @@
-From 77bb703295cad9f9f642fcfd705fb49b2bfa0612 Mon Sep 17 00:00:00 2001
+From 350dbb2be6aefd83757a23daf5b943447d70ffe1 Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
-Date: Sun, 13 Dec 2026 03:22:11 +0100
+Date: Sun, 13 Dec 2026 04:48:37 +0100
 Subject: [PATCH 3/4] sync_patchwork: clean up the pull requests when no series
  is new
 
@@ -10,12 +10,13 @@ last then stay open with their branches until some other series turns up
 as new.
 
 Run the cleanup in that case as well. With no new series, every pull
-request created from a series is closed and its branch is deleted. The
-pull requests opened by people are not touched.
+request whose title carries a [PW_SID:...] mark is closed and its branch
+is deleted. The other pull requests are not touched.
 
-Since the previous two commits an answer of patchwork that is not a list
-of patches naming their series ends the run with an error, so it is not
-taken for "no new series".
+Since the first commit of this series an answer of patchwork that is not
+a list of patches naming their series ends the run with an error, so it
+is not taken for "no new series". A well-formed empty list is taken at
+its word, as a well-formed shorter list already is.
 ---
  sync_patchwork.py | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)

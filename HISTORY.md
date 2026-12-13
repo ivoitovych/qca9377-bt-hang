@@ -5309,6 +5309,14 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   asked for, showed that seven of the 24 mails were about changes already in the tree, six of them through
   another version of the series being applied: the reason the mail's wording has to change, not only its
   condition.
+- **Round 3 put the two patch sets at different distances from done (12-13).** All five answers said: two pull
+  requests, the mail fix first. The mail fix had one hole left, found by four of them: the mail was composed
+  after the pull request was closed, so a series lacking a field was closed without its mail. The sync fix
+  met a harder objection: no check of an answer's form can tell a wrong empty list from a true one, and one
+  reviewer pointed out that the state it repairs has never been seen in four years. It was improved where
+  the reviews were certain and held for the owner's decision. Two claims of ours were corrected by reviewers'
+  own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
+  pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

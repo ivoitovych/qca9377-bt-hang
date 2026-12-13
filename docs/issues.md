@@ -2700,6 +2700,21 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
     replay shows all 24 closed, and B's first commit prevents it. Tests, all in containers: A 23 unit tests
     (`main` fails 21), B 13 (`main` fails 6), ten variants with one check removed all fail, and the replay's
     19 runs pass every check. Nothing posted.
+  - **Round 3, 2026-12-13: five distinct answers** (a sixth text was a copy of another), findings and what was
+    done in `reviews/2026-12-13T0400Z-x9-round3-findings-and-checks.md`. All five: two pull requests, A first.
+    A needed small changes, now made: the mail is composed before the pull request is closed, so a series
+    without what the mail needs waits instead of being closed without it; an answer must be about the series
+    and the patch that were asked for; a null series name takes the first patch's. B's verdicts split: as it
+    is, with each closure confirmed first, cut to two commits, or not sent now. B got what was certain (ids are
+    checked; ten untrustworthy answers tested through the real path) and is held for the owner's decision. Its
+    limit is now run in the replay: `200 []` with every patch new, and B closes all 24.
+  - **The count of wrong mails, firmer:** at least seven of 24, each change public in the tree before its mail
+    (a later pull request of the CI has the commit in its base; the shortest margin is 7 hours). "Another
+    version was applied" holds for 2926 only. The nine patches with identical changes were mailed with 8 lines
+    of context where the commits show 3; whether that is why patchwork missed them is not tested (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`).
+  - **Round 4 prepared:** `reviews/2026-12-13T0500Z-x9-round4-review-request.md`. Tests, all in containers: A 32 test
+    methods (`main` fails 27), B 19 (`main` fails 11), 19 variants all failing, the replay's 23 runs passing
+    every check. Nothing posted.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
   `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
   branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept

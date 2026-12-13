@@ -9,10 +9,12 @@ usage: fake_world.py <cases.json> <state dir> <scenario>
   scenario series-error-lasting   the same in both steps
   scenario series-gone            at-mail, but the series of pull request 2926 and its patches answer 404 and are in no list
   scenario none-new               only the pull requests whose series has no new patch: patchwork has no new patch at all
+  scenario none-new-young         the same, and those pull requests are one day old
   scenario malformed-empty-young  at-mail, but every pull request is one day old and the list of new patches is answered
                                   with 200 and the body {}
+  scenario valid-empty-young      the same, but the body is [] : a well-formed answer that is wrong, the patches are new
 
-Every pull request starts open, as old as it was when its mail was sent (one day old in the last scenario). What the bot does to this world is appended
+Every pull request starts open, as old as it was when its mail was sent (one day old in the -young scenarios). What the bot does to this world is appended
 to <state dir>/events.jsonl, with the workflow step read from <state dir>/step. A request the bot is not known to make
 is answered with 404 and recorded as "unexpected".
 """
@@ -52,11 +54,11 @@ now = datetime.now(timezone.utc)
 prs, branches, series, patches = {}, {}, {}, {}
 gone = set()        # series ids that patchwork does not have any more
 for case in data["cases"]:
-    if scenario == "none-new" and any(p["state_at_mail"] == "new" and not p["archived"] for p in case["patches"]):
+    if scenario in ("none-new", "none-new-young") and any(p["state_at_mail"] == "new" and not p["archived"] for p in case["patches"]):
         continue
     pr = copy.deepcopy(case["pr"])
     age = datetime.fromisoformat(case["mailed"]) - datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00"))
-    if scenario == "malformed-empty-young":
+    if scenario.endswith("-young"):
         age = timedelta(days=1)
     if scenario == "series-gone" and pr["number"] == 2926:
         gone.add(case["series"]["id"])
@@ -179,6 +181,9 @@ class Web(BaseHTTPRequestHandler):
             if scenario == "malformed-empty-young":
                 event("patchwork malformed list")
                 return self.reply({})
+            if scenario == "valid-empty-young":
+                event("patchwork wrong empty list")
+                return self.reply([])
             return self.reply([p for p in patches.values()
                                if p["state"] == "new" and not p["archived"] and not p["_gone"]])
         return self.unexpected()

@@ -45,7 +45,20 @@ Regards,
 Linux Bluetooth
 '''
 
-OK = object()
+MISSING = object()
+SID = "1223785"
+EMAIL_CONFIG = {"default-to": "list@example.com"}
+
+
+def changed(obj, changes):
+    """A copy of the dict with the fields replaced, or removed (MISSING)."""
+    obj = dict(obj)
+    for field, value in changes.items():
+        if value is MISSING:
+            obj.pop(field, None)
+        else:
+            obj[field] = value
+    return obj
 
 
 class FakePatchwork:
@@ -56,23 +69,27 @@ class FakePatchwork:
     archived    the ids of the archived patches
     series      series id -> what get_series() returns instead, or the
                 exception it raises
+    fields      series id -> fields of the series to replace, or to remove
+                (MISSING)
+    entries     patch id -> fields of the patch's entry in the series to
+                replace, or to remove (MISSING)
     patches     patch id -> what get_patch() returns instead, or the
-                exception it raises
-    names       patch id -> the name of the patch in the series instead of
-                "patch <id>" (OK: the entry has no name at all)
+                exception it raises. A dict without an id gets the id that
+                was asked for: only a test of the id itself has a wrong one
 
     The patches of the series named in states are numbered from 101, 201,
     etc. in the order of the dict; those of the others from 1.
     """
 
     def __init__(self, default=("new",), states=None, archived=(),
-                 series=None, patches=None, names=None):
+                 series=None, fields=None, entries=None, patches=None):
         self.default = list(default)
         self.states = states or {}
         self.archived = archived
         self.series = series or {}
+        self.fields = fields or {}
+        self.entries = entries or {}
         self.patches = patches or {}
-        self.names = names or {}
         self.state_of = {}
         self.requests = []
 
@@ -91,16 +108,15 @@ class FakePatchwork:
         for i, state in enumerate(states, base + 1):
             self.state_of[i] = state
             entry = {"id": i, "msgid": f"<{i}@example.com>",
-                     "name": self.names.get(i, f"patch {i}")}
-            if entry["name"] is OK:
-                del entry["name"]
-            entries.append(entry)
-        return {
+                     "name": f"patch {i}"}
+            entries.append(changed(entry, self.entries.get(i, {})))
+        series = {
             "id": int(sid),
             "name": "[BlueZ,1/%d] the series" % len(states),
             "submitter": {"email": "submitter@example.com"},
             "patches": entries,
         }
+        return changed(series, self.fields.get(sid, {}))
 
     def get_patch(self, pid):
         self.requests.append(("patch", pid))
@@ -108,6 +124,8 @@ class FakePatchwork:
             reply = self.patches[pid]
             if isinstance(reply, Exception):
                 raise reply
+            if isinstance(reply, dict) and "id" not in reply:
+                reply = {"id": pid, **reply}
             return reply
         # The name is not the one of the series on purpose: the mail has
         # to take it from the series
@@ -137,7 +155,7 @@ class FakeGithub:
         self.closed.append(pr.number)
 
 
-def make_pr(days, sid="1223785", number=2935):
+def make_pr(days, sid=SID, number=2935):
     prefix = f"[PW_SID:{sid}] " if sid else ""
     created = datetime.now(timezone.utc) - timedelta(days=days, hours=1)
     return SimpleNamespace(number=number, title=prefix + "the series",
@@ -147,13 +165,13 @@ def make_pr(days, sid="1223785", number=2935):
 
 
 def patch(state="new", archived=False, **more):
-    return {"id": 0, "name": "reply", "state": state, "archived": archived,
-            **more}
+    return {"name": "reply", "state": state, "archived": archived, **more}
 
 
 class CleanupTest(unittest.TestCase):
 
-    def run_cleanup(self, pw, *prs):
+    def run_cleanup(self, pw, *prs, email_config=EMAIL_CONFIG,
+                    dry_run=False):
         """Run the cleanup over the pull requests. Returns the fake GitHub
         and the emails sent. The run has to end without an error."""
         sent = []
@@ -175,18 +193,17 @@ class CleanupTest(unittest.TestCase):
 
         gh = FakeGithub(prs)
         with mock.patch.multiple(
-                cleanup_pr, pw=pw, dry_run=False, email_token="token",
-                email_config={"default-to": "list@example.com"},
-                EmailTool=FakeEmail):
+                cleanup_pr, pw=pw, dry_run=dry_run, email_token="token",
+                email_config=email_config, EmailTool=FakeEmail):
             try:
                 cleanup_pr.manage_pr(gh)
             except SystemExit as e:
                 self.assertIn(e.code, (None, 0))
         return gh, sent
 
-    def assertLeftAlone(self, pw, *prs):
-        gh, sent = self.run_cleanup(pw, *prs)
-        self.assertEqual((gh.closed, sent), ([], []))
+    def assertLeftAlone(self, pw, *prs, **how):
+        gh, sent = self.run_cleanup(pw, *prs, **how)
+        self.assertEqual((gh.closed, sent, gh.comments), ([], [], []))
 
     def listed(self, mail):
         """The lines between "... as new:" and the next empty line."""
@@ -232,17 +249,29 @@ class CleanupTest(unittest.TestCase):
 
     # An unknown state waits for the next run
 
+    def test_no_patchwork(self):
+        self.assertLeftAlone(None, make_pr(15))
+
     def test_series_cannot_be_read(self):
-        pw = FakePatchwork(series={"1223785": RuntimeError("GET 502")})
+        pw = FakePatchwork(series={SID: RuntimeError("GET 502")})
         self.assertLeftAlone(pw, make_pr(15))
 
     def test_answer_is_not_a_series(self):
         for reply in (None, [], "", "Bad Gateway", 0, {}, {"name": "x"},
                       {"patches": None}, {"patches": {}}, {"patches": "x"},
-                      {"patches": []}, {"patches": [None]},
-                      {"patches": [{}]}, {"patches": ["x"]}):
+                      {"id": int(SID), "patches": None},
+                      {"id": int(SID), "patches": []},
+                      {"id": int(SID), "patches": [None]},
+                      {"id": int(SID), "patches": [{}]},
+                      {"id": int(SID), "patches": ["x"]}):
             with self.subTest(reply=reply):
-                pw = FakePatchwork(series={"1223785": reply})
+                pw = FakePatchwork(series={SID: reply})
+                self.assertLeftAlone(pw, make_pr(15))
+
+    def test_answer_for_another_series(self):
+        for sid in (MISSING, None, 99, SID, float(SID), True):
+            with self.subTest(id=sid):
+                pw = FakePatchwork(["new"], fields={SID: {"id": sid}})
                 self.assertLeftAlone(pw, make_pr(15))
 
     def test_patch_cannot_be_read(self):
@@ -254,12 +283,15 @@ class CleanupTest(unittest.TestCase):
     # sent. The unreadable patch is tried before and after a pending one.
     BAD_PATCHES = (
         RuntimeError("GET 502"), None, [], "", "new",
-        {"id": 2, "archived": False},                   # no state
-        {"id": 2, "state": "new"},                      # no archived
+        {"archived": False},                            # no state
+        {"state": "new"},                               # no archived
         patch(state=None), patch(state=""), patch(state=" "),
+        patch(state=" new"), patch(state="new\n"),
         patch(state=1), patch(state=["new"]), patch(state=True),
         patch(archived=None), patch(archived="false"), patch(archived=0),
         patch(archived=1),
+        # the answer is about another patch, or about none
+        patch(id=99), patch(id="2"), patch(id=None), patch(id=2.5),
     )
 
     def test_unreadable_patch_after_a_pending_one(self):
@@ -276,23 +308,81 @@ class CleanupTest(unittest.TestCase):
                 self.assertLeftAlone(pw, make_pr(15))
 
     def test_unreadable_patch_in_an_applied_series(self):
+        # Left alone whether the patch counts as unknown or as not
+        # pending: what this shows is that it does not count as pending
         for reply in self.BAD_PATCHES:
             with self.subTest(reply=reply):
                 pw = FakePatchwork(["accepted", "accepted"],
                                    patches={2: reply})
                 self.assertLeftAlone(pw, make_pr(15))
 
+    def test_answer_with_the_id_as_a_boolean(self):
+        # True == 1 in Python
+        pw = FakePatchwork(["new", "new"], patches={1: patch(id=True)})
+        self.assertLeftAlone(pw, make_pr(15))
+
+    def test_entry_without_a_usable_id(self):
+        for pid in (MISSING, None, "2", 2.0, True):
+            with self.subTest(id=pid):
+                pw = FakePatchwork(["new", "new"],
+                                   entries={2: {"id": pid}})
+                self.assertLeftAlone(pw, make_pr(15))
+
     def test_pending_patch_without_a_name(self):
-        for name in (OK, None, "", "  ", 7, ["patch"]):
+        for name in (MISSING, None, "", "  ", 7, ["patch"]):
             with self.subTest(name=name):
-                pw = FakePatchwork(["new", "new"], names={2: name})
+                pw = FakePatchwork(["new", "new"],
+                                   entries={2: {"name": name}})
                 self.assertLeftAlone(pw, make_pr(15))
 
     def test_name_of_a_patch_that_is_not_pending_is_not_needed(self):
-        pw = FakePatchwork(["accepted", "new"], names={1: OK})
+        pw = FakePatchwork(["accepted", "new"], entries={1: {"name": 7}})
         gh, sent = self.run_cleanup(pw, make_pr(15))
         self.assertEqual(gh.closed, [2935])
         self.assertEqual(self.listed(sent[0]), ["   patch 2"])
+
+    # What the mail needs is checked before the pull request is closed.
+    # Patch 1 is applied here: its msgid is needed all the same.
+
+    def test_series_without_what_the_mail_needs(self):
+        for fields, entries in (
+                ({"name": MISSING}, {}), ({"name": ""}, {}),
+                ({"name": 7}, {}), ({"name": ["x"]}, {}),
+                ({"submitter": MISSING}, {}), ({"submitter": None}, {}),
+                ({"submitter": "someone"}, {}), ({"submitter": {}}, {}),
+                ({"submitter": {"email": 7}}, {}),
+                ({"submitter": {"email": ["a@example.com"]}}, {}),
+                ({}, {1: {"msgid": MISSING}}), ({}, {1: {"msgid": None}}),
+                ({}, {1: {"msgid": ""}}), ({}, {1: {"msgid": 7}}),
+                ({"name": None}, {1: {"name": MISSING}}),
+                ({"name": None}, {1: {"name": ""}})):
+            with self.subTest(fields=fields, entries=entries):
+                pw = FakePatchwork(["accepted", "new"],
+                                   fields={SID: fields}, entries=entries)
+                self.assertLeftAlone(pw, make_pr(15))
+
+    def test_series_without_a_name_gets_the_one_of_its_first_patch(self):
+        pw = FakePatchwork(["accepted", "new"], fields={SID: {"name": None}})
+        gh, sent = self.run_cleanup(pw, make_pr(15))
+        self.assertEqual(gh.closed, [2935])
+        self.assertEqual(sent[0].subject, "RE: patch 1")
+        self.assertIn("   Series:       patch 1\n", sent[0].body)
+
+    def test_submitter_without_an_address_gets_no_copy(self):
+        pw = FakePatchwork(["new"],
+                           fields={SID: {"submitter": {"email": None}}})
+        gh, sent = self.run_cleanup(pw, make_pr(15))
+        self.assertEqual(gh.closed, [2935])
+        self.assertEqual(sent[0].receivers, ["list@example.com"])
+
+    def test_without_an_email_configuration_the_mail_is_not_needed(self):
+        pw = FakePatchwork(["new"], entries={1: {"msgid": MISSING}})
+        gh, sent = self.run_cleanup(pw, make_pr(15), email_config=None)
+        self.assertEqual((gh.closed, sent), ([2935], []))
+
+    def test_dry_run(self):
+        self.assertLeftAlone(FakePatchwork(["new"]), make_pr(15),
+                             dry_run=True)
 
     def test_unknown_state_does_not_stop_the_others(self):
         pw = FakePatchwork(states={"1": ["new"], "2": ["new"]},

@@ -4,9 +4,11 @@ The 24 mails of the survey window (2026-12-03 to 12-12) cover 94 patches. By the
 them counted as new when their mail was sent. This page compares those 91 with the trees.
 
 **Trees, as last fetched here:** BlueZ master `a083e526e` (committed 2026-12-11 16:23 UTC), bluetooth-next
-`683a8aa7362c` (2026-12-09 17:11 UTC). **Dates are commit dates.** When a commit was pushed is not recorded
-anywhere we can read; a commit dated days before a mail was certainly public before it, one dated hours before it
-probably was.
+`683a8aa7362c` (2026-12-09 17:11 UTC).
+
+*Revised the same day after review round 3: the comparison of section 2 now keeps each line's sign, file and
+count; section 3 is new and replaces "by commit date"; the explanation "another version was applied" is withdrawn
+for the patches whose changes are identical.*
 
 ## 1. Subjects (`test/series-vs-tree.py test/replay/cases.json`)
 
@@ -44,40 +46,63 @@ that the change is absent: a maintainer may reword it.
 
 ## 2. The same change? (`test/patch-vs-commit.py <the unsanitized record>`)
 
-For the 12, the patch as patchwork has it against the commit: the changed lines each has that the other lacks.
-The record with the patches' text is kept outside the repository (other people's patches), so this table cannot be
-regenerated from the repository alone. `git patch-id` differs for all 12, which the context lines explain where the
-changed lines are equal: these are other versions of the same patches.
+For the 12: the patch as patchwork has it against the commit. Added and removed lines are compared as multisets,
+each with its sign and its file. The record with the patches' text is kept outside the repository (other people's
+patches), so this table cannot be regenerated from the repository alone.
 
-| pull request | patch | commit | committed (UTC) | changed lines |
+| pull request | patch | commit | context lines | added and removed lines |
 |---|---|---|---|---|
-| 2851 | tools/test-runner: Fix TESTHOME parsing for short paths | `3229b9f12` | 12-03 20:11 | identical (2 of 2) |
-| 2856 | tools/test-runner: Fix termination of the emulator | `f594af13a` | 12-03 20:11 | identical (2 of 2) |
-| 2872 | tools/test-runner: Add /usr/bin paths for btmon and btvirt | `78f4282c2` | 11-23 17:52 | identical (2 of 2) |
-| 2925 | a2dp: Don't suspend a sink stream on our own | `eecfd959c` | 12-01 16:19 | 1 of 19 differs on each side |
-| 2926 | bap: Don't leak the io of a PA sync that failed | `2d690b7b4` | 11-25 17:03 | 2 of 6 only in the patch, 1 of 5 only in the commit (a comment's layout) |
-| 2926 | bap: Close a pending PA or BIG sync when a sink session ends | `79162c108` | 11-25 17:03 | 2 of 16 only in the patch, 1 of 15 only in the commit (a comment's layout) |
-| 2930 | tools/test-runner: Fix TESTHOME parsing for short paths | `3229b9f12` | 12-03 20:11 | identical (2 of 2) |
-| 2930 | tools/test-runner: Fix termination of the emulator | `f594af13a` | 12-03 20:11 | identical (2 of 2) |
-| 2930 | doc/test-runner: s/CONFIG_BT_HCIBTINTEL_PCIE/CONFIG_BT_INTEL… | `b22e543ae` | 12-03 20:11 | identical (5 of 5) |
-| 2930 | tools/test-runner: Add arm64 support with QEMU | `8615375f6` | 12-03 20:11 | identical (64 of 64) |
-| 2930 | tools/test-runner: Fix snprintf(..., "%s", NULL) with -a | `4e7502652` | 12-03 20:11 | identical (8 of 8) |
-| 2930 | tools/test-runner: Fix spurious 9p root mount error | `71f224fd6` | 12-03 20:11 | identical (4 of 4) |
+| 2851 | tools/test-runner: Fix TESTHOME parsing for short paths | `3229b9f12` | 16 in the patch, 6 in the commit | identical (2 lines) |
+| 2856 | tools/test-runner: Fix termination of the emulator | `f594af13a` | 16 in the patch, 6 in the commit | identical (2 lines) |
+| 2872 | tools/test-runner: Add /usr/bin paths for btmon and btvirt | `78f4282c2` | 32 in the patch, 12 in the commit | identical (2 lines) |
+| 2925 | a2dp: Don't suspend a sink stream on our own | `eecfd959c` | 24 in the patch, 24 in the commit | one line differs: `strcmp(…)` in the patch, `strcasecmp(…)` in the commit |
+| 2926 | bap: Don't leak the io of a PA sync that failed | `2d690b7b4` | 6 and 6 | a comment's first line is laid out differently |
+| 2926 | bap: Close a pending PA or BIG sync when a sink session ends | `79162c108` | 12 and 12 | a comment's first line is laid out differently |
+| 2930 | tools/test-runner: Fix TESTHOME parsing for short paths | `3229b9f12` | 16 in the patch, 6 in the commit | identical (2 lines) |
+| 2930 | tools/test-runner: Fix termination of the emulator | `f594af13a` | 16 in the patch, 6 in the commit | identical (2 lines) |
+| 2930 | doc/test-runner: s/CONFIG_BT_HCIBTINTEL_PCIE/CONFIG_BT_INTEL… | `b22e543ae` | 32 in the patch, 12 in the commit | identical (5 lines) |
+| 2930 | tools/test-runner: Add arm64 support with QEMU | `8615375f6` | 183 in the patch, 84 in the commit | identical (64 lines) |
+| 2930 | tools/test-runner: Fix snprintf(..., "%s", NULL) with -a | `4e7502652` | 52 in the patch, 22 in the commit | identical (8 lines) |
+| 2930 | tools/test-runner: Fix spurious 9p root mount error | `71f224fd6` | 32 in the patch, 12 in the commit | identical (4 lines) |
 
-## 3. What this shows
+Nine with identical added and removed lines, three differing.
 
-- **Seven of the 24 mails said "never applied" about changes that were in the tree by commit date:** 2935 (accepted in
-  patchwork the day before), 2926 (all four changes, from the previous version), 2851, 2856 and 2872 (the whole
-  series, identical changed lines), 2930 (six of its seven patches) and 2925 (its one patch, one line different).
-  The commits are dated between 27 hours (2851) and 15 days (2926) before the mails.
-- **In six of the seven, patchwork still had the patches as new**, because the commits were made from another
-  version of the series. Checking patchwork's state (pull request A's first commit) silences only the seventh,
-  2935. The other six are what its second commit is for: the mail cannot say "never applied".
-- **Three more series (four patches) have commits dated after their mail** (2847, 2888, 2893): nothing shows their mails were wrong when sent.
+## 3. Public before the mail (`test/public-no-later-than.py <commit>=<pull request>…`)
+
+A commit's date is not the time it was pushed. But the CI opens each pull request against the master of that
+moment, and GitHub records that base. A commit that is an ancestor of a later pull request's base was public no
+later than that pull request's creation. (An outside reviewer's method, repeated here.)
+
+| series | commit | committed (UTC) | public no later than | its mail (UTC) |
+|---|---|---|---|---|
+| 2872 | `78f4282c2` | 11-23 17:52 | 11-25 22:47 (#2925, base `79162c108911`) | 12-07 23:22 |
+| 2926 | `2d690b7b4`, `79162c108` | 11-25 17:03 | 11-26 04:31 (#2930, base `79162c108911`) | 12-11 01:16 |
+| 2925 | `eecfd959c` | 12-01 16:19 | 12-02 17:07 (#2958, base `eecfd959cf5a`) | 12-11 01:16 |
+| 2851, 2856, 2930 | `3229b9f12` … `71f224fd6` | 12-03 20:11 | 12-04 16:16 (#2979, base `47eb864f06ca`) | 12-04 23:19 (2851, the earliest) |
+
+The control: `766f9ec42a39` (committed 12-10) is correctly reported as not an ancestor of #2979's base.
+
+## 4. What this shows
+
+- **At least seven of the 24 mails said "never applied" about changes that were public in the tree before the
+  mail:** 2935 (reported as applied by patchwork the day before), 2926, 2851, 2856, 2872, six of the seven patches
+  of 2930, and 2925 with one line different (`strcmp` became `strcasecmp`). The shortest margin is 7 hours (2851).
+- **Only 2935 had no patch listed as new.** For the other six, patchwork still listed patches as new. Reading
+  patchwork's state (pull request A's first commit) silences only 2935; the other six are what its second commit
+  is for: the mail cannot say "never applied".
+- **Why patchwork did not match them is established only for 2926:** its notifications say so (version 3 matched,
+  "no matching commit" for version 4's patches 3 and 4, where a comment is laid out differently).
+- **For the nine patches with identical changes, an observation and no more:** each was mailed with 8 lines of
+  context around its changes, where the commits show git's default of 3. The diff text of the mail is therefore not
+  the diff text of the commit although the change is the same. kernel.org's description of the patchwork bot says
+  it can miss a commit whose patch differs in such details; whether that is what happened here was not tested.
+- **Three more series (four patches) have commits dated after their mail** (2847, 2888, 2893): nothing shows their
+  mails were wrong when sent.
 - **For 75 patches no commit of the same subject is in either tree.** That does not show they are not applied.
+  "At least seven" is a floor.
 
-## 4. Not checked
+## 5. Not checked
 
-- When each commit was pushed.
 - Whether a commit under another subject carries any of the 75.
 - The weeks before 2026-12-03.
+- How the patchwork bot compares a mail with a commit.

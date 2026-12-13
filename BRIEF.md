@@ -198,28 +198,32 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >
 > **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapter
 > for 12-08 to 12-13. New text calls the owner "the owner", not "the operator" (his request, 12-09).
-> - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 3 (12-13). Nothing posted.**
+> - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 4 (12-13). Nothing posted.**
 >   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`. Two patch sets, each a local branch on `c7d077f185cd` in
 >     `cache/bluez-action-ci-upstream`: **A, the mail fix** (`cleanup-pr-check-patch-state`, 3 commits, `patches/`)
 >     and **B, the sync fix** (`sync-empty-new-series`, 4 commits, `patches-sync/`). Earlier tips are kept as
->     branches (`round0-20261212`, `round2-20261213`); `mutant/*` and `naive-…` there are controls, never proposals.
->   - **The round-3 request, one document for both:** `reviews/2026-12-13T0245Z-x9-round3-review-request.md`.
->     Round 2's findings and what was done: `reviews/2026-12-13T0230Z-x9-round2-findings-and-checks.md`. The reviewers'
->     texts are stored outside this repository. **Next: the owner gives the request to the reviewers.**
->   - **OPEN, the owner decides during the rounds** (his answer, 12-13): one pull request or two, and the order.
->     This said "settled" for some hours, which no word of his supported. All six reviewers, after reading remarks he
->     made to them, favour two. He had both reviewed in one document, as a connected set.
->   - **Why B is not two lines:** with the undefined name and the early return fixed and nothing else, an answer
->     `200 {}` to the list of new patches closes every series pull request and deletes its branch (the replay shows
->     all 24 closed). B's first commit makes such an answer an error. Not written, asked in the review: confirming
->     each closure by reading that series' patches first.
->   - **Seven of the 24 mails were wrong, not two** (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`):
->     the changes of 2935, 2926, 2851, 2856, 2872, 2925 and six of 2930's seven patches were in the tree by commit
->     date. For six of the seven patchwork still listed patches as new (another version was applied), so A's second
->     commit, the mail's wording, is what fixes them.
->   - **Tested, all in containers:** A 23 unit tests (`main` fails 21), B 13 (`main` fails 6); ten variants with one
->     check removed all fail; the replay of the whole bot, 19 runs, passes every check (`RESULT-20261213.md` in the
->     dossier's `test/replay/`). Its patch states are reconstructed; its mails are compared after their `Created:` line.
+>     branches (`round0-…`, `round2-…`, `round3-20261213`, `sync-round3-20261213`); `mutant*/…` and `naive-…` there
+>     are controls, never proposals.
+>   - **The round-4 request, one document:** `reviews/2026-12-13T0500Z-x9-round4-review-request.md`. A for a last look;
+>     B held. Round 3's findings and what was done: `reviews/2026-12-13T0400Z-x9-round3-findings-and-checks.md`.
+>     Reviewer texts are stored outside this repository; the text given as Reviewer 3's in round 3 was a copy of
+>     Reviewer 2's. **Next: the owner gives the request to the reviewers.**
+>   - **Round 3, five distinct answers:** two pull requests, A first, A not to wait for B. The owner has not said so
+>     himself yet ("decide during the rounds", 12-13).
+>   - **OPEN, the owner's decision: what B becomes.** Not sent now and only offered in A's text (how the texts
+>     stand; a reviewer: the state it repairs has not been seen, its lines date from 2022); sent as it is; with each
+>     closure confirmed first by reading that series' patches (three reviewers); or cut to its first two commits.
+>   - **Why B is delicate:** the cleanup closes for good every series pull request missing from one list. B's first
+>     commit refuses malformed answers and wrong ids, but a well-formed wrong list cannot be seen: the replay runs
+>     `200 []` with every patch new, and B closes all 24. Upstream's sync closes in a dry run on purpose (`f102fd6`).
+>   - **At least seven of the 24 mails were wrong** (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`):
+>     2935, 2926, 2851, 2856, 2872, six of 2930's seven patches, and 2925 with one line different, each public in
+>     the tree before its mail (a later CI pull request has it in its base). Only 2935 had no patch listed as new.
+>     The nine patches with identical changes were mailed with 8 lines of context, not 3; the cause is not tested.
+>   - **A since round 3:** the mail is composed before the close (a series without what it needs waits); answers are
+>     checked to be about the series and patch asked for; a null series name takes the first patch's.
+>   - **Tested, all in containers:** A 32 test methods (`main` fails 27), B 19 (`main` fails 11); 19 variants with
+>     one check removed all fail; the replay, 23 runs, passes every check (`RESULT-20261213-round4.md`).
 > - **Upstream (read 2026-12-12):**
 >   - CO-38's BlueZ test APPLIED 12-10 (`766f9ec42a39`); the bot's "resend" mail about it is wrong, nothing to send.
 >   - **CO-25: Zijun Hu's firmware mail of 12-07 is unanswered.** The files are verified and staged

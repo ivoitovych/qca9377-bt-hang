@@ -1,6 +1,6 @@
-From 51b610943a72b8e9e724fbb58e56ebc77f40ed05 Mon Sep 17 00:00:00 2001
+From 6bb6cb20e0c87fcd5878dbc8225c1df81956f96a Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
-Date: Sun, 13 Dec 2026 03:22:11 +0100
+Date: Sun, 13 Dec 2026 04:48:37 +0100
 Subject: [PATCH 2/4] patchwork: return an empty list when no patch is new
 
 get_series_by_state() returns 'series' when no patch is in the given
@@ -14,7 +14,7 @@ Return the empty list.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/libs/patchwork.py b/libs/patchwork.py
-index ac2e5f0..323bd56 100755
+index dd5d48b..0a91d2f 100755
 --- a/libs/patchwork.py
 +++ b/libs/patchwork.py
 @@ -150,7 +150,7 @@ class Patchwork():
