@@ -5289,6 +5289,17 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   caller returns before its cleanup. The replay did not show it, because 22 other series were still new.
 - **The owner is not "the operator".** The owner asked on 12-09 that the word not be used for him; new text says
   "the owner". Older text is unchanged.
+- **Fixes that were proposed and not made, and a decision that was not taken (12-13).** Record fixes proposed on
+  12-08 waited five days for a yes that nobody had asked for plainly, and the same gaps met the next restart of
+  the work. The owner approved them on 12-13 and they were made that night. Lists written inside cells had cut
+  STATUS's Submissions table after four rows of twenty, and its Issues table after ten of seventy, for any reader
+  that takes a table up to its first non-table line (`devtools/status-tables` now checks both). The stale header
+  and the CO-25, CO-02 v2 and CO-44 notes got dated additions. Two attributions were wrong. A fixed order of
+  contributions, and "wait until the previous one is sent", had been written down as the owner's rule: his rule
+  is one patch or one connected set under review at a time, and the order is a recommendation that allows
+  exceptions. X9's scope had been written down as "settled" on the strength of reviewers' replies to remarks of
+  his: he decides it during the review rounds. His wish the same night: keep the reasoning in the records, and
+  do not turn it into rules, which limit and waste.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

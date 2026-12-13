@@ -2630,14 +2630,16 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
     2026-12-10 17:00 and 12-12 10:00.
   - The mail itself is recent: added 2026-09-10 (`8ef6a7f4a1`, `720a435437`).
 - **How often** (`tmp/ci-bot-false-resend-20261212/survey.py`: each such mail in the list archive from 2026-12-03,
-  where the local copy starts, against patchwork and the BlueZ tree): 24 mails.
+  where the local copy starts, against patchwork and the BlueZ tree): 24 mails. That is the count of this window,
+  not of the bot's whole history; the weeks before it were not surveyed (noted 2026-12-13).
   - **1 wholly wrong:** ours.
   - **1 more wrong:** pull request 2926, a four-patch series. Its mail of 12-11 01:16 says the series was never
     applied. **Corrected 2026-12-13** (a round-2 reviewer's finding, checked in the tree): this said "partly wrong",
     with patches 1 and 2 in master. All four are in master, committed together on 2026-11-25 (`9de52c6b51c4`,
-    `b0ffc6b9241f`, `2d690b7b42ed`, `79162c108911`). The pull request carried version 4 of the series. By two
-    reviewers' reading of patchwork's notifications (not checked here), version 3 was applied in full, and version
-    4's patches 3 and 4 differ from it only in a comment's layout, so patchwork found "no matching commit" for them
+    `b0ffc6b9241f`, `2d690b7b42ed`, `79162c108911`). The pull request carried version 4 of the series. Patchwork's
+    two notifications of 11-25 (read 2026-12-13 in the list archive) show it: the one for version 3 lists all four
+    commits; the one for version 4 lists two and says "no matching commit" for patches 3 and 4. Those two differ
+    from version 3 only in a comment's layout, so patchwork matched nothing to them
     and still has them as "new". (This first said they "were touched up when applied"; corrected the same day.) So that mail is wholly wrong too, and reading patchwork's state alone
     cannot catch it. The other 22 series are not yet checked against the tree in the same way.
   - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`). Three are
@@ -2663,7 +2665,7 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   request is left to the sync instead of being closed here, because only the sync deletes its branch.
   - **Tested the same day with the whole bot in a container,** against stand-ins for GitHub, patchwork and the mail
     server, on all 24 series: the unmodified bot sends the 24 real mails again; the fixed one sends 22 identical
-    ones, none for ours, and a list of the pending patches for the partly applied series
+    ones, none for ours, and a list of the pending patches for pull request 2926, then taken as partly applied
     (`contributions/X9-bluez-ci-bot-resend-mail/test/replay/`).
   - **Reworked the same evening after the first review round** (one outside reviewer, "submit after changes";
     `reviews/2026-12-12T2300Z-x9-round1-reviewer-2-findings-and-checks.md`): an answer that cannot be read or judged
@@ -2674,6 +2676,17 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
     and an early return in `sync_patchwork.py`); a pending patch without a name would fail after the close; the
     2926 example above; the mail's plural and tense. The list of what is to do is in `BRIEF.md`'s hand-off of
     12-13. Not yet reworked.
+  - **What the evidence shows and what it does not (added 2026-12-13).** Two of the 24 mails are shown to be
+    wrong: ours and pull request 2926's. The other 22 series were "new" in patchwork and were not compared with
+    the tree, and 2926 shows that "new" does not mean "not applied"; so two is a floor. The replay's patch
+    states at mail time are reconstructed (from each commit's date, or from a later repost by the same
+    submitter), not patchwork's state as it was. The bot's earlier closures, our CO-02 pull requests on 11-11/12
+    among them, were of series that were not applied; nothing shows those mails were wrong. That all 20 unit
+    tests pass with the type checks removed is one reviewer's report, not reproduced here.
+  - **The scope question is open (2026-12-13).** Whether the sync's own defect is fixed in the same pull request
+    is decided by the owner during the review rounds. The maintainer and, after reading remarks the owner made
+    to them, all six reviewers recommend keeping it out and fixing it separately; three of the six had wanted
+    one pull request before.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
   `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
   branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept

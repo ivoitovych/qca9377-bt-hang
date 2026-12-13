@@ -3,6 +3,18 @@
 **State (2026-12-12, late): three commits and a pull request text, reworked after the first review round; round 2
 is open. Nothing is posted.**
 
+**State (2026-12-13): round 2 is done (six outside reviewers, all "submit after changes"). The commits, the pull
+request text and the replay record here are still the round-2 versions, and the work is paused. Nothing is
+posted.** Known to be wrong or unqualified in them until the rework:
+- pull request 2926 is not "partly applied": all four of its changes are in BlueZ master; patchwork matched
+  version 3 and left version 4's patches 3 and 4 "new";
+- the 24 mails are those of the list archive's window from 2026-12-03; two are shown to be wrong, and the other
+  22 series were not compared with the tree;
+- the replay's patch states are reconstructed from commit and repost dates.
+
+Whether the sync script's own defect goes into the same pull request is open: the owner decides it during the
+review rounds. `docs/issues.md` X9 and `BRIEF.md` have the list of what is to do.
+
 - **Project:** `github.com/bluez/action-ci`, branch `main`, base `c7d077f185cd` (2026-11-12). The issue is
   `docs/issues.md` X9.
 - **Already reported or fixed?** No (2026-12-12): the repository has no issues, and none of its 11 pull requests is

@@ -14903,6 +14903,71 @@ dmhrc=$(dmh_rc "$DMH/shallow")
     || bad "doc-main-hashes on a shallow clone returned rc=$dmhrc (want 3)"
 rm -rf "$DMH"
 
+# ── A TABLE OF STATUS MUST NOT BE CUT BY A CELL WRITTEN OVER SEVERAL LINES ──
+#
+# 2026-12-05: a list was written inside a cell of the Submissions table, as
+# lines of its own. A Markdown table ends at its first line that does not start
+# with `|`, so the table ended there: the hosting site drew the later rows as
+# text, and a reader of the rows saw 4 of 20, without the row that says CO-02 v1
+# was withdrawn. The Issues table was cut the same way at its tenth row of 70.
+# Found 2026-12-08, repaired 2026-12-13. devtools/status-tables reads both
+# tables as such a reader does; repo-validate runs it on the page at every save.
+STT=$(mktemp -d)
+stt_page() {   # $1 = file, $2 = the first Submissions row, $3 = the Issues row
+    {
+        printf '## Submissions\n\n| what | component | state | milestones | next |\n|---|---|---|---|---|\n'
+        printf '%s\n' "$2"
+        printf '| second patch | BlueZ | applied | m | n |\n\n'
+        printf '## Issues\n\n| id | issue | component | evidence | state | next |\n|---|---|---|---|---|---|\n'
+        printf '%s\n\nText after the table.\n' "$3"
+    } > "$1"
+}
+stt_rc() { devtools/status-tables "$@" >"$STT/out" 2>&1; echo $?; }
+STT_ROW='| first patch | kernel | sent | m | a<br>• b |'
+STT_ISSUE='| `BT-1` | i | c | e | s | n |'
+stt_page "$STT/whole.md" "$STT_ROW" "$STT_ISSUE"
+sttrc=$(stt_rc "$STT/whole.md" --expect "second patch")
+[[ "$sttrc" == 0 && "$(cat "$STT/out")" == *"2 submission rows, 1 issue rows"* ]] \
+    && ok "status-tables reads a page whose cells keep their lists inside the cell, and counts its rows" \
+    || bad "status-tables on a whole page: rc=$sttrc: $(cat "$STT/out")"
+# The defect itself: the list of a cell on lines of its own.
+stt_page "$STT/cut.md" $'| first patch | kernel | sent | m | a\n- b\n- c |' "$STT_ISSUE"
+sttrc=$(stt_rc "$STT/cut.md")
+[[ "$sttrc" == 1 && "$(cat "$STT/out")" == *"the table ends at line 6"*"1 row line(s) follow it, the first at line 8"* ]] \
+    && ok "status-tables refuses a table cut by a cell written over several lines, naming the line and the rows lost" \
+    || bad "status-tables on a cut table: rc=$sttrc: $(cat "$STT/out")"
+sttrc=$(stt_rc "$STT/cut.md" --expect "second patch")
+[[ "$sttrc" == 1 && "$(cat "$STT/out")" == *"no row a reader sees has 'second patch'"* ]] \
+    && ok "status-tables: a record behind the cut is reported as not seen" \
+    || bad "status-tables did not miss a record behind the cut: rc=$sttrc: $(cat "$STT/out")"
+# The same defect in the last row loses no row, only the end of its cell.
+stt_page "$STT/open.md" "$STT_ROW" $'| `BT-1` | i | c | e | s | n\n- more |'
+sttrc=$(stt_rc "$STT/open.md")
+[[ "$sttrc" == 1 && "$(cat "$STT/out")" == *"'## Issues': the row at line 12 does not end with '|'"* ]] \
+    && ok "status-tables refuses a last row whose cell runs on below the table" \
+    || bad "status-tables on an open last row: rc=$sttrc: $(cat "$STT/out")"
+stt_page "$STT/short.md" '| first patch | kernel | sent | m |' "$STT_ISSUE"
+sttrc=$(stt_rc "$STT/short.md")
+[[ "$sttrc" == 1 && "$(cat "$STT/out")" == *"the row at line 5 has 4 cells, the header has 5"* ]] \
+    && ok "status-tables refuses a row with fewer cells than the header" \
+    || bad "status-tables on a short row: rc=$sttrc: $(cat "$STT/out")"
+sttrc=$(stt_rc "$STT/whole.md" --expect "a patch that is not there")
+[[ "$sttrc" == 1 ]] \
+    && ok "status-tables fails when an expected submission record is missing from a whole table" \
+    || bad "status-tables accepted a missing expected record: rc=$sttrc"
+printf '# A page\n\nNo tables here.\n' > "$STT/none.md"
+sttrc=$(stt_rc "$STT/none.md")
+[[ "$sttrc" == 1 && "$(cat "$STT/out")" == *"no '## Submissions' section"* ]] \
+    && ok "status-tables: a page without the sections is a failure, never a clean result" \
+    || bad "status-tables on a page without tables: rc=$sttrc: $(cat "$STT/out")"
+# The check must be wired in. Comments stripped: a mention in a comment is not a call.
+# Counted, not `grep -q` at the end of a pipeline, which pipefail inverts.
+STT_CALLS=$(grep -v '^[[:space:]]*#' devtools/repo-validate | grep -c 'devtools/status-tables' || true)
+(( STT_CALLS > 0 )) \
+    && ok "repo-validate runs status-tables on docs/STATUS.md" \
+    || bad "repo-validate does not call devtools/status-tables"
+rm -rf "$STT"
+
 # ── NON-ASCII IN THE LOGS, WHICH THE UPSTREAM REPORT NOW DEPENDS ON ──────
 #
 # The second headset that reproduced the fault is recorded by BlueZ, the kernel

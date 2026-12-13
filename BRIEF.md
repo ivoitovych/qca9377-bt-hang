@@ -92,7 +92,7 @@ Recent detail may be shortened. Settled state is never dropped.
     `HCI_NOTIFY_ENABLE_SCO_TRANSP`; the dying command is neither always nor never answered.
 - **"D" ids differ.** D1–D14 (`contributions/review-2026-11-02/followups.md`) are recommendations
   on review findings, each with a dated state: send conditions, not operator decisions unless the
-  state says he settled one. The 11-16 list's D1 is CO-46's route; D-4/D-6 he decided (STATUS).
+  state says he settled one. The 11-16 list's D1 is CO-46's route; he decided D-4 (STATUS) and D-6 (12-01 hand-off).
 - **Which record is current:** `docs/STATUS.md`'s submission rows for every upstream state; its
   issue rows and the list below follow them.
 
@@ -206,11 +206,11 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   - **To do, agreed by most reviewers:**
 >     1. `sync_patchwork.py` does not close the pull request we leave to it when no patch at all is new
 >        (`libs/patchwork.py` `get_series_by_state()` returns the undefined `series`; `main()` returns before
->        `cleanup_pullrequest()`). **Settled 2026-12-13 after a cross-review and the owner's remarks** (a
->        maintainer must be free to take each fix on its own; five of six reviewers agree): **NOT in this pull
->        request.** This one keeps three commits (decision, mail, tests), says plainly that the sync's cleanup does
->        not run when no patch is new, and offers the follow-up. The sync fix is a later, separate pull request, and
->        it is NOT two lines: a reviewer showed that with the early return gone, a malformed `200 {}` answer closes
+>        `cleanup_pullrequest()`). **OPEN: the owner decides it during the review rounds** (his answer, 12-13; this
+>        said "settled" for some hours, which no word of his supported). Recommended by the maintainer and, after
+>        reading remarks he made to them, by all six reviewers (three had wanted one pull request): keep it OUT of
+>        this pull request, say plainly that the sync's cleanup does not run when no patch is new, fix it apart.
+>        That fix is NOT two lines: a reviewer showed that with the early return gone, a malformed `200 {}` answer closes
 >        every CI pull request and deletes its branch. It needs the collection checked first. One reviewer would
 >        also split decision and mail into two pull requests; the other five keep them together.
 >     2. Take the pending patches' names from the series entry, and check them before closing, so that a bad answer
@@ -221,10 +221,10 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >     5. The mail: number-neutral, and scoped in time ("When the CI checked, patchwork listed the following as
 >        new"). Reviewers differ on keeping "the CI takes no further action".
 >     6. **Pull request 2926 is NOT partly applied** (checked 12-13: all four in BlueZ master, `2d690b7b4`,
->        `79162c108`). By two reviewers' reading of patchwork's notifications (not checked here), version 3
->        was applied in full, and version 4's patches 3 and 4 differ from it only in a comment's layout, so
->        patchwork found "no matching commit" for them and keeps them "new". Rewrite the example in
->        commit 2, the pull request text and `docs/issues.md` X9, and check the other 22 series against `git log`.
+>        `79162c108`). Patchwork's two notifications of 11-25, read 12-13 in the list archive: version 3's lists
+>        the four commits; version 4's says "no matching commit" for patches 3 and 4 (a comment's layout differs),
+>        and they stay "new". Rewrite the example in commit 2 and the pull request text. "2 wrong of 24" is a floor
+>        inside the archive's window (from 12-03): check the other 22 series against `git log`.
 >     7. "Applied 12-10 17:38" is the commit time, not the push. Anchor on patchwork's notification (12-11 16:40
 >        UTC) and drop "23 hours".
 >     8. The replay: say that the control compares after normalising the shifted `Created:` line, and that the
@@ -240,7 +240,7 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   - gvfs !369: no change; a ping is due about 12-17.
 > - **Ready, waiting for the owner:** CO-44 (two rounds, all "send"; still applies to bluetooth-next `683a8aa7362c`;
 >   his `Cc: stable` choice, Signed-off-by, the send). CO-02 v2 (review request written 12-08; re-read it against
->   the 12-09 tip before it goes to reviewers; whether its round may start before CO-44 is sent is his call).
+>   the 12-09 tip before it goes to reviewers; his rule: one item under review at a time; the order is a recommendation, 12-13).
 > - **The defect-discovery branch:** to merge (a real merge, his decision 12-09) at `81d9345a` or later. Test merge
 >   clean, suite green. **Blocked only by the publish scan's wording list,** which flags the testing term in eight
 >   dated pages; the owner leans to dropping that entry (asked 12-09, not yet confirmed).
@@ -249,8 +249,8 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   (12-09) may help U34; untested.
 > - **The laptop:** stopped abruptly 2026-12-12 20:08:56, booted 20:10:29. A trial `stock-fixed` #1 is open again
 >   since then; the rows of the two boots before it are not checked. STATUS's machine section does not have this yet.
-> - **Not done:** STATUS's header still says "As of 2026-12-05"; the CO-02 v2 register row still says "not built
->   or tested"; the reviews of 12-05 on these records proposed fixes that wait for the owner's yes.
+> - **Corrected 12-13 on the owner's word** (record fixes proposed 12-08): STATUS's two cut tables and its header;
+>   the CO-25, CO-02 v2 and CO-44 notes; the review-order wording. Not done: STATUS's machine section (line above).
 >
 > **UPDATE 2026-12-03, 02:45 local (supersedes everything below where they differ).**
 > - **gvfs !369: done on our side; waiting for the maintainer, Ondrej Holy.**

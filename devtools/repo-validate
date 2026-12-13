@@ -344,6 +344,28 @@ if [[ -x "$ROOT/devtools/doc-main-hashes" ]]; then
     esac
 fi
 
+# --- the tables of docs/STATUS.md read whole ----------------------------------
+# A list written inside a cell as lines of its own ends the table at that line:
+# from 2026-12-05 to 12-13 a reader of the Submissions rows saw 4 of 20
+# (devtools/status-tables). The three records named are old ones that stay.
+# A tree without that page, or with a page without the section (the suite's
+# scratch repositories), is said to be skipped, not shown as passed.
+if [[ -x "$ROOT/devtools/status-tables" ]]; then
+    if [[ -f "$ROOT/docs/STATUS.md" ]] && grep -qx '## Submissions' "$ROOT/docs/STATUS.md"; then
+        if stt=$("$ROOT/devtools/status-tables" "$ROOT/docs/STATUS.md" \
+                --expect 'MGMT: Fix Read Advertising Features hiding instances' \
+                --expect 'hci_conn: fix SCO connection reuse' \
+                --expect 'Stable backport of `dc16388d45ec`' 2>&1); then
+            printf '  ✓ %s\n' "$(tail -1 <<<"$stt")"
+        else
+            printf '  ✗ %s\n' "the tables of docs/STATUS.md"; fail=1
+            sed 's/^/      /' <<<"$stt"
+        fi
+    else
+        printf '  • %s\n' "no docs/STATUS.md with a Submissions section here: its tables are not checked"
+    fi
+fi
+
 if (( fail )); then echo "VALIDATION FAILED ($checked checked)"; exit 1; fi
 if (( checked == 0 )); then
     echo "no checkable files ($enumerated tracked/staged, none are scripts, units, rules, json or python)"

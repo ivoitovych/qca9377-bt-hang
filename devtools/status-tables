@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Check that the Submissions and Issues tables of docs/STATUS.md can be read whole.
+
+A Markdown table ends at its first line that does not start with `|`. GitHub's
+renderer reads it that way and so does every simple reader of this page. A cell
+written over several lines (a list inside a cell) therefore cuts the table: the
+rows after it are not rows any more. From 2026-12-05 to 2026-12-13 the
+Submissions table ended at such a cell and a reader of its rows saw 4 of 20;
+the Issues table ended at its tenth row. Inside a cell, write `<br>•`.
+
+Checked, for each of the two tables:
+  - it exists, with a header and a separator line;
+  - no row follows the table's end inside its section (the table is not cut);
+  - every row ends with `|` and has as many cells as the header;
+  - each --expect text is found in the first cell of a Submissions row that a
+    reader stopping at the table's end still sees.
+
+usage: status-tables <STATUS.md> [--expect <text>]...
+exit:  0 whole; 1 a defect, each named with its line; 2 usage or unreadable file.
+"""
+import re
+import sys
+
+HEADINGS = ("## Submissions", "## Issues")
+
+
+def cells(line):
+    body = line.strip()
+    body = body[1:] if body.startswith("|") else body
+    body = body[:-1] if body.endswith("|") and not body.endswith("\\|") else body
+    return [c.strip() for c in re.split(r"(?<!\\)\|", body)]
+
+
+def check(lines, heading, problems):
+    """The rows (line number, text) a reader stopping at the table's end sees."""
+    try:
+        start = next(n for n, l in enumerate(lines) if l.strip() == heading)
+    except StopIteration:
+        problems.append(f"no '{heading}' section")
+        return []
+    end = next((n for n in range(start + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
+    section = list(enumerate(lines[start + 1:end], start + 2))  # (1-based line number, text)
+    table = [(n, l) for n, l in section if l.startswith("|")]
+    if len(table) < 2 or not set(cells(table[1][1])[0]) <= set("-: ") or not cells(table[1][1])[0]:
+        problems.append(f"'{heading}': no table with a header and a separator line")
+        return []
+    seen, first_break = [], None
+    for n, l in section:
+        if l.startswith("|"):
+            if first_break is None:
+                seen.append((n, l))
+        elif seen and first_break is None:
+            first_break = (n, l)
+    if len(seen) < len(table):
+        lost = len(table) - len(seen)
+        problems.append(f"'{heading}': the table ends at line {first_break[0]} ({first_break[1].strip()[:50]!r}) "
+                        f"and {lost} row line(s) follow it, the first at line {table[len(seen)][0]}: "
+                        f"a cell written over several lines cuts the table; write <br>• inside the cell")
+    width = len(cells(table[0][1]))
+    for n, l in table[2:]:
+        if not l.rstrip().endswith("|"):
+            problems.append(f"'{heading}': the row at line {n} does not end with '|' (its last cell is left open)")
+        elif len(cells(l)) != width:
+            problems.append(f"'{heading}': the row at line {n} has {len(cells(l))} cells, the header has {width}")
+    return seen[2:]
+
+
+def main(argv):
+    expect, paths, i = [], [], 0
+    while i < len(argv):
+        if argv[i] == "--expect" and i + 1 < len(argv):
+            expect.append(argv[i + 1])
+            i += 2
+        elif argv[i].startswith("-"):
+            print(__doc__.strip().splitlines()[-2], file=sys.stderr)
+            return 2
+        else:
+            paths.append(argv[i])
+            i += 1
+    if len(paths) != 1:
+        print("usage: status-tables <STATUS.md> [--expect <text>]...", file=sys.stderr)
+        return 2
+    try:
+        lines = open(paths[0], encoding="utf-8").read().splitlines()
+    except OSError as e:
+        print(f"status-tables: {e}", file=sys.stderr)
+        return 2
+    problems, seen = [], {}
+    for heading in HEADINGS:
+        seen[heading] = check(lines, heading, problems)
+    firsts = [cells(l)[0] for _, l in seen[HEADINGS[0]]]
+    for text in expect:
+        if not any(text in first for first in firsts):
+            problems.append(f"'{HEADINGS[0]}': no row a reader sees has {text!r} in its first cell")
+    for p in problems:
+        print(f"status-tables: {p}")
+    if problems:
+        return 1
+    print(f"the STATUS tables read whole: {len(seen[HEADINGS[0]])} submission rows, "
+          f"{len(seen[HEADINGS[1]])} issue rows")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
