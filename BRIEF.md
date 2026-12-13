@@ -206,8 +206,13 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   - **To do, agreed by most reviewers:**
 >     1. `sync_patchwork.py` does not close the pull request we leave to it when no patch at all is new
 >        (`libs/patchwork.py` `get_series_by_state()` returns the undefined `series`; `main()` returns before
->        `cleanup_pullrequest()`). Two reviewers want it fixed in this pull request as its own commit, two want it
->        separate, two accept either. **The owner decides.** Either way: stop saying the sync always closes it.
+>        `cleanup_pullrequest()`). **Settled 2026-12-13 after a cross-review and the owner's remarks** (a
+>        maintainer must be free to take each fix on its own; five of six reviewers agree): **NOT in this pull
+>        request.** This one keeps three commits (decision, mail, tests), says plainly that the sync's cleanup does
+>        not run when no patch is new, and offers the follow-up. The sync fix is a later, separate pull request, and
+>        it is NOT two lines: a reviewer showed that with the early return gone, a malformed `200 {}` answer closes
+>        every CI pull request and deletes its branch. It needs the collection checked first. One reviewer would
+>        also split decision and mail into two pull requests; the other five keep them together.
 >     2. Take the pending patches' names from the series entry, and check them before closing, so that a bad answer
 >        cannot fail after the close.
 >     3. `get_series()`: an answer that is not a series (a list, for example) must wait, not raise.
@@ -216,7 +221,9 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >     5. The mail: number-neutral, and scoped in time ("When the CI checked, patchwork listed the following as
 >        new"). Reviewers differ on keeping "the CI takes no further action".
 >     6. **Pull request 2926 is NOT partly applied** (checked 12-13: all four in BlueZ master, `2d690b7b4`,
->        `79162c108`). Two were touched up when applied, so patchwork keeps them "new". Rewrite the example in
+>        `79162c108`). By two reviewers' reading of patchwork's notifications (not checked here), version 3
+>        was applied in full, and version 4's patches 3 and 4 differ from it only in a comment's layout, so
+>        patchwork found "no matching commit" for them and keeps them "new". Rewrite the example in
 >        commit 2, the pull request text and `docs/issues.md` X9, and check the other 22 series against `git log`.
 >     7. "Applied 12-10 17:38" is the commit time, not the push. Anchor on patchwork's notification (12-11 16:40
 >        UTC) and drop "23 hours".

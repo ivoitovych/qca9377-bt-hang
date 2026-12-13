@@ -2635,8 +2635,10 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - **1 more wrong:** pull request 2926, a four-patch series. Its mail of 12-11 01:16 says the series was never
     applied. **Corrected 2026-12-13** (a round-2 reviewer's finding, checked in the tree): this said "partly wrong",
     with patches 1 and 2 in master. All four are in master, committed together on 2026-11-25 (`9de52c6b51c4`,
-    `b0ffc6b9241f`, `2d690b7b42ed`, `79162c108911`). Patches 3 and 4 were touched up when applied, so patchwork never
-    matched them and still has them as "new". So that mail is wholly wrong too, and reading patchwork's state alone
+    `b0ffc6b9241f`, `2d690b7b42ed`, `79162c108911`). The pull request carried version 4 of the series. By two
+    reviewers' reading of patchwork's notifications (not checked here), version 3 was applied in full, and version
+    4's patches 3 and 4 differ from it only in a comment's layout, so patchwork found "no matching commit" for them
+    and still has them as "new". (This first said they "were touched up when applied"; corrected the same day.) So that mail is wholly wrong too, and reading patchwork's state alone
     cannot catch it. The other 22 series are not yet checked against the tree in the same way.
   - 22 right about "not applied" when sent. One of them was applied a day later (`1dc8af9473a0`). Three are
     superseded today, because they were resent after the mail (corrected the same day: this said "already

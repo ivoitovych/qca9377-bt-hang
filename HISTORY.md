@@ -5282,7 +5282,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
 - **X9, the mail.** Round 1 kept the old text "never applied to the tree" for a series with all patches pending. A
   reviewer pointed out that the bot cannot know that. The mail now lists what patchwork still has as new.
 - **X9, "partly applied".** Pull request 2926 was recorded as having two of four patches applied. All four are in
-  BlueZ master, committed together on 11-25; two were touched up when applied, so patchwork never matched them and
+  BlueZ master, committed together on 11-25; the pull request's version differs from the applied one only in a comment's layout, so patchwork never matched two of them and
   they stay "new" (found by a round-2 reviewer, checked in the tree 12-13).
 - **X9, "the sync closes it".** The fix leaves an applied series to the bot's sync step. Four round-2 reviewers
   found that the sync does not get there when no patch at all is new: a helper returns an undefined name, and the
