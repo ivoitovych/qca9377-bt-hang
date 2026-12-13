@@ -16,6 +16,10 @@ on this page. Nothing is posted upstream; the project's owner opens the pull req
 - **For B: only corrections.** B is improved where the reviews were certain and is otherwise held. What it should
   become is the owner's decision (section 7). If you see a reason for or against an option that round 3 did not
   give, say it.
+- **Research, requested explicitly, for the owner's two decisions** (added after the request was first published):
+  whether A and B go upstream as two pull requests or one, and in which order; and what B becomes. Please do your
+  own research for both, as deep as you find useful, and give a recommendation with its reasons. Questions 7 and 8
+  say what would help.
 
 Upstream: `github.com/bluez/action-ci`, branch `main`, base `c7d077f185cd` (2026-11-12). The bot is a GitHub
 Action; `bluez/bluez` and `bluez/bluetooth-next` run it from `main` on a schedule, so a merge is live at the next
@@ -410,6 +414,21 @@ At present A's text offers the fix and B is not sent, which is the first option.
 5. **Section 6:** is "at least seven … public in the tree before the mail" fair as stated? Is the observation
    about the context lines worded without claiming a cause?
 6. **Section 7:** a reason for or against an option that is not in the table yet.
+7. **Research for the owner's decision on B** (section 7). Which of the four options do you recommend, and why?
+   Evidence that would help, from sources you can check yourself: whether the state B repairs (no new patch in the
+   project, so that the sync step fails) has ever occurred, for example in the public logs of `bluez/bluez`'s and
+   `bluez/bluetooth-next`'s Sync workflow runs; how often a list of patchwork can be wrong or incomplete (an empty
+   or short answer, a page not followed); how this maintainer has handled reconciliation, closing and dry runs in
+   this repository's history (`f102fd6` is one example); and how similar bots that mirror patchwork to GitHub decide
+   to close a pull request.
+8. **Research for the owner's decision on scope:** two pull requests or one, and in which order. Round 3 was
+   unanimous for two, A first; the owner has not decided yet. What in this repository's and this maintainer's
+   practice, or in the risks of each patch set as they stand now, supports or weakens that? If B is not sent now,
+   is offering it in A's text the right way to tell the maintainer about the defect, or would an issue, or nothing,
+   be better?
+
+For 7 and 8, please say what you checked yourself and what you infer, and where you could not find out. The
+decisions stay with the owner; your research is what he will decide on.
 
 ## 9. The commits in full
 
