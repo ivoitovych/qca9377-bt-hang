@@ -2450,6 +2450,12 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     what the headset did, not in what the laptop did. Why it came back once and not twice is not known; one
     difference seen in the log: the audio stream was playing at the first disconnect (`STREAMING -> CLOSING`)
     and idle at the second (`OPEN -> CLOSING`). One case each, so this is a lead, not a cause.
+  - **The third attempt, with music playing on purpose, came back again.** The owner reconnected the headset
+    (23:49:08), played music, returned to the panel and disconnected at 23:58:10. Log: `STREAMING ->
+    CLOSING` at 23:58:10.685, link down at 23:58:10.938 with reason 3, `connected_callback()` at
+    23:58:12.698 (1.76 s later), then "incoming connect" for the hands-free profile, AVDTP and AVCTP, A2DP
+    connected at 23:58:13.834. Three attempts now: playing, back; idle, stays away; playing, back. The
+    lead holds in all three: the MOMENTUM 4 comes back when the link is cut while it is playing.
   - **Also in the window:** the Bluetooth panel had started discovery at 23:38:45 (the panel does so while it is
     open). Whether that plays a part is not known; a bonded device can page the laptop without it.
   - **Not known yet.** Whether the MOMENTUM 4 always reconnects after a host-side disconnect, and how soon;
