@@ -2715,6 +2715,21 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - **Round 4 prepared:** `reviews/2026-12-13T0500Z-x9-round4-review-request.md`. Tests, all in containers: A 32 test
     methods (`main` fails 27), B 19 (`main` fails 11), 19 variants all failing, the replay's 23 runs passing
     every check. Nothing posted.
+  - **Round 4, 2026-12-14: six answers with their own research** (findings and what was done in
+    `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`). All six: two pull requests, A first; B not sent
+    now and only offered in A's text. Four would submit A as it stood. Two found that the mail's fields were
+    checked before the close but the message itself was still built after it, so text that the email library
+    refuses in a header closed the pull request without its mail. Checked and true; now the whole message is
+    composed before the close and sent after it. On B, none found a trace that the state it repairs ever
+    occurred: the run that sent our mail processed 168 series, and patchwork lists 422 new patches today.
+    Since `fa19384` (2026-09) a closed pull request is not made again, so a wrong closure is final; the
+    comparable bot, by five reviewers' reading, reads a series again before closing its pull request.
+  - **Evidence corrected again:** "public no later than" took the base GitHub reports for a pull request as
+    the commit it was built on; they differ for two of the four used. It now takes the parent of the pull
+    request's first commit, and every conclusion stands (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`).
+  - **Round 5 prepared, A alone:** `reviews/2026-12-14T0530Z-x9-round5-review-request.md`. A has 38 test
+    methods (`main` fails 31), 14 variants all failing; the replay's 23 runs pass every check with the new
+    code. Nothing posted.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.
   `cleanup_pr.py` closes without deleting; only the sync deletes. Seen in the replay for all 23, and on GitHub the
   branches `1223785` (pull request 2935) and `1222368` (2926) existed on 2026-12-12. Whether upstream wants them kept

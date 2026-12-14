@@ -10,6 +10,10 @@ them counted as new when their mail was sent. This page compares those 91 with t
 count; section 3 is new and replaces "by commit date"; the explanation "another version was applied" is withdrawn
 for the patches whose changes are identical.*
 
+*Revised 2026-12-14 after review round 4: section 3 took the base that GitHub reports for a pull request as the
+commit it was built on. Two reviewers found that the two can differ, and they do for two of the four pull requests
+used. The table now uses the parent of the pull request's first commit. Every conclusion stands.*
+
 ## 1. Subjects (`test/series-vs-tree.py test/replay/cases.json`)
 
 A subject found is a sign that the change, or a version of it, is in the tree. A subject not found does not show
@@ -69,18 +73,28 @@ Nine with identical added and removed lines, three differing.
 
 ## 3. Public before the mail (`test/public-no-later-than.py <commit>=<pull request>…`)
 
-A commit's date is not the time it was pushed. But the CI opens each pull request against the master of that
-moment, and GitHub records that base. A commit that is an ancestor of a later pull request's base was public no
-later than that pull request's creation. (An outside reviewer's method, repeated here.)
+A commit's date is not the time it was pushed. But the CI builds each pull request by applying a series to the
+master it has just checked out. The parent of the pull request's first commit is therefore a master commit that
+was public when the pull request was created, and so is every ancestor of it. (An outside reviewer's method,
+repeated here and corrected in round 4.)
 
 | series | commit | committed (UTC) | public no later than | its mail (UTC) |
 |---|---|---|---|---|
-| 2872 | `78f4282c2` | 11-23 17:52 | 11-25 22:47 (#2925, base `79162c108911`) | 12-07 23:22 |
-| 2926 | `2d690b7b4`, `79162c108` | 11-25 17:03 | 11-26 04:31 (#2930, base `79162c108911`) | 12-11 01:16 |
-| 2925 | `eecfd959c` | 12-01 16:19 | 12-02 17:07 (#2958, base `eecfd959cf5a`) | 12-11 01:16 |
-| 2851, 2856, 2930 | `3229b9f12` … `71f224fd6` | 12-03 20:11 | 12-04 16:16 (#2979, base `47eb864f06ca`) | 12-04 23:19 (2851, the earliest) |
+| 2872 | `78f4282c2` | 11-23 17:52 | 11-25 22:47 (#2925, built on `1608f8361886`) | 12-07 23:22 |
+| 2926 | `2d690b7b4`, `79162c108` | 11-25 17:03 | 11-26 04:31 (#2930, built on `79162c108911`) | 12-11 01:16 |
+| 2925 | `eecfd959c` | 12-01 16:19 | 12-02 17:07 (#2958, built on `eecfd959cf5a`) | 12-11 01:16 |
+| 2851, 2856, 2930 | `3229b9f12` … `71f224fd6` | 12-03 20:11 | 12-04 16:16 (#2979, built on `71f224fd6231`) | 12-04 23:19 (2851, the earliest) |
 
-The control: `766f9ec42a39` (committed 12-10) is correctly reported as not an ancestor of #2979's base.
+- The control: `766f9ec42a39` (committed 12-10) is correctly reported as not an ancestor of what #2979 was built on.
+- GitHub's `base.sha` differs from the real parent for #2925 (`79162c108911`) and #2979 (`47eb864f06ca`); it is not
+  used.
+- Not ruled out: a pull request's branch rewritten after its creation. The CI does not do that, and one reviewer
+  found the checkout of `71f224fd6231` in the Sync run's own log at 12-04 16:14 UTC; that log was not re-read here.
+
+**The project's queue, for scale** (read 2026-12-14 04:41 UTC from patchwork's public API, the query the bot
+makes): 422 patches are new and not archived in the Bluetooth project; the oldest is dated 2026-11-14. The Sync
+run that sent our false mail (12-12 08:22 UTC) processed 168 series; its log shows our series read by the cleanup
+and not among those the sync then processed.
 
 ## 4. What this shows
 

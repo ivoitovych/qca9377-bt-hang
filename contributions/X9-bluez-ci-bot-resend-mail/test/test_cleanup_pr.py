@@ -6,6 +6,7 @@ They need no network and no token:
     python3 -m unittest discover -s tests
 """
 import os
+import smtplib
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -47,7 +48,8 @@ Linux Bluetooth
 
 MISSING = object()
 SID = "1223785"
-EMAIL_CONFIG = {"default-to": "list@example.com"}
+EMAIL_CONFIG = {"default-to": "list@example.com", "user": "bot@example.com",
+                "server": "smtp.example.com", "port": 587}
 
 
 def changed(obj, changes):
@@ -135,8 +137,9 @@ class FakePatchwork:
 
 
 class FakeGithub:
-    def __init__(self, prs):
+    def __init__(self, prs, fail_close=()):
         self.prs = prs
+        self.fail_close = fail_close
         self.closed = []
         self.comments = []
 
@@ -152,6 +155,8 @@ class FakeGithub:
         self.comments.append((pr.number, comment))
 
     def pr_close(self, pr):
+        if pr.number in self.fail_close:
+            raise RuntimeError("PATCH 502")
         self.closed.append(pr.number)
 
 
@@ -171,9 +176,14 @@ def patch(state="new", archived=False, **more):
 class CleanupTest(unittest.TestCase):
 
     def run_cleanup(self, pw, *prs, email_config=EMAIL_CONFIG,
-                    dry_run=False):
+                    dry_run=False, email_token="token", compose_error=None,
+                    real_email=False, fail_close=(), exit_code=(None, 0)):
         """Run the cleanup over the pull requests. Returns the fake GitHub
-        and the emails sent. The run has to end without an error."""
+        and the emails sent. The run has to end without an error, unless
+        another exit code is expected.
+
+        The emails are composed by a fake EmailTool, or with real_email
+        by the real one, which then hands them to a fake SMTP server."""
         sent = []
 
         class FakeEmail:
@@ -184,6 +194,8 @@ class CleanupTest(unittest.TestCase):
                 self.receivers = receivers
 
             def compose(self, subject, body, headers):
+                if compose_error:
+                    raise compose_error
                 self.mail = SimpleNamespace(subject=subject, body=body,
                                             headers=headers,
                                             receivers=self.receivers)
@@ -191,14 +203,34 @@ class CleanupTest(unittest.TestCase):
             def send(self):
                 sent.append(self.mail)
 
-        gh = FakeGithub(prs)
+        class FakeSMTP:
+            def __init__(self, server, port):
+                pass
+
+            def sendmail(self, sender, receivers, message):
+                sent.append(SimpleNamespace(receivers=receivers,
+                                            raw=message))
+
+            def ehlo(self):
+                pass
+
+            starttls = quit = ehlo
+
+            def login(self, user, token):
+                pass
+
+        gh = FakeGithub(prs, fail_close)
+        tool = cleanup_pr.EmailTool if real_email else FakeEmail
+        code = None
         with mock.patch.multiple(
-                cleanup_pr, pw=pw, dry_run=dry_run, email_token="token",
-                email_config=email_config, EmailTool=FakeEmail):
+                cleanup_pr, pw=pw, dry_run=dry_run, email_token=email_token,
+                email_config=email_config, EmailTool=tool), \
+                mock.patch.object(smtplib, "SMTP", FakeSMTP):
             try:
                 cleanup_pr.manage_pr(gh)
             except SystemExit as e:
-                self.assertIn(e.code, (None, 0))
+                code = e.code
+        self.assertIn(code, exit_code)
         return gh, sent
 
     def assertLeftAlone(self, pw, *prs, **how):
@@ -327,6 +359,9 @@ class CleanupTest(unittest.TestCase):
                 pw = FakePatchwork(["new", "new"],
                                    entries={2: {"id": pid}})
                 self.assertLeftAlone(pw, make_pr(15))
+                # It is not even asked for
+                self.assertEqual([r for r in pw.requests
+                                  if r[0] == "patch"], [("patch", 1)])
 
     def test_pending_patch_without_a_name(self):
         for name in (MISSING, None, "", "  ", 7, ["patch"]):
@@ -383,6 +418,60 @@ class CleanupTest(unittest.TestCase):
     def test_dry_run(self):
         self.assertLeftAlone(FakePatchwork(["new"]), make_pr(15),
                              dry_run=True)
+
+    def test_without_an_email_token_the_mail_is_composed_and_not_sent(self):
+        gh, sent = self.run_cleanup(FakePatchwork(["new"]), make_pr(15),
+                                    email_token=None)
+        self.assertEqual((gh.closed, sent), ([2935], []))
+        pw = FakePatchwork(["new"], entries={1: {"msgid": MISSING}})
+        self.assertLeftAlone(pw, make_pr(15), email_token=None)
+
+    # The mail is composed whole before the pull request is closed, by
+    # the EmailTool itself
+
+    def test_mail_that_cannot_be_composed(self):
+        self.assertLeftAlone(FakePatchwork(["new"]), make_pr(15),
+                             compose_error=RuntimeError("bad header"))
+
+    def test_pull_request_that_cannot_be_closed_gets_no_mail(self):
+        gh, sent = self.run_cleanup(FakePatchwork(["new"]), make_pr(15),
+                                    fail_close=(2935,), exit_code=(1,))
+        self.assertEqual((gh.closed, sent), ([], []))
+
+    def test_real_email_tool(self):
+        gh, sent = self.run_cleanup(
+            FakePatchwork(["accepted", "new"],
+                          fields={SID: {"name": "[BlueZ] s\u00e9rie"}}),
+            make_pr(15), real_email=True)
+        self.assertEqual(gh.closed, [2935])
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0].receivers,
+                         ["list@example.com", "submitter@example.com"])
+        self.assertIn("\nIn-Reply-To: <1@example.com>\n", sent[0].raw)
+        self.assertIn("\nReply-To: list@example.com\n", sent[0].raw)
+
+    def test_real_email_tool_refuses_what_it_cannot_put_in_a_mail(self):
+        # Text that passes as a name, a message id or an address, and that
+        # the email library refuses: a second header smuggled into a
+        # header
+        more = "\nBcc: someone@example.com"
+        for fields, entries in (
+                ({"name": "the series" + more}, {}),
+                ({"submitter": {"email": "a@example.com" + more}}, {}),
+                ({}, {1: {"msgid": "<1@example.com>" + more}})):
+            with self.subTest(fields=fields, entries=entries):
+                pw = FakePatchwork(["accepted", "new"],
+                                   fields={SID: fields}, entries=entries)
+                self.assertLeftAlone(pw, make_pr(15), real_email=True)
+
+    def test_refused_mail_does_not_stop_the_others(self):
+        pw = FakePatchwork(
+            states={"1": ["new"], "2": ["new"]},
+            entries={101: {"msgid": "<x@example.com>\nBcc: a@example.com"}})
+        gh, sent = self.run_cleanup(pw, make_pr(15, "1", 1),
+                                    make_pr(15, "2", 2), real_email=True)
+        self.assertEqual(gh.closed, [2])
+        self.assertEqual(len(sent), 1)
 
     def test_unknown_state_does_not_stop_the_others(self):
         pw = FakePatchwork(states={"1": ["new"], "2": ["new"]},

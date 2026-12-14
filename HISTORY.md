@@ -5317,6 +5317,15 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   the reviews were certain and held for the owner's decision. Two claims of ours were corrected by reviewers'
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
+- **Round 4: the reviewers were asked for research, and agreed (12-14).** The owner asked that the round-4
+  request say plainly that he wanted their own research for his two decisions; two questions were added. All
+  six answered with research and with the same advice: two pull requests, the mail fix first, and the sync
+  fix not sent now but offered. None found a trace that the state the sync fix repairs had ever occurred;
+  several pointed out that a closure has been final since September, and that the comparable bot reads a
+  series again before it closes. The owner reminded us to take reviews as opinions, not as truth or as
+  orders: four reviewers called the mail fix ready, two reproduced one more way for a pull request to be
+  closed without its mail, and that one was checked, found true and fixed, at the price of one more short
+  round.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
