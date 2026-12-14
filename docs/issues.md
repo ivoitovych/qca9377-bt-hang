@@ -2433,8 +2433,9 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     once, against his will. His reading: the headset may reconnect by itself when it loses the link, but a
     disconnect he asked for must hold.
   - **[bluetoothd debug log] The host disconnected, as asked.** 23:38:50.785 AVRCP, then A2DP and the hands-free
-    profile go `connected -> disconnecting`; 23:38:51.359 `dev_disconnected() … reason 3` (a disconnect by the
-    local host) and `plugins/policy.c:disconnect_cb() reason 3`. BlueZ's reconnect policy acts only on a link
+    profile go `connected -> disconnecting`; 23:38:51.359 `dev_disconnected() … reason 3` and `plugins/policy.c:disconnect_cb() reason 3`
+    (**corrected 2026-12-15:** this first said reason 3 is a disconnect by the local host. It is
+    `MGMT_DEV_DISCONN_REMOTE`; the local host is 2. The headset ended the link, see the capture below.) BlueZ's reconnect policy acts only on a link
     loss or a suspend (the check at the top of `disconnect_cb()`, upstream tree), so it did nothing here.
   - **[kernel log] The headset asked to connect again, and the laptop accepted.** 23:38:52.717, 1.36 s after the
     link went down: an event for the headset's address, then HCI command `0x0409`, Accept Connection Request.
@@ -2458,17 +2459,62 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     lead holds in all three: the MOMENTUM 4 comes back when the link is cut while it is playing.
   - **Also in the window:** the Bluetooth panel had started discovery at 23:38:45 (the panel does so while it is
     open). Whether that plays a part is not known; a bonded device can page the laptop without it.
-  - **Not known yet.** Whether the MOMENTUM 4 always reconnects after a host-side disconnect, and how soon;
-    whether the Shure and the other headsets do; what BlueZ offers to hold a device off after a disconnect by
-    D-Bus (5.72 and master not read for this); what GNOME Settings calls. The HCI capture of the minute is not
-    read.
+  - **[HCI capture, read 2026-12-15] The laptop never cut the link; the headset did, all three times.**
+    `scripts/capture-window.sh` on the desktop captures of the three windows:
+    - The laptop sends L2CAP Disconnection Requests for the headset's channels (first at 23:38:50.785) and
+      no `HCI Disconnect` command at all.
+    - `Disconnect Complete … Reason: Remote User Terminated Connection (0x13)` at 23:38:51.359, 23:47:04.118
+      and 23:58:10.938: the headset ends the link itself (in the first case 0.25 s after its last channel
+      was closed).
+    - With music playing: `Connect Request` from the headset 1.36 s later (23:38:52.717) and 1.46 s later
+      (23:58:12.394), each answered at once with `Accept Connection Request`, `Connect Complete … Success`.
+    - With the stream idle (23:47): no Connect Request in the 16 s read after the link went down.
+  - **[source, read 2026-12-15] BlueZ already refuses a device it is disconnecting, but only until the link
+    is down.** Upstream tree at `ab9274479`; the two pieces are in 5.72 as well (`git grep` on the tag).
+    - `Device1.Disconnect` → `dev_disconnect()` → `device_request_disconnect()` (`src/device.c`): it closes
+      every service, then starts a 2 s timer (`DISCONNECT_TIMER`), and only when that fires does
+      `disconnect_all()` cut the link. That is why the capture shows no HCI Disconnect: the headset was
+      faster than the timer.
+    - While that timer runs, `adapter_authorize()` (`src/adapter.c`) refuses every incoming service:
+      "Authorization request while disconnecting" (`ac1e243a7`, 2015, "core: Fix accepting connections
+      while disconnecting").
+    - But `device_remove_connection()` removes the timer when the link goes down. So once the headset has
+      dropped the link itself, nothing is left that says "the user disconnected this device", and its new
+      connection is authorized like any other: for a trusted device, without asking
+      (`process_auth_queue()`). In the log the hands-free connection is authorized 0.24 ms after it is
+      announced (23:38:55.148567 to .148807), which is that path.
+    - **A stated design choice stands next to it.** `728d50c20` (2017, "device: Don't disable auto-connect
+      for trusted devices"): "Trusted shall indicate if the device is allowed connect in any circumstance,
+      even if the user has called device.Disconnect." Its code concerns LE devices found by passive
+      scanning, and the documentation says so ("For non-trusted devices connected over LE bearer calling
+      this method will disable incoming connections until Connect method is called again"). For a
+      BR/EDR headset the documentation promises only that the profiles and the link are closed.
+    - The kernel accepts the headset's request because it is a bonded, unblocked device paging a
+      connectable adapter (the kernel's handler was not read for this; the capture shows the acceptance).
+  - **Upstream reports.** A web search found a linux-bluetooth thread titled "Auto-connect after
+    disconnection from user on trusted devices"; the archive's web pages cannot be read from here and the
+    local copy does not reach back to it, so its content is not known. Nothing was found about an incoming
+    BR/EDR connection accepted after a user's Disconnect. One search, not a survey.
+  - **Where a fix could belong (not decided).**
+    - *BlueZ:* remember a user's Disconnect past the link's end, and refuse that device's services until
+      the user connects it again or for a time. This runs against the 2017 statement above, so it is a
+      question for the maintainers before it is a patch. A refusal of services alone would also leave the
+      link the kernel has already accepted.
+    - *The desktop:* GNOME marks the headsets it pairs as trusted, which is what makes "in any
+      circumstance" apply (gnome-bluetooth's source not read here; the log's instant authorization and the
+      Shure's `bluetoothctl info` of 10-29 agree with it).
+    - *The headset:* reconnecting after a link it ended itself, when it was playing, is its own choice.
+  - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
+    MOMENTUM 4 would retry if refused; what other systems do with the same headset; gnome-bluetooth's and
+    the kernel's code for this; the old thread's content.
   - **Why it is a defect and not only the headset's habit:** the desktop offered "Disconnect", carried it out,
     and then accepted the same device back two seconds later without asking. The user cannot switch headsets
     this way. Not U9, where nothing reconnects after a power cycle.
   - **Raw, on this machine only:** `archive/incidents/20261214-headset-reconnects-after-disconnect/` (bluetoothd's
     journal 23:21 to 23:41; the whole journal 23:36 to 23:41).
-  - **Next:** the capture; the source (BlueZ `src/device.c`, `src/profile.c`, the kernel's connection-request
-    handling; GNOME Settings and gnome-bluetooth); upstream reports; then where a fix belongs.
+  - **Next:** the old thread (the owner's browser, or a deeper local archive); gnome-bluetooth's pairing code;
+    a reproducer in the emulator (a peer that drops the link after its channels close and pages back);
+    then a question to the BlueZ maintainers, with this evidence, before any patch.
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
 
