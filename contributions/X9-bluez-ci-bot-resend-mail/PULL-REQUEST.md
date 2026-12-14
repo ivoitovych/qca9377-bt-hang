@@ -56,7 +56,7 @@ Linux Bluetooth
 
 Pull requests opened by people are handled as before.
 
-**An existing limit of the sync, with a changed outcome here.** `sync_patchwork.py` does not get to its cleanup when no patch at all is new in the project: `get_series_by_state()` returns a name that is not assigned, and `main()` returns before `cleanup_pullrequest()`. In that case the pull request of an applied series now stays open until some patch is new, where before it was closed with the false mail. I reproduced it and have a separate proposal for that path, with tests. It changes when pull requests are closed, so I kept it out of this pull request, and can send it if you want it.
+**An existing limit of the sync, with a changed outcome here.** `sync_patchwork.py` does not get to its cleanup when no patch at all is new in the project: `get_series_by_state()` returns a name that is not assigned, and `main()` returns before `cleanup_pullrequest()`. In that case the pull request of an applied series now stays open until some patch is new, where before it was closed with the false mail. I reproduced it. The fix for that path changes when pull requests are closed, so it is not in this pull request: I am opening it as a separate draft, "sync_patchwork: clean up the pull requests when no series is new".
 
 **Why the two steps are not swapped instead.** The order is set in the workflows of the repositories that use this action, and swapping would not help the series whose patches stay new in patchwork.
 

@@ -2727,7 +2727,14 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - **Evidence corrected again:** "public no later than" took the base GitHub reports for a pull request as
     the commit it was built on; they differ for two of the four used. It now takes the parent of the pull
     request's first commit, and every conclusion stands (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`).
-  - **Round 5 prepared, A alone:** `reviews/2026-12-14T0530Z-x9-round5-review-request.md`. A has 38 test
+  - **The owner's direction, 2026-12-14: B goes upstream as a draft pull request, in pair with A.** His
+    reason: finished work that has to be asked for costs the maintainer a round trip, and we may answer
+    slowly; a draft shows the work without asking for a merge and leaves the maintainer free to comment, ask
+    for changes or mark it ready. The six reviewers of round 4 had advised an offer in A's text instead; what
+    was kept from their advice is in B's text (the state was not seen in production; a closure is final; the
+    choice of confirming each closure or cutting B to its first commit is left to the maintainer). Which of
+    the two is opened first is open.
+  - **Round 5 prepared, both:** `reviews/2026-12-14T0530Z-x9-round5-review-request.md`. A has 38 test
     methods (`main` fails 31), 14 variants all failing; the replay's 23 runs pass every check with the new
     code. Nothing posted.
 - **A neighbouring observation, not in the fix:** a pull request closed for age keeps its branch in `bluez/bluez`.

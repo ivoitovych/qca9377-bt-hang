@@ -1,17 +1,27 @@
-# X9, the BlueZ CI bot: round-5 review request. Pull request A, one change since round 4
+# X9, the BlueZ CI bot: round-5 review request. Two pull requests as a pair: A, and B as a draft
 
-**Self-contained for pull request A:** the defect, what changed since round 4, the three commits in full, the
-tests and their results, and the pull request text are on this page. Nothing is posted upstream; the project's
-owner opens the pull request after the review rounds.
+**Self-contained:** the defect, what changed since round 4, both patch sets in full, their tests and results,
+and both pull request texts are on this page. Nothing is posted upstream; the project's owner opens the pull
+requests after the review rounds.
 
-**Why another round.** In round 4 four reviewers would have submitted A as it stood and two asked for one
-correction first. That correction is made, and it is a change of code, so it gets one more look. It is small: this
-round asks only whether it is right and whether anything is left.
+*Second issue of this request, 2026-12-14. The first covered pull request A alone and is superseded by this one.
+Sections 1 and 3, the replay's report and A's commits are as in the first issue; one sentence of A's text changed
+(section 2).*
 
-**Pull request B (the sync fix) is not in this document.** All six reviewers advised not to send it now and to
-offer it in A's text, which A's text does. Its code is as in round 4; its texts were corrected. It stays in
-`contributions/X9-bluez-ci-bot-resend-mail/` (`patches-sync/`, `PULL-REQUEST-sync.md`). The findings and the
-research of round 4 are in `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`.
+**Where round 4 left it** (`reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`). Six answers:
+- **A, the mail fix:** four would have submitted it as it stood; two asked for one correction first. That
+  correction is made, and it is a change of code.
+- **B, the sync fix:** all six advised not to send it now and to offer it in A's text.
+
+**The owner's direction after reading them.** B is not kept back behind an offer: finished work that has to be
+asked for costs the maintainer a round trip, and he may not get a quick answer from us. B is opened as a **draft
+pull request, in pair with A.** A draft shows the work and does not ask for a merge; the maintainer can read it,
+comment on it, ask for changes, or mark it ready himself. Each text names the other by its title, so neither needs
+an edit after it is opened.
+
+**What this round asks:** whether A's one code change is right; whether B's text is right for a draft; and whether
+anything in the pair would make a maintainer's work harder. Disagreement with that direction is welcome too,
+with its reason: the reviewers' advice of round 4 was weighed, and section 4 says what was kept from it.
 
 Upstream: `github.com/bluez/action-ci`, branch `main`, base `c7d077f185cd` (2026-11-12). The bot is a GitHub
 Action; `bluez/bluez` and `bluez/bluetooth-next` run it from `main` on a schedule, so a merge is live at the next
@@ -47,6 +57,11 @@ Two ways lead to a false mail:
 | Variants with one check removed or one decision changed | 12, all failing the tests | 14, all failing. New: the mail composed after the close; only the fields checked before the close (the round-4 code); no check of the entry's id |
 | The pull request text | See finding 6 of the round-4 page | "when that cleanup runs"; a failed read is logged and does not fail the step; "It happened repeatedly in the ten days I looked at"; every pull request named `bluez/bluez#…`; `strcmp`/`strcasecmp` named; the offer reads "a separate proposal" |
 | Commit 1's message | "#2935" | "bluez/bluez#2935" |
+| A's text on the sync's limit | "I have a fix for that path with tests … can send it if you want it" | "The fix for that path changes when pull requests are closed, so it is not in this pull request: I am opening it as a separate draft" with B's title |
+| **B: how it goes upstream** | Held; offered in A's text | A draft pull request, opened in pair with A |
+| B's code | — | Unchanged (the tree of its last commit is the same as in round 4) |
+| B's commit 1, the message | It said that a string id in a patch's series reference, and a patch without an id, drop a series from the result | It names what does: a patch without its series when no other new patch names that series; a series answered with another id or with its id as a string. The other checks are said to be there because such an answer is not what patchwork sends |
+| B's text | Began with the defect; offered "or stop this pull request at commit 2" | Begins with "Why a draft": the change of behaviour, the decision left to the maintainer, and that the state was not seen in production. The offer is to add a confirmation of each closure or to cut it down to commit 1. It says that the dry run closes too |
 | The evidence | "Public no later than" used the base GitHub reports for a pull request | It uses the parent of the pull request's first commit; the two differ for two of the four pull requests used. Every conclusion stands |
 
 **Not done, with the reason:** a test for a character that cannot be encoded (one reviewer saw it raise; in the
@@ -55,7 +70,7 @@ in a series (optional, and not a case anyone has seen); another title.
 
 ## 3. Pull request A as it is now
 
-Branch `cleanup-pr-check-patch-state`, three commits on `c7d077f185cd`. The full commits are in section 6.
+Branch `cleanup-pr-check-patch-state`, three commits on `c7d077f185cd`. The full commits are in section 7.
 
 **The decision** (`update_pull_request()`, for a series pull request over 14 days old):
 
@@ -130,13 +145,54 @@ no network). A method with failing sub-cases counts once:
 | no check of the mail's fields | 1 |
 | no fallback to the first patch's name | 1 |
 
-## 4. The replay: the whole bot in a container
+## 4. Pull request B as it is now: a draft
+
+Branch `sync-empty-new-series`, four commits on `c7d077f185cd`. It touches other files than A
+(`libs/patchwork.py`, `sync_patchwork.py`, its own test file), so the two apply in either order. The full commits
+are in section 8.
+
+| | |
+|---|---|
+| 1 `patchwork: don't take a malformed answer for fewer series` | A page that is not a list raises. A patch without an id or without the list of its series raises. A series without a numeric id, or answered with another one, raises. The run then fails and closes nothing |
+| 2 `patchwork: return an empty list when no patch is new` | `return series_list` where the undefined `series` was returned |
+| 3 `sync_patchwork: clean up the pull requests when no series is new` | The early return goes; the cleanup runs with the empty list |
+| 4 `tests: add tests for sync_patchwork with no new series` | `tests/test_sync_patchwork.py`, 19 test methods |
+
+**Unit tests,** run again on the rebuilt commits:
+
+| revision | failing test methods |
+|---|---|
+| `main` | 11 of 19 |
+| commit 1 | 4 |
+| commit 2 | 3 |
+| commit 3 | none |
+
+**Variants,** all failing (as in round 4; the code is the same): no page check (3 methods), the old skip of a
+patch without its series (3), no patch id check (2), no series id check (1), no check of the series answer (2),
+the undefined name back (2), the early return back (3).
+
+**What B cannot do.** It cannot tell a well-formed list that is wrong from a true one. With `200 []` while every
+patch is new, B closes all 24 pull requests and deletes their branches (the replay below runs it). The cleanup
+already trusts a list that is merely too short; B extends that trust to the empty list. Since `fa19384`
+(2026-09-10, "sync_patchwork: don't recreate a PR that was already closed") a closure is final.
+
+**What was kept from round 4's advice, and where it went:**
+
+| Round 4 said | Now |
+|---|---|
+| No trace that the state B repairs ever occurred | Said in B's first paragraph, with what was read here: the run that sent our mail processed 168 series; patchwork listed 422 new patches on 2026-12-14 |
+| B changes when pull requests are closed, and a closure is final | Said in B's first paragraph and in "What this does not solve" |
+| Confirm each closure by reading that series first (four reviewers), or send only the first commit (one) | Both are offered to the maintainer in B's text as his choice. Neither is built: which one, if any, is his design decision |
+| Two pull requests, A first | Two pull requests. A is the one asked to be merged; B is a draft |
+| Do not open B beside A | Not followed, for the reason given at the top |
+
+## 5. The replay: the whole bot in a container
 
 The bot's own `entrypoint.sh`, unmodified, both steps in `bluez/bluez`'s order, in the bot's own image, against
 stand-ins for `api.github.com`, `patchwork.kernel.org` and `smtp.gmail.com` inside the container, with no network.
 The data is the 24 series of the survey with their 94 patches. Run again with the round-5 code: six variants of
-the bot, ten scenarios, 23 runs. "fixed" is pull request A; the runs of B and of the two-line control are in the
-report because the replay is one piece. The report
+the bot, ten scenarios, 23 runs. "fixed" is pull request A, "sync" is pull request B alone, "both" is A and then
+B; "naive" is the two-line fix of the sync without B's checks, a control and never a proposal. The report
 (`contributions/X9-bluez-ci-bot-resend-mail/test/replay/RESULT-20261214-round5.md`), as printed:
 
 ```text
@@ -302,19 +358,26 @@ The mail of pull request A for pull request 2847, a series of one patch:
 ALL CHECKS PASS
 ```
 
-## 5. Questions
+## 6. Questions
 
-1. **The change of this round** (section 2, first three rows; commit 2 in section 6): is the split into
+1. **A's change of this round** (section 2, first three rows; commit 2 in section 7): is the split into
    `prepare_archive_email()` and `send_archive_email()` right? Does anything that is local to the bot still happen
    between the close and the send that could fail for a mail patchwork's answer allows?
 2. **Is anything left that would stop you from submitting A?** A verdict, and any correction.
-3. **The pull request text** (section 7): would a maintainer send anything back?
+3. **B as a draft** (sections 4 and 8, and its text in section 9): does the text say what a maintainer needs to
+   decide what to do with it, and nothing that would mislead him? Is anything in the four commits wrong for a
+   draft that he may mark ready and merge as it is?
+4. **The pair.** Does each text stand without the other? Is the way they name each other clear? Which should be
+   opened first, and does it matter?
+5. **The direction itself** (a draft beside A, where round 4 advised an offer in A's text): if you still see a
+   cost to the maintainer or to A that outweighs showing the work, say which, and how large.
+6. **The texts** (section 9): would a maintainer send anything back?
 
 Disagreement is welcome, also with changes that were made because another reviewer asked for them.
 
-## 6. The commits in full
+## 7. Pull request A: the commits in full
 
-### Commit 1
+### A, commit 1
 
 ```diff
 cleanup_pr: check the patch state before closing a series PR
@@ -459,7 +522,7 @@ index b38a4d2..184798c 100755
      if days_created < 7:
 ```
 
-### Commit 2
+### A, commit 2
 
 ```diff
 cleanup_pr: report the patches that patchwork has as new
@@ -676,7 +739,7 @@ index 184798c..2af793a 100755
  
 ```
 
-### Commit 3
+### A, commit 3
 
 ```diff
 tests: add tests for cleanup_pr
@@ -1281,7 +1344,493 @@ index 0000000..1db1272
 +    unittest.main(verbosity=2)
 ```
 
-## 7. The pull request text
+## 8. Pull request B: the commits in full
+
+### B, commit 1
+
+```diff
+patchwork: don't take a malformed answer for fewer series
+
+get_all() iterates over whatever a page decodes to. An answer that is not
+a list is then not noticed: an object like {} or {"detail": "..."} gives
+no items or its keys, an empty string gives no items.
+
+get_series_by_state() skips a patch that has no 'series' field, although
+patchwork always sends that list, empty for a patch that is in no series.
+If no other new patch names that series, it is then missing from the
+result. And what get_series() returns for a series is taken as it comes,
+while sync_patchwork finds a series by the id in it, compared as a
+number: a series answered with another id, or with its id as a string, is
+missing from the result as well.
+
+cleanup_pullrequest() in sync_patchwork closes the pull request of every
+series that is not in the result of get_series_by_state() and deletes its
+branch, and a closed pull request is not created again. So an answer that
+cannot be read must not read as "no series" or as "fewer series". Raise
+instead: that ends the run with an error and closes nothing. A patch
+without an id and a series named without a numeric id are refused too:
+they do not shorten the result by themselves, but such an answer is not
+what patchwork sends.
+
+This cannot tell a well-formed list that is too short from a true one.
+
+
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index 6aeb3c8..dd5d48b 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -78,7 +78,12 @@ class Patchwork():
+ 
+         response = self._get(f'{type}/?{params}')
+         while response:
+-            for entry in response.json():
++            # A page that is not a list is not an answer. Taken as it
++            # comes, it gives no items at all or the keys of an object.
++            page = response.json()
++            if not isinstance(page, list):
++                raise ValueError(f"PW GET {type}: the answer is not a list")
++            for entry in page:
+                 items.append(entry)
+ 
+             if 'Link' not in response.headers:
+@@ -148,15 +153,33 @@ class Patchwork():
+             return series
+ 
+         for patch in patches:
+-            # Skip if patch has no series
+-            if 'series' not in patch:
+-                continue
++            # A patch can be in no series, but it always says so with an
++            # empty list. Without the list or without an id this is not a
++            # patch, and skipping it would drop its series from the result.
++            if not isinstance(patch, dict) or \
++               type(patch.get('id', None)) is not int or \
++               not isinstance(patch.get('series', None), list):
++                raise ValueError("PW patch without an id or the list of its series")
+ 
+             for series in patch['series']:
++                # sync_patchwork keeps the PR of a series by the id of what
++                # is returned here, compared as a number. A series without
++                # such an id, or answered with another one, would be dropped
++                # from the result as well.
++                sid = series['id'] if isinstance(series, dict) and \
++                    'id' in series else None
++                if type(sid) is not int:
++                    raise ValueError(f"PW patch {patch['id']}: series id {sid!r}")
++
+                 # Check if series id already exist
+-                if series['id'] not in series_ids:
+-                    series_ids.append(series['id'])
+-                    series_list.append(self.get_series(series['id']))
++                if sid not in series_ids:
++                    detail = self.get_series(sid)
++                    if not isinstance(detail, dict) or \
++                       type(detail.get('id', None)) is not int or \
++                       detail['id'] != sid:
++                        raise ValueError(f"PW GET series/{sid}: not that series")
++                    series_ids.append(sid)
++                    series_list.append(detail)
+ 
+         return series_list
+ 
+```
+
+### B, commit 2
+
+```diff
+patchwork: return an empty list when no patch is new
+
+get_series_by_state() returns 'series' when no patch is in the given
+state. That name is not assigned at that point, so the call fails with an
+UnboundLocalError and sync_patchwork ends with an error whenever no patch
+at all is new in the project.
+
+Return the empty list.
+
+
+diff --git a/libs/patchwork.py b/libs/patchwork.py
+index dd5d48b..0a91d2f 100755
+--- a/libs/patchwork.py
++++ b/libs/patchwork.py
+@@ -150,7 +150,7 @@ class Patchwork():
+ 
+         patches = self.get_patches_by_state(state, archived)
+         if len(patches) == 0:
+-            return series
++            return series_list
+ 
+         for patch in patches:
+             # A patch can be in no series, but it always says so with an
+```
+
+### B, commit 3
+
+```diff
+sync_patchwork: clean up the pull requests when no series is new
+
+When no series is new, main() returns before cleanup_pullrequest(). The
+pull requests of the series that were applied, superseded or archived
+last then stay open with their branches until some other series turns up
+as new.
+
+Run the cleanup in that case as well. With no new series, every pull
+request whose title carries a [PW_SID:...] mark is closed and its branch
+is deleted. The other pull requests are not touched.
+
+Since the first commit of this series an answer of patchwork that is not
+a list of patches naming their series ends the run with an error, so it
+is not taken for "no new series". A well-formed empty list is taken at
+its word, as a well-formed shorter list already is.
+
+
+diff --git a/sync_patchwork.py b/sync_patchwork.py
+index 4e6b790..4085010 100755
+--- a/sync_patchwork.py
++++ b/sync_patchwork.py
+@@ -473,13 +473,13 @@ def main():
+     # Process the series, state 1 = NEW
+     new_series = ci_data.pw.get_series_by_state(1)
+     if len(new_series) == 0:
+-        log_info("No new patches/series found. Done. Exit")
+-        return
++        log_info("No new patches/series found")
+ 
+     # Process Series
+     failed = run_series(ci_data, new_series)
+ 
+-    # Cleanup PR
++    # Cleanup PR. With no new series, the PRs created from a series are
++    # all closed.
+     failed += cleanup_pullrequest(ci_data, new_series)
+ 
+     log_debug("----- DONE -----")
+```
+
+### B, commit 4
+
+```diff
+tests: add tests for sync_patchwork with no new series
+
+Check the answers of patchwork that get_all() and get_series_by_state()
+accept and refuse, and run main() with a fake GitHub, over a given list
+of new series and over answers of patchwork: with no new series the pull
+requests created from a series are closed and the others are kept, and an
+answer that cannot be read closes nothing.
+
+No network and no token is needed, only what the scripts import (PyGithub
+and requests):
+
+  python3 -m unittest discover -s tests
+
+
+diff --git a/tests/test_sync_patchwork.py b/tests/test_sync_patchwork.py
+new file mode 100644
+index 0000000..a4258ea
+--- /dev/null
++++ b/tests/test_sync_patchwork.py
+@@ -0,0 +1,297 @@
++#!/usr/bin/env python3
++"""Tests for what sync_patchwork.py does when no series is new, with fake
++answers of patchwork and a fake GitHub.
++
++They need no network and no token:
++
++    python3 -m unittest discover -s tests
++"""
++import os
++import sys
++import unittest
++from types import SimpleNamespace
++from unittest import mock
++
++sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++
++import sync_patchwork  # noqa: E402
++from libs.patchwork import Patchwork  # noqa: E402
++
++SERVER = "https://patchwork.example.com"
++NEW_PATCHES = f"{SERVER}/api/patches/?project=395&state=1&archived=false&"
++
++
++class Answer:
++    """What Patchwork._request() returns: a decoded body and the headers."""
++
++    def __init__(self, body, next_url=None):
++        self.body = body
++        self.headers = {}
++        if next_url:
++            self.headers["Link"] = f'<{next_url}>; rel="next"'
++
++    def json(self):
++        return self.body
++
++
++def make_pw(answers):
++    """A Patchwork object that is not connected to anything: _request()
++    hands out the answers by their URL."""
++    pw = Patchwork.__new__(Patchwork)
++    pw._server = SERVER
++    pw._api = "/api"
++    pw._project_id = 395
++    pw.asked = []
++
++    def request(url):
++        pw.asked.append(url)
++        answer = answers[url]
++        if isinstance(answer, Exception):
++            raise answer
++        return answer
++
++    pw._request = request
++    return pw
++
++
++def series_url(sid):
++    return f"{SERVER}/api/series/{sid}/"
++
++
++class GetAllTest(unittest.TestCase):
++
++    def test_pages_are_joined(self):
++        pw = make_pw({
++            NEW_PATCHES: Answer([{"id": 1}, {"id": 2}], SERVER + "/page2"),
++            SERVER + "/page2": Answer([{"id": 3}]),
++        })
++        self.assertEqual(pw.get_patches_by_state(1),
++                         [{"id": 1}, {"id": 2}, {"id": 3}])
++
++    def test_empty_list(self):
++        pw = make_pw({NEW_PATCHES: Answer([])})
++        self.assertEqual(pw.get_patches_by_state(1), [])
++
++    def test_answer_that_is_not_a_list(self):
++        for body in ({}, {"detail": "Bad Gateway"}, "", "Bad Gateway",
++                     None, 0):
++            with self.subTest(body=body):
++                pw = make_pw({NEW_PATCHES: Answer(body)})
++                with self.assertRaises(ValueError):
++                    pw.get_patches_by_state(1)
++
++    def test_later_page_that_is_not_a_list(self):
++        pw = make_pw({
++            NEW_PATCHES: Answer([{"id": 1}], SERVER + "/page2"),
++            SERVER + "/page2": Answer({}),
++        })
++        with self.assertRaises(ValueError):
++            pw.get_patches_by_state(1)
++
++
++class SeriesByStateTest(unittest.TestCase):
++
++    def test_no_new_patch(self):
++        pw = make_pw({NEW_PATCHES: Answer([])})
++        self.assertEqual(pw.get_series_by_state(1), [])
++
++    def test_series_of_the_new_patches(self):
++        pw = make_pw({
++            NEW_PATCHES: Answer([
++                {"id": 1, "series": [{"id": 7}]},
++                {"id": 2, "series": [{"id": 7}]},
++                {"id": 3, "series": []},
++                {"id": 4, "series": [{"id": 8}]},
++            ]),
++            series_url(7): Answer({"id": 7, "name": "seven"}),
++            series_url(8): Answer({"id": 8, "name": "eight"}),
++        })
++        self.assertEqual(pw.get_series_by_state(1),
++                         [{"id": 7, "name": "seven"},
++                          {"id": 8, "name": "eight"}])
++        self.assertEqual(pw.asked,
++                         [NEW_PATCHES, series_url(7), series_url(8)])
++
++    def test_patch_without_the_list_of_its_series(self):
++        good = {"id": 1, "series": [{"id": 7}]}
++        for bad in ({"id": 2}, {"id": 2, "series": None},
++                    {"id": 2, "series": {}}, {"id": 2, "series": "7"},
++                    "patch", None, 7):
++            with self.subTest(patch=bad):
++                pw = make_pw({NEW_PATCHES: Answer([good, bad]),
++                              series_url(7): Answer({"id": 7})})
++                with self.assertRaises(ValueError):
++                    pw.get_series_by_state(1)
++
++    def test_patch_without_an_id(self):
++        for bad in ({"series": []}, {"id": None, "series": []},
++                    {"id": "2", "series": []}, {"id": True, "series": []}):
++            with self.subTest(patch=bad):
++                pw = make_pw({NEW_PATCHES: Answer([bad])})
++                with self.assertRaises(ValueError):
++                    pw.get_series_by_state(1)
++
++    def test_series_without_a_usable_id(self):
++        # sync_patchwork keeps a pull request by comparing this id as a
++        # number: "7" would not keep the pull request of the series 7
++        for bad in ({}, {"id": None}, {"id": "7"}, {"id": 7.0},
++                    {"id": True}, "7", None, 7):
++            with self.subTest(series=bad):
++                pw = make_pw({NEW_PATCHES: Answer([{"id": 1,
++                                                    "series": [bad]}]),
++                              series_url(7): Answer({"id": 7})})
++                with self.assertRaises(ValueError):
++                    pw.get_series_by_state(1)
++
++    def test_answer_for_another_series(self):
++        for detail in ({"id": 8}, {"id": "7"}, {"name": "seven"}, {},
++                       [], None, "seven", {"id": True}):
++            with self.subTest(detail=detail):
++                pw = make_pw({NEW_PATCHES: Answer([{"id": 1,
++                                                    "series": [{"id": 7}]}]),
++                              series_url(7): Answer(detail)})
++                with self.assertRaises(ValueError):
++                    pw.get_series_by_state(1)
++
++    def test_patchwork_cannot_be_read(self):
++        pw = make_pw({NEW_PATCHES: RuntimeError("GET 502")})
++        with self.assertRaises(RuntimeError):
++            pw.get_series_by_state(1)
++
++
++class FakeGithub:
++    def __init__(self, prs, fail=()):
++        self.prs = prs
++        self.fail = fail
++        self.closed = []
++
++    def get_prs(self, force=False):
++        return list(self.prs)
++
++    def close_pr(self, number):
++        if number in self.fail:
++            raise RuntimeError("PATCH 502")
++        self.closed.append(number)
++
++
++def make_pr(number, sid=None):
++    title = f"[PW_SID:{sid}] the series" if sid else "A change of someone"
++    return SimpleNamespace(number=number, title=title)
++
++
++class SyncTest(unittest.TestCase):
++    PRS = (make_pr(1, sid=7), make_pr(2, sid=8), make_pr(3))
++
++    def run_sync(self, new_series=None, fail=(), answers=None):
++        """Run main() with the given answer of get_series_by_state(), an
++        exception included, or with the real get_series_by_state() over
++        the given answers of patchwork. Returns the fake GitHub and the
++        exit code."""
++        gh = self.gh = FakeGithub(self.PRS, fail)
++
++        def get_series_by_state(state):
++            self.assertEqual(state, 1)
++            if isinstance(new_series, Exception):
++                raise new_series
++            return new_series
++
++        pw = SimpleNamespace(get_series_by_state=get_series_by_state)
++        if answers is not None:
++            pw = make_pw(answers)
++        ci_data = SimpleNamespace(
++            gh=gh, src_dir=".", pw=pw,
++            config={"space": "user", "space_details": {"user": {}}})
++        args = SimpleNamespace(config="config.json", repo="bluez/bluez",
++                               src_dir=".", branch="master", space="user",
++                               dry_run=False, disable_pr=False)
++        code = None
++        with mock.patch.multiple(
++                sync_patchwork, init_logger=mock.DEFAULT,
++                # main() only takes a directory name from it
++                tempfile=mock.DEFAULT,
++                parse_args=mock.Mock(return_value=args),
++                check_args=mock.Mock(return_value=True),
++                Context=mock.Mock(return_value=ci_data),
++                # The series themselves are not the subject here
++                run_series=mock.Mock(return_value=0)):
++            try:
++                sync_patchwork.main()
++            except SystemExit as e:
++                code = e.code
++        return gh, code
++
++    def test_no_new_series(self):
++        gh, code = self.run_sync([])
++        self.assertEqual(gh.closed, [1, 2])
++        self.assertIn(code, (None, 0))
++
++    def test_pr_of_a_new_series_is_kept(self):
++        gh, code = self.run_sync([{"id": 8, "name": "eight"}])
++        self.assertEqual(gh.closed, [1])
++        self.assertIn(code, (None, 0))
++
++    def test_all_series_new(self):
++        gh, code = self.run_sync([{"id": 7}, {"id": 8}])
++        self.assertEqual(gh.closed, [])
++        self.assertIn(code, (None, 0))
++
++    def test_unreadable_answer_closes_nothing(self):
++        for error in (ValueError("not a list"), RuntimeError("GET 502")):
++            with self.subTest(error=error):
++                with self.assertRaises(type(error)):
++                    self.run_sync(error)
++                self.assertEqual(self.gh.closed, [])
++
++    def test_failed_close_does_not_stop_the_others(self):
++        gh, code = self.run_sync([], fail=(1,))
++        self.assertEqual(gh.closed, [2])
++        self.assertEqual(code, 1)
++
++    # The same over the answers of patchwork, through the real
++    # get_series_by_state()
++
++    def test_answers_no_new_patch(self):
++        gh, code = self.run_sync(answers={NEW_PATCHES: Answer([])})
++        self.assertEqual(gh.closed, [1, 2])
++        self.assertIn(code, (None, 0))
++
++    def test_answers_one_series_new(self):
++        gh, code = self.run_sync(answers={
++            NEW_PATCHES: Answer([{"id": 1, "series": [{"id": 7}]}]),
++            series_url(7): Answer({"id": 7, "name": "seven"})})
++        self.assertEqual(gh.closed, [2])
++        self.assertIn(code, (None, 0))
++
++    def test_answers_that_cannot_be_trusted_close_nothing(self):
++        new_7 = Answer([{"id": 1, "series": [{"id": 7}]}])
++        for name, answers in (
++                ("the list is an object", {NEW_PATCHES: Answer({})}),
++                ("the list is a string", {NEW_PATCHES: Answer("")}),
++                ("a later page is an object",
++                 {NEW_PATCHES: Answer([], SERVER + "/page2"),
++                  SERVER + "/page2": Answer({})}),
++                ("the list cannot be read",
++                 {NEW_PATCHES: RuntimeError("GET 502")}),
++                ("a patch without its series", {NEW_PATCHES: Answer(
++                    [{"id": 1, "series": [{"id": 7}]}, {"id": 2}]),
++                    series_url(7): Answer({"id": 7})}),
++                ("a patch without an id",
++                 {NEW_PATCHES: Answer([{"series": []}])}),
++                ("the series id is a string", {NEW_PATCHES: Answer(
++                    [{"id": 1, "series": [{"id": "7"}]}]),
++                    series_url("7"): Answer({"id": "7"})}),
++                ("the series is answered with another one",
++                 {NEW_PATCHES: new_7, series_url(7): Answer({"id": 8})}),
++                ("the series is answered with its id as a string",
++                 {NEW_PATCHES: new_7, series_url(7): Answer({"id": "7"})}),
++                ("the series cannot be read",
++                 {NEW_PATCHES: new_7,
++                  series_url(7): RuntimeError("GET 502")})):
++            with self.subTest(name):
++                with self.assertRaises((ValueError, RuntimeError)):
++                    self.run_sync(answers=answers)
++                self.assertEqual(self.gh.closed, [])
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+```
+
+## 9. The two pull request texts
+
+### A
 
 > **Pull request A. Title:** cleanup_pr: don't tell submitters that an applied series was never applied
 >
@@ -1341,7 +1890,7 @@ index 0000000..1db1272
 >
 > Pull requests opened by people are handled as before.
 >
-> **An existing limit of the sync, with a changed outcome here.** `sync_patchwork.py` does not get to its cleanup when no patch at all is new in the project: `get_series_by_state()` returns a name that is not assigned, and `main()` returns before `cleanup_pullrequest()`. In that case the pull request of an applied series now stays open until some patch is new, where before it was closed with the false mail. I reproduced it and have a separate proposal for that path, with tests. It changes when pull requests are closed, so I kept it out of this pull request, and can send it if you want it.
+> **An existing limit of the sync, with a changed outcome here.** `sync_patchwork.py` does not get to its cleanup when no patch at all is new in the project: `get_series_by_state()` returns a name that is not assigned, and `main()` returns before `cleanup_pullrequest()`. In that case the pull request of an applied series now stays open until some patch is new, where before it was closed with the false mail. I reproduced it. The fix for that path changes when pull requests are closed, so it is not in this pull request: I am opening it as a separate draft, "sync_patchwork: clean up the pull requests when no series is new".
 >
 > **Why the two steps are not swapped instead.** The order is set in the workflows of the repositories that use this action, and swapping would not help the series whose patches stay new in patchwork.
 >
@@ -1358,3 +1907,34 @@ index 0000000..1db1272
 > It was not run on GitHub itself. I can share the replay setup.
 >
 > </details>
+
+### B, a draft
+
+> **Pull request B, opened as a draft. Title:** sync_patchwork: clean up the pull requests when no series is new
+>
+> **Body:**
+>
+> **Why a draft.** This changes when pull requests are closed, and one part of it is a decision for you ("What this does not solve" below). It is the fix for the limit named in the pull request "cleanup_pr: don't tell submitters that an applied series was never applied". The two are independent: each applies and passes its tests alone. I have not seen this state in production: the [Sync run of 2026-12-12](https://github.com/bluez/bluez/actions/runs/48951866457) processed 168 series, and patchwork listed over 400 new patches in the project on 2026-12-14. I reproduced it in a local replay of the action.
+>
+> When no patch at all is new in the project, the Sync step fails, and no pull request is closed:
+>
+> - `Patchwork.get_series_by_state()` returns `series`, a name that is not assigned at that point (`UnboundLocalError`);
+> - with that fixed, `sync_patchwork.main()` returns before `cleanup_pullrequest()`.
+>
+> So the pull requests of the last series to be applied, superseded or archived stay open with their branches until some other series turns up as new.
+>
+> **Commits 2 and 3** fix those two places: an empty list is returned, and the cleanup runs with it.
+>
+> **Commit 1 comes first because of what commit 3 makes possible.** With no new series, `cleanup_pullrequest()` closes every pull request created from a series and deletes its branch, and a closed pull request is not created again. Today an answer of patchwork that is not a list is not noticed by `get_all()`: `{}` or an empty string gives no items. And `get_series_by_state()` skips a patch that has no `series` field, and does not check the id of a series, in the patch or in the answer for it, although the cleanup compares that id as a number. Each of these drops a series from the result. With the two lines fixed and nothing else, such an answer reads as "no new series" or as fewer series. I ran that: with every pull request one day old and the list of new patches answered by `200` and `{}`, the step exits 0 after closing all 24 pull requests and deleting their branches, 22 of them for series with every patch new. Commit 1 makes these cases an error, so the run fails and closes nothing. For `{}` that is what happens today, by accident of the undefined name. A patch without its `series` field is skipped today, and when no other new patch names its series, the pull request of that series can be closed: commit 1 corrects that as well.
+>
+> **Commit 4** adds unit tests (`python3 -m unittest discover -s tests`): the answers `get_all()` and `get_series_by_state()` accept and refuse, and `main()` with a fake GitHub.
+>
+> **What this does not solve, and a decision for you.** Commit 3 extends the cleanup to the case of no new series at all. The list of new patches can be well-formed and wrong (an empty list, a page that is not followed), and no check of its form can see that. The cleanup already trusts a list that is merely too short; with an empty one, every pull request made from a series is closed and its branch deleted. I ran that as well: `200` and `[]` while the patches are new closes all 24. The sync closes pull requests in a dry run too (`f102fd6`, 2022), so this holds for a dry run as well. Whether each closure should first be confirmed by reading that series' patches is your decision. I can add that, or cut this pull request down to commit 1, which stands by itself: it keeps a malformed answer from closing pull requests today.
+>
+> **Relation to the mail fix.** That pull request leaves a series with no new patch to this cleanup. With only that one, the pull request of an applied series stays open while no patch is new. With only this one, it is still closed by the age check with the old mail.
+>
+> **Testing.** I ran the whole action in the CI image (`cleanup`, then `patchwork`) against local stand-ins for the GitHub API, Patchwork and the SMTP server, with no network, with patchwork holding no new patch:
+> - unmodified: the patchwork step fails;
+> - with these commits: it exits 0, and closes the pull request of an applied series that is one day old, deleting its branch. An old one is still closed first by the age check, unless the mail fix is in as well.
+>
+> It was not run on GitHub itself. I can share the replay setup.

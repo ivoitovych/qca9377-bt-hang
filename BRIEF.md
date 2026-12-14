@@ -198,23 +198,27 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >
 > **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapter
 > for 12-08 to 12-13. New text calls the owner "the owner", not "the operator" (his request, 12-09).
-> - **X9, the BlueZ CI bot's false "resend" mail: A READY FOR A SHORT ROUND 5 (12-14); B HELD. Nothing posted.**
+> - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 5 AS A PAIR (12-14): A, and B as a
+>   draft pull request. Nothing posted.**
 >   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`. Two patch sets, each a local branch on `c7d077f185cd` in
 >     `cache/bluez-action-ci-upstream`: **A, the mail fix** (`cleanup-pr-check-patch-state`, 3 commits, `patches/`)
 >     and **B, the sync fix** (`sync-empty-new-series`, 4 commits, `patches-sync/`). Earlier tips are kept as
 >     branches (`round0-…` to `round4-20261213`, `sync-round3-…`, `sync-round4-…`); `mutant*/…` and `naive-…` there
 >     are controls, never proposals.
->   - **The round-5 request, A alone, one change:** `reviews/2026-12-14T0530Z-x9-round5-review-request.md`. Round 4's
->     findings, research and what was done: `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`. Reviewer texts are
->     stored outside this repository. **Next: the owner gives the request to the reviewers, or submits A.**
->   - **OPEN, the owner's two decisions; the six reviewers of round 4 agree on both:** (1) two pull requests, A
->     first; (2) B is not sent now and only offered in A's text, which is how the texts stand. He asked for their
->     research before deciding (12-13) and has not answered yet. Reviews are opinions to weigh, his reminder of 12-14.
->   - **Why B waits:** no reviewer found a trace that the state it repairs ever occurred (the run that sent our mail
+>   - **The round-5 request, both as a pair** (second issue; the first covered A alone): `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
+>     Round 4's findings, research and what was done: `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`. Reviewer
+>     texts are stored outside this repository. **Next: the owner gives the request to the reviewers.**
+>   - **THE OWNER'S DIRECTION, 12-14: two pull requests opened in pair, B as a DRAFT.** His words: "I believe the
+>     draft pull request is better for maintainer"; "we create them in pair because we mentioned B in A". His
+>     reason: finished work that must be asked for costs the maintainer a round trip. The six reviewers of round 4
+>     had advised an offer in A's text; reviews are opinions to weigh (his reminder of 12-14). **Open:** which of
+>     the two is opened first ("Feels like we should create B first. Well, I don't know for sure"); the texts name
+>     each other by title, so either order works without an edit.
+>   - **What B's text carries from round 4:** no reviewer found a trace that the state it repairs ever occurred (the run that sent our mail
 >     processed 168 series; patchwork lists 422 new patches, read 12-14). Since `fa19384` (2026-09) a closed pull
 >     request is not made again, so a wrong closure is final; a well-formed wrong list cannot be seen, and with
->     `200 []` B closes all 24 in the replay. If the maintainer asks: confirm each closure by reading that series
->     first (four reviewers), or send only B's first commit (one).
+>     `200 []` B closes all 24 in the replay. B's text leaves the choice to the maintainer: confirm each closure
+>     by reading that series first (four reviewers), or cut B to its first commit (one). Neither is built.
 >   - **A since round 4:** the whole mail is composed before the close by the bot's own `EmailTool` and sent after it
 >     (two reviewers reproduced a header the email library refuses closing a pull request without its mail; checked,
 >     true); the entry's patch id is checked before it is asked for. B's code is unchanged, its texts corrected.

@@ -5326,6 +5326,12 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   orders: four reviewers called the mail fix ready, two reproduced one more way for a pull request to be
   closed without its mail, and that one was checked, found true and fixed, at the price of one more short
   round.
+- **The sync fix is shown, not offered (12-14).** All six reviewers had advised to keep the sync fix back and
+  offer it in the mail fix's text. The owner questioned that: if the work is done and good, why make the
+  maintainer ask for it, and wait for an answer from a project that may be slow to give one? Asked for an
+  opinion, we agreed that the reviewers' advice had joined two things, not asking for a merge and not showing
+  the work, and that only the first had reasons. He chose a draft pull request opened in pair with the mail
+  fix; the round-5 request was reissued to cover both.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

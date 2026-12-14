@@ -1,12 +1,14 @@
 # X9: the BlueZ CI bot asks submitters to resend a series that has been applied (off-topic)
 
-**State (2026-12-14): A ready for a short round 5; B held. Nothing is posted.**
+**State (2026-12-14): ready for review round 5 as a pair: A, and B as a draft. Nothing is posted.**
 - **Pull request A, the mail fix** (`patches/`, 3 commits, text in `PULL-REQUEST.md`): one correction after round 4 (the whole mail is composed before the close).
-- **Pull request B, the sync fix** (`patches-sync/`, 4 commits, text in `PULL-REQUEST-sync.md`): held. What it
-  becomes is the owner's decision: not sent now and only offered in A's text (as the texts stand), sent as it is,
-  with each closure confirmed first, or cut to its first two commits.
-- **Round 4's six answers:** two pull requests, A first; B not sent now, only offered in A's text. The owner
-  decides. Round 5 looks at A's one change: `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
+- **Pull request B, the sync fix** (`patches-sync/`, 4 commits, text in `PULL-REQUEST-sync.md`): to be opened as
+  a **draft pull request, in pair with A.** The owner's direction of 2026-12-14: a draft shows finished work
+  without asking for a merge, and spares the maintainer the round trip of asking for it. Each text names the
+  other by its title. Which of the two is opened first is open.
+- **Round 4's six answers** advised two pull requests, A first, and B only offered in A's text. What was kept
+  from that advice is in B's text: the state was not seen in production, a closure is final, and confirming
+  each closure or cutting B to its first commit is left to the maintainer. Round 5 covers both: `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
 
 - **Project:** `github.com/bluez/action-ci`, branch `main`, base `c7d077f185cd` (2026-11-12). The issue is
   `docs/issues.md` X9.
@@ -93,7 +95,7 @@ patches that counted as new, no commit of the same subject is in the trees, whic
   Findings and what was done: `reviews/2026-12-13T0400Z-x9-round3-findings-and-checks.md`.
 - **Round 4** (`reviews/2026-12-13T0500Z-x9-round4-review-request.md`): six answers with their own research. Findings and what was done:
   `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`.
-- **Round 5, to ask, A alone:** `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
+- **Round 5, to ask, both as a pair** (second issue; the first covered A alone): `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
 
 ## Tests (`test/`)
 
