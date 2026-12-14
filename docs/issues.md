@@ -2549,6 +2549,17 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     - *The desktop:* GNOME marks the headsets it pairs as trusted, which is what makes "in any
       circumstance" apply (read in its source, above).
     - *The headset:* reconnecting after a link it ended itself, when it was playing, is its own choice.
+  - **The owner's reasoning on the fix, 2026-12-15 (a proposal to test, not a decision).**
+    - A device may take a disconnect for an accident and try to come back, so a user's own Disconnect should
+      be followed by a short time in which that device's reconnection is refused: his estimate 2 to 3 s.
+    - Putting that in each application (Settings, and every other program that controls connections) repeats
+      the same code; it belongs in one central place.
+    - *Checked against what is known:* the central place exists, BlueZ's refusal of 2015; it only has to
+      outlast the link. A hold of seconds needs nothing persisted, which was the maintainer's stated reason
+      for the 2017 change. The length is not settled by 2 to 3 s: measured from the button, the headset's
+      link request came after 1.9 s and 1.75 s, but its services, which is where BlueZ refuses, after 2.25 s
+      (attempt 3) and 4.4 s (attempt 1); and whether the headset tries again after a refusal is not known.
+      A `Device1.Connect` by the user inside the hold should end it.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
