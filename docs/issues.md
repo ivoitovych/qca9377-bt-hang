@@ -2425,6 +2425,37 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
 
 ---
 
+- **U36 — a headset disconnected by hand is connected again about two seconds later: the Sennheiser MOMENTUM 4,
+  disconnected in GNOME Settings so that the Shure could be used** *(reported 2026-12-14 about 23:40; kernel
+  7.0.0-44, BlueZ 5.72 as built here, GNOME Settings 46.7)*.
+  - **What the owner did and saw.** He wanted the Shure. The quick settings showed the Sennheiser connected, so
+    he opened Settings' Bluetooth panel, opened the Sennheiser and pressed Disconnect. It was connected again at
+    once, against his will. His reading: the headset may reconnect by itself when it loses the link, but a
+    disconnect he asked for must hold.
+  - **[bluetoothd debug log] The host disconnected, as asked.** 23:38:50.785 AVRCP, then A2DP and the hands-free
+    profile go `connected -> disconnecting`; 23:38:51.359 `dev_disconnected() … reason 3` (a disconnect by the
+    local host) and `plugins/policy.c:disconnect_cb() reason 3`. BlueZ's reconnect policy acts only on a link
+    loss or a suspend (the check at the top of `disconnect_cb()`, upstream tree), so it did nothing here.
+  - **[kernel log] The headset asked to connect again, and the laptop accepted.** 23:38:52.717, 1.36 s after the
+    link went down: an event for the headset's address, then HCI command `0x0409`, Accept Connection Request.
+    The laptop sent no Create Connection in between.
+  - **[bluetoothd debug log] Everything came back.** 23:38:53.461 `connected_callback()`; 23:38:55.148
+    `ext_confirm() incoming connect`, `authorized to connect to Hands-Free Voice gateway`; A2DP by 23:38:56.4; the
+    kernel registered the headset's AVRCP input device at 23:38:55.925.
+  - **Also in the window:** the Bluetooth panel had started discovery at 23:38:45 (the panel does so while it is
+    open). Whether that plays a part is not known; a bonded device can page the laptop without it.
+  - **Not known yet.** Whether the MOMENTUM 4 always reconnects after a host-side disconnect, and how soon;
+    whether the Shure and the other headsets do; what BlueZ offers to hold a device off after a disconnect by
+    D-Bus (5.72 and master not read for this); what GNOME Settings calls. The HCI capture of the minute is not
+    read.
+  - **Why it is a defect and not only the headset's habit:** the desktop offered "Disconnect", carried it out,
+    and then accepted the same device back two seconds later without asking. The user cannot switch headsets
+    this way. Not U9, where nothing reconnects after a power cycle.
+  - **Raw, on this machine only:** `archive/incidents/20261214-headset-reconnects-after-disconnect/` (bluetoothd's
+    journal 23:21 to 23:41; the whole journal 23:36 to 23:41).
+  - **Next:** the capture; the source (BlueZ `src/device.c`, `src/profile.c`, the kernel's connection-request
+    handling; GNOME Settings and gnome-bluetooth); upstream reports; then where a fix belongs.
+
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
 
 **Tag: off-topic** — outside this project's Bluetooth scope; registered because the operator met it
