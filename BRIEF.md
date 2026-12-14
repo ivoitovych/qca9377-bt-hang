@@ -196,8 +196,8 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > STATUS has every submission row. Nothing was sent between 11-14 and 11-23. What to send, and
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
-> **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapter
-> for 12-08 to 12-13. New text calls the owner "the owner", not "the operator" (his request, 12-09).
+> **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapters
+> for 12-08 to 12-13 and for 12-14. New text calls the owner "the owner", not "the operator" (his request, 12-09).
 > - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 5 AS A PAIR (12-14): A, and B as a
 >   draft pull request. Nothing posted.**
 >   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`. Two patch sets, each a local branch on `c7d077f185cd` in
@@ -208,12 +208,19 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   - **The round-5 request, both as a pair** (second issue; the first covered A alone): `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
 >     Round 4's findings, research and what was done: `reviews/2026-12-14T0500Z-x9-round4-findings-and-checks.md`. Reviewer
 >     texts are stored outside this repository. **Next: the owner gives the request to the reviewers.**
->   - **THE OWNER'S DIRECTION, 12-14: two pull requests opened in pair, B as a DRAFT.** His words: "I believe the
->     draft pull request is better for maintainer"; "we create them in pair because we mentioned B in A". His
->     reason: finished work that must be asked for costs the maintainer a round trip. The six reviewers of round 4
->     had advised an offer in A's text; reviews are opinions to weigh (his reminder of 12-14). **Open:** which of
->     the two is opened first ("Feels like we should create B first. Well, I don't know for sure"); the texts name
->     each other by title, so either order works without an edit.
+>   - **How B goes upstream, as the owner put it on 12-14** (corrected the same day: this was first written here
+>     as his "direction", firmer than his words):
+>     - *His preference:* a draft pull request beside A. "It feels like a draft pull request is more
+>       straightforward"; "in terms of operational freedom, I believe the draft pull request is better for
+>       maintainer".
+>     - *His reason:* why hide finished, good work and make the maintainer ask for it, when we may be slow to
+>       answer; on a draft the maintainer can comment, ask for changes, change its state, or merge it.
+>     - *His instruction, done:* the round-5 document covers both ("we create them in pair because we mentioned
+>       B in A"). The texts are written for that plan.
+>     - *Not decided:* opening either pull request, and the order ("Feels like we should create B first. Well,
+>       I don't know for sure"). The texts name each other by title, so either order works. Round 5 asks the
+>       reviewers about the draft too; he may change his mind on what they say.
+>     - The six reviewers of round 4 had advised an offer in A's text; reviews are opinions to weigh (his words).
 >   - **What B's text carries from round 4:** no reviewer found a trace that the state it repairs ever occurred (the run that sent our mail
 >     processed 168 series; patchwork lists 422 new patches, read 12-14). Since `fa19384` (2026-09) a closed pull
 >     request is not made again, so a wrong closure is final; a well-formed wrong list cannot be seen, and with

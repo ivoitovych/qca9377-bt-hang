@@ -5317,6 +5317,11 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   the reviews were certain and held for the owner's decision. Two claims of ours were corrected by reviewers'
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
+
+## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14)
+
+*Written 2026-12-14. The first paragraph stood at the end of the previous chapter until this one was opened.*
+
 - **Round 4: the reviewers were asked for research, and agreed (12-14).** The owner asked that the round-4
   request say plainly that he wanted their own research for his two decisions; two questions were added. All
   six answered with research and with the same advice: two pull requests, the mail fix first, and the sync
@@ -5326,12 +5331,30 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   orders: four reviewers called the mail fix ready, two reproduced one more way for a pull request to be
   closed without its mail, and that one was checked, found true and fixed, at the price of one more short
   round.
-- **The sync fix is shown, not offered (12-14).** All six reviewers had advised to keep the sync fix back and
-  offer it in the mail fix's text. The owner questioned that: if the work is done and good, why make the
-  maintainer ask for it, and wait for an answer from a project that may be slow to give one? Asked for an
-  opinion, we agreed that the reviewers' advice had joined two things, not asking for a merge and not showing
-  the work, and that only the first had reasons. He chose a draft pull request opened in pair with the mail
-  fix; the round-5 request was reissued to cover both.
+- **Finished work is shown, not offered.** All six reviewers had advised keeping the sync fix back and
+  offering it in the mail fix's text. The owner questioned the premise: if the work is done and good, why hide
+  it, why make the maintainer ask for it, and why make him wait for an answer from a project that, with all it
+  has in hand, may be slow to give one? Asked for an opinion, we found that the reviewers' advice had joined
+  two things, not asking for a merge and not showing the work, and that only the first had reasons behind it:
+  the sync fix changes when pull requests are closed, a closure is final, and nobody has seen the state it
+  repairs. A link to a branch was our first suggestion. He preferred a draft pull request as the more
+  straightforward form, and for the maintainer's freedom: on a draft he can comment, ask for changes, change
+  its state, or merge it if he finds it good. He asked for the round-5 request to cover both again, which was
+  done the same morning; the sync fix's text now begins with why it is a draft. What is recorded is his
+  preference and its reason. Opening either pull request, and in which order, is still his to decide after
+  the round.
+- **What a reviewer's "true" is worth.** Of the claims of round 4 that could be checked here, most held (the
+  message built after the close; the base GitHub reports for a pull request not being the commit it was built
+  on, for two of four). One did not: a character that cannot be encoded was reported to raise, and in the
+  bot's own image it does not, so no test was written for it. The evidence script was corrected and every
+  conclusion drawn from it stood.
+- **The records were checked against themselves.** A reading of the project's own state that morning found
+  this file's newest chapter dated to 12-13 while holding paragraphs of 12-14, and found the owner's
+  preference for a draft written down in five places as his "direction", firmer than his words. Both are
+  corrected here and in the register. The same reading found the contributions that wait for him (CO-44,
+  CO-02 v2, CO-43) known by little more than their names at the start of a working session, although the
+  register describes each at length: the long cells hold their history, and nothing short says what each
+  one is for. That is an open question of how the records are read, not yet a change.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

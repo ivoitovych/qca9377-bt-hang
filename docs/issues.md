@@ -2727,7 +2727,9 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
   - **Evidence corrected again:** "public no later than" took the base GitHub reports for a pull request as
     the commit it was built on; they differ for two of the four used. It now takes the parent of the pull
     request's first commit, and every conclusion stands (`contributions/X9-bluez-ci-bot-resend-mail/test/tree-comparison-20261213.md`).
-  - **The owner's direction, 2026-12-14: B goes upstream as a draft pull request, in pair with A.** His
+  - **The owner's preference, 2026-12-14: B is shown upstream as a draft pull request beside A** (first
+    written here as his "direction"; opening either pull request is not decided, and round 5 asks the
+    reviewers about the draft as well). His
     reason: finished work that has to be asked for costs the maintainer a round trip, and we may answer
     slowly; a draft shows the work without asking for a merge and leaves the maintainer free to comment, ask
     for changes or mark it ready. The six reviewers of round 4 had advised an offer in A's text instead; what

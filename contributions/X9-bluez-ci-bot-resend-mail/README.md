@@ -2,10 +2,11 @@
 
 **State (2026-12-14): ready for review round 5 as a pair: A, and B as a draft. Nothing is posted.**
 - **Pull request A, the mail fix** (`patches/`, 3 commits, text in `PULL-REQUEST.md`): one correction after round 4 (the whole mail is composed before the close).
-- **Pull request B, the sync fix** (`patches-sync/`, 4 commits, text in `PULL-REQUEST-sync.md`): to be opened as
-  a **draft pull request, in pair with A.** The owner's direction of 2026-12-14: a draft shows finished work
-  without asking for a merge, and spares the maintainer the round trip of asking for it. Each text names the
-  other by its title. Which of the two is opened first is open.
+- **Pull request B, the sync fix** (`patches-sync/`, 4 commits, text in `PULL-REQUEST-sync.md`): prepared as
+  a **draft pull request beside A.** The owner's preference of 2026-12-14, with his reason: a draft shows
+  finished work without asking for a merge, spares the maintainer the round trip of asking for it, and leaves
+  him free to comment, ask for changes or merge. Round 5 covers both on his instruction. Each text names the
+  other by its title. Opening either one, and the order, are not decided.
 - **Round 4's six answers** advised two pull requests, A first, and B only offered in A's text. What was kept
   from that advice is in B's text: the state was not seen in production, a closure is final, and confirming
   each closure or cutting B to its first commit is left to the maintainer. Round 5 covers both: `reviews/2026-12-14T0530Z-x9-round5-review-request.md`.
