@@ -2491,6 +2491,26 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       BR/EDR headset the documentation promises only that the profiles and the link are closed.
     - The kernel accepts the headset's request because it is a bonded, unblocked device paging a
       connectable adapter (the kernel's handler was not read for this; the capture shows the acceptance).
+  - **The owner's remarks, 2026-12-15, and what was checked.**
+    - *"The music was not playing in both cases": no window was playing anything he could see.* The log's
+      "playing" is the A2DP stream's state (`STREAMING`, `SINK_STATE_PLAYING`), not audible sound. A read of
+      the desktop's streams at 00:22 (`scripts/user-audio-streams.sh`) shows one: Google Chrome's "Playback",
+      `state=running`, linked to the headset's output. A browser tab can hold such a stream open while it
+      plays nothing. So the three attempts differ by "a stream was started" (attempts 1 and 3) against "the
+      stream was open and idle" (attempt 2); whether anything was audible is not known, and the capture was
+      not read for the stream's content. His other thought, that the headset's own spoken "connection lost"
+      plays a part, cannot be seen from the laptop.
+    - *"A user who pressed Disconnect is not waiting for a reconnect in the next seconds", so a short refusal
+      window would be safe.* The 2015 commit has the same intent in its own words ("If the device is being
+      disconnected locally any profile connection shall be rejected since the ACL link will be dropped"); its
+      window just ends when the link does. Measured from the button, the headset's link request came 1.9 s
+      later and its first service 4.4 s later (attempt 1), so a window that helps has to last longer than
+      BlueZ's 2 s and has to outlive the link's end.
+    - *Who decided, and for which device?* Both commits are Luiz Augusto von Dentz's, BlueZ's maintainer then
+      and now. The history of the switch: `83400b100` (Johan Hedberg, 2013) let Connect and Disconnect control
+      automatic connection, `d9ccc2223` (2014) fixed it, and `728d50c20` (2017) exempted trusted devices. None
+      of the three messages names a device or a report. The 2017 change is two lines of code and three of
+      documentation, and it touches only devices that reconnect through passive scanning, which is LE.
   - **Upstream reports.** A web search found a linux-bluetooth thread titled "Auto-connect after
     disconnection from user on trusted devices"; the archive's web pages cannot be read from here and the
     local copy does not reach back to it, so its content is not known. Nothing was found about an incoming
