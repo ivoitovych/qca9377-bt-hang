@@ -2442,6 +2442,14 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
   - **[bluetoothd debug log] Everything came back.** 23:38:53.461 `connected_callback()`; 23:38:55.148
     `ext_confirm() incoming connect`, `authorized to connect to Hands-Free Voice gateway`; A2DP by 23:38:56.4; the
     kernel registered the headset's AVRCP input device at 23:38:55.925.
+  - **The second attempt, eight minutes later, held.** The owner switched the same headset's Connection off
+    again at 23:47:03 (his four screenshots, 23:46:20 to 23:47:35, kept with the raw logs). The laptop did
+    the same as before: profiles closed from 23:47:03.461, link down at 23:47:04.118 with reason 3. This
+    time the headset did not ask again: no connection event follows in the next minute, while the panel's
+    scan keeps finding it (23:47:17, :33, :49, 23:48:05). So the difference between the two attempts is in
+    what the headset did, not in what the laptop did. Why it came back once and not twice is not known; one
+    difference seen in the log: the audio stream was playing at the first disconnect (`STREAMING -> CLOSING`)
+    and idle at the second (`OPEN -> CLOSING`). One case each, so this is a lead, not a cause.
   - **Also in the window:** the Bluetooth panel had started discovery at 23:38:45 (the panel does so while it is
     open). Whether that plays a part is not known; a bonded device can page the laptop without it.
   - **Not known yet.** Whether the MOMENTUM 4 always reconnects after a host-side disconnect, and how soon;
