@@ -2489,8 +2489,8 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       scanning, and the documentation says so ("For non-trusted devices connected over LE bearer calling
       this method will disable incoming connections until Connect method is called again"). For a
       BR/EDR headset the documentation promises only that the profiles and the link are closed.
-    - The kernel accepts the headset's request because it is a bonded, unblocked device paging a
-      connectable adapter (the kernel's handler was not read for this; the capture shows the acceptance).
+    - The kernel accepts the headset's request because the device is not blocked and the adapter is
+      connectable (its handler is read below).
   - **The owner's remarks, 2026-12-15, and what was checked.**
     - *"The music was not playing in both cases": no window was playing anything he could see.* The log's
       "playing" is the A2DP stream's state (`STREAMING`, `SINK_STATE_PLAYING`), not audible sound. A read of
@@ -2511,30 +2511,56 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       automatic connection, `d9ccc2223` (2014) fixed it, and `728d50c20` (2017) exempted trusted devices. None
       of the three messages names a device or a report. The 2017 change is two lines of code and three of
       documentation, and it touches only devices that reconnect through passive scanning, which is LE.
-  - **Upstream reports.** A web search found a linux-bluetooth thread titled "Auto-connect after
-    disconnection from user on trusted devices"; the archive's web pages cannot be read from here and the
-    local copy does not reach back to it, so its content is not known. Nothing was found about an incoming
-    BR/EDR connection accepted after a user's Disconnect. One search, not a survey.
+  - **[list, read 2026-12-15] The same complaint was raised in 2020, and the maintainer answered it.**
+    "Auto-connect after disconnection from user on trusted devices", linux-bluetooth, three mails
+    (fetched as the thread's mbox once the owner had changed network):
+    - Yun-hao Chung (Google), 2020-04-21: BlueZ does not disable auto-connect for trusted devices on
+      `device.Disconnect`, so "users can't disconnect from peripherals unless they untrust the device";
+      he names the 2017 change and asks why it was needed and how a trusted device should be disconnected.
+    - Luiz Augusto von Dentz, the same day: as he recalls it, the daemon could not really tell when
+      auto-connect had been disabled and did not keep that across a restart; rather than persist one more
+      setting "it was simpler to just use the trust, or block, properties", which are persisted. And:
+      "maybe we can make disconnect auto block the device and then connect to unblock automatically but I
+      think that having the application set the block property is probably clearer".
+    - Chung thanked him on 04-22. No patch followed in the thread.
+    So the 2017 change is a simplification of state-keeping, not a workaround for a device, and the
+    maintainer's stated way to keep a device away is for the application to set `Blocked`. The thread is
+    about auto-connect, as the commit is; nobody in it mentions a classic device paging back.
+  - **[gnome-bluetooth 46.0, read 2026-12-15; installed: 46.0-1ubuntu1] GNOME trusts what it pairs and only
+    calls Disconnect.** `lib/bluetooth-settings-widget.c` sets `Trusted` at pairing and for any paired
+    device found untrusted (`bluetooth_client_set_trusted(…, TRUE)`, four call sites); the Connection
+    switch goes through `bluetooth_client_connect_service()`, which calls `Device1.Connect` or
+    `Device1.Disconnect` (`lib/bluetooth-client.c`). `Blocked` is not used in either file.
+  - **[kernel, read 2026-12-15] The kernel has exactly one per-device refusal.**
+    `hci_conn_request_evt()` (`net/bluetooth/hci_event.c`) rejects a request from a device on the reject
+    list, which is what `Blocked` fills, and otherwise accepts when the adapter is connectable or the
+    device is on the accept list.
+  - **What follows for a fix.** By the maintainer's 2020 answer the request would go to the desktop: set
+    `Blocked` when the user switches a device off. But `Blocked` is more than the user asked for: it is
+    persistent, so the headset would also stay away when it is next switched on, until someone unblocks
+    it. What the owner expects is narrower: the device stays away now, for this disconnect. Nothing
+    offers that today: the 2015 refusal ends with the link, and `Blocked` never ends by itself. That gap
+    is the thing to put to the maintainers.
   - **Where a fix could belong (not decided).**
     - *BlueZ:* remember a user's Disconnect past the link's end, and refuse that device's services until
       the user connects it again or for a time. This runs against the 2017 statement above, so it is a
       question for the maintainers before it is a patch. A refusal of services alone would also leave the
       link the kernel has already accepted.
     - *The desktop:* GNOME marks the headsets it pairs as trusted, which is what makes "in any
-      circumstance" apply (gnome-bluetooth's source not read here; the log's instant authorization and the
-      Shure's `bluetoothctl info` of 10-29 agree with it).
+      circumstance" apply (read in its source, above).
     - *The headset:* reconnecting after a link it ended itself, when it was playing, is its own choice.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
-    MOMENTUM 4 would retry if refused; what other systems do with the same headset; gnome-bluetooth's and
-    the kernel's code for this; the old thread's content.
+    MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
+    audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
+    archive, not fetched).
   - **Why it is a defect and not only the headset's habit:** the desktop offered "Disconnect", carried it out,
     and then accepted the same device back two seconds later without asking. The user cannot switch headsets
     this way. Not U9, where nothing reconnects after a power cycle.
   - **Raw, on this machine only:** `archive/incidents/20261214-headset-reconnects-after-disconnect/` (bluetoothd's
     journal 23:21 to 23:41; the whole journal 23:36 to 23:41).
-  - **Next:** the old thread (the owner's browser, or a deeper local archive); gnome-bluetooth's pairing code;
-    a reproducer in the emulator (a peer that drops the link after its channels close and pages back);
-    then a question to the BlueZ maintainers, with this evidence, before any patch.
+  - **Next:** a reproducer in the emulator (a peer that drops the link after its channels close and pages
+    back); then a question to the BlueZ maintainers, with this evidence and the 2020 thread, before any
+    patch: a hold that lasts for the disconnect the user asked for, between the 2015 refusal and `Blocked`.
 
 ## X1 — Off-topic: an audio CD in Totem stops every 16 s (not Bluetooth)
 
