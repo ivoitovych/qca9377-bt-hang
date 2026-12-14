@@ -5318,7 +5318,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
 
-## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14)
+## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-15)
 
 *Written 2026-12-14. The first paragraph stood at the end of the previous chapter until this one was opened.*
 
@@ -5355,6 +5355,14 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   CO-02 v2, CO-43) known by little more than their names at the start of a working session, although the
   register describes each at length: the long cells hold their history, and nothing short says what each
   one is for. That is an open question of how the records are read, not yet a change.
+- **A disconnect that did not hold, tested by the owner three times in twenty minutes (U36, 12-14 late
+  evening).** He disconnected the Sennheiser in Settings to switch headsets, and it was connected again at
+  once. The logs showed the laptop doing what he asked and the headset asking back 1.4 s later, accepted
+  without question. A second try held; the only difference in the log was that no music was playing. He
+  then tested exactly that, with music on, and the headset came back again. So the register holds three
+  dated attempts and a lead that survived its first deliberate test, recorded within minutes of each
+  event, with the raw logs and his screenshots kept on the machine. The capture and the source are still
+  to read; nothing on the laptop was touched.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
