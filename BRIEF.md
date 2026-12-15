@@ -197,7 +197,7 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > from which directory, is the "What to send" table of `contributions/README.md`.
 >
 > **UPDATE 2026-12-13, about 01:00 local (supersedes everything below where they differ).** HISTORY has the chapters
-> for 12-08 to 12-13 and for 12-14. New text calls the owner "the owner", not "the operator" (his request, 12-09).
+> for 12-08 to 12-13 and for 12-14 to 12-16. New text calls the owner "the owner", not "the operator" (his request, 12-09).
 > - **X9, the BlueZ CI bot's false "resend" mail: READY FOR REVIEW ROUND 5 AS A PAIR (12-14): A, and B as a
 >   draft pull request. Nothing posted.**
 >   - Dossier `contributions/X9-bluez-ci-bot-resend-mail/`. Two patch sets, each a local branch on `c7d077f185cd` in
@@ -245,9 +245,9 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 > - **The defect-discovery branch:** to merge (a real merge, his decision 12-09) at `81d9345a` or later. Test merge
 >   clean, suite green. **Blocked only by the publish scan's wording list,** which flags the testing term in eight
 >   dated pages; the owner leans to dropping that entry (asked 12-09, not yet confirmed).
-> - **New issues:** U34 (A2DP lost in a setup collision; explains BT-7's a2dp crash; BlueZ patch to write), U35
->   (headset battery never becomes a warning; UPower patch to write), X9. A neighbouring BlueZ fix `8d20a6266`
->   (12-09) may help U34; untested.
+> - **New issues:** U34 (A2DP lost in a setup collision; BlueZ patch to write; `8d20a6266` of 12-09 may help, untested),
+>   U35 (headset battery never becomes a warning; UPower patch to write), X9, BT-31. **U36 (a headset disconnected by hand
+>   reconnects) IS THE WORK IN HAND since 12-14: read `reviews/2026-12-15T2305Z-project-status-review-operative-knowledge.md` and its addendum first.**
 > - **The laptop:** stopped abruptly 2026-12-12 20:08:56, booted 20:10:29. A trial `stock-fixed` #1 is open again
 >   since then; the rows of the two boots before it are not checked. STATUS's machine section does not have this yet.
 > - **Corrected 12-13 on the owner's word** (record fixes proposed 12-08): STATUS's two cut tables and its header;

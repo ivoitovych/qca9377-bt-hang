@@ -5318,7 +5318,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
 
-## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-15)
+## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-16)
 
 *Written 2026-12-14. The first paragraph stood at the end of the previous chapter until this one was opened.*
 
@@ -5363,6 +5363,33 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   dated attempts and a lead that survived its first deliberate test, recorded within minutes of each
   event, with the raw logs and his screenshots kept on the machine. The capture and the source are still
   to read; nothing on the laptop was touched.
+- **What the capture said, and one wrong reading (12-15, after midnight).** The capture showed that the
+  laptop never cut the link: it closed the channels, and the headset ended the link itself and paged back.
+  The register had said "disconnected by the local host" for a reason code that means "remote"; corrected
+  with its date. BlueZ's source explained the rest: a 2 s wait before the host cuts the link, and a refusal
+  of 2015 that ends when the link does. The owner asked who had decided this and why; the answer was in a
+  2020 list thread, readable only after he changed network.
+- **Six researchers, then measurements instead of votes (12-15).** A self-contained research request went to
+  six outside reviewers. They found what we had missed: a sentence of the Hands-Free Profile that forbids the
+  headset's return, the headset's own manual, a timer in current BlueZ that completes such a return, and a
+  revision we had called upstream that was a local commit. They disagreed on the cause and on the remedy, and
+  each disagreement became an experiment: an emulator reproduced the daemon's side without the headset (10 of
+  10), and on the owner's word a probe ran on the laptop in two batches. The headset returns only when the
+  link ends within about 0.6 s of a streaming transport; refused, it tries three times and stops; a refusal
+  of 10 s held; a host-side disconnect did not help; suspending first helped only with a wait. The owner's
+  first figure, 2 to 3 s, did not survive; his two principles did. Seven sentences of our own reports said
+  more than the runs showed and were narrowed in a second round.
+- **"We should not be creating work for maintainers" (12-15).** All six reviewers advised asking the
+  mailing list before writing a patch. The owner refused: the reading, the experiments and the testing are
+  our homework, and a maintainer should receive the finished result with its reasoning, to accept or to
+  refuse. Asked again, all six withdrew their advice, and three of them said that their agreement, first one
+  way and then the other, proved little. What was kept from them were limits: one solution, "complete"
+  and not "final", a short mail, and no more work than could change what is sent.
+- **A second defect, and a status page written against the clock (12-15 → 12-16).** The emulator showed, twice
+  in eighty runs, a device whose profiles work while it is shown as not connected (BT-31). Two candidate
+  fixes for U36 were set against nine criteria written before the comparison, and the first was being
+  built when the owner asked for everything in hand to be written down at once, piece by piece, without
+  re-reading; an addendum then checked that page against the files.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
