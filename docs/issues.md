@@ -1324,8 +1324,10 @@ upstream master `7ee714ce5` (`results/u36-emulator-2026-12-15/`, `runs/raw-maste
   new link, logged "Authorization request for non-connected device!?" twice, and `Device1.Connected` was
   still false 15 s later.
 - **Not seen** in the other nine master runs, nor in any of the 5.72 runs.
-- **A reading, not checked:** the service authorization was handled before the management event for the new
-  link, and the event was then lost or dropped. Upstream's `9d498bc8f` (2026-10-30, "adapter: Don't cancel
+- **Checked 2026-12-15 in the raw log:** the capture itself has no `MGMT Event: Device Connected` for the new
+  link, and no Remote Name Request before it as in the normal runs, so the cause is below bluetoothd (the
+  first reading here, that bluetoothd lost the event, is withdrawn). In terms of U36, the profiles came back
+  in this run too. Upstream's `9d498bc8f` (2026-10-30, "adapter: Don't cancel
   requests of a new link on stale disconnection") touches the same ordering.
 - **Next:** repeat for a rate; read `connected_callback()` and `link_connected()` on master; look for an
   upstream report (GitHub issue 2485 describes A2DP working while the device shows disconnected).
@@ -2621,18 +2623,31 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     - *B, no GNOME:* `Device1.Disconnect` from `busctl` gives the same result as the Settings switch.
     - *C, the stream decides:* with a silent stream started the headset came back **5 of 5** (1.3 to 2.4 s
       after the call); with the stream idle **0 of 5**. Nothing was audible; it is the started transport.
-    - *D, who ends the link does not matter:* when the laptop sent `HCI Disconnect` itself (reason "remote
-      user terminated"), the headset still came back, **3 of 3**. A different teardown is not the fix for
-      this headset.
+    - *D, a host-side link disconnect does not stop it:* when the laptop sent `HCI Disconnect` itself (reason
+      "remote user terminated"), the headset still came back, **3 of 3**. (Corrected after review: this
+      first said "a different teardown is not the fix"; only this one variant was tested.)
     - *E, refused:* with a temporary block the kernel rejected the page. The headset paged **three times,
       2.5 s apart, the last 6.2 to 7.6 s after the link went down, and then stopped** (three runs; silent
-      for up to 113 s after). So a refusal of about 10 s after the link's end outlasts it; 2 to 3 s catches
-      only the first page.
+      for up to 113 s after). A refusal of 10 s after the link's end would have covered every page seen;
+      2 to 3 s would have ended before the second. Both are readings of the schedule, not tested by
+      lifting the refusal then.
+    - *Suspend, then disconnect: one case, found in the logs after review.* In the first idle run the
+      stream had been started and was suspended 1.77 s before the disconnect; the headset stayed away.
+      In the other four idle runs it had never been started. If this holds, a small change in the audio
+      disconnect path might spare this headset the hold; to be tested.
     - Not done: which voice prompt it speaks (A), the Shure (F).
   - **The emulator's second step, 2026-12-15** (`results/u36-emulator-2026-12-15/`): against upstream master
-    `7ee714ce5` the page-back is accepted as on 5.72 (9 of 10; the tenth is BT-31). And when the peer brings
+    `7ee714ce5` the page-back is accepted as on 5.72 (profiles back 10 of 10; `Device1.Connected` back 9 of
+    10, the tenth is BT-31). And when the peer brings
     back only the link, master's bluetoothd connects the profiles itself, 5 of 5 ("Starting 2 second grace
     period", then its own A2DP and AVRCP connections), where 5.72 leaves the link idle, 5 of 5.
+  - **The cross-review after the experiments, 2026-12-15** (`reviews/2026-12-15T0600Z-u36-cross-review-findings-and-checks.md`): all
+    six say the matter is ready for a question on the list, not for a patch, and with no mechanism or number
+    chosen in it. Seven statements of ours said more than the runs showed and are corrected. Checked in
+    source: a block set from inside the daemon is not echoed back to it; the daemon cannot count rejected
+    pages, so a quiet period restarted by each of them cannot be built on the reject list, a fixed time
+    can. Open and to be measured: suspend then disconnect; a 10 s refusal actually lifted; accept the
+    returning link and drop it; the Shure. A second version of the probe has these modes and is not run.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

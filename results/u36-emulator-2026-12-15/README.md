@@ -19,18 +19,20 @@ property changes and the HCI trace of host0, on one clock).
 
 ## Step 2: current upstream BlueZ (master `7ee714ce5`), and a peer that brings back only the link
 
-host0 = an ASan build of upstream master, host1 = 5.72 as before.
+host0 = an ASan build of upstream master (`7ee714ce58a25b5c350294d80d34b7428ac50706`, the tip of `master` at
+`git.kernel.org/pub/scm/bluetooth/bluez.git` when fetched on 2026-12-15), host1 = 5.72 as before.
 
 | Test | host0 | runs | result |
 |---|---|---|---|
-| the peer pages back and reconnects its profiles | master | 10 | **9 of 10 connected again**; the tenth is the anomaly below |
+| the peer pages back and reconnects its profiles | master | 10 | **the profiles came back 10 of 10**; `Device1.Connected` came back 9 of 10 (the tenth is the anomaly below) |
 | control, the peer stays away | master | 3 | 0 of 3 |
 | **link only:** the peer brings back the link (a raw L2CAP connection to SDP) and asks for no profile | 5.72 | 5 | the link is up and stays up; no profile is connected by anyone |
 | link only | master | 5 | **bluetoothd connects the profiles itself, 5 of 5**: "Starting 2 second grace period" when the link is back, "Grace period expired" 1.85 to 2.6 s later, then A2DP and AVRCP connected from host0's side, with no incoming connection at all |
 
 So on current upstream it is enough for a bonded device to bring the link back: `plugins/policy.c`'s timer
 (`f3f03d728`, 2026-07-16) completes the reconnection from the host's side. A refusal of incoming services alone
-cannot hold a disconnected device off there. (`runs/master-linkonly-results.jsonl`,
+cannot hold a disconnected device off there. (The timer repairs a real problem, devices that bring back the
+link and not their profiles; the point is the interaction, not a fault in that change.) (`runs/master-linkonly-results.jsonl`,
 `runs/base-linkonly-results.jsonl`, `runs/raw-master-linkonly-0.log`.)
 
 **An anomaly on master, seen once in ten, not investigated.** In run 9 the peer's profiles came up on host0 (A2DP

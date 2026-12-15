@@ -13,12 +13,16 @@ decoded windows carry the device's address and stay on the machine with the inci
 | D | the laptop ended the link itself (`btmgmt disconnect`) | started | 3 | **3 of 3**, 1.5 to 3.3 s after the link went down |
 | E | `Device1.Disconnect`, then `Blocked=true` for the time watched, so that the kernel rejects the page | started | 3 | never; **it paged 3 times each run and then stopped** |
 
-**B: GNOME is not needed.** The same call from `busctl` gives the same result as the Settings switch.
+**B: GNOME is not needed** (it is not claimed that GNOME plays no part in the original case)**.** The same call from `busctl` gives the same result as the Settings switch.
 
 **C: the stream's state decides, ten runs.** Started: back every time. Idle: never. Nothing was audible in the
-started case (the script plays silence), so it is the started transport, not sound, that the headset reacts to.
+started case (the script plays silence), so audible sound is not needed; which signal inside the headset it
+is, is not known. *Added after review:* the five idle runs came after the five started ones (not mixed). In
+idle run 1 the stream had been started and was suspended 1.77 s before the disconnect (`SUSPEND request
+succeeded` at 03:43:46.554, disconnect at 03:43:48.329); in idle runs 2 to 5 it had never been started on
+that connection. So "suspend, then disconnect" has one case here, and it stayed away.
 
-**D: who ends the link does not matter.** HCI capture of the first run: the laptop sends `HCI Disconnect` with
+**D: a host-side link disconnect does not stop it.** HCI capture of the first run: the laptop sends `HCI Disconnect` with
 reason `Remote User Terminated Connection (0x13)` at 03:47:19.219; `Disconnect Complete … Connection Terminated
 By Local Host` 10 ms later; the headset's `Connect Request` at 03:47:22.191, accepted. bluetoothd logged reason 2
 (local host) and then `incoming connect` for hands-free, AVDTP and AVCTP. So a headset told "terminated by the
@@ -33,9 +37,16 @@ user" by the host itself still comes back.
 | 3 | 03:52:56.452 | +1.11 s | +3.69 s | +6.23 s | nothing in the remaining 53 s |
 
 Each page was answered with `Reject Connection Request`, reason `Unacceptable BD_ADDR (0x0f)`. Three attempts,
-2.5 to 2.6 s apart, the last one 6.2 to 7.6 s after the link went down; then the headset gives up. So a refusal
-that lasts about 10 s after the link's end outlasts this headset, and 2 to 3 s does not: it would catch the first
-page and let the second in.
+2.5 to 2.6 s apart, the last one 6.2 to 7.6 s after the link went down; none followed in the time watched. A
+refusal of 10 s after the link's end would have covered every page seen; one of 2 to 3 s would have ended
+before the second. *Added after review:* both are readings of the schedule. The refusal was not lifted at
+those times, so neither is a tested result; and three pages and about 8 s cannot be told apart from three
+runs. The refusal used the public `Blocked` property with its side effects (last paragraph): it measured the
+headset, it was not a trial of a fix.
+
+**A second version of the probe**, `disconnect-probe-v2.py`, has the modes the reviewers asked for (a stream
+suspended a chosen time before the disconnect; a refusal lifted after a chosen time; ending each returned
+link at once) and reads `Blocked` back after changing it. It has not been run.
 
 **Not done:** A (which voice prompt the headset speaks: nobody listened), F (the Shure: not switched on), the
 `refuse` mode with an idle stream (the headset does not come back there anyway). In mode D the probe's own
