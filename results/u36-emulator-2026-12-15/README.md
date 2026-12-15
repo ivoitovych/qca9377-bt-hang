@@ -40,6 +40,28 @@ connected at +1447.5 ms) while host0 logged no `connected_callback()` for the ne
 non-connected device!?" was logged, and `Device1.Connected` stayed false for the 15 s watched, with A2DP
 connected. Not seen in any 5.72 run. (`runs/raw-master-pageback-9-anomaly.log`.)
 
+## Step 3: how often the anomaly (BT-31) happens, and what its runs have in common
+
+The page-back test unchanged, with per-run fields read from host0's HCI trace (`scripts/anomaly-table.py`).
+
+| host0 | page-back delay | runs | anomalies (a profile connected, `Device1.Connected` false) |
+|---|---|---|---|
+| master | 1.4 s | 60 (10 of step 2, 50 new) | 1 |
+| master | 0.2 s | 10 | 1 |
+| master | 5 s | 10 | 0 |
+| 5.72 | 1.4 s | 60 (10 of step 1, 50 new) | 0 |
+
+Two anomalies in 80 master runs, none in 60 runs of 5.72: too few to say that the builds differ (the guest kernel
+is the same for both), or that the delay matters.
+
+**What the two anomalous runs share, in host0's HCI trace:** `Auth Complete` for the new link arrives before the
+host has the peer's features (in one run between the Read Remote Extended Features command and its event, in the
+other in the same millisecond as Connect Complete, before any features request); no Remote Name Request follows,
+and no `MGMT Event: Device Connected` appears in the capture at all. bluetoothd then logs "Authorization request
+for non-connected device!?" and never shows the device as connected, while its profiles work. In the 119 normal
+runs with the new fields the event is present. (`runs/raw-master-pageback-9-anomaly.log`,
+`runs/raw-master-delay-0.2s-run-5-anomaly.log`.)
+
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms
   after the call; the real headset took a quarter to half a second, and what triggers it is not known.

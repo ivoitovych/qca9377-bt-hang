@@ -176,6 +176,34 @@ def run_case(paired_hosts, caplog, name, rep, reconnect, link_only=False):
         mm = re.search(r"profile (\S+) state changed: \S+ -> (\S+) ", m)
         if mm:
             states[mm.group(1)] = mm.group(2)
+    # HCI/MGMT event order of the NEW link, from host0's btmon trace
+    bm = [(t, m) for t, m in lines(caplog, 0, "btmon")
+          if down is not None and t > down]
+
+    def bfirst(pattern, after=None):
+        p = re.compile(pattern)
+        for t, m in bm:
+            if (after is None or t >= after) and p.search(m):
+                return t
+        return None
+
+    t_cc = bfirst(r"HCI Event: Connect Complete")
+    t_feat = bfirst(r"HCI Event: Read Remote Extended Features", t_cc)
+    t_auth = bfirst(r"HCI Event: Auth Complete", t_cc)
+    t_name = bfirst(r"HCI Command: Remote Name Request", t_cc)
+    t_mgmt = bfirst(r"MGMT Event: Device Connected", t_cc)
+    data.update(
+        hci_connect_complete_ms=ms(t_cc, t_call),
+        hci_remote_features_event_ms=ms(t_feat, t_call),
+        hci_first_auth_complete_ms=ms(t_auth, t_call),
+        hci_remote_name_request_ms=ms(t_name, t_call),
+        mgmt_device_connected_ms=ms(t_mgmt, t_call),
+        auth_before_features=bool(t_auth is not None and t_feat is not None
+                                  and t_auth < t_feat),
+        mgmt_connected_seen=t_mgmt is not None,
+        anomaly=bool(final is False and any(
+            v == "connected" for v in states.values())),
+    )
     data.update(
         bonded_acl_ms=ms(bonded, t_call),
         grace_started_ms=ms(grace_start, t_call),
@@ -208,6 +236,9 @@ def run_case(paired_hosts, caplog, name, rep, reconnect, link_only=False):
         merged.sort(key=lambda x: x[0])
         for t, src, m in merged:
             f.write(f"{ms(t, t_call):>9} ms  {src:17} {m}\n")
+
+    if os.environ.get("U36_RAW", "all") == "anomaly" and not data["anomaly"]:
+        out.unlink()  # raw log of a normal run left out; the result line stays
 
     path = Path(os.environ.get("U36_RESULTS", "u36-results.jsonl"))
     with open(path, "a") as f:

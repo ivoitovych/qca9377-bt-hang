@@ -1323,13 +1323,18 @@ upstream master `7ee714ce5` (`results/u36-emulator-2026-12-15/`, `runs/raw-maste
   AVRCP came up (a2dp-sink connected at +1447.5 ms), but bluetoothd logged no `connected_callback()` for the
   new link, logged "Authorization request for non-connected device!?" twice, and `Device1.Connected` was
   still false 15 s later.
-- **Not seen** in the other nine master runs, nor in any of the 5.72 runs.
+- **Rate, 2026-12-15** (`results/u36-emulator-2026-12-15/`, step 3): 2 anomalies in 80 runs with BlueZ master on
+  host0 (1 of 60 at the 1.4 s delay, 1 of 10 at 0.2 s, 0 of 10 at 5 s), 0 in 60 runs with 5.72. Too few to say
+  the BlueZ version matters; the guest kernel (7.2) is the same in all of them.
+- **What the two runs share:** `Auth Complete` for the new link arrives before the host has read the peer's
+  features; no Remote Name Request follows; the capture has no `MGMT Event: Device Connected`.
 - **Checked 2026-12-15 in the raw log:** the capture itself has no `MGMT Event: Device Connected` for the new
   link, and no Remote Name Request before it as in the normal runs, so the cause is below bluetoothd (the
   first reading here, that bluetoothd lost the event, is withdrawn). In terms of U36, the profiles came back
   in this run too. Upstream's `9d498bc8f` (2026-10-30, "adapter: Don't cancel
   requests of a new link on stale disconnection") touches the same ordering.
-- **Next:** repeat for a rate; read `connected_callback()` and `link_connected()` on master; look for an
+- **Next:** provoke it on purpose (a peer that authenticates at once); read the kernel's connection setup for
+  this order of events; look for an
   upstream report (GitHub issue 2485 describes A2DP working while the device shows disconnected).
 
 ---
