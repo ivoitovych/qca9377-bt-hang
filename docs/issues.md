@@ -2560,6 +2560,37 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
       link request came after 1.9 s and 1.75 s, but its services, which is where BlueZ refuses, after 2.25 s
       (attempt 3) and 4.4 s (attempt 1); and whether the headset tries again after a refusal is not known.
       A `Device1.Connect` by the user inside the hold should end it.
+  - **Six outside research answers, 2026-12-15** (`reviews/2026-12-15T0300Z-u36-research-findings-and-checks.md`,
+    thirteen of their findings checked here). What changed:
+    - **The headset appears to act against the Hands-Free Profile.** HFP 1.10 §4.2.2: after an explicit
+      release of the service connection "both devices (AG and HF) shall wait for an explicit user action"
+      before re-establishing it; reconnection is allowed after a link supervision timeout. The laptop's side
+      released it on the user's request, and the headset opened it again without one. Its own manual gives
+      "No connection" and standby for a disconnect from the device's Bluetooth menu, and automatic
+      reconnection only at switch-on and after leaving range.
+    - **All profiles after the reconnection were opened by the headset** (`incoming connect` for hands-free,
+      AVDTP twice, AVCTP, in attempt 1's log).
+    - **Corrections to the above.** The revision called upstream, `ab9274479`, is a local test branch's
+      commit; the source read was upstream as of `ae69dcddd`, and master (`7ee714ce5`) was read for this
+      block. The 2017 change cannot affect a BR/EDR device at all (`device_set_auto_connect()` returns unless
+      the device has LE). gnome-bluetooth sets `Trusted` on a paired device when a service authorization
+      arrives, so untrusting is no workaround. `disconnect_all()` clears the timer before it asks for the
+      link to be cut: a second gap in the 2015 refusal.
+    - **Current master differs where it matters for a fix.** `f3f03d728` (2026-07-16): on any ACL from a
+      bonded BR/EDR device `plugins/policy.c` starts a 2 s timer and then connects the profiles itself, so
+      refusing incoming services alone cannot work there. The bearer interface has its own Disconnect and
+      timer outside the 2015 refusal, and its documentation promises a hold for non-trusted devices that the
+      code does not make for BR/EDR.
+    - **The same complaint elsewhere:** Launchpad #1877785 (2020, a Logitech audio adapter, the same
+      switch); no trace in it.
+    - **The owner's proposal** keeps its two principles (remember the disconnect past the link's end; one
+      central place). Its 2 to 3 s is not supported: nobody has seen what the headset does when refused.
+    - **Open between the reviewers:** refuse at the kernel's reject list or end the accepted link in
+      bluetoothd; a timed hold, a quiet period, or an explicit option on Disconnect; and whether a
+      different teardown (a host-side HCI Disconnect, or AVDTP Suspend before Close) removes the need.
+    - **Experiments proposed, none run, all waiting for the owner's word:** which voice prompt the headset
+      speaks; the same from `bluetoothctl` with the system bus recorded; started against suspended stream,
+      ten times each; a host-side HCI Disconnect; refusing the page and recording the retries; the Shure.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

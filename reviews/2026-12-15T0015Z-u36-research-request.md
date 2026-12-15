@@ -1,5 +1,10 @@
 # U36: a headset disconnected by hand connects again two seconds later. Research request
 
+*Corrected 2026-12-15, after the answers (`2026-12-15T0300Z-u36-research-findings-and-checks.md`): the BlueZ
+revision named in section 4, `ab9274479`, is not an upstream commit; it belongs to a local test branch. The
+source read was upstream as of `ae69dcddd`. In section 4, gnome-bluetooth trusts a paired device when a
+service authorization arrives, not whenever it finds one. The text below is left as it was sent.*
+
 **Self-contained.** What was seen, the evidence, what was read in the source and on the list, the owner's
 proposal, and what is not known are all on this page. Nothing has been sent upstream and no patch exists.
 
