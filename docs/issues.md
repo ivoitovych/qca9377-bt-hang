@@ -2653,6 +2653,24 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     pages, so a quiet period restarted by each of them cannot be built on the reject list, a fixed time
     can. Open and to be measured: suspend then disconnect; a 10 s refusal actually lifted; accept the
     returning link and drop it; the Shure. A second version of the probe has these modes and is not run.
+  - **Second batch on the laptop, 2026-12-15 23:28 to 23:48, on the owner's word**
+    (`results/u36-laptop-probe-2026-12-15/`, second half).
+    - *Suspend, then disconnect:* the headset came back when the disconnect followed the suspend by 0.04,
+      0.11 and 0.55 s, and stayed away at 0.63, 1.07, 1.07, 2.11 and 2.14 s (and 1.77 s the night before).
+      With the stream never suspended, 4 of 4 back. So it returns when the link ends within about 0.6 s
+      of a streaming transport; a suspend alone is not a remedy, it needs a wait that is this firmware's.
+    - *A refusal of exactly 10 s, then lifted:* the headset stayed away for the two minutes watched after
+      it, **3 of 3**. It paged three times in each run again, this time 1.3 s apart (2.5 s the night
+      before): six runs, always three pages, so a count and not a time.
+    - *Accept the returning link and end it at once:* the headset came back once or twice and then stayed
+      away, **3 of 3**; no loop. So both ways of refusing stop this headset.
+    - One run was spoiled by dictation (the microphone switches the card to the call profile, the A2DP
+      stream never starts); the headset did not return in it either.
+  - **The owner on the route, 2026-12-15:** not a question to the list, as all six reviewers advised, but
+    finished work: "We should propose a readily available, readily applicable solution, or maybe a few of
+    them, and only then we come to the maintainers"; the research, the experiments and the testing are our
+    homework, and the maintainer receives "the completed work, and not a task". Next therefore: build the
+    candidate fixes against upstream in the emulator, with their tests, and measure them.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

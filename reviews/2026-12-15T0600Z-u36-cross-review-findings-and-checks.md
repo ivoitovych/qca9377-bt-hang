@@ -65,6 +65,8 @@ Disconnect means. This is the experiment that could change the question to the l
 - **The owner's one-word "Connected." was taken as the word to start all of B to E** (6, 7). It may have meant only
   that the headset was on. The batch included the runs that write a flag into the daemon's storage. For the next
   batch the question is put plainly and the answer awaited.
+  *The owner, later the same day: he had been asked to say when the headset was connected so that the tests
+  could run, and "Connected." was that answer; the reading was right.*
 - **The probe printed "Blocked set back to false" without checking** (7). The second version of the probe sets the
   property, reads it back and stops with an error if it did not change. The state was verified by hand after the
   first batch (`Blocked=false`).

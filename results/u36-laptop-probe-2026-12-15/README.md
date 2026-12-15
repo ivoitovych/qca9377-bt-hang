@@ -46,7 +46,7 @@ headset, it was not a trial of a fix.
 
 **A second version of the probe**, `disconnect-probe-v2.py`, has the modes the reviewers asked for (a stream
 suspended a chosen time before the disconnect; a refusal lifted after a chosen time; ending each returned
-link at once) and reads `Blocked` back after changing it. It has not been run.
+link at once) and reads `Blocked` back after changing it. It ran in the second batch, below.
 
 **Not done:** A (which voice prompt the headset speaks: nobody listened), F (the Shure: not switched on), the
 `refuse` mode with an idle stream (the headset does not come back there anyway). In mode D the probe's own
@@ -55,3 +55,80 @@ from bluetoothd's log and the capture.
 
 **State afterwards:** the headset reconnected, `Trusted=true`, `Blocked=false`; no controller error in the kernel
 log for the period. The temporary block removed and re-created the device's services in bluetoothd three times.
+
+## Second batch, 2026-12-15 23:28 onwards (on the owner's word; `disconnect-probe-v2.py`, `results-v2.tsv`)
+
+### Experiment 1: the stream suspended a chosen time before the disconnect
+
+Twelve single runs in a fixed mixed order: a silent stream started, the player stopped, the daemon's AVDTP Suspend
+awaited (transport `idle`), then a wait of 0, 0.5, 1 or 2 s, then `Device1.Disconnect`; mixed with four runs where
+the stream stayed started. The interval is taken from bluetoothd's log (`SUSPEND request succeeded` to the first
+profile going `disconnecting`), not from the script's own wait.
+
+| Suspend to disconnect | Came back |
+|---|---|
+| 0.04 s | yes |
+| 0.11 s | yes |
+| 0.55 s | yes |
+| 0.63 s | no |
+| 1.07 s | no |
+| 1.07 s | no |
+| 1.77 s (the first batch's idle run 1) | no |
+| 2.11 s | no |
+| 2.14 s | no |
+| stream still started (4 runs) | yes, 4 of 4 |
+
+**The headset comes back when the link ends within about 0.6 s of a streaming transport, and not after.** Nine
+suspended runs sort cleanly at a boundary between 0.55 and 0.63 s; with the stream never suspended it came back
+every time (9 of 9 over both batches). So "suspend before close" is not enough by itself: it needs the wait as
+well, and the wait is this firmware's number.
+
+### Experiment 2: a refusal of exactly 10 s, then lifted
+
+`Device1.Disconnect` with the stream started, `Blocked=true` set at once, `Blocked=false` 10 s after the link was
+seen down, then two more minutes watched. Three runs.
+
+| Run | Link down | Page 1 | Page 2 | Page 3 | Refusal lifted | After that |
+|---|---|---|---|---|---|---|
+| 1 | 23:35:04.460 | +0.63 s | +1.92 s | +3.20 s | +10.1 s | no page, not connected, for the 120 s watched |
+| 2 | 23:37:29.449 | +1.57 s | +2.85 s | +4.13 s | +10.1 s | the same |
+| 3 | 23:39:49.129 | +1.41 s | +2.74 s | +3.97 s | +10.0 s | the same |
+
+(Times after the link went down, from the HCI capture; each page answered with `Reject Connection Request`.)
+
+- **A 10 s refusal held, 3 of 3:** after it was lifted the headset did not come back.
+- **Three pages again, but 1.3 s apart this time**, where the first batch had 2.5 s. Over six refusal runs the
+  count is always three and the spacing is not constant, so the headset seems to count attempts, not seconds. The
+  last page came 3.2 to 4.1 s after the link's end here, 6.2 to 7.6 s in the first batch. Why the spacing
+  differs between the two evenings is not known (the headset's other connections were not recorded).
+
+### Experiment 3: accept the returning link and end it at once
+
+`Device1.Disconnect` with the stream started; each time the device showed as connected again, the laptop ended the
+link (`btmgmt disconnect`), 50 to 100 ms after `Connect Complete` in the capture, before any profile was up. One
+minute watched. Three valid runs.
+
+| Run | Link down | The headset's link came back at | After the last drop |
+|---|---|---|---|
+| 1 (23:42:37) | 23:42:37.593 | +0.62 s, and 0.91 s after the first drop | nothing for the remaining 57 s |
+| 3 (23:45:44) | 23:45:44.219 | +0.87 s | nothing for the remaining 58 s |
+| 4 (23:46:53) | 23:46:53.395 | +2.11 s, and 0.91 s after the first drop | nothing for the remaining 56 s |
+
+- **Accept-then-drop also made the headset give up, after one or two returns** (3 of 3). It did not loop.
+- Run 2 is not counted: its stream never started. The owner was dictating at that moment, which opens the
+  headset's microphone and switches the card to the call profile; a call-audio (SCO) link came up at 23:43:42 and
+  the A2DP stream stayed `OPEN`. The headset did not come back at all in that run, which fits the rule above (no
+  streaming A2DP transport at the disconnect) and is one more case for it, with call audio active.
+
+### What the second batch settles
+
+| Question | Answer for this headset |
+|---|---|
+| Is "suspend before close" enough? | No. The link has to end more than about 0.6 s after the stream stopped |
+| Does a 10 s refusal hold once it is lifted? | Yes, 3 of 3, two minutes watched |
+| Three pages or about 8 s? | Three pages (six runs); their spacing was 2.5 s one evening and 1.3 s the next |
+| Does accepting the link and dropping it work too? | Yes, 3 of 3; one or two returns, then nothing |
+
+**State afterwards:** the headset reconnected, `Trusted=true`, `Blocked=false`; no controller error in the kernel
+log for the period. The three refusal runs again removed and re-created the device's services in bluetoothd.
+Still not done: the Shure; which voice prompt the headset speaks.
