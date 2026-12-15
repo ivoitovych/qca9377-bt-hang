@@ -206,14 +206,15 @@ class Headset(HostPlugin):
         self.log.info(f"event {name} {arg}")
 
     def arm(self, peer_addr, reconnect=True, delay_ms=1400, retries=2,
-            retry_gap_ms=3000, trigger_extra_ms=0, down_wait_ms=3000):
+            retry_gap_ms=3000, trigger_extra_ms=0, down_wait_ms=3000,
+            link_only=False):
         """watch for the peer closing the A2DP transport"""
 
         def go():
             self.cfg = dict(reconnect=reconnect, delay_ms=delay_ms, retries=retries,
                             retry_gap_ms=retry_gap_ms,
                             trigger_extra_ms=trigger_extra_ms,
-                            down_wait_ms=down_wait_ms)
+                            down_wait_ms=down_wait_ms, link_only=link_only)
             self.peer_addr = peer_addr
             self.peer = dev_path(peer_addr)
             self.state = "armed"
@@ -282,7 +283,34 @@ class Headset(HostPlugin):
             return
         GLib.timeout_add(delay, self._connect)
 
+    def _link_only(self):
+        """bring back only the BR/EDR link: a raw L2CAP connection to the
+        peer's SDP PSM (1) from the kernel; bluetoothd on this host is not
+        asked to connect any profile. The socket is kept open so the link
+        stays up."""
+        import socket
+        import threading
+
+        self._ev("link_only_call", None)
+
+        def run():
+            try:
+                s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET,
+                                  socket.BTPROTO_L2CAP)
+                s.settimeout(20)
+                s.connect((self.peer_addr, 1))
+                self.link_sock = s
+                self._ev("link_only_connected", None)
+            except OSError as exc:
+                self._ev("link_only_error", str(exc))
+            self.state = "done"
+
+        threading.Thread(target=run, daemon=True).start()
+        return False
+
     def _connect(self):
+        if self.cfg.get("link_only"):
+            return self._link_only()
         self.attempts += 1
         n = self.attempts
         self._ev("connect_call", n)

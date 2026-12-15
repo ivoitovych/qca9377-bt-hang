@@ -1315,6 +1315,23 @@ checked here on bluetooth-next `738af1958d2e`.
 
 ---
 
+## BT-31 — BlueZ master: a peer's profiles are connected while `Device1.Connected` stays false
+
+**Status 2026-12-15: seen once in ten emulator runs, not investigated.** Found while reproducing U36 against
+upstream master `7ee714ce5` (`results/u36-emulator-2026-12-15/`, `runs/raw-master-pageback-9-anomaly.log`).
+- **What:** a bonded, trusted peer ended the link and connected back 1.4 s later. On host0 the peer's A2DP and
+  AVRCP came up (a2dp-sink connected at +1447.5 ms), but bluetoothd logged no `connected_callback()` for the
+  new link, logged "Authorization request for non-connected device!?" twice, and `Device1.Connected` was
+  still false 15 s later.
+- **Not seen** in the other nine master runs, nor in any of the 5.72 runs.
+- **A reading, not checked:** the service authorization was handled before the management event for the new
+  link, and the event was then lost or dropped. Upstream's `9d498bc8f` (2026-10-30, "adapter: Don't cancel
+  requests of a new link on stale disconnection") touches the same ordering.
+- **Next:** repeat for a rate; read `connected_callback()` and `link_connected()` on master; look for an
+  upstream report (GitHub issue 2485 describes A2DP working while the device shows disconnected).
+
+---
+
 ## U1–U31 — userspace problems seen during the E1/E3 tests (2026-09-26 →)
 
 | id | one line | state (`STATUS.md`) |
@@ -2599,11 +2616,23 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     the fixture stays away, 0 of 3. So the daemon's side does not depend on this headset or this laptop.
     Limits: no hands-free profile in the harness, no stream playing, only the default delay; the fixture
     reconnects through its own daemon.
-  - **A probe for the laptop is written and not run** (the owner agreed to experiments B to F on 12-15;
-    each run still waits for his word and for the headset being switched on): it disconnects one device
-    over D-Bus, at link level, or with a temporary block, with a started or an idle stream, and records the
-    system bus and the `Connected` property; the radio side is read from the always-on capture afterwards.
-    Kept in the work folder until it has run once.
+  - **Experiments B to E on the laptop, 2026-12-15 03:41 to 03:54, on the owner's word**
+    (`results/u36-laptop-probe-2026-12-15/`: the probe, one line per run, the reading of the capture).
+    - *B, no GNOME:* `Device1.Disconnect` from `busctl` gives the same result as the Settings switch.
+    - *C, the stream decides:* with a silent stream started the headset came back **5 of 5** (1.3 to 2.4 s
+      after the call); with the stream idle **0 of 5**. Nothing was audible; it is the started transport.
+    - *D, who ends the link does not matter:* when the laptop sent `HCI Disconnect` itself (reason "remote
+      user terminated"), the headset still came back, **3 of 3**. A different teardown is not the fix for
+      this headset.
+    - *E, refused:* with a temporary block the kernel rejected the page. The headset paged **three times,
+      2.5 s apart, the last 6.2 to 7.6 s after the link went down, and then stopped** (three runs; silent
+      for up to 113 s after). So a refusal of about 10 s after the link's end outlasts it; 2 to 3 s catches
+      only the first page.
+    - Not done: which voice prompt it speaks (A), the Shure (F).
+  - **The emulator's second step, 2026-12-15** (`results/u36-emulator-2026-12-15/`): against upstream master
+    `7ee714ce5` the page-back is accepted as on 5.72 (9 of 10; the tenth is BT-31). And when the peer brings
+    back only the link, master's bluetoothd connects the profiles itself, 5 of 5 ("Starting 2 second grace
+    period", then its own A2DP and AVRCP connections), where 5.72 leaves the link idle, 5 of 5.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

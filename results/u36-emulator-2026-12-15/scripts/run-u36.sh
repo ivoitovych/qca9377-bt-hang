@@ -14,7 +14,8 @@ exec docker run --rm --cpu-shares 256 \
     -v "$top:/u36" \
     -w "/u36/runs/$run" \
     -e FUNCTIONAL_TESTING_CONTROLLERS=none \
-    -e U36_HOST0_BLUETOOTHD=/u36/build/base/src/bluetoothd \
+    -e U36_HOST0_BLUETOOTHD="/u36/build/${U36_HOST0:-base}/src/bluetoothd" \
+    -e U36_MODE="${U36_MODE:-full}" \
     -e U36_HOST1_BLUETOOTHD=/u36/build/base/src/bluetoothd \
     -e U36_RESULTS="/u36/runs/$run/results.jsonl" \
     -e U36_REPS="${U36_REPS:-1}" \

@@ -70,7 +70,7 @@ def ms(t, t0):
     return None if t is None or t0 is None else round((t - t0) / 1e6, 1)
 
 
-def run_case(paired_hosts, caplog, name, rep, reconnect):
+def run_case(paired_hosts, caplog, name, rep, reconnect, link_only=False):
     host0, host1 = paired_hosts
     b0 = host0.bdaddr.upper()
     b1 = host1.bdaddr.upper()
@@ -86,7 +86,7 @@ def run_case(paired_hosts, caplog, name, rep, reconnect):
 
     host0.recorder.arm(host1.bdaddr)
     host1.headset.arm(host0.bdaddr, reconnect=reconnect, delay_ms=DELAY_MS,
-                      retries=RETRIES)
+                      retries=RETRIES, link_only=link_only)
     connected_before = host0.recorder.connected_now()
 
     stream = None
@@ -152,6 +152,41 @@ def run_case(paired_hosts, caplog, name, rep, reconnect):
     )
     data["reconnected"] = bool(final is True and connected_again is not None)
 
+    # policy.c grace timer and host0's own profile connections
+    def first_after(pattern, after):
+        p = re.compile(pattern)
+        for t, m in bt:
+            if after is not None and t > after and p.search(m):
+                return t
+        return None
+
+    bonded = first_after(r"Bonded BREDR ACL connected for", down)
+    grace_start = first_after(r"Starting \d+ second grace period for", down)
+    grace_exp = first_after(r"Grace period expired for", down)
+    grace_cancel = first_after(r"Audio connected during grace period, cancelling", down)
+    connecting = first_after(r"profile \S+ state changed: \S+ -> connecting", down)
+    connecting_names = sorted({
+        re.search(r"profile (\S+) state changed", m).group(1)
+        for t, m in bt if down is not None and t > down
+        and re.search(r"profile \S+ state changed: \S+ -> connecting", m)})
+    n_incoming = sum(1 for t, m in bt if down is not None and t > down
+                     and PATTERNS[2][1].search(m))
+    states = {}
+    for t, m in bt:
+        mm = re.search(r"profile (\S+) state changed: \S+ -> (\S+) ", m)
+        if mm:
+            states[mm.group(1)] = mm.group(2)
+    data.update(
+        bonded_acl_ms=ms(bonded, t_call),
+        grace_started_ms=ms(grace_start, t_call),
+        grace_expired_ms=ms(grace_exp, t_call),
+        grace_cancelled_ms=ms(grace_cancel, t_call),
+        host0_connecting_ms=ms(connecting, t_call),
+        host0_connecting_profiles=connecting_names,
+        incoming_connects_after_down=n_incoming,
+        profile_states_end=states,
+    )
+
     # raw log of the window
     out = Path(f"raw-{name}-{rep}.log")
     with open(out, "w") as f:
@@ -184,6 +219,14 @@ def run_case(paired_hosts, caplog, name, rep, reconnect):
 @pytest.mark.parametrize("rep", range(REPS))
 def test_u36_headset_pages_back(paired_hosts, caplog, rep):
     d = run_case(paired_hosts, caplog, "pageback", rep, True)
+    assert d["link_down_ms"] is not None, "host0 never saw the link go down"
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_u36_link_only(paired_hosts, caplog, rep):
+    """host1 brings back only the BR/EDR link (raw L2CAP to SDP), no profile"""
+    d = run_case(paired_hosts, caplog, "linkonly", rep, True, link_only=True)
     assert d["link_down_ms"] is not None, "host0 never saw the link go down"
 
 
