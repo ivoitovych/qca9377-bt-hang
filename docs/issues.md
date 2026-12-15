@@ -2671,6 +2671,15 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     them, and only then we come to the maintainers"; the research, the experiments and the testing are our
     homework, and the maintainer receives "the completed work, and not a task". Next therefore: build the
     candidate fixes against upstream in the emulator, with their tests, and measure them.
+  - **The reviewers on that route, 2026-12-15 night** (`reviews/2026-12-15T2300Z-u36-route-reviews-findings-and-checks.md`): all six
+    withdraw "ask first". Kept from their qualifications: one solution, the alternatives as results in
+    the cover letter; "complete", not "final" (a deliberate reconnect from the headset and an automatic
+    one are the same page, so that part is a policy choice); a short mail with the evidence behind it; RFC
+    for a finished patch that changes what a call means; further work only where its result could change
+    what is sent. The experiments they still called open were run the same evening (above). Both ways of
+    refusing stop this headset, so the two candidates (A: a fixed-time entry on the kernel's reject list;
+    B: let the link return and end it) are compared on nine criteria fixed beforehand in that page.
+    Prototype A is being built against upstream master in the emulator.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
