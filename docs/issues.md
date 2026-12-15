@@ -2591,6 +2591,19 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     - **Experiments proposed, none run, all waiting for the owner's word:** which voice prompt the headset
       speaks; the same from `bluetoothctl` with the system bus recorded; started against suspended stream,
       ten times each; a host-side HCI Disconnect; refusing the page and recording the retries; the Shure.
+  - **Reproduced in the emulator, 2026-12-15** (`results/u36-emulator-2026-12-15/`). Two QEMU guests with
+    emulated controllers; host0 runs unmodified BlueZ 5.72-0ubuntu5.8, host1 a fixture that ends the link
+    itself when its channels are closed and connects back 1.4 s later. After `Device1.Disconnect` the device
+    was connected again in **10 of 10** runs (link down with reason 3, `Connect Request` 1.41 s later,
+    accepted, A2DP up 10 ms after it, no agent asked, the 2015 refusal never logged); in the control, where
+    the fixture stays away, 0 of 3. So the daemon's side does not depend on this headset or this laptop.
+    Limits: no hands-free profile in the harness, no stream playing, only the default delay; the fixture
+    reconnects through its own daemon.
+  - **A probe for the laptop is written and not run** (the owner agreed to experiments B to F on 12-15;
+    each run still waits for his word and for the headset being switched on): it disconnects one device
+    over D-Bus, at link level, or with a temporary block, with a started or an idle stream, and records the
+    system bus and the `Connected` property; the radio side is read from the always-on capture afterwards.
+    Kept in the work folder until it has run once.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
