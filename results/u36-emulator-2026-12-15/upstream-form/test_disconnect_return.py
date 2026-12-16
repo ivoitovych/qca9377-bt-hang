@@ -1,8 +1,8 @@
 # -*- coding: utf-8; mode: python; eval: (blacken-mode); -*-
 # SPDX-License-Identifier: GPL-2.0-or-later
 """
-Tests for a peer that returns right after Device1.Disconnect, using
-bluetoothctl in VM instances
+Tests for a peer that returns after Device1.Disconnect, using bluetoothctl in
+VM instances
 """
 
 import subprocess
@@ -11,23 +11,31 @@ import time
 import dbus
 import pytest
 
-from pytest_bluezenv import find_exe, mainloop_wrap, get_dbus, run
+from pytest_bluezenv import find_exe, get_dbus, mainloop_wrap, run
 
 from .test_a2dp import TRANSPORT_RE, a2dp_host_config, a2dp_hosts  # noqa: F401
 
 pytestmark = [pytest.mark.vm]
 
-# Time the peer waits after the link went down before it connects again
+# Time the peer waits after the Disconnect reply before its first attempt to
+# connect, and the times of its next two attempts after the first one
 RETURN_DELAY = 1.4
+RETURN_RETRIES = (2.5, 5.0)
 
-# Time after the Device1.Disconnect call at which the state is checked
-CHECK_TIME = 10.0
+# Time after the Device1.Disconnect call at which the state is checked: after
+# the last attempt of the peer, leaving time for a connection to complete
+CHECK_TIME = 8.0
 
 # Time after the Device1.Disconnect call of the Device1.Connect of the user
 CONNECT_TIME = 3.0
 
 # Time Device1.Connect may take to connect the device and its stream
 CONNECT_LIMIT = 5.0
+
+# Time after the Device1.Disconnect call of the single attempt of a peer that
+# returns later, and the time the device may take to be connected after that
+LATE_RETURN_TIME = 15.0
+LATE_RETURN_LIMIT = 5.0
 
 
 def vm_end_link(address):
@@ -95,21 +103,57 @@ def disconnect_and_drop_link(host0, host1, source, sink):
     return start
 
 
+def sleep_until(when):
+    """
+    Sleep until the given time of time.monotonic().
+    """
+    time.sleep(max(0, when - time.monotonic()))
+
+
 @a2dp_host_config
 def test_disconnect_peer_returns(a2dp_hosts):
     host0, host1, source, sink = a2dp_hosts
 
     start = disconnect_and_drop_link(host0, host1, source, sink)
 
-    # The peer connects again after a while
+    # The peer tries to connect again, and tries again if it does not succeed.
+    # The next attempt is sent whatever the result of the previous one is.
     time.sleep(RETURN_DELAY)
+    first = time.monotonic()
     sink.send(f"connect {host0.bdaddr}\n")
 
-    time.sleep(max(0, start + CHECK_TIME - time.monotonic()))
+    for delay in RETURN_RETRIES:
+        sleep_until(first + delay)
+        sink.send(f"connect {host0.bdaddr}\n")
+
+    sleep_until(start + CHECK_TIME)
 
     connected, transports = host0.call(vm_device_state, host1.bdaddr)
     assert connected is False
     assert transports == []
+
+
+@a2dp_host_config
+def test_disconnect_peer_connects_later(a2dp_hosts):
+    host0, host1, source, sink = a2dp_hosts
+
+    start = disconnect_and_drop_link(host0, host1, source, sink)
+
+    # A peer that connects again much later is let in
+    sleep_until(start + LATE_RETURN_TIME)
+    attempt = time.monotonic()
+    sink.send(f"connect {host0.bdaddr}\n")
+
+    # The stream is set up by the connection of the peer
+    connected, transports = False, []
+    while time.monotonic() - attempt < LATE_RETURN_LIMIT:
+        connected, transports = host0.call(vm_device_state, host1.bdaddr)
+        if connected and transports:
+            break
+        time.sleep(0.5)
+
+    assert connected is True
+    assert transports != []
 
 
 @a2dp_host_config
@@ -119,7 +163,7 @@ def test_disconnect_then_connect(a2dp_hosts):
     start = disconnect_and_drop_link(host0, host1, source, sink)
 
     # The user connects the device again
-    time.sleep(max(0, start + CONNECT_TIME - time.monotonic()))
+    sleep_until(start + CONNECT_TIME)
     connect_start = time.monotonic()
     source.send(f"connect {host1.bdaddr}\n")
 

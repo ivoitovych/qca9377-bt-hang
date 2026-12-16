@@ -323,6 +323,38 @@ Limits, as the run reported them:
   tested. A test for upstream should not sit on that edge.
 - The peer returns once, not three times; and the test is a first draft, not yet read against upstream's style.
 
+## Step 8: the test hardened (2026-12-16)
+
+`upstream-form/test_disconnect_return.py` now has three tests (the step-7 text is kept beside it as
+`test_disconnect_return.step7.py`): the peer tries three times (1.4 s after the Disconnect reply, then 2.5 s and
+5.0 s after its first try) and the state is checked 8 s after the call; a peer that makes one attempt 15 s after
+the call must be connected, with a transport, within 5 s; a `Connect` by the user 3 s after the call.
+
+Ten invocations per build, about 56 s each:
+
+| Build (both hosts) | peer returns | peer connects later | then connect |
+|---|---|---|---|
+| unmodified master | **fails 10 of 10** | passes 10 of 10 | passes 10 of 10 |
+| master + prototype A | passes 10 of 10 | **passes 9 of 10** | passes 10 of 10 |
+| master + prototype B | passes 10 of 10 | passes 10 of 10 | passes 10 of 10 |
+
+Counted here in all thirty logs, test by test.
+
+**The one deviation is BT-31, not the prototype** (run 9 on prototype A, the later-return test: `Connected` was
+false). Its log shows the hold released by its timer 4.3 s before the peer's attempt, then twice the daemon's own
+line "Authorization request for non-connected device!?", the audio profile's service added, and no connected
+callback for that link: the peer's profiles came up while the device was never shown as connected. That is the
+defect of `docs/issues.md` BT-31, here in upstream's own framework and without any fixture of ours. The framework
+records no monitor trace, so the missing management event itself is not seen in this run.
+
+What follows for the test: an assertion on `Device1.Connected` after a peer's connection fails about once in
+thirty on master because of BT-31, with or without any fix of U36. A test meant for upstream has to say so or
+assert on the transport alone, until BT-31 is fixed.
+
+Limits, as the run reported them: the formatting tool the tree names (Black) was not available in the container,
+so the file was formatted by hand; the tree's test documentation lists each test and this one was not added
+there; both hosts run the same build; the margin of the 8 s check was not tested separately.
+
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms
   after the call; the real headset took a quarter to half a second, and what triggers it is not known.

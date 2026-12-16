@@ -1339,6 +1339,14 @@ upstream master `7ee714ce5` (`results/u36-emulator-2026-12-15/`, `runs/raw-maste
 
 ---
 
+**Seen again 2026-12-16, in upstream's own functional-test framework** (`results/u36-emulator-2026-12-15/`,
+step 8; no fixture of ours on the peer's side): one of thirty runs of a test in which a bonded peer connects on its
+own 15 s after a Disconnect ended with the audio profile connected and `Device1.Connected` false. The daemon's log
+has "Authorization request for non-connected device!?" twice and no connected callback for that link. No monitor
+trace is recorded there, so the management event's absence is read from the log, not seen. The build carried a
+U36 prototype, whose hold had ended 4.3 s earlier; nothing of it was active. Consequence met in practice: a test
+that asserts `Connected` after a peer's connection is unreliable on master at about this rate.
+
 ## U1–U31 — userspace problems seen during the E1/E3 tests (2026-09-26 →)
 
 | id | one line | state (`STATUS.md`) |
@@ -2740,6 +2748,11 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     10 s later the device must not be connected. It fails 5 of 5 on unmodified master and passes 5 of 5 with
     either prototype; a `Connect` by the user 3 s after the call passes on all three. Limits: its check sits
     close to the prototypes' own release time; the peer returns once; a first draft.
+  - **The test hardened, 2026-12-16** (the same folder, step 8): three tries by the peer and the check at 8 s;
+    a peer that comes back 15 s after the Disconnect must still be let in; a `Connect` by the user. Ten runs
+    per build: the first test fails 10 of 10 on unmodified master and passes 10 of 10 with either prototype;
+    the other two pass everywhere but once, and that once is BT-31 (its own log line is there), not a
+    prototype. So an assertion on `Connected` after a peer's connection is unreliable on master by itself.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
