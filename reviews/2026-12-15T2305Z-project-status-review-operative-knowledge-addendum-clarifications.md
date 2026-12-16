@@ -199,6 +199,13 @@ So every upstream state in `docs/STATUS.md` is as of 12-12 or earlier.
   not a result: the comparison on the nine criteria has not been made.
 - **"Three pages" is a count over six refusal runs on one headset** on two evenings; no other device was measured.
 
+### C16. Added 2026-12-16, later: the "0.6 s" of sections 1, 3.1 and 4.5
+
+The review says the headset comes back "only if the link ends within about 0.6 s of a streaming A2DP
+transport". The measured interval runs from the suspend to the first profile going `disconnecting` in the
+daemon's log, not to the link's end, which comes some tenths of a second later. The living records are
+reworded ("when the disconnect comes within"); the review keeps its text.
+
 ## State of this addendum
 
 All fifteen items are checked. Corrections to the review: C1 (last save), C6 (one date), C8 (three times, two

@@ -123,8 +123,25 @@ harness was not looked at.
 | | Check | Result |
 |---|---|---|
 | A1 | bluetoothd killed with SIGKILL during a hold, started again; a page 8 s after the link's end | 3 of 3: no release line (the exit path did not run); the new daemon sends Unblock Device for the any-address at start (about 4.1 s); the page is accepted. As in test h the connection is then lost again (the test's endpoint is gone; a reading) |
-| A2 | an outgoing connection to a held address. A test-only variant whose `Connect` does not release the hold | 3 of 3: `Create Connection` is followed by `Connect Complete`, status Success, 1 ms later; the link is up while the address is on the reject list. So the kernel's list refuses incoming pages only; the daemon's own connections are not hindered by a hold. (In this variant `Connect()` later failed and the peer ended the link at about 7 s; not looked into, and not prototype A's behaviour) |
+| A2 | an outgoing connection to a held address. A test-only variant whose `Connect` does not release the hold | 3 of 3: `Create Connection` is followed by `Connect Complete`, status Success, 1 ms later; the link is up while the address is on the reject list. **Only the link:** the whole `Connect` did not succeed in any of the three runs (`org.bluez.Error.Failed` after about 4.2 s, when the peer ended the idle link; AVDTP's connect then reports "Connection reset by peer"). **Corrected 2026-12-16, see below the table:** this row first concluded that outgoing connections are not hindered; the opposite holds |
 | A3 | what another management socket sees | 3 of 3: `MGMT Event: Device Blocked` when the hold is armed and `Device Unblocked` when it ends, on a second socket. Other management clients see the hold as a block and an unblock of the device |
+
+**Correction to row A2, 2026-12-16** (after an outside remark that the row mixed up a link that comes up with a
+`Connect` that completes). The row first said: "So the kernel's list refuses incoming pages only; the daemon's
+own connections are not hindered by a hold." That was wrong.
+- What the runs show: `Create Connection` and `Connect Complete` (Success), `Connected` true; then no profile
+  connects; the policy timer's own attempt fails ("Device or resource busy"); about 4.2 s later the peer ends the
+  link, AVDTP's pending connect fails and `Connect()` returns `org.bluez.Error.Failed`. The same happens on
+  the second attempt in the same run (`runs/raw-prototype-a-check-A2-0.log`).
+- Why, by reading the kernel (`net/bluetooth/l2cap_core.c`, `l2cap_connect_cfm()`): when a link comes up to an
+  address on the reject list ("If device is blocked, do not create channels for it") the function returns
+  before the step that lets waiting channels proceed. So the link exists and no channel is ever set up on it,
+  whichever side made the link. The reading fits the runs; a run that isolates it (a plain client socket to a
+  held address, with a control) is still to make.
+- What it means for prototype A: `Device1.Connect`, `ConnectProfile` and the bearer's `Connect` release the hold
+  first and work (test d). Any other outgoing connection to the device during the hold gets a link without
+  channels and fails: the daemon's own paths that do not pass those three calls, and another program's own
+  socket. That is a cost of A that this page first had the wrong way round.
 
 Between a kill and the next start the entry stays in the kernel; in that time there is no daemon to use a link.
 An adapter power cycle during a hold was not tested.
@@ -173,7 +190,7 @@ before either prototype was built.
 | 3 | `Connect` during the hold works at once | yes, 5 of 5 | yes, 5 of 5 |
 | 4 | A real `Blocked` survives | yes, 5 of 5, with code that hands the kernel entry over to the real block | yes, 5 of 5, nothing to hand over |
 | 5 | Nothing left behind | restart and hard kill: cleared at the daemon's start (h, A1); removal releases (by reading); adapter power cycle not tested; while no daemon runs the entry stays | nothing is put anywhere |
-| 6 | Other devices and LE untouched | only this device's BR/EDR address; but other management clients see Blocked/Unblocked events (A3); the daemon's own outgoing connections are not hindered (A2) | only this device; nothing visible outside the daemon except the short links |
+| 6 | Other devices and LE untouched | only this device's BR/EDR address; but other management clients see Blocked/Unblocked events (A3); **and for the hold's time every outgoing connection to the device that does not first release the hold gets a link without channels and fails (A2, corrected 2026-12-16)** | only this device; nothing visible outside the daemon except the short links |
 | 7 | Does not depend on an event that can be missing (BT-31) | does not: the page is refused before a link exists | does: two accepted links of 230 were not ended (b-4, j-14); the service refusal is its fallback, and it ends with the hold |
 | 8 | Size; no new kernel or D-Bus interface | 96 lines in 3 files; uses the reject list for something the `Blocked` property does not show | 101 lines in 5 files; one flag read in three more places |
 | 9 | A deterministic test that fails without it | "no Accept Connection Request during the hold": 10 of 10 with, 0 of 5 on unmodified master (f) | "no profile connected": 45 of 45; "every returned link ended" is not deterministic (228 of 230) |
@@ -183,7 +200,11 @@ decide it: with A the desktop never shows the device connected and nothing depen
 remove; with B the peer returns again and again, each time as a real link. This agrees with the laptop: refused,
 the headset paged three times and stopped; accepted and dropped, it came back once or twice and was shown
 connected each time. What A costs is on criteria 5 and 6: an entry in the kernel that the `Blocked` property does
-not show, visible to other management clients as a block, and left in place while no daemon runs. That is the
+not show, visible to other management clients as a block, and left in place while no daemon runs; and
+(corrected 2026-12-16) for those ten seconds the device cannot be reached from this host by any path that
+does not release the hold first, because the kernel sets up no channel to a listed address. The reading
+stands on criteria 2 and 7, but A's cost is larger than this page first said, and whether the three
+releasing calls cover every legitimate way to connect is now a question of its own. That is the
 part a maintainer may see differently, and the part to put to him plainly with the patch.
 
 Still open before A can take upstream form: an adapter power cycle during a hold; a device connected only over

@@ -78,7 +78,10 @@ profile going `disconnecting`), not from the script's own wait.
 | 2.14 s | no |
 | stream still started (4 runs) | yes, 4 of 4 |
 
-**The headset comes back when the link ends within about 0.6 s of a streaming transport, and not after.** Nine
+**The headset comes back when the disconnect comes within about 0.6 s of a streaming transport, and not after.**
+(Worded more exactly 2026-12-16; it first said "when the link ends within". The interval ends at the first
+profile going `disconnecting`, as stated above; the link's end came 0.2 to 1.2 s after the call as the probe's
+polling saw it, and was not measured against the suspend.) Nine
 suspended runs sort cleanly at a boundary between 0.55 and 0.63 s; with the stream never suspended it came back
 every time (9 of 9 over both batches). So "suspend before close" is not enough by itself: it needs the wait as
 well, and the wait is this firmware's number.
@@ -124,7 +127,7 @@ minute watched. Three valid runs.
 
 | Question | Answer for this headset |
 |---|---|
-| Is "suspend before close" enough? | No. The link has to end more than about 0.6 s after the stream stopped |
+| Is "suspend before close" enough? | No. The disconnect has to come more than about 0.6 s after the stream stopped |
 | Does a 10 s refusal hold once it is lifted? | Yes, 3 of 3, two minutes watched |
 | Three pages or about 8 s? | Three pages (six runs); their spacing was 2.5 s one evening and 1.3 s the next |
 | Does accepting the link and dropping it work too? | Yes, 3 of 3; one or two returns, then nothing |

@@ -5375,7 +5375,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   revision we had called upstream that was a local commit. They disagreed on the cause and on the remedy, and
   each disagreement became an experiment: an emulator reproduced the daemon's side without the headset (10 of
   10), and on the owner's word a probe ran on the laptop in two batches. The headset returns only when the
-  link ends within about 0.6 s of a streaming transport; refused, it tries three times and stops; a refusal
+  disconnect comes within about 0.6 s of a streaming transport; refused, it tries three times and stops; a refusal
   of 10 s held; a host-side disconnect did not help; suspending first helped only with a wait. The owner's
   first figure, 2 to 3 s, did not survive; his two principles did. Seven sentences of our own reports said
   more than the runs showed and were narrowed in a second round.
@@ -5395,7 +5395,10 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   let the peer return six times in ten seconds, and twice missed a link where the second defect had removed
   the event it relied on. So the criteria written beforehand chose the first. A re-reading of the first
   one's raw results the same night found that our own table had dropped a limit its run had reported; the
-  row was corrected with its date.
+  row was corrected with its date. A second remark from outside found more: we had written that a hold does
+  not hinder the laptop's own connections, on runs where only the link came up and the connect failed; the
+  kernel's source says no channel is made to a listed address. The first candidate kept its lead and gained
+  a cost.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

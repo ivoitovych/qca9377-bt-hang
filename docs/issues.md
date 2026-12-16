@@ -2657,8 +2657,11 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     (`results/u36-laptop-probe-2026-12-15/`, second half).
     - *Suspend, then disconnect:* the headset came back when the disconnect followed the suspend by 0.04,
       0.11 and 0.55 s, and stayed away at 0.63, 1.07, 1.07, 2.11 and 2.14 s (and 1.77 s the night before).
-      With the stream never suspended, 4 of 4 back. So it returns when the link ends within about 0.6 s
-      of a streaming transport; a suspend alone is not a remedy, it needs a wait that is this firmware's.
+      With the stream never suspended, 4 of 4 back. So it returns when the disconnect comes within about
+      0.6 s of a streaming transport; a suspend alone is not a remedy, it needs a wait that is this
+      firmware's. (Worded more exactly 2026-12-16: the interval runs from the suspend to the first profile
+      going `disconnecting` in the daemon's log; the link itself ends some tenths of a second later, and
+      that moment was not what was measured. This line first said "when the link ends within".)
     - *A refusal of exactly 10 s, then lifted:* the headset stayed away for the two minutes watched after
       it, **3 of 3**. It paged three times in each run again, this time 1.3 s apart (2.5 s the night
       before): six runs, always three pages, so a count and not a time.
@@ -2696,9 +2699,13 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     4 s later in 5 of 5 runs (the test's own media endpoint is gone after a restart: a reading, not checked),
     and the kernel's entry was cleared by the new daemon's start-up, not by the old daemon's exit, whose
     unblock never reached the kernel. Both were in the run's data; the record left them out.
-    *A, further:* after a hard kill the new daemon clears the entry at start (3 of 3); the kernel's list
-    refuses only incoming pages, so the daemon's own connections are not hindered (3 of 3); other
-    management clients see the hold as a block and an unblock (3 of 3).
+    *A, further:* after a hard kill the new daemon clears the entry at start (3 of 3); other management
+    clients see the hold as a block and an unblock (3 of 3). **Corrected 2026-12-16:** this block first said
+    "the kernel's list refuses only incoming pages, so the daemon's own connections are not hindered (3 of
+    3)". The three runs show only that an outgoing *link* comes up to a held address; the `Connect` itself
+    failed in all three, and by the kernel's source (`l2cap_connect_cfm()`) no channel is set up on a link to
+    a listed address. So during a hold every outgoing connection that does not release it first (the three
+    D-Bus connect calls do) fails: a cost of A, to be measured directly.
     *B* (let the link return and end it; a flag, a refusal of services, the policy timer gated): no profile
     connected and no run ended connected in 45 runs, but the peer came back about six times in 10 s, each
     time as a real link, `Connected` showed true for milliseconds on some of them, and 2 of 230 accepted
