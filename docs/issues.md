@@ -2680,6 +2680,16 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     refusing stop this headset, so the two candidates (A: a fixed-time entry on the kernel's reject list;
     B: let the link return and end it) are compared on nine criteria fixed beforehand in that page.
     Prototype A is being built against upstream master in the emulator.
+  - **Prototype A in the emulator, 2026-12-16** (`results/u36-emulator-2026-12-15/`, step 4; the patch in
+    `prototype-a/`): one commit on upstream master, about 100 lines in `src/device.c` and `src/bearer.c`. On
+    an explicit Disconnect bluetoothd puts the device's BR/EDR address on the kernel's reject list, without
+    the `Blocked` property, for 10 s counted from the link's end. Eight tests, five runs each, all as
+    expected: three pages 1.3 s or 2.5 s apart all rejected and the device never shown connected; a page
+    after the hold accepted; `Connect` during the hold works at once; a real `Blocked` set during the hold
+    survives it; the host's own 2 s path; a daemon restart; and the control on unmodified master connects
+    again. Upstream's own bearer and A2DP tests give the same verdicts with and without it. Open: a hard
+    kill of the daemon during a hold; outgoing connections by the daemon itself to a held address; other
+    management clients seeing the events. A prototype for measuring, not yet a patch for sending.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

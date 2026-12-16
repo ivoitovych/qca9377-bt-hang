@@ -26,7 +26,7 @@ import dbus
 import dbus.service
 from gi.repository import GLib
 
-from pytest_bluezenv import Bluetoothd, HostPlugin
+from pytest_bluezenv import Bluetoothd, Btmon, HostPlugin
 from pytest_bluezenv import utils
 
 DEV_IFACE = "org.bluez.Device1"
@@ -69,6 +69,65 @@ class CoBluetoothd(Bluetoothd):
         os.environ.update(self.extra_env)
         logging.getLogger("u36").info(f"bluetoothd {self.exe} env {self.extra_env}")
         super().setup(impl)
+
+    def restart(self):
+        """stop and start bluetoothd again with the same state directory;
+        returns (time stopped, time ready) in ns"""
+        import subprocess
+        from pathlib import Path
+
+        import dbus
+
+        self.job.terminate()
+        self.job.wait(timeout=30)
+        t_stop = time.time_ns()
+        time.sleep(0.5)
+        state_dir = Path(self.tmpdir.name) / "state"
+        conf = Path(self.tmpdir.name) / "main.conf"
+        envvars = dict(os.environ)
+        envvars["STATE_DIRECTORY"] = str(state_dir)
+        cmd = [self.exe, "--nodetach", "-f", str(conf)] + list(self.args)
+        self.job = subprocess.Popen(
+            cmd, env=envvars, stdin=subprocess.DEVNULL,
+            stdout=self.log_stream.stream, stderr=subprocess.STDOUT)
+
+        @utils.mainloop_wrap
+        def wait_ready():
+            bus = utils.get_dbus()
+
+            def cond():
+                try:
+                    adapter = dbus.Interface(
+                        bus.get_object("org.bluez", "/org/bluez/hci0"),
+                        "org.freedesktop.DBus.Properties")
+                    return bool(adapter.Get("org.bluez.Adapter1", "Powered"))
+                except dbus.DBusException:
+                    return False
+
+            utils.wait_until(cond)
+
+        wait_ready()
+        return t_stop, time.time_ns()
+
+
+class BtmonLB(Btmon):
+    """Btmon with line-buffered output (stdbuf -oL), so that the last lines
+    of a run reach the tester's log before the test ends"""
+
+    def setup(self, impl):
+        from pytest_bluezenv.btmon import BtmonLogStream
+
+        self.log = logging.getLogger(self.name)
+        self.dumpfile = f"/run/shared/test-bluezenv-{impl.instance_name}.btsnoop"
+        self.args = ["-S", "-A", "-I", "--color=always", "--columns=160",
+                     "-w", self.dumpfile]
+        exe = utils.find_exe("monitor", "btmon")
+        self.log_stream = BtmonLogStream("btmon")
+        cmd = ["stdbuf", "-oL", exe, "-T"] + self.args
+        self.log_stream.log.info("Starting btmon: {}".format(utils.quoted(cmd)))
+        self.job = subprocess.Popen(
+            cmd, stdin=subprocess.DEVNULL, stdout=self.log_stream.stream,
+            stderr=subprocess.STDOUT)
 
 
 class Recorder(HostPlugin):
@@ -154,6 +213,49 @@ class Recorder(HostPlugin):
         utils.mainloop_invoke(go)
         return rec["t_call"]
 
+    def set_prop(self, prop, value):
+        """Device1 property Set from the shared bus; returns the time"""
+        def go():
+            props = dbus.Interface(self.bus.get_object("org.bluez", self.peer),
+                                   PROPS_IFACE)
+            props.Set(DEV_IFACE, prop, dbus.Boolean(value))
+            return _now_ns()
+
+        return utils.mainloop_invoke(go)
+
+    def get_prop(self, prop):
+        def go():
+            props = dbus.Interface(self.bus.get_object("org.bluez", self.peer),
+                                   PROPS_IFACE)
+            return _plain(props.Get(DEV_IFACE, prop))
+
+        try:
+            return utils.mainloop_invoke(go)
+        except dbus.DBusException as exc:
+            return "error:" + exc.get_dbus_name()
+
+    def call_method(self, method):
+        """async Device1.<method>() from the private client; record under
+        calls[method]; returns the call time"""
+        rec = self.calls[method] = {}
+
+        def go():
+            rec["t_call"] = _now_ns()
+            iface = dbus.Interface(self.client.get_object("org.bluez", self.peer),
+                                   DEV_IFACE)
+
+            def ok():
+                rec.update(t_reply=_now_ns(), ok=True)
+
+            def err(exc):
+                rec.update(t_reply=_now_ns(), error=exc.get_dbus_name())
+
+            getattr(iface, method)(reply_handler=ok, error_handler=err, timeout=40)
+            return False
+
+        utils.mainloop_invoke(go)
+        return rec["t_call"]
+
     def get_call(self, name):
         return dict(self.calls.get(name, {}))
 
@@ -207,14 +309,15 @@ class Headset(HostPlugin):
 
     def arm(self, peer_addr, reconnect=True, delay_ms=1400, retries=2,
             retry_gap_ms=3000, trigger_extra_ms=0, down_wait_ms=3000,
-            link_only=False):
+            link_only=False, pages=None, end_link=True):
         """watch for the peer closing the A2DP transport"""
 
         def go():
             self.cfg = dict(reconnect=reconnect, delay_ms=delay_ms, retries=retries,
                             retry_gap_ms=retry_gap_ms,
                             trigger_extra_ms=trigger_extra_ms,
-                            down_wait_ms=down_wait_ms, link_only=link_only)
+                            down_wait_ms=down_wait_ms, link_only=link_only,
+                            pages=pages, end_link=end_link)
             self.peer_addr = peer_addr
             self.peer = dev_path(peer_addr)
             self.state = "armed"
@@ -234,6 +337,10 @@ class Headset(HostPlugin):
         if self.state != "armed" or not str(path).startswith(self.peer):
             return
         if TRANSPORT_IFACE not in [str(i) for i in ifaces]:
+            return
+        if not self.cfg.get("end_link", True):
+            self.state = "done"
+            self._ev("transport_removed_not_ending_link", str(path))
             return
         self.state = "triggered"
         self._ev("transport_removed", str(path))
@@ -281,7 +388,34 @@ class Headset(HostPlugin):
             self._ev("no_reconnect_control", None)
             self.state = "done"
             return
+        if self.cfg.get("pages") is not None:
+            # page-back attempts, ms after host1's own link-down event
+            self.page_done = False
+            for i, d in enumerate(self.cfg["pages"]):
+                GLib.timeout_add(d, self._page, i)
+            self.state = "done"
+            return
         GLib.timeout_add(delay, self._connect)
+
+    def _page(self, i):
+        """one full page-back attempt (Device1.Connect on the peer)"""
+        if self.page_done:
+            self._ev("page_skipped", i)
+            return False
+        self._ev("page_call", i)
+        obj = self.bus.get_object("org.bluez", self.peer)
+        iface = dbus.Interface(obj, DEV_IFACE)
+
+        def ok():
+            self.page_done = True
+            self._ev("page_ok", i)
+
+        def err(exc):
+            self._ev("page_error", [i, exc.get_dbus_name(),
+                                    str(exc.get_dbus_message())[:80]])
+
+        iface.Connect(reply_handler=ok, error_handler=err, timeout=40)
+        return False
 
     def _link_only(self):
         """bring back only the BR/EDR link: a raw L2CAP connection to the

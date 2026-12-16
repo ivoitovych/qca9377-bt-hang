@@ -62,6 +62,49 @@ for non-connected device!?" and never shows the device as connected, while its p
 runs with the new fields the event is present. (`runs/raw-master-pageback-9-anomaly.log`,
 `runs/raw-master-delay-0.2s-run-5-anomaly.log`.)
 
+## Step 4: prototype A, a fixed-time entry on the kernel's reject list (2026-12-16)
+
+One commit on upstream master `7ee714ce5`: `prototype-a/0001-device-hold-off-incoming-BR-EDR-connections-after-Di.patch`
+(`src/device.c` +92, `src/bearer.c` +3, `src/device.h` +2). On `Device1.Disconnect` (and the BR/EDR bearer's
+Disconnect) bluetoothd calls `btd_adapter_block_address()` for the device's BR/EDR address, without
+`device_block()` and without the `Blocked` property; a 10 s timer starts when the BR/EDR link goes down and
+unblocks; `Device1.Connect`, `ConnectProfile` and the bearer's Connect release the hold first; a real
+`Blocked=true` takes the entry over; device removal releases it. A prototype for measuring, not a patch for
+sending: its commit message, its naming and its tests are not in upstream form.
+
+host0 = master + the patch, host1 = 5.72 with a fixture that ends the link and then pages. Five runs each
+(`runs/prototype-a-test-*-results.jsonl`, `scripts/hold-table.py`):
+
+| | Test | Result |
+|---|---|---|
+| a | three pages, 1.3 s apart | 5 of 5: every page rejected, no `Accept`, `Connected` false and `Blocked` false for the 30 s watched; hold released by its timer 10.1 to 10.6 s after the call |
+| b | three pages, 2.5 s apart | 5 of 5: the same |
+| c | one page 12 s after the link's end | 5 of 5 accepted: after the hold, today's behaviour |
+| d | `Device1.Connect` 3 s into the hold | 5 of 5: hold released with reason "connect", the connection made within a few milliseconds |
+| e | `Blocked=true` set during the hold | 5 of 5: the block survives the time the hold would have ended (pages at 14 s and later rejected, `Blocked` true); after `Blocked=false` a page is accepted |
+| f | control, unmodified master, as a | 5 of 5 connected again at the first page |
+| g | the peer does not end the link; host0's own 2 s timer does | 5 of 5: hold armed, released 10.0 s after the link's end, no new error lines |
+| h | daemon restarted during the hold | 5 of 5: a later page is accepted. The old daemon released the hold as it exited, so the start-up clearing was not tested alone; a hard kill was not tested |
+
+In a and b more pages were rejected than the fixture made (host1's own daemon retried); all were rejected.
+The release time scatters by about 0.7 s because the daemon's timer counts whole seconds.
+
+**Upstream's own functional tests** `test/functional/test_bearer.py` and `test_a2dp.py` (17 tests): 13 pass and
+the same 4 fail on unmodified master and with the patch (two LE connection-parameter tests time out; two
+HID-over-GATT tests fail to pair). So the patch changes none of their verdicts; why the four fail in this
+harness was not looked at.
+
+**Found while building it, and still open:**
+- A second Block Device for an address already on the list fails in the kernel (read, not tested), so the patch
+  lets a real block take over the hold's entry.
+- Master's policy timer connects profiles through `btd_device_connect_services()`, not through
+  `Device1.Connect`; whether an outgoing connection to an address on the reject list is refused by the kernel was
+  not checked. With the page rejected there is no returned link for that timer to act on, which is the point of
+  this design.
+- Other management clients would see the kernel's blocked and unblocked events for the hold.
+- Checked after the run: tables recomputed from the raw results for test a; test e's raw log read
+  (`runs/raw-prototype-a-test-e-1.log`); the host's system packages unchanged.
+
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms
   after the call; the real headset took a quarter to half a second, and what triggers it is not known.
