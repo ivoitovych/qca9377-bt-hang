@@ -52,6 +52,18 @@ SCEN = {
     "A3": dict(pages=[1400], observe=14),
     "i": dict(pages=[1400], link_only=True, observe=20),
     "j": dict(legacy=True, observe=15),
+    # step 6: outgoing connections, no page-back
+    "K0": dict(pages=[], actions=[(3000, "sock1")], observe=18),
+    "K1": dict(pages=[], actions=[(3000, "sock1")], observe=18),
+    "K1b": dict(pages=[], actions=[(3000, "sock1")], observe=18),
+    "K2": dict(pages=[], actions=[(1000, "block"), (3000, "sock1")], observe=18),
+    "K3": dict(pages=[], actions=[(12000, "sock1")], observe=27),
+    "K4": dict(pages=[], actions=[(3000, "sock1"), (0, "sock2_after1")], observe=27),
+    "K5a": dict(pages=[], actions=[(3000, "connectprofile")], observe=15),
+    "K5b": dict(pages=[], actions=[(3000, "connect")], observe=15),
+    "P1": dict(pages=[8000, 14000], stop_on_ok=False,
+               actions=[(3000, "power_off"), (5000, "power_on")], observe=24),
+    "P2": dict(pages=[8000], actions=[(3000, "remove")], observe=16),
 }
 
 DOWN = re.compile(r"Device ([0-9A-F:]{17}) disconnected, reason (\d+)")
@@ -106,7 +118,8 @@ def run(paired_hosts, caplog, sc, rep):
         pg = cfg["pages"] if cfg["pages"] is not None else []
     host1.headset.arm(host0.bdaddr, reconnect=True, pages=pg,
                       end_link=cfg.get("end_link", True),
-                      link_only=cfg.get("link_only", False))
+                      link_only=cfg.get("link_only", False),
+                      stop_on_ok=cfg.get("stop_on_ok", True))
 
     t_call = host0.recorder.disconnect()
     acts = []
@@ -124,6 +137,24 @@ def run(paired_hosts, caplog, sc, rep):
             host0.bluetoothd.restart()
         elif what == "kill":
             host0.bluetoothd.restart(hard=True)
+        elif what == "sock1":
+            host0.recorder.sock_start("s1", host1.bdaddr, 1, 12.0, 3.0)
+        elif what == "sock2_after1":
+            end = time.monotonic() + 20
+            while time.monotonic() < end:
+                if "t_end" in host0.recorder.get_socks().get("s1", {}):
+                    break
+                time.sleep(0.1)
+            time.sleep(2.0)
+            host0.recorder.sock_start("s2", host1.bdaddr, 1, 12.0, 3.0)
+        elif what == "connectprofile":
+            host0.recorder.call_method("ConnectProfile", A2DP_SINK_UUID)
+        elif what == "power_off":
+            host0.recorder.set_adapter_powered(False)
+        elif what == "power_on":
+            host0.recorder.set_adapter_powered(True)
+        elif what == "remove":
+            acts.append(("remove_result", str(host0.recorder.remove_device())))
         acts.append((ms(time.time_ns(), t_call), what))
     wait = (t_call + int(cfg["observe"] * 1e9) - time.time_ns()) / 1e9
     if wait > 0:
@@ -210,7 +241,46 @@ def run(paired_hosts, caplog, sc, rep):
         first_after.get("feat_event") is None
         or first_after["auth_complete"] < first_after["feat_event"]))
 
+    # step 6: sockets and the trace lines around them
+    strip = re.compile(r"\x1b\[[0-9;]*m")
+
+    def with_next(pattern, key, span=10):
+        out = []
+        for i, (t, m) in enumerate(bm):
+            if re.search(pattern, m):
+                nxt = next((strip.sub("", x).strip() for _, x in bm[i + 1:i + span]
+                            if re.search(key, x)), "")
+                out.append((ms(t, t_call), nxt))
+        return out
+
+    socks = host0.recorder.get_socks()
+    sock_out = {k: dict(start_ms=ms(v.get("t_start"), t_call),
+                        end_ms=ms(v.get("t_end"), t_call),
+                        took_ms=ms(v.get("t_end"), v.get("t_start")),
+                        result=v.get("result"), errno=v.get("errno"),
+                        msg=v.get("msg")) for k, v in socks.items()}
+    l2cap_req = with_next(r"L2CAP: Connection Request", r"PSM:")
+    l2cap_rsp = with_next(r"L2CAP: Connection Response", r"Result:")
+    disc_complete = with_next(r"HCI Event: Disconnect Complete", r"Reason:")
+    mgmt_conn_flags = with_next(r"MGMT Event: Device Connected", r"Flags:")
+    create_status = with_next(r"HCI Command: Create Connection", r"Address:")
+    cc_status = with_next(r"HCI Event: Connect Complete", r"Status:")
+    power_cmds = with_next(r"MGMT Command: Set Powered", r"Powered:|Enable")
+    block_cmds = [(ms(t, t_call), strip.sub("", m).strip()[:60]) for t, m in bm
+                  if re.search(r"MGMT Command: (Block|Unblock) Device|MGMT Event: Device (Blocked|Unblocked)", m)]
+    cmd_status = with_next(r"\bBlock Device \(0x0026\)|\bUnblock Device \(0x0027\)",
+                           r"Status:", 6)
+    l2cap_pending = [(ms(t, t_call), m[-100:]) for t, m in bd
+                     if re.search(r"l2cap|hold|Block|block", m, re.I)]
+
     data = dict(
+        sockets=sock_out, l2cap_req=l2cap_req, l2cap_rsp=l2cap_rsp,
+        disc_complete=disc_complete, mgmt_conn_flags=mgmt_conn_flags,
+        create_conn=create_status, connect_complete=cc_status,
+        power_cmds=power_cmds, block_cmds=block_cmds, cmd_status=cmd_status,
+        connect_calls={k: host0.recorder.get_call(k)
+                       for k in ("Connect", "ConnectProfile")},
+        hold_related_lines=l2cap_pending[:60],
         scenario=sc, rep=rep, actions=acts,
         policy=pol, profile_states=states, connected_true_count=n_true,
         connected_total_ms=round(total_conn_ms, 1), unblock_lines=unblock_lines,
@@ -330,3 +400,26 @@ def test_hold_i_link_only(paired_hosts, caplog, rep):
 @pytest.mark.parametrize("rep", range(REPS))
 def test_hold_j_plain_pageback(paired_hosts, caplog, rep):
     run(paired_hosts, caplog, "j", rep)
+
+
+def _mk(name, sc):
+    @hosts_for()
+    @pytest.mark.parametrize("rep", range(REPS))
+    def t(paired_hosts, caplog, rep):
+        run(paired_hosts, caplog, sc, rep)
+
+    t.__name__ = name
+    t.__qualname__ = name
+    return t
+
+
+test_hold_q0_socket_control = _mk("test_hold_q0_socket_control", "K0")
+test_hold_q1_socket_in_hold = _mk("test_hold_q1_socket_in_hold", "K1")
+test_hold_q1b_socket_in_hold_nopolicy = _mk("test_hold_q1b_socket_in_hold_nopolicy", "K1b")
+test_hold_q2_socket_blocked = _mk("test_hold_q2_socket_blocked", "K2")
+test_hold_q3_socket_after_hold = _mk("test_hold_q3_socket_after_hold", "K3")
+test_hold_q4_socket_variant = _mk("test_hold_q4_socket_variant", "K4")
+test_hold_q5a_connectprofile = _mk("test_hold_q5a_connectprofile", "K5a")
+test_hold_q5b_connect = _mk("test_hold_q5b_connect", "K5b")
+test_hold_p1_power_cycle = _mk("test_hold_p1_power_cycle", "P1")
+test_hold_p2_remove_device = _mk("test_hold_p2_remove_device", "P2")

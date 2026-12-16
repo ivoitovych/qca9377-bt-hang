@@ -211,6 +211,73 @@ Still open before A can take upstream form: an adapter power cycle during a hold
 LE at the moment of Disconnect; the removal path in a test; the same test written for upstream's own test tools;
 one run with the real headset (a patched daemon on the laptop: the owner's word); a second headset.
 
+## Step 6: what a hold does to outgoing connections; three open cases of A (2026-12-16)
+
+### Outgoing connections (3 runs each)
+
+A plain L2CAP client socket on host0 to the peer's SDP channel (PSM 1), opened 3 s after the Disconnect call. In
+every run the link itself comes up: `Create Connection`, `Connect Complete` (Success) 1 ms later, and
+`MGMT Event: Device Connected` with the initiator flag.
+
+| | host0 | The socket | Its channel request on the wire |
+|---|---|---|---|
+| K0 | unmodified master | connected in 4 to 8 ms | within 4 ms of the link |
+| K1 | prototype A, during the hold | connected, but only after 2.2 to 2.7 s | not at link-up; right after the policy plugin's 2 s timer expired |
+| K1b | prototype A, during the hold, policy plugin switched off | **failed** ("connection reset") after 4.2 s, when the peer ended the idle link | none |
+| K2 | unmodified master, `Blocked=true` set | failed the same way after 4.2 s | none |
+| K3 | prototype A, 12 s after Disconnect (hold over) | connected in 7 to 9 ms | normal |
+| K4 | a test-only variant that releases the hold when a locally started link is seen | first socket after 1.8 to 2.5 s; a second one, 2 s later, in 2 to 5 ms | the first again only after the policy timer |
+| K5 | prototype A, `ConnectProfile` (A2DP) and `Connect` at 3 s | both release the hold and connect, 3 of 3 each | A2DP's channel at once |
+
+What the runs show, and their limits:
+- **The reading of step 5's correction holds, now observed:** on a link to a listed address no channel request is
+  sent (K1b), exactly as for a device blocked today (K2).
+- **On master the policy plugin changes the picture.** Its 2 s timer starts on any bonded link (in K0 too), and
+  when it expires and starts its own profile connection, the waiting socket's request goes out as well. How that
+  lets the waiting channel go was read from the order of the lines, not traced in the kernel. K1 therefore ends
+  with the device shown connected: on master any link to a bonded device, also one another program opened, leads
+  to the audio profiles being connected, hold or no hold.
+- **Releasing on a locally started link (K4) does not save the first attempt;** it is as late as in K1. K4 was not
+  run with the policy plugin off.
+- **So A's cost on outgoing connections is:** none through the three D-Bus connect calls (d, K5); for another
+  program's own socket within the hold, about 2.5 s of delay on master with the policy plugin, and a failure
+  where that timer does not exist (K1b). A daemon of the 5.72 line has no such timer; A exists only on master, so
+  that combination was not run.
+
+### Prototype A, three open cases (3 runs each)
+
+| | Case | Result |
+|---|---|---|
+| P1 | adapter powered off at 3 s and on at 5 s, during a hold | the kernel's entry survives the power cycle (a page at 8 s rejected, 3 of 3); the daemon sends nothing around it and unblocks at its timeout without an error line |
+| P2 | `RemoveDevice` at 3 s, during a hold | released with reason "removed"; an Unblock Device command for the address is on the monitor 3 to 4 ms later (unlike at daemon exit); the device object is gone |
+| P3 | the device connected only over LE when Disconnect is called | the hold is armed and the BR/EDR address listed although no BR/EDR link exists; released at its timeout; no error |
+
+Limits and things not explained:
+- **P1: a peer that is still paging when the hold ends gets in.** The virtual peer's own daemon kept paging; in two
+  runs its page 0.25 s after the hold's end was accepted, in the third its page at 9.8 s was rejected and the
+  fixture's at 14 s accepted. All three end connected. The hold outlasts only a peer that gives up within it; the
+  real headset had stopped by 7.6 s in six runs, one device.
+- **P2:** the page at 8 s after the removal never arrived at host0's controller in any run (no Connect Request).
+  Not explained.
+- **P3: host0 itself started a BR/EDR connection to the peer 0.23 to 0.32 s after the Disconnect call** (seen in
+  the trace: `Create Connection` during the hold). The link came up and was ended by host0's own 2 s timer
+  together with the LE link. Which part of the daemon starts it was not found, and the same test was not run on
+  unmodified master, so whether this is the prototype's doing or master's is open.
+
+### What this changes in the comparison
+
+Criterion 6 for A is now measured instead of read: the three D-Bus connect calls are unaffected; another program's
+own connection within the ten seconds is delayed or fails, as it would for a blocked device. Criteria 2 and 7 are
+untouched, so the reading stands. New open points for A: the control for P3; the behaviour on a daemon without the
+policy timer; a peer that pages longer than the hold.
+
+Checked after the run: the tables of K1, K1b, K2, K4, P1 and P2 recomputed from the raw results; the
+`Create Connection` of P3 and the audio-channel requests of K0 and K1 read in the raw logs; K0's, K3's and K5's
+figures are the run's own report. The host's system packages unchanged. The ported raw logs lose colour codes
+and the work-area path, as before.
+In `runs/raw-prototype-a-case-P3-0.log` the virtual advertiser's random LE address, generated inside the guest, is
+replaced by "[random LE address]": the publish check cannot tell it from a real device's.
+
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms
   after the call; the real headset took a quarter to half a second, and what triggers it is not known.

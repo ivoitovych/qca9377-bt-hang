@@ -2717,6 +2717,19 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     left in place while no daemon runs: the part to put plainly to the maintainer. Open before upstream
     form: an adapter power cycle during a hold; a device connected only over LE; the removal path; the test
     in upstream's own tools; one run with the real headset, on the owner's word; a second headset.
+  - **What a hold does to outgoing connections, and A's open cases, 2026-12-16** (the same folder, step 6).
+    Measured with a plain client socket opened 3 s after Disconnect. The link always comes up. On unmodified
+    master the socket connects in milliseconds. With A and the policy plugin off it fails after 4.2 s, with no
+    channel request ever sent, exactly as for a device blocked today: the kernel reading of the correction
+    above, now observed. With A on master as it is, the socket connects 2.2 to 2.7 s late, when master's
+    policy timer starts its own profile connection (and the run ends with the device connected: on master any
+    link to a bonded device leads to that, hold or no hold). The three D-Bus connect calls release the hold
+    and work at once (`ConnectProfile` now run too). Releasing the hold when a locally started link is seen
+    does not save the first attempt. *Open cases:* the kernel's entry survives an adapter power cycle and is
+    lifted at the timeout without error; a removal lifts it at once; a device connected only over LE gets the
+    hold without error. *Limits:* a peer still paging when the hold ends gets in (the virtual peer did, 0.25 s
+    after the end, in 2 of 3 power-cycle runs); in the LE-only case host0 itself started a BR/EDR connection
+    0.3 s after Disconnect, and no control on unmodified master was run, so its origin is open.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

@@ -1,0 +1,1526 @@
+# t0 = Disconnect call at 1797386987296120236 ns; ms after t0
+     -4.8 ms  host1 headset     armed {'reconnect': True, 'delay_ms': 1400, 'retries': 2, 'retry_gap_ms': 3000, 'trigger_extra_ms': 0, 'down_wait_ms': 3000, 'link_only': False, 'pages': [], 'end_link': True, 'stop_on_ok': True}
+      0.7 ms  host0 bluetoothd  bluetoothd[52]: [:1.3:method_call] > org.freedesktop.DBus.Introspectable.Introspect [#3]
+      1.0 ms  host0 bluetoothd  bluetoothd[52]: [:1.3:method_return] < [#3]
+      1.8 ms  host0 bluetoothd  bluetoothd[52]: [:1.3:method_call] > org.bluez.Device1.Disconnect [#4]
+      1.8 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006da0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: connected -> disconnecting (0)
+      1.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:avrcp_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      1.9 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006ec0: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: connected -> disconnected (0)
+      1.9 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006da0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: disconnecting -> disconnected (0)
+      1.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:controller_destroy() 0x504000014bd0
+      6.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_destroy() /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0
+      6.3 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      6.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:target_destroy() 0x504000014a90
+      6.8 ms  host1 headset     transport_removed /org/bluez/hci0/dev_00_AA_01_00_00_42/fd0
+      6.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_set_state() AVCTP Disconnected
+      6.9 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #355 [hci0] 2026-12-16 02:09:47.303007
+      6.9 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 13 len 4
+      6.9 ms  host0 btmon               Destination CID: 68
+      6.9 ms  host0 btmon               Source CID: 68
+      7.0 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006f80: device 00:AA:01:01:00:42 profile a2dp-sink state changed: connected -> disconnecting (0)
+      7.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:a2dp_sink_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      7.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #356 [hci0] 2026-12-16 02:09:47.303452
+      7.3 ms  host0 btmon               Num handles: 1
+      7.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      7.3 ms  host0 btmon               Count: 1
+      7.3 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 7                                                                #357 [hci0] 2026-12-16 02:09:47.303461
+      7.3 ms  host0 btmon             Channel: 65 len 3 [PSM 25 mode Basic (0x00)] {chan 1}
+      7.3 ms  host0 btmon             AVDTP: Close (0x08) Command (0x00) type 0x00 label 4 nosp 0
+      7.3 ms  host0 btmon               ACP SEID: 1
+      7.5 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaPlayer1 = None
+      7.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #358 [hci0] 2026-12-16 02:09:47.303876
+      7.8 ms  host0 btmon               Num handles: 1
+      7.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      7.8 ms  host0 btmon               Count: 1
+      7.8 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+      7.8 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+      7.9 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+      8.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #359 [hci0] 2026-12-16 02:09:47.304214
+      8.1 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 13 len 4
+      8.1 ms  host0 btmon               Destination CID: 68
+      8.1 ms  host0 btmon               Source CID: 68
+      9.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 6                                                                                #360 [hci0] 2026-12-16 02:09:47.305289
+      9.2 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+      9.2 ms  host0 btmon             AVDTP: Close (0x08) Response Accept (0x02) type 0x00 label 4 nosp 0
+      9.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:session_cb() 
+      9.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_parse_resp() CLOSE request succeeded
+      9.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: OPEN -> CLOSING
+      9.3 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #361 [hci0] 2026-12-16 02:09:47.305372
+      9.3 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 14 len 4
+      9.3 ms  host0 btmon               Destination CID: 67
+      9.3 ms  host0 btmon               Source CID: 67
+      9.5 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #362 [hci0] 2026-12-16 02:09:47.305642
+      9.5 ms  host0 btmon               Num handles: 1
+      9.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      9.5 ms  host0 btmon               Count: 1
+      9.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #363 [hci0] 2026-12-16 02:09:47.305846
+      9.7 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 14 len 4
+      9.7 ms  host0 btmon               Destination CID: 67
+      9.7 ms  host0 btmon               Source CID: 67
+     10.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:transport_cb() 
+     10.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:close_cfm() Source 0x5040000090d0: Close_Cfm
+     10.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: CLOSING -> IDLE
+     10.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:a2dp_stream_destroy() sep 0x506000005960 stream 0x50b000005370
+     10.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+     10.5 ms  host0 bluetoothd  bluetoothd[52]: [:1.0:method_call] < org.bluez.MediaEndpoint1.ClearConfiguration
+     11.0 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+     11.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+     11.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=1
+     11.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:set_disconnect_timer() timeout 0
+     11.4 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=2
+     11.4 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:connection_lost() Disconnected from 00:AA:01:01:00:42
+     11.4 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/sink.c:sink_set_state() State changed /org/bluez/hci0/dev_00_AA_01_01_00_42: SINK_STATE_CONNECTED -> SINK_STATE_DISCONNECTED
+     11.4 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006f80: device 00:AA:01:01:00:42 profile a2dp-sink state changed: disconnecting -> disconnected (0)
+     11.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:channel_remove() chan 0x50600000c500
+     12.0 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+     12.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+     12.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+     12.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_free() 0x51d000003c80
+     12.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #364 [hci0] 2026-12-16 02:09:47.308228
+     12.1 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 15 len 4
+     12.1 ms  host0 btmon               Destination CID: 65
+     12.1 ms  host0 btmon               Source CID: 65
+     12.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #365 [hci0] 2026-12-16 02:09:47.308427
+     12.3 ms  host0 btmon               Num handles: 1
+     12.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+     12.3 ms  host0 btmon               Count: 1
+     12.4 ms  host1 headset     end_link_cmd None
+     12.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #366 [hci0] 2026-12-16 02:09:47.308682
+     12.6 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 15 len 4
+     12.6 ms  host0 btmon               Destination CID: 65
+     12.6 ms  host0 btmon               Source CID: 65
+     13.7 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1/fd0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaTransport1 = None
+     13.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaEndpoint1 = None
+     30.7 ms  host1 headset     link_down_seen None
+     33.1 ms  host0 btmon       > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #367 [hci0] 2026-12-16 02:09:47.329197
+     33.1 ms  host0 btmon               Status: Success (0x00)
+     33.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+     33.1 ms  host0 btmon               Reason: Remote User Terminated Connection (0x13)
+     33.1 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 02:09:47.329207
+     33.1 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 02:09:47.329207
+     33.1 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     33.1 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     33.1 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     33.1 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     33.3 ms  host0 bluetoothd  bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+     33.4 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #368 [hci0] 2026-12-16 02:09:47.329496
+     33.4 ms  host0 btmon               Scan enable: Page Scan (0x02)
+     33.6 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #369 [hci0] 2026-12-16 02:09:47.329764
+     33.6 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+     33.6 ms  host0 btmon               Status: Success (0x00)
+     33.8 ms  host0 bluetoothd  bluetoothd[52]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 3
+     34.0 ms  host0 btmon       bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:09:47.330095
+     34.0 ms  host0 btmon       bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:09:47.330102
+     34.0 ms  host0 bluetoothd  bluetoothd[52]: src/adapter.c:adapter_remove_connection() 
+     34.5 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     34.5 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     34.7 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+     34.7 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.bluez.Device1.Disconnected
+     34.7 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     34.8 ms  host0 bluetoothd  bluetoothd[52]: [:1.3:method_return] < [#4]
+     34.8 ms  host0 btmon       bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:09:47.330892
+     34.8 ms  host0 btmon       bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:09:47.330895
+     35.1 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 ServicesResolved = False
+     35.3 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:disconnect_cb() reason 3
+     35.3 ms  host0 bluetoothd  bluetoothd[52]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 0 status 0xe
+     35.3 ms  host0 bluetoothd  bluetoothd[52]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+     35.3 ms  host0 bluetoothd  bluetoothd[52]: src/device.c:device_bonding_failed() status 14
+     35.3 ms  host0 bluetoothd  bluetoothd[52]: src/adapter.c:resume_discovery() 
+     35.6 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = False
+     35.7 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = False
+     66.9 ms  host1 headset     end_link_done hci0 00:AA:01:00:00:42 type BR/EDR disconnected with reason 2
+00:AA:01:00:00:42 disconnected
+   2989.8 ms  host0 btmon       < HCI Command: Create Connection (0x01|0x0005) plen 13                                                                   #370 [hci0] 2026-12-16 02:09:50.285902
+   2989.8 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2989.8 ms  host0 btmon               Packet type: 0xcc18
+   2989.8 ms  host0 btmon                 DM1 may be used
+   2989.8 ms  host0 btmon                 DH1 may be used
+   2989.8 ms  host0 btmon                 DM3 may be used
+   2989.8 ms  host0 btmon                 DH3 may be used
+   2989.8 ms  host0 btmon                 DM5 may be used
+   2989.8 ms  host0 btmon                 DH5 may be used
+   2989.8 ms  host0 btmon               Page scan repetition mode: R0 (0x00)
+   2989.8 ms  host0 btmon               Page scan mode: Mandatory (0x00)
+   2989.8 ms  host0 btmon               Clock offset: 0x8000
+   2989.8 ms  host0 btmon               Role switch: Allow peripheral (0x01)
+   2990.1 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #371 [hci0] 2026-12-16 02:09:50.286264
+   2990.1 ms  host0 btmon             Create Connection (0x01|0x0005) ncmd 1
+   2990.1 ms  host0 btmon               Status: Success (0x00)
+   2990.7 ms  host0 btmon       > HCI Event: Connect Complete (0x03) plen 11                                                                             #372 [hci0] 2026-12-16 02:09:50.286780
+   2990.7 ms  host0 btmon               Status: Success (0x00)
+   2990.7 ms  host0 btmon               Handle: 1
+   2990.7 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2990.7 ms  host0 btmon               Link type: ACL (0x01)
+   2990.7 ms  host0 btmon               Encryption: Disabled (0x00)
+   2990.7 ms  host0 btmon       < HCI Command: Read Remote Supported Features (0x01|0x001b) plen 2                                                       #373 [hci0] 2026-12-16 02:09:50.286823
+   2990.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2991.1 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #374 [hci0] 2026-12-16 02:09:50.287217
+   2991.1 ms  host0 btmon             Read Remote Supported Features (0x01|0x001b) ncmd 1
+   2991.1 ms  host0 btmon               Status: Success (0x00)
+   2991.1 ms  host0 btmon       > HCI Event: Read Remote Supported Features (0x0b) plen 11                                                               #375 [hci0] 2026-12-16 02:09:50.287219
+   2991.1 ms  host0 btmon               Status: Success (0x00)
+   2991.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2991.1 ms  host0 btmon               Features: 0xa7 0x08 0x08 0xc6 0xd8 0x1f 0x7b 0x83
+   2991.1 ms  host0 btmon                 3 slot packets
+   2991.1 ms  host0 btmon                 5 slot packets
+   2991.1 ms  host0 btmon                 Encryption
+   2991.1 ms  host0 btmon                 Role switch
+   2991.1 ms  host0 btmon                 Sniff mode
+   2991.1 ms  host0 btmon                 SCO link
+   2991.1 ms  host0 btmon                 Transparent synchronous data
+   2991.1 ms  host0 btmon                 Enhanced Data Rate ACL 2 Mbps mode
+   2991.1 ms  host0 btmon                 Enhanced Data Rate ACL 3 Mbps mode
+   2991.1 ms  host0 btmon                 RSSI with inquiry results
+   2991.1 ms  host0 btmon                 Extended SCO link (EV3 packets)
+   2991.1 ms  host0 btmon                 AFH capable peripheral
+   2991.1 ms  host0 btmon                 AFH classification peripheral
+   2991.1 ms  host0 btmon                 LE Supported (Controller)
+   2991.1 ms  host0 btmon                 3-slot Enhanced Data Rate ACL packets
+   2991.1 ms  host0 btmon                 5-slot Enhanced Data Rate ACL packets
+   2991.1 ms  host0 btmon                 Sniff subrating
+   2991.1 ms  host0 btmon                 Pause encryption
+   2991.1 ms  host0 btmon                 AFH capable central
+   2991.1 ms  host0 btmon                 AFH classification central
+   2991.1 ms  host0 btmon                 Extended Inquiry Response
+   2991.1 ms  host0 btmon                 Simultaneous LE and BR/EDR (Controller)
+   2991.1 ms  host0 btmon                 Secure Simple Pairing
+   2991.1 ms  host0 btmon                 Encapsulated PDU
+   2991.1 ms  host0 btmon                 Erroneous Data Reporting
+   2991.1 ms  host0 btmon                 Non-flushable Packet Boundary Flag
+   2991.1 ms  host0 btmon                 Link Supervision Timeout Changed Event
+   2991.1 ms  host0 btmon                 Inquiry TX Power Level
+   2991.1 ms  host0 btmon                 Extended features
+   2991.1 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #376 [hci0] 2026-12-16 02:09:50.287227
+   2991.1 ms  host0 btmon               Scan enable: No Scans (0x00)
+   2991.4 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #377 [hci0] 2026-12-16 02:09:50.287505
+   2991.4 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+   2991.4 ms  host0 btmon               Status: Success (0x00)
+   2991.4 ms  host0 btmon       < HCI Command: Read Remote Extended Features (0x01|0x001c) plen 3                                                        #378 [hci0] 2026-12-16 02:09:50.287514
+   2991.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2991.4 ms  host0 btmon               Page: 1
+   2991.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #379 [hci0] 2026-12-16 02:09:50.287966
+   2991.8 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+   2991.8 ms  host0 btmon               Type: Extended features supported (0x0002)
+   2991.8 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #380 [hci0] 2026-12-16 02:09:50.287968
+   2991.8 ms  host0 btmon       > HCI Event: Read Remote Extended Features (0x23) plen 13                                                                #381 [hci0] 2026-12-16 02:09:50.287968
+   2991.8 ms  host0 btmon             Read Remote Extended Features (0x01|0x001c) ncmd 1
+   2991.8 ms  host0 btmon               Status: Success (0x00)
+   2991.8 ms  host0 btmon               Status: Success (0x00)
+   2991.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2991.8 ms  host0 btmon               Page: 1/1
+   2991.8 ms  host0 btmon               Features: 0x0b 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+   2991.8 ms  host0 btmon                 Secure Simple Pairing (Host Support)
+   2991.8 ms  host0 btmon                 LE Supported (Host)
+   2991.8 ms  host0 btmon                 Secure Connections (Host Support)
+   2991.9 ms  host0 btmon       < HCI Command: Remote Name Request (0x01|0x0019) plen 10                                                                 #382 [hci0] 2026-12-16 02:09:50.287983
+   2991.9 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2991.9 ms  host0 btmon               Page scan repetition mode: R2 (0x02)
+   2991.9 ms  host0 btmon               Page scan mode: Mandatory (0x00)
+   2991.9 ms  host0 btmon               Clock offset: 0x0000
+   2991.9 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #383 [hci0] 2026-12-16 02:09:50.287986
+   2991.9 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+   2991.9 ms  host0 btmon               Type: Extended features supported (0x0002)
+   2992.3 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #384 [hci0] 2026-12-16 02:09:50.288427
+   2992.3 ms  host0 btmon             Remote Name Request (0x01|0x0019) ncmd 1
+   2992.3 ms  host0 btmon               Status: Success (0x00)
+   2992.3 ms  host0 btmon       > HCI Event: Remote Name Req Complete (0x07) plen 255                                                                    #385 [hci0] 2026-12-16 02:09:50.288429
+   2992.3 ms  host0 btmon               Status: Success (0x00)
+   2992.3 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2992.3 ms  host0 btmon               Name: BlueZ 5.72
+   2992.3 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0002} [hci0] 2026-12-16 02:09:50.288435
+   2992.3 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0001} [hci0] 2026-12-16 02:09:50.288435
+   2992.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2992.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2992.3 ms  host0 btmon               Flags: 0x00000008
+   2992.3 ms  host0 btmon               Flags: 0x00000008
+   2992.3 ms  host0 btmon                 Connection Locally Initiated
+   2992.3 ms  host0 btmon                 Connection Locally Initiated
+   2992.3 ms  host0 btmon               Data length: 17
+   2992.3 ms  host0 btmon               Data length: 17
+   2992.3 ms  host0 btmon               Name (complete): BlueZ 5.72
+   2992.3 ms  host0 btmon               Name (complete): BlueZ 5.72
+   2992.3 ms  host0 btmon               Class: 0x040000
+   2992.3 ms  host0 btmon               Class: 0x040000
+   2992.3 ms  host0 btmon                 Major class: Miscellaneous
+   2992.3 ms  host0 btmon                 Major class: Miscellaneous
+   2992.3 ms  host0 btmon                 Minor class: 0x00
+   2992.3 ms  host0 btmon                 Minor class: 0x00
+   2992.3 ms  host0 btmon                 Rendering (Printing, Speaker)
+   2992.3 ms  host0 btmon                 Rendering (Printing, Speaker)
+   2992.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #386 [hci0] 2026-12-16 02:09:50.288793
+   2992.7 ms  host0 btmon               Num handles: 1
+   2992.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2992.7 ms  host0 btmon               Count: 1
+   2992.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 16                                                                               #387 [hci0] 2026-12-16 02:09:50.288800
+   2992.7 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+   2992.7 ms  host0 btmon               Type: Extended features supported (0x0002)
+   2992.7 ms  host0 btmon               Result: Success (0x0000)
+   2992.7 ms  host0 btmon               Features: 0x000002b8
+   2992.7 ms  host0 btmon                 Enhanced Retransmission Mode
+   2992.7 ms  host0 btmon                 Streaming Mode
+   2992.7 ms  host0 btmon                 FCS Option
+   2992.7 ms  host0 btmon                 Fixed Channels
+   2992.7 ms  host0 btmon                 Unicast Connectionless Data Reception
+   2992.8 ms  host0 bluetoothd  bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000b
+   2992.8 ms  host0 bluetoothd  bluetoothd[52]: src/adapter.c:connected_callback() hci0 device 00:AA:01:01:00:42 connected eir_len 17
+   2993.3 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:policy_connect_cb() Bonded BREDR ACL connected for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   2993.3 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:policy_set_grace_timer() Starting 2 second grace period for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   2993.7 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2993.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #388 [hci0] 2026-12-16 02:09:50.289838
+   2993.7 ms  host0 btmon               Num handles: 1
+   2993.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2993.7 ms  host0 btmon               Count: 1
+   2993.7 ms  host0 btmon               #387: len 16 (128 Kb/s)
+   2993.7 ms  host0 btmon               Latency: 1 msec (0-1 msec ~0 msec)
+   2993.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #389 [hci0] 2026-12-16 02:09:50.289840
+   2993.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #390 [hci0] 2026-12-16 02:09:50.289840
+   2993.7 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+   2993.7 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+   2993.7 ms  host0 btmon               Type: Extended features supported (0x0002)
+   2993.7 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   2993.7 ms  host0 btmon               Result: Success (0x0000)
+   2993.7 ms  host0 btmon               Features: 0x000002b8
+   2993.7 ms  host0 btmon                 Enhanced Retransmission Mode
+   2993.7 ms  host0 btmon                 Streaming Mode
+   2993.7 ms  host0 btmon                 FCS Option
+   2993.7 ms  host0 btmon                 Fixed Channels
+   2993.7 ms  host0 btmon                 Unicast Connectionless Data Reception
+   2993.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #391 [hci0] 2026-12-16 02:09:50.289851
+   2993.7 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+   2993.7 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   2994.1 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #392 [hci0] 2026-12-16 02:09:50.290194
+   2994.1 ms  host0 btmon               Num handles: 1
+   2994.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2994.1 ms  host0 btmon               Count: 1
+   2994.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 20                                                                               #393 [hci0] 2026-12-16 02:09:50.290201
+   2994.1 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+   2994.1 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   2994.1 ms  host0 btmon               Result: Success (0x0000)
+   2994.1 ms  host0 btmon               Channels: 0x0000000000000086
+   2994.1 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+   2994.1 ms  host0 btmon                 Connectionless reception
+   2994.1 ms  host0 btmon                 Security Manager (BR/EDR)
+   2994.5 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 20                                                                               #394 [hci0] 2026-12-16 02:09:50.290590
+   2994.5 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+   2994.5 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   2994.5 ms  host0 btmon               Result: Success (0x0000)
+   2994.5 ms  host0 btmon               Channels: 0x0000000000000086
+   2994.5 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+   2994.5 ms  host0 btmon                 Connectionless reception
+   2994.5 ms  host0 btmon                 Security Manager (BR/EDR)
+   2994.5 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #395 [hci0] 2026-12-16 02:09:50.290592
+   2994.5 ms  host0 btmon               Num handles: 1
+   2994.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2994.5 ms  host0 btmon               Count: 1
+   2994.5 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #396 [hci0] 2026-12-16 02:09:50.290601
+   2994.5 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 3 len 4
+   2994.5 ms  host0 btmon               PSM: 1 (0x0001)
+   2994.5 ms  host0 btmon               Source CID: 64
+   2994.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #397 [hci0] 2026-12-16 02:09:50.290912
+   2994.8 ms  host0 btmon               Num handles: 1
+   2994.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2994.8 ms  host0 btmon               Count: 1
+   2995.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #398 [hci0] 2026-12-16 02:09:50.291192
+   2995.1 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 3 len 8
+   2995.1 ms  host0 btmon               Destination CID: 64
+   2995.1 ms  host0 btmon               Source CID: 64
+   2995.1 ms  host0 btmon               Result: Connection successful (0x0000)
+   2995.1 ms  host0 btmon               Status: No further information available (0x0000)
+   2995.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 23                                                                               #399 [hci0] 2026-12-16 02:09:50.291201
+   2995.1 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 4 len 15
+   2995.1 ms  host0 btmon               Destination CID: 64
+   2995.1 ms  host0 btmon               Flags: 0x0000
+   2995.1 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   2995.1 ms  host0 btmon                 Mode: Basic (0x00)
+   2995.1 ms  host0 btmon                 TX window size: 0
+   2995.1 ms  host0 btmon                 Max transmit: 0
+   2995.1 ms  host0 btmon                 Retransmission timeout: 0
+   2995.1 ms  host0 btmon                 Monitor timeout: 0
+   2995.1 ms  host0 btmon                 Maximum PDU size: 0
+   2995.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 23                                                                               #400 [hci0] 2026-12-16 02:09:50.291691
+   2995.6 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 3 len 15
+   2995.6 ms  host0 btmon               Destination CID: 64
+   2995.6 ms  host0 btmon               Flags: 0x0000
+   2995.6 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   2995.6 ms  host0 btmon                 Mode: Basic (0x00)
+   2995.6 ms  host0 btmon                 TX window size: 0
+   2995.6 ms  host0 btmon                 Max transmit: 0
+   2995.6 ms  host0 btmon                 Retransmission timeout: 0
+   2995.6 ms  host0 btmon                 Monitor timeout: 0
+   2995.6 ms  host0 btmon                 Maximum PDU size: 0
+   2995.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #401 [hci0] 2026-12-16 02:09:50.291693
+   2995.6 ms  host0 btmon               Num handles: 1
+   2995.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2995.6 ms  host0 btmon               Count: 1
+   2995.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #402 [hci0] 2026-12-16 02:09:50.291694
+   2995.6 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 4 len 10
+   2995.6 ms  host0 btmon               Source CID: 64
+   2995.6 ms  host0 btmon               Flags: 0x0000
+   2995.6 ms  host0 btmon               Result: Success (0x0000)
+   2995.6 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   2995.6 ms  host0 btmon                 MTU: 672
+   2995.6 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                                               #403 [hci0] 2026-12-16 02:09:50.291756
+   2995.6 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 3 len 10
+   2995.6 ms  host0 btmon               Source CID: 64
+   2995.6 ms  host0 btmon               Flags: 0x0000
+   2995.6 ms  host0 btmon               Result: Success (0x0000)
+   2995.6 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   2995.6 ms  host0 btmon                 MTU: 672
+   2995.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #404 [hci0] 2026-12-16 02:09:50.292036
+   2995.9 ms  host0 btmon               Num handles: 1
+   2995.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2995.9 ms  host0 btmon               Count: 1
+   2996.3 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = True
+   2996.4 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2996.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = True
+   3005.5 ms  host0 btmon       btmon[47]: @ RAW Open: btmon (privileged) version 2.22                                                                      {0x0003} 2026-12-16 02:09:50.301572
+   3005.5 ms  host0 btmon       btmon[47]: @ RAW Close: btmon                                                                                               {0x0003} 2026-12-16 02:09:50.301574
+   4828.7 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:policy_grace_timeout() Grace period expired for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4828.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:a2dp_sink_connect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4828.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000007880: ref=1
+   4828.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000007880: ref=2
+   4828.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_ref() 0x50b000008700: ref=1
+   4829.0 ms  host0 btmon       < HCI Command: Authentication Requested (0x01|0x0011) plen 2                                                             #405 [hci0] 2026-12-16 02:09:52.125100
+   4829.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/sink.c:sink_set_state() State changed /org/bluez/hci0/dev_00_AA_01_01_00_42: SINK_STATE_DISCONNECTED -> SINK_STATE_CONNECTING
+   4829.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/sink.c:sink_connect() stream creation in progress
+   4829.6 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #406 [hci0] 2026-12-16 02:09:52.125699
+   4829.6 ms  host0 btmon             Authentication Requested (0x01|0x0011) ncmd 1
+   4829.6 ms  host0 btmon               Status: Success (0x00)
+   4829.6 ms  host0 btmon       > HCI Event: Link Key Request (0x17) plen 6                                                                              #407 [hci0] 2026-12-16 02:09:52.125700
+   4829.6 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.6 ms  host0 btmon       < HCI Command: Link Key Request Reply (0x01|0x000b) plen 22                                                              #408 [hci0] 2026-12-16 02:09:52.125712
+   4829.6 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.6 ms  host0 btmon               Link key: 00010203040506070809000102030405
+   4829.9 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 10                                                                             #409 [hci0] 2026-12-16 02:09:52.126028
+   4829.9 ms  host0 btmon             Link Key Request Reply (0x01|0x000b) ncmd 1
+   4829.9 ms  host0 btmon               Status: Success (0x00)
+   4829.9 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.9 ms  host0 btmon       > HCI Event: Auth Complete (0x06) plen 3                                                                                 #410 [hci0] 2026-12-16 02:09:52.126030
+   4829.9 ms  host0 btmon               Status: Success (0x00)
+   4829.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.9 ms  host0 btmon       < HCI Command: Set Connection Encryption (0x01|0x0013) plen 3                                                            #411 [hci0] 2026-12-16 02:09:52.126039
+   4829.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4829.9 ms  host0 btmon               Encryption: Enabled (0x01)
+   4830.2 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #412 [hci0] 2026-12-16 02:09:52.126342
+   4830.2 ms  host0 btmon             Set Connection Encryption (0x01|0x0013) ncmd 1
+   4830.2 ms  host0 btmon               Status: Success (0x00)
+   4830.2 ms  host0 btmon       > HCI Event: Encryption Change (0x08) plen 4                                                                             #413 [hci0] 2026-12-16 02:09:52.126344
+   4830.2 ms  host0 btmon               Status: Success (0x00)
+   4830.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4830.2 ms  host0 btmon               Encryption: Enabled with AES-CCM (0x02)
+   4830.2 ms  host0 btmon       < HCI Command: Read Encryption Key Size (0x05|0x0008) plen 2                                                             #414 [hci0] 2026-12-16 02:09:52.126352
+   4830.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4830.3 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006f80: device 00:AA:01:01:00:42 profile a2dp-sink state changed: disconnected -> connecting (0)
+   4830.5 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 7                                                                              #415 [hci0] 2026-12-16 02:09:52.126617
+   4830.5 ms  host0 btmon             Read Encryption Key Size (0x05|0x0008) ncmd 1
+   4830.5 ms  host0 btmon               Status: Success (0x00)
+   4830.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4830.5 ms  host0 btmon               Key size: 16
+   4830.5 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #416 [hci0] 2026-12-16 02:09:52.126631
+   4830.5 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 5 len 4
+   4830.5 ms  host0 btmon               PSM: 25 (0x0019)
+   4830.5 ms  host0 btmon               Source CID: 65
+   4830.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #417 [hci0] 2026-12-16 02:09:52.126869
+   4830.7 ms  host0 btmon               Num handles: 1
+   4830.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4830.7 ms  host0 btmon               Count: 1
+   4831.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #418 [hci0] 2026-12-16 02:09:52.127298
+   4831.2 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 5 len 8
+   4831.2 ms  host0 btmon               Destination CID: 65
+   4831.2 ms  host0 btmon               Source CID: 65
+   4831.2 ms  host0 btmon               Result: Connection pending (0x0001)
+   4831.2 ms  host0 btmon               Status: Authentication pending (0x0001)
+   4831.5 ms  host0 btmon       > HCI Event: Auth Complete (0x06) plen 3                                                                                 #419 [hci0] 2026-12-16 02:09:52.127652
+   4831.5 ms  host0 btmon               Status: Success (0x00)
+   4831.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4832.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #420 [hci0] 2026-12-16 02:09:52.128119
+   4832.0 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 5 len 8
+   4832.0 ms  host0 btmon               Destination CID: 65
+   4832.0 ms  host0 btmon               Source CID: 65
+   4832.0 ms  host0 btmon               Result: Connection pending (0x0001)
+   4832.0 ms  host0 btmon               Status: Authorization pending (0x0002)
+   4832.3 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #421 [hci0] 2026-12-16 02:09:52.128461
+   4832.3 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 5 len 8
+   4832.3 ms  host0 btmon               Destination CID: 65
+   4832.3 ms  host0 btmon               Source CID: 65
+   4832.3 ms  host0 btmon               Result: Connection successful (0x0000)
+   4832.3 ms  host0 btmon               Status: No further information available (0x0000)
+   4832.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 23                                                                               #422 [hci0] 2026-12-16 02:09:52.128471
+   4832.4 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 6 len 15
+   4832.4 ms  host0 btmon               Destination CID: 65
+   4832.4 ms  host0 btmon               Flags: 0x0000
+   4832.4 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4832.4 ms  host0 btmon                 Mode: Basic (0x00)
+   4832.4 ms  host0 btmon                 TX window size: 0
+   4832.4 ms  host0 btmon                 Max transmit: 0
+   4832.4 ms  host0 btmon                 Retransmission timeout: 0
+   4832.4 ms  host0 btmon                 Monitor timeout: 0
+   4832.4 ms  host0 btmon                 Maximum PDU size: 0
+   4832.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #423 [hci0] 2026-12-16 02:09:52.128691
+   4832.6 ms  host0 btmon               Num handles: 1
+   4832.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4832.6 ms  host0 btmon               Count: 1
+   4832.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 23                                                                               #424 [hci0] 2026-12-16 02:09:52.128693
+   4832.6 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 4 len 15
+   4832.6 ms  host0 btmon               Destination CID: 65
+   4832.6 ms  host0 btmon               Flags: 0x0000
+   4832.6 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4832.6 ms  host0 btmon                 Mode: Basic (0x00)
+   4832.6 ms  host0 btmon                 TX window size: 0
+   4832.6 ms  host0 btmon                 Max transmit: 0
+   4832.6 ms  host0 btmon                 Retransmission timeout: 0
+   4832.6 ms  host0 btmon                 Monitor timeout: 0
+   4832.6 ms  host0 btmon                 Maximum PDU size: 0
+   4832.6 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                                               #425 [hci0] 2026-12-16 02:09:52.128701
+   4832.6 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 4 len 10
+   4832.6 ms  host0 btmon               Source CID: 65
+   4832.6 ms  host0 btmon               Flags: 0x0000
+   4832.6 ms  host0 btmon               Result: Success (0x0000)
+   4832.6 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4832.6 ms  host0 btmon                 MTU: 672
+   4832.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #426 [hci0] 2026-12-16 02:09:52.128947
+   4832.8 ms  host0 btmon               Num handles: 1
+   4832.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4832.8 ms  host0 btmon               Count: 1
+   4832.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #427 [hci0] 2026-12-16 02:09:52.128949
+   4832.8 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 6 len 10
+   4832.8 ms  host0 btmon               Source CID: 65
+   4832.8 ms  host0 btmon               Flags: 0x0000
+   4832.8 ms  host0 btmon               Result: Success (0x0000)
+   4832.8 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4832.8 ms  host0 btmon                 MTU: 672
+   4832.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_connect_cb() AVDTP: connected signaling channel to 00:AA:01:01:00:42
+   4832.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_connect_cb() AVDTP imtu=672, omtu=672
+   4833.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_register_remote_sep() seid 1 type 1 media 0 delay_reporting true
+   4833.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:register_remote_sep() Found remote SEP: /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1
+   4833.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:load_remote_sep() LastUsed: lseid 1 rseid 1
+   4833.2 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 6                                                                #428 [hci0] 2026-12-16 02:09:52.129337
+   4833.2 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+   4833.2 ms  host0 btmon             AVDTP: Discover (0x01) Command (0x00) type 0x00 label 5 nosp 0
+   4833.5 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #429 [hci0] 2026-12-16 02:09:52.129606
+   4833.5 ms  host0 btmon               Num handles: 1
+   4833.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4833.5 ms  host0 btmon               Count: 1
+   4833.5 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+   4833.5 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4833.6 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4834.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 8                                                                                #430 [hci0] 2026-12-16 02:09:52.130554
+   4834.4 ms  host0 btmon             Channel: 65 len 4 [PSM 25 mode Basic (0x00)] {chan 1}
+   4834.4 ms  host0 btmon             AVDTP: Discover (0x01) Response Accept (0x02) type 0x00 label 5 nosp 0
+   4834.4 ms  host0 btmon               ACP SEID: 1
+   4834.4 ms  host0 btmon                 Media Type: Audio (0x00)
+   4834.4 ms  host0 btmon                 SEP Type: SNK (0x01)
+   4834.4 ms  host0 btmon                 In use: No
+   4834.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:session_cb() 
+   4834.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_parse_resp() DISCOVER request succeeded
+   4834.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_discover_resp() seid 1 type 1 media 0 in use 0
+   4834.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:discover_cb() version 0x0103 err (nil)
+   4834.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/sink.c:discovery_complete() Discovery complete
+   4834.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_ref() 0x50b000008700: ref=2
+   4834.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_ref() 0x50b000008700: ref=3
+   4834.8 ms  host0 bluetoothd  bluetoothd[52]: [:1.0:method_call] < org.bluez.MediaEndpoint1.SelectConfiguration
+   4834.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/media.c:media_endpoint_async_call() Calling SelectConfiguration: name = :1.0 path = /co03/ep0
+   4834.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_unref() 0x50b000008700: ref=2
+   4836.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1 InterfacesAdded org.freedesktop.DBus.Introspectable,org.bluez.MediaEndpoint1,org.freedesktop.DBus.Properties = None
+   4837.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:a2dp_config() a2dp_config: selected SEP 0x5040000090d0
+   4837.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_ref() 0x50b000008700: ref=3
+   4837.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_set_configuration() 0x51d000007880: int_seid=1, acp_seid=1
+   4837.2 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                               #431 [hci0] 2026-12-16 02:09:52.133331
+   4837.2 ms  host0 btmon             Channel: 65 len 14 [PSM 25 mode Basic (0x00)] {chan 1}
+   4837.2 ms  host0 btmon             AVDTP: Set Configuration (0x03) Command (0x00) type 0x00 label 6 nosp 0
+   4837.2 ms  host0 btmon               ACP SEID: 1
+   4837.2 ms  host0 btmon               INT SEID: 1
+   4837.2 ms  host0 btmon               Service Category: Media Transport (0x01)
+   4837.2 ms  host0 btmon               Service Category: Media Codec (0x07)
+   4837.2 ms  host0 btmon                 Media Type: Audio (0x00)
+   4837.2 ms  host0 btmon                 Media Codec: SBC (0x00)
+   4837.2 ms  host0 btmon                   Frequency: 44100 (0x20)
+   4837.2 ms  host0 btmon                   Channel Mode: Joint Stereo (0x01)
+   4837.2 ms  host0 btmon                   Block Length: 16 (0x10)
+   4837.2 ms  host0 btmon                   Subbands: 8 (0x04)
+   4837.2 ms  host0 btmon                   Allocation Method: Loudness (0x01)
+   4837.2 ms  host0 btmon                   Minimum Bitpool: 2
+   4837.2 ms  host0 btmon                   Maximum Bitpool: 53
+   4837.5 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #432 [hci0] 2026-12-16 02:09:52.133584
+   4837.5 ms  host0 btmon               Num handles: 1
+   4837.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4837.5 ms  host0 btmon               Count: 1
+   4837.5 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+   4837.5 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4837.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_unref() 0x50b000008700: ref=2
+   4837.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_unref() 0x50b000008700: ref=1
+   4839.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 6                                                                                #433 [hci0] 2026-12-16 02:09:52.135072
+   4839.0 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+   4839.0 ms  host0 btmon             AVDTP: Set Configuration (0x03) Response Accept (0x02) type 0x00 label 6 nosp 0
+   4839.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:session_cb() 
+   4839.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_parse_resp() SET_CONFIGURATION request succeeded
+   4839.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setconf_cfm() Source 0x5040000090d0: Set_Configuration_Cfm
+   4839.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:a2dp_stream_get() sep 0x506000005960 session 0x51d000007880
+   4839.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000007880: ref=3
+   4839.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_ref() 0x50b000008700: ref=2
+   4839.2 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4839.4 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1/fd0 InterfacesAdded org.freedesktop.DBus.Introspectable,org.bluez.MediaTransport1,org.freedesktop.DBus.Properties = None
+   4840.1 ms  host0 bluetoothd  bluetoothd[52]: [:1.0:method_call] < org.bluez.MediaEndpoint1.SetConfiguration
+   4840.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/media.c:media_endpoint_async_call() Calling SetConfiguration: name = :1.0 path = /co03/ep0
+   4840.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: IDLE -> CONFIGURED
+   4840.4 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 7                                                                #434 [hci0] 2026-12-16 02:09:52.136509
+   4840.4 ms  host0 btmon             Channel: 65 len 3 [PSM 25 mode Basic (0x00)] {chan 1}
+   4840.4 ms  host0 btmon             AVDTP: Open (0x06) Command (0x00) type 0x00 label 7 nosp 0
+   4840.4 ms  host0 btmon               ACP SEID: 1
+   4840.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #435 [hci0] 2026-12-16 02:09:52.136702
+   4840.6 ms  host0 btmon               Num handles: 1
+   4840.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4840.6 ms  host0 btmon               Count: 1
+   4840.6 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+   4840.6 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4840.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_unref() 0x50b000008700: ref=1
+   4841.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 6                                                                                #436 [hci0] 2026-12-16 02:09:52.137108
+   4841.0 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+   4841.0 ms  host0 btmon             AVDTP: Open (0x06) Response Accept (0x02) type 0x00 label 7 nosp 0
+   4841.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:session_cb() 
+   4841.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_parse_resp() OPEN request succeeded
+   4841.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #437 [hci0] 2026-12-16 02:09:52.137186
+   4841.1 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 7 len 4
+   4841.1 ms  host0 btmon               PSM: 25 (0x0019)
+   4841.1 ms  host0 btmon               Source CID: 66
+   4841.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #438 [hci0] 2026-12-16 02:09:52.137542
+   4841.4 ms  host0 btmon               Num handles: 1
+   4841.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4841.4 ms  host0 btmon               Count: 1
+   4841.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #439 [hci0] 2026-12-16 02:09:52.137891
+   4841.8 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 7 len 8
+   4841.8 ms  host0 btmon               Destination CID: 66
+   4841.8 ms  host0 btmon               Source CID: 66
+   4841.8 ms  host0 btmon               Result: Connection pending (0x0001)
+   4841.8 ms  host0 btmon               Status: Authorization pending (0x0002)
+   4842.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #440 [hci0] 2026-12-16 02:09:52.138095
+   4842.0 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 7 len 8
+   4842.0 ms  host0 btmon               Destination CID: 66
+   4842.0 ms  host0 btmon               Source CID: 66
+   4842.0 ms  host0 btmon               Result: Connection successful (0x0000)
+   4842.0 ms  host0 btmon               Status: No further information available (0x0000)
+   4842.0 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 27                                                                               #441 [hci0] 2026-12-16 02:09:52.138104
+   4842.0 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 8 len 19
+   4842.0 ms  host0 btmon               Destination CID: 66
+   4842.0 ms  host0 btmon               Flags: 0x0000
+   4842.0 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4842.0 ms  host0 btmon                 MTU: 1021
+   4842.0 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4842.0 ms  host0 btmon                 Mode: Basic (0x00)
+   4842.0 ms  host0 btmon                 TX window size: 0
+   4842.0 ms  host0 btmon                 Max transmit: 0
+   4842.0 ms  host0 btmon                 Retransmission timeout: 0
+   4842.0 ms  host0 btmon                 Monitor timeout: 0
+   4842.0 ms  host0 btmon                 Maximum PDU size: 0
+   4842.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #442 [hci0] 2026-12-16 02:09:52.138348
+   4842.2 ms  host0 btmon               Num handles: 1
+   4842.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4842.2 ms  host0 btmon               Count: 1
+   4842.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 23                                                                               #443 [hci0] 2026-12-16 02:09:52.138349
+   4842.2 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 5 len 15
+   4842.2 ms  host0 btmon               Destination CID: 66
+   4842.2 ms  host0 btmon               Flags: 0x0000
+   4842.2 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4842.2 ms  host0 btmon                 Mode: Basic (0x00)
+   4842.2 ms  host0 btmon                 TX window size: 0
+   4842.2 ms  host0 btmon                 Max transmit: 0
+   4842.2 ms  host0 btmon                 Retransmission timeout: 0
+   4842.2 ms  host0 btmon                 Monitor timeout: 0
+   4842.2 ms  host0 btmon                 Maximum PDU size: 0
+   4842.2 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                                               #444 [hci0] 2026-12-16 02:09:52.138358
+   4842.2 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 5 len 10
+   4842.2 ms  host0 btmon               Source CID: 66
+   4842.2 ms  host0 btmon               Flags: 0x0000
+   4842.2 ms  host0 btmon               Result: Success (0x0000)
+   4842.2 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4842.2 ms  host0 btmon                 MTU: 672
+   4842.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #445 [hci0] 2026-12-16 02:09:52.138556
+   4842.4 ms  host0 btmon               Num handles: 1
+   4842.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4842.4 ms  host0 btmon               Count: 1
+   4842.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #446 [hci0] 2026-12-16 02:09:52.138558
+   4842.4 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 8 len 10
+   4842.4 ms  host0 btmon               Source CID: 66
+   4842.4 ms  host0 btmon               Flags: 0x0000
+   4842.4 ms  host0 btmon               Result: Success (0x0000)
+   4842.4 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4842.4 ms  host0 btmon                 MTU: 1021
+   4842.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_connect_cb() AVDTP: connected transport channel to 00:AA:01:01:00:42
+   4842.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:handle_transport_connect() Flushable packets enabled
+   4842.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:handle_transport_connect() sk 23, omtu 672, send buffer size 106496
+   4842.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:open_cfm() Source 0x5040000090d0: Open_Cfm
+   4842.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_unref() 0x50b000008700: ref=0
+   4842.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/a2dp.c:setup_free() 0x50b000008700
+   4842.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000007880: ref=2
+   4842.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: CONFIGURED -> OPEN
+   4842.6 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006f80: device 00:AA:01:01:00:42 profile a2dp-sink state changed: connecting -> connected (0)
+   4842.7 ms  host0 bluetoothd  bluetoothd[52]: src/device.c:device_profile_connected() a2dp-sink Success (0)
+   4842.7 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:policy_connect() /org/bluez/hci0/dev_00_AA_01_01_00_42 profile avrcp-controller
+   4842.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:avrcp_connect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4842.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_set_state() AVCTP Connecting
+   4842.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #447 [hci0] 2026-12-16 02:09:52.138832
+   4842.7 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 9 len 4
+   4842.7 ms  host0 btmon               PSM: 23 (0x0017)
+   4842.7 ms  host0 btmon               Source CID: 67
+   4843.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #448 [hci0] 2026-12-16 02:09:52.139355
+   4843.2 ms  host0 btmon               Num handles: 1
+   4843.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4843.2 ms  host0 btmon               Count: 1
+   4843.3 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006da0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: disconnected -> connecting (0)
+   4843.3 ms  host0 bluetoothd  bluetoothd[52]: plugins/policy.c:service_cb() Added a2dp-sink reconnect 1
+   4843.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #449 [hci0] 2026-12-16 02:09:52.139523
+   4843.4 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 9 len 8
+   4843.4 ms  host0 btmon               Destination CID: 67
+   4843.4 ms  host0 btmon               Source CID: 67
+   4843.4 ms  host0 btmon               Result: Connection pending (0x0001)
+   4843.4 ms  host0 btmon               Status: Authorization pending (0x0002)
+   4843.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/sink.c:sink_set_state() State changed /org/bluez/hci0/dev_00_AA_01_01_00_42: SINK_STATE_CONNECTING -> SINK_STATE_CONNECTED
+   4843.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/transport.c:transport_update_playing() /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1/fd0 State=TRANSPORT_STATE_IDLE Playing=0
+   4843.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #450 [hci0] 2026-12-16 02:09:52.139843
+   4843.7 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 9 len 8
+   4843.7 ms  host0 btmon               Destination CID: 67
+   4843.7 ms  host0 btmon               Source CID: 67
+   4843.7 ms  host0 btmon               Result: Connection successful (0x0000)
+   4843.7 ms  host0 btmon               Status: No further information available (0x0000)
+   4843.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 23                                                                               #451 [hci0] 2026-12-16 02:09:52.139851
+   4843.7 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 10 len 15
+   4843.7 ms  host0 btmon               Destination CID: 67
+   4843.7 ms  host0 btmon               Flags: 0x0000
+   4843.7 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4843.7 ms  host0 btmon                 Mode: Basic (0x00)
+   4843.7 ms  host0 btmon                 TX window size: 0
+   4843.7 ms  host0 btmon                 Max transmit: 0
+   4843.7 ms  host0 btmon                 Retransmission timeout: 0
+   4843.7 ms  host0 btmon                 Monitor timeout: 0
+   4843.7 ms  host0 btmon                 Maximum PDU size: 0
+   4843.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 23                                                                               #452 [hci0] 2026-12-16 02:09:52.139977
+   4843.9 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 6 len 15
+   4843.9 ms  host0 btmon               Destination CID: 67
+   4843.9 ms  host0 btmon               Flags: 0x0000
+   4843.9 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4843.9 ms  host0 btmon                 Mode: Basic (0x00)
+   4843.9 ms  host0 btmon                 TX window size: 0
+   4843.9 ms  host0 btmon                 Max transmit: 0
+   4843.9 ms  host0 btmon                 Retransmission timeout: 0
+   4843.9 ms  host0 btmon                 Monitor timeout: 0
+   4843.9 ms  host0 btmon                 Maximum PDU size: 0
+   4843.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #453 [hci0] 2026-12-16 02:09:52.139979
+   4843.9 ms  host0 btmon               Num handles: 1
+   4843.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4843.9 ms  host0 btmon               Count: 1
+   4843.9 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                                               #454 [hci0] 2026-12-16 02:09:52.139986
+   4843.9 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 6 len 10
+   4843.9 ms  host0 btmon               Source CID: 67
+   4843.9 ms  host0 btmon               Flags: 0x0000
+   4843.9 ms  host0 btmon               Result: Success (0x0000)
+   4843.9 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4843.9 ms  host0 btmon                 MTU: 672
+   4844.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #455 [hci0] 2026-12-16 02:09:52.140158
+   4844.0 ms  host0 btmon               Num handles: 1
+   4844.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4844.0 ms  host0 btmon               Count: 1
+   4844.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #456 [hci0] 2026-12-16 02:09:52.140159
+   4844.0 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 10 len 10
+   4844.0 ms  host0 btmon               Source CID: 67
+   4844.0 ms  host0 btmon               Flags: 0x0000
+   4844.0 ms  host0 btmon               Result: Success (0x0000)
+   4844.0 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4844.0 ms  host0 btmon                 MTU: 672
+   4844.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_connect_cb() AVCTP: connected to 00:AA:01:01:00:42
+   4844.1 ms  host0 bluetoothd  bluetoothd[52]: src/shared/uinput.c:bt_uinput_create() Failed to open /dev/uinput: No such file or directory
+   4844.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:init_uinput() AVRCP: failed to create uinput for BlueZ 5.72: No such file or directory
+   4844.1 ms  host0 bluetoothd  bluetoothd[52]: src/shared/uinput.c:bt_uinput_destroy() 0x50c000007f00
+   4844.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_set_state() AVCTP Connected
+   4844.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:controller_init() 0x504000018d50 version 0x0106
+   4844.3 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006ec0: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: disconnected -> connected (0)
+   4844.3 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_controller_create() /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0
+   4844.3 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_set_state() AVCTP Browsing Connecting
+   4844.3 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #457 [hci0] 2026-12-16 02:09:52.140456
+   4844.3 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 11 len 4
+   4844.3 ms  host0 btmon               PSM: 27 (0x001b)
+   4844.3 ms  host0 btmon               Source CID: 68
+   4844.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #458 [hci0] 2026-12-16 02:09:52.140702
+   4844.6 ms  host0 btmon             Channel: 67 len 14 [PSM 23 mode Basic (0x00)] {chan 3}
+   4844.6 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 0 PID 0x110e
+   4844.6 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4844.6 ms  host0 btmon                 Subunit: Panel
+   4844.6 ms  host0 btmon                 Opcode: Vendor Dependent
+   4844.6 ms  host0 btmon                 Company ID: 0x001958
+   4844.6 ms  host0 btmon                 AVRCP: GetCapabilities pt Single len 0x0001
+   4844.6 ms  host0 btmon                   CapabilityID: 0x03 (EventsID)
+   4844.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #459 [hci0] 2026-12-16 02:09:52.140703
+   4844.6 ms  host0 btmon               Num handles: 1
+   4844.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4844.6 ms  host0 btmon               Count: 1
+   4844.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:target_init() 0x504000018c10 version 0x0106
+   4844.6 ms  host0 bluetoothd  bluetoothd[52]: src/service.c:change_state() 0x506000006da0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: connecting -> connected (0)
+   4844.7 ms  host0 bluetoothd  bluetoothd[52]: src/device.c:device_profile_connected() avrcp-controller Success (0)
+   4844.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #460 [hci0] 2026-12-16 02:09:52.140890
+   4844.8 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 11 len 8
+   4844.8 ms  host0 btmon               Destination CID: 68
+   4844.8 ms  host0 btmon               Source CID: 68
+   4844.8 ms  host0 btmon               Result: Connection pending (0x0001)
+   4844.8 ms  host0 btmon               Status: Authorization pending (0x0002)
+   4844.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x10, company 0x001958 len 0x0001
+   4844.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:avrcp_handle_get_capabilities() id=3
+   4845.0 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 27                                                               #461 [hci0] 2026-12-16 02:09:52.141086
+   4845.0 ms  host0 btmon             Channel: 67 len 23 [PSM 23 mode Basic (0x00)] {chan 3}
+   4845.0 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 0 PID 0x110e
+   4845.0 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4845.0 ms  host0 btmon                 Subunit: Panel
+   4845.0 ms  host0 btmon                 Opcode: Vendor Dependent
+   4845.0 ms  host0 btmon                 Company ID: 0x001958
+   4845.0 ms  host0 btmon                 AVRCP: GetCapabilities pt Single len 0x000a
+   4845.0 ms  host0 btmon                   CapabilityID: 0x03 (EventsID)
+   4845.0 ms  host0 btmon                   CapabilityCount: 0x08
+   4845.0 ms  host0 btmon                   EventsID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4845.0 ms  host0 btmon                   EventsID: 0x02 (EVENT_TRACK_CHANGED)
+   4845.0 ms  host0 btmon                   EventsID: 0x03 (EVENT_TRACK_REACHED_END)
+   4845.0 ms  host0 btmon                   EventsID: 0x04 (EVENT_TRACK_REACHED_START)
+   4845.0 ms  host0 btmon                   EventsID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4845.0 ms  host0 btmon                   EventsID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4845.0 ms  host0 btmon                   EventsID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4845.0 ms  host0 btmon                   EventsID: 0x0d (EVENT_VOLUME_CHANGED)
+   4845.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #462 [hci0] 2026-12-16 02:09:52.141302
+   4845.2 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 11 len 8
+   4845.2 ms  host0 btmon               Destination CID: 68
+   4845.2 ms  host0 btmon               Source CID: 68
+   4845.2 ms  host0 btmon               Result: Connection successful (0x0000)
+   4845.2 ms  host0 btmon               Status: No further information available (0x0000)
+   4845.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #463 [hci0] 2026-12-16 02:09:52.141303
+   4845.2 ms  host0 btmon               Num handles: 1
+   4845.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4845.2 ms  host0 btmon               Count: 1
+   4845.2 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4845.2 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4845.2 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 23                                                                               #464 [hci0] 2026-12-16 02:09:52.141310
+   4845.2 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 12 len 15
+   4845.2 ms  host0 btmon               Destination CID: 68
+   4845.2 ms  host0 btmon               Flags: 0x0000
+   4845.2 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4845.2 ms  host0 btmon                 Mode: Enhanced Retransmission (0x03)
+   4845.2 ms  host0 btmon                 TX window size: 63
+   4845.2 ms  host0 btmon                 Max transmit: 3
+   4845.2 ms  host0 btmon                 Retransmission timeout: 2000
+   4845.2 ms  host0 btmon                 Monitor timeout: 12000
+   4845.2 ms  host0 btmon                 Maximum PDU size: 180
+   4845.2 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4845.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 23                                                                               #465 [hci0] 2026-12-16 02:09:52.141550
+   4845.4 ms  host0 btmon             L2CAP: Configure Request (0x04) ident 7 len 15
+   4845.4 ms  host0 btmon               Destination CID: 68
+   4845.4 ms  host0 btmon               Flags: 0x0000
+   4845.4 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4845.4 ms  host0 btmon                 Mode: Enhanced Retransmission (0x03)
+   4845.4 ms  host0 btmon                 TX window size: 63
+   4845.4 ms  host0 btmon                 Max transmit: 3
+   4845.4 ms  host0 btmon                 Retransmission timeout: 2000
+   4845.4 ms  host0 btmon                 Monitor timeout: 12000
+   4845.4 ms  host0 btmon                 Maximum PDU size: 180
+   4845.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #466 [hci0] 2026-12-16 02:09:52.141551
+   4845.4 ms  host0 btmon               Num handles: 1
+   4845.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4845.4 ms  host0 btmon               Count: 1
+   4845.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 29                                                                               #467 [hci0] 2026-12-16 02:09:52.141558
+   4845.4 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 7 len 21
+   4845.4 ms  host0 btmon               Source CID: 68
+   4845.4 ms  host0 btmon               Flags: 0x0000
+   4845.4 ms  host0 btmon               Result: Success (0x0000)
+   4845.4 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4845.4 ms  host0 btmon                 MTU: 672
+   4845.4 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4845.4 ms  host0 btmon                 Mode: Enhanced Retransmission (0x03)
+   4845.4 ms  host0 btmon                 TX window size: 63
+   4845.4 ms  host0 btmon                 Max transmit: 3
+   4845.4 ms  host0 btmon                 Retransmission timeout: 2000
+   4845.4 ms  host0 btmon                 Monitor timeout: 12000
+   4845.4 ms  host0 btmon                 Maximum PDU size: 180
+   4845.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 29                                                                               #468 [hci0] 2026-12-16 02:09:52.141857
+   4845.7 ms  host0 btmon             L2CAP: Configure Response (0x05) ident 12 len 21
+   4845.7 ms  host0 btmon               Source CID: 68
+   4845.7 ms  host0 btmon               Flags: 0x0000
+   4845.7 ms  host0 btmon               Result: Success (0x0000)
+   4845.7 ms  host0 btmon               Option: Maximum Transmission Unit (0x01) [mandatory]
+   4845.7 ms  host0 btmon                 MTU: 672
+   4845.7 ms  host0 btmon               Option: Retransmission and Flow Control (0x04) [mandatory]
+   4845.7 ms  host0 btmon                 Mode: Enhanced Retransmission (0x03)
+   4845.7 ms  host0 btmon                 TX window size: 63
+   4845.7 ms  host0 btmon                 Max transmit: 3
+   4845.7 ms  host0 btmon                 Retransmission timeout: 2000
+   4845.7 ms  host0 btmon                 Monitor timeout: 12000
+   4845.7 ms  host0 btmon                 Maximum PDU size: 180
+   4845.8 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   4845.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #469 [hci0] 2026-12-16 02:09:52.142061
+   4845.9 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4845.9 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 1 PID 0x110e
+   4845.9 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4845.9 ms  host0 btmon                 Subunit: Panel
+   4845.9 ms  host0 btmon                 Opcode: Vendor Dependent
+   4845.9 ms  host0 btmon                 Company ID: 0x001958
+   4845.9 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4845.9 ms  host0 btmon                   EventID: 0x0d (EVENT_VOLUME_CHANGED)
+   4845.9 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4846.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #470 [hci0] 2026-12-16 02:09:52.142349
+   4846.2 ms  host0 btmon               Num handles: 1
+   4846.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4846.2 ms  host0 btmon               Count: 1
+   4846.2 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                               #471 [hci0] 2026-12-16 02:09:52.142353
+   4846.2 ms  host0 btmon             Channel: 67 len 14 [PSM 23 mode Basic (0x00)] {chan 3}
+   4846.2 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 0 PID 0x110e
+   4846.2 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4846.2 ms  host0 btmon                 Subunit: Panel
+   4846.2 ms  host0 btmon                 Opcode: Vendor Dependent
+   4846.2 ms  host0 btmon                 Company ID: 0x001958
+   4846.2 ms  host0 btmon                 AVRCP: GetCapabilities pt Single len 0x0001
+   4846.2 ms  host0 btmon                   CapabilityID: 0x03 (EventsID)
+   4846.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_connect_browsing_cb() AVCTP Browsing: connected to 00:AA:01:01:00:42
+   4846.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avctp.c:avctp_set_state() AVCTP Browsing Connected
+   4846.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4846.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #472 [hci0] 2026-12-16 02:09:52.142855
+   4846.7 ms  host0 btmon               Num handles: 1
+   4846.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4846.7 ms  host0 btmon               Count: 1
+   4846.7 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4846.7 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4846.7 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 19                                                               #473 [hci0] 2026-12-16 02:09:52.142859
+   4846.7 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4846.7 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 1 PID 0x110e
+   4846.7 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4846.7 ms  host0 btmon                 Subunit: Panel
+   4846.7 ms  host0 btmon                 Opcode: Vendor Dependent
+   4846.7 ms  host0 btmon                 Company ID: 0x001958
+   4846.7 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4846.7 ms  host0 btmon                   EventID: 0x0d (EVENT_VOLUME_CHANGED)
+   4846.7 ms  host0 btmon                   Volume: 100.00% (127/127)
+   4846.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 27                                                                               #474 [hci0] 2026-12-16 02:09:52.143059
+   4846.9 ms  host0 btmon             Channel: 67 len 23 [PSM 23 mode Basic (0x00)] {chan 3}
+   4846.9 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 0 PID 0x110e
+   4846.9 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4846.9 ms  host0 btmon                 Subunit: Panel
+   4846.9 ms  host0 btmon                 Opcode: Vendor Dependent
+   4846.9 ms  host0 btmon                 Company ID: 0x001958
+   4846.9 ms  host0 btmon                 AVRCP: GetCapabilities pt Single len 0x000a
+   4846.9 ms  host0 btmon                   CapabilityID: 0x03 (EventsID)
+   4846.9 ms  host0 btmon                   CapabilityCount: 0x08
+   4846.9 ms  host0 btmon                   EventsID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4846.9 ms  host0 btmon                   EventsID: 0x02 (EVENT_TRACK_CHANGED)
+   4846.9 ms  host0 btmon                   EventsID: 0x03 (EVENT_TRACK_REACHED_END)
+   4846.9 ms  host0 btmon                   EventsID: 0x04 (EVENT_TRACK_REACHED_START)
+   4846.9 ms  host0 btmon                   EventsID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4846.9 ms  host0 btmon                   EventsID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4846.9 ms  host0 btmon                   EventsID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4846.9 ms  host0 btmon                   EventsID: 0x0d (EVENT_VOLUME_CHANGED)
+   4846.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #475 [hci0] 2026-12-16 02:09:52.143060
+   4846.9 ms  host0 btmon               Num handles: 1
+   4846.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4846.9 ms  host0 btmon               Count: 1
+   4846.9 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4846.9 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4847.1 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #476 [hci0] 2026-12-16 02:09:52.143200
+   4847.1 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.1 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 1 PID 0x110e
+   4847.1 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4847.1 ms  host0 btmon                 Subunit: Panel
+   4847.1 ms  host0 btmon                 Opcode: Vendor Dependent
+   4847.1 ms  host0 btmon                 Company ID: 0x001958
+   4847.1 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4847.1 ms  host0 btmon                   EventID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4847.1 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4847.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #477 [hci0] 2026-12-16 02:09:52.143204
+   4847.1 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.1 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 2 PID 0x110e
+   4847.1 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4847.1 ms  host0 btmon                 Subunit: Panel
+   4847.1 ms  host0 btmon                 Opcode: Vendor Dependent
+   4847.1 ms  host0 btmon                 Company ID: 0x001958
+   4847.1 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4847.1 ms  host0 btmon                   EventID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4847.1 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4847.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4847.5 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #478 [hci0] 2026-12-16 02:09:52.143610
+   4847.5 ms  host0 btmon               Num handles: 1
+   4847.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4847.5 ms  host0 btmon               Count: 1
+   4847.5 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.5 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4847.5 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 19                                                                               #479 [hci0] 2026-12-16 02:09:52.143612
+   4847.5 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.5 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 1 PID 0x110e
+   4847.5 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4847.5 ms  host0 btmon                 Subunit: Panel
+   4847.5 ms  host0 btmon                 Opcode: Vendor Dependent
+   4847.5 ms  host0 btmon                 Company ID: 0x001958
+   4847.5 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4847.5 ms  host0 btmon                   EventID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4847.5 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4847.5 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #480 [hci0] 2026-12-16 02:09:52.143657
+   4847.5 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.5 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 2 PID 0x110e
+   4847.5 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4847.5 ms  host0 btmon                 Subunit: Panel
+   4847.5 ms  host0 btmon                 Opcode: Vendor Dependent
+   4847.5 ms  host0 btmon                 Company ID: 0x001958
+   4847.5 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4847.5 ms  host0 btmon                   EventID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4847.5 ms  host0 btmon                   PlayerID: 0x0000 (0)
+   4847.5 ms  host0 btmon                   UIDCounter: 0x0000 (0)
+   4847.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_status() stopped
+   4847.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #481 [hci0] 2026-12-16 02:09:52.144015
+   4847.9 ms  host0 btmon               Num handles: 1
+   4847.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4847.9 ms  host0 btmon               Count: 1
+   4847.9 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.9 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4847.9 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #482 [hci0] 2026-12-16 02:09:52.144041
+   4847.9 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4847.9 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 2 PID 0x110e
+   4847.9 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4847.9 ms  host0 btmon                 Subunit: Panel
+   4847.9 ms  host0 btmon                 Opcode: Vendor Dependent
+   4847.9 ms  host0 btmon                 Company ID: 0x001958
+   4847.9 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4847.9 ms  host0 btmon                   EventID: 0x02 (EVENT_TRACK_CHANGED)
+   4847.9 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4848.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #483 [hci0] 2026-12-16 02:09:52.144278
+   4848.2 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.2 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 3 PID 0x110e
+   4848.2 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4848.2 ms  host0 btmon                 Subunit: Panel
+   4848.2 ms  host0 btmon                 Opcode: Vendor Dependent
+   4848.2 ms  host0 btmon                 Company ID: 0x001958
+   4848.2 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4848.2 ms  host0 btmon                   EventID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4848.2 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4848.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #484 [hci0] 2026-12-16 02:09:52.144279
+   4848.2 ms  host0 btmon               Num handles: 1
+   4848.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4848.2 ms  host0 btmon               Count: 1
+   4848.2 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.2 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4848.2 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   4848.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #485 [hci0] 2026-12-16 02:09:52.144473
+   4848.4 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.4 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 2 PID 0x110e
+   4848.4 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4848.4 ms  host0 btmon                 Subunit: Panel
+   4848.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4848.4 ms  host0 btmon                 Company ID: 0x001958
+   4848.4 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0009
+   4848.4 ms  host0 btmon                   EventID: 0x02 (EVENT_TRACK_CHANGED)
+   4848.4 ms  host0 btmon                   Identifier: 0xffffffffffffffff (18446744073709551615)
+   4848.5 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4848.5 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 18                                                               #486 [hci0] 2026-12-16 02:09:52.144641
+   4848.5 ms  host0 btmon             Channel: 67 len 14 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.5 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 3 PID 0x110e
+   4848.5 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4848.5 ms  host0 btmon                 Subunit: Panel
+   4848.5 ms  host0 btmon                 Opcode: Vendor Dependent
+   4848.5 ms  host0 btmon                 Company ID: 0x001958
+   4848.5 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0001
+   4848.5 ms  host0 btmon                   EventID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4848.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #487 [hci0] 2026-12-16 02:09:52.144846
+   4848.7 ms  host0 btmon               Num handles: 1
+   4848.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4848.7 ms  host0 btmon               Count: 1
+   4848.7 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.7 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4848.8 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #488 [hci0] 2026-12-16 02:09:52.144934
+   4848.8 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4848.8 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 3 PID 0x110e
+   4848.8 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4848.8 ms  host0 btmon                 Subunit: Panel
+   4848.8 ms  host0 btmon                 Opcode: Vendor Dependent
+   4848.8 ms  host0 btmon                 Company ID: 0x001958
+   4848.8 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4848.8 ms  host0 btmon                   EventID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4848.8 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4849.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #489 [hci0] 2026-12-16 02:09:52.145084
+   4849.0 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4849.0 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 4 PID 0x110e
+   4849.0 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4849.0 ms  host0 btmon                 Subunit: Panel
+   4849.0 ms  host0 btmon                 Opcode: Vendor Dependent
+   4849.0 ms  host0 btmon                 Company ID: 0x001958
+   4849.0 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4849.0 ms  host0 btmon                   EventID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4849.0 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4849.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #490 [hci0] 2026-12-16 02:09:52.145085
+   4849.0 ms  host0 btmon               Num handles: 1
+   4849.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4849.0 ms  host0 btmon               Count: 1
+   4849.0 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4849.0 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4849.1 ms  host0 btmon       kworker/R-netns[8]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                           #491 [hci0] 2026-12-16 02:09:52.145202
+   4849.1 ms  host0 btmon             Channel: 68 len 22 ctrl 0x0000 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4849.1 ms  host0 btmon             I-frame: Unsegmented TxSeq 0 ReqSeq 0
+   4849.1 ms  host0 btmon             AVCTP Browsing: Command: type 0x00 label 0 PID 0x110e
+   4849.1 ms  host0 btmon               AVRCP: GetItemAttributes: len 0x000c
+   4849.1 ms  host0 btmon                 Scope: 0x03 (Now Playing)
+   4849.1 ms  host0 btmon                 UID: 0xffffffffffffffff (18446744073709551615)
+   4849.1 ms  host0 btmon                 UIDCounter: 0x0000 (0)
+   4849.1 ms  host0 btmon                 AttributeCount: 0x00 (0)
+   4849.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 24                                                                               #492 [hci0] 2026-12-16 02:09:52.145234
+   4849.1 ms  host0 btmon             Channel: 68 len 20 ctrl 0x0000 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4849.1 ms  host0 btmon             I-frame: Unsegmented TxSeq 0 ReqSeq 0
+   4849.1 ms  host0 btmon             AVCTP Browsing: Command: type 0x00 label 0 PID 0x110e
+   4849.1 ms  host0 btmon               AVRCP: GetFolderItems: len 0x000a
+   4849.1 ms  host0 btmon                 Scope: 0x00 (Media Player List)
+   4849.1 ms  host0 btmon                 StartItem: 0x00000000 (0)
+   4849.1 ms  host0 btmon                 EndItem: 0xffffffff (4294967295)
+   4849.1 ms  host0 btmon                 AttributeCount: 0x00 (0)
+   4849.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #493 [hci0] 2026-12-16 02:09:52.145415
+   4849.3 ms  host0 btmon               Num handles: 1
+   4849.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4849.3 ms  host0 btmon               Count: 1
+   4849.3 ms  host0 btmon               Channel: 68 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4849.3 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4849.3 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 19                                                                               #494 [hci0] 2026-12-16 02:09:52.145416
+   4849.3 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4849.3 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 3 PID 0x110e
+   4849.3 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4849.3 ms  host0 btmon                 Subunit: Panel
+   4849.3 ms  host0 btmon                 Opcode: Vendor Dependent
+   4849.3 ms  host0 btmon                 Company ID: 0x001958
+   4849.3 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4849.3 ms  host0 btmon                   EventID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4849.3 ms  host0 btmon                   AttributeCount: 0x00
+   4849.5 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0 InterfacesAdded org.freedesktop.DBus.Introspectable,org.bluez.MediaPlayer1,org.freedesktop.DBus.Properties = None
+   4849.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4849.8 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 19                                                               #495 [hci0] 2026-12-16 02:09:52.145892
+   4849.8 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4849.8 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 4 PID 0x110e
+   4849.8 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4849.8 ms  host0 btmon                 Subunit: Panel
+   4849.8 ms  host0 btmon                 Opcode: Vendor Dependent
+   4849.8 ms  host0 btmon                 Company ID: 0x001958
+   4849.8 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4849.8 ms  host0 btmon                   EventID: 0x08 (EVENT_PLAYER_APPLICATION_SETTING_CHANGED)
+   4849.8 ms  host0 btmon                   AttributeCount: 0x00
+   4849.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 15                                                                               #496 [hci0] 2026-12-16 02:09:52.145896
+   4849.8 ms  host0 btmon             Channel: 68 len 11 ctrl 0x0102 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4849.8 ms  host0 btmon             I-frame: Unsegmented TxSeq 1 ReqSeq 1
+   4849.8 ms  host0 btmon             AVCTP Browsing: Response: type 0x00 label 0 PID 0x110e
+   4849.8 ms  host0 btmon               AVRCP: GeneralReject: len 0x0001
+   4849.8 ms  host0 btmon                 Status: 0x00 (Invalid Command)
+   4850.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #497 [hci0] 2026-12-16 02:09:52.146098
+   4850.0 ms  host0 btmon               Num handles: 1
+   4850.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4850.0 ms  host0 btmon               Count: 1
+   4850.0 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.0 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4850.0 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_browsing_pdu() AVRCP Browsing PDU 0x71, len 0x000A
+   4850.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:avrcp_handle_get_folder_items() scope 0x00 start_item 0x00000000 end_item 0xffffffff
+   4850.2 ms  host0 btmon       [131080]: < ACL Data TX: Handle 1 flags 0x00 dlen 15                                                                     #498 [hci0] 2026-12-16 02:09:52.146355
+   4850.2 ms  host0 btmon             Channel: 68 len 11 ctrl 0x0202 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4850.2 ms  host0 btmon             I-frame: Unsegmented TxSeq 1 ReqSeq 2
+   4850.2 ms  host0 btmon             AVCTP Browsing: Response: type 0x00 label 0 PID 0x110e
+   4850.2 ms  host0 btmon               AVRCP: GetFolderItems: len 0x0001
+   4850.2 ms  host0 btmon                 Status: 0x0b (Range Out of Bounds)
+   4850.2 ms  host0 btmon                 UIDCounter: 0xd0e8 (53480)
+   4850.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #499 [hci0] 2026-12-16 02:09:52.146477
+   4850.4 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.4 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 5 PID 0x110e
+   4850.4 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4850.4 ms  host0 btmon                 Subunit: Panel
+   4850.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4850.4 ms  host0 btmon                 Company ID: 0x001958
+   4850.4 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4850.4 ms  host0 btmon                   EventID: 0x02 (EVENT_TRACK_CHANGED)
+   4850.4 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4850.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #500 [hci0] 2026-12-16 02:09:52.146478
+   4850.4 ms  host0 btmon               Num handles: 1
+   4850.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4850.4 ms  host0 btmon               Count: 1
+   4850.4 ms  host0 btmon               Channel: 68 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4850.4 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4850.4 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4850.4 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                               #501 [hci0] 2026-12-16 02:09:52.146540
+   4850.4 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.4 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 5 PID 0x110e
+   4850.4 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4850.4 ms  host0 btmon                 Subunit: Panel
+   4850.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4850.4 ms  host0 btmon                 Company ID: 0x001958
+   4850.4 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0009
+   4850.4 ms  host0 btmon                   EventID: 0x02 (EVENT_TRACK_CHANGED)
+   4850.4 ms  host0 btmon                   Identifier: 0xffffffffffffffff (18446744073709551615)
+   4850.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #502 [hci0] 2026-12-16 02:09:52.146766
+   4850.6 ms  host0 btmon               Num handles: 1
+   4850.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4850.6 ms  host0 btmon               Count: 1
+   4850.6 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.6 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4850.7 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #503 [hci0] 2026-12-16 02:09:52.146771
+   4850.7 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.7 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 4 PID 0x110e
+   4850.7 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4850.7 ms  host0 btmon                 Subunit: Panel
+   4850.7 ms  host0 btmon                 Opcode: Vendor Dependent
+   4850.7 ms  host0 btmon                 Company ID: 0x001958
+   4850.7 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4850.7 ms  host0 btmon                   EventID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4850.7 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4850.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #504 [hci0] 2026-12-16 02:09:52.147000
+   4850.9 ms  host0 btmon               Num handles: 1
+   4850.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4850.9 ms  host0 btmon               Count: 1
+   4850.9 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4850.9 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4850.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #505 [hci0] 2026-12-16 02:09:52.147001
+   4850.9 ms  host0 btmon             Channel: 68 len 22 ctrl 0x0204 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4850.9 ms  host0 btmon             I-frame: Unsegmented TxSeq 2 ReqSeq 2
+   4850.9 ms  host0 btmon             AVCTP Browsing: Command: type 0x00 label 1 PID 0x110e
+   4850.9 ms  host0 btmon               AVRCP: GetItemAttributes: len 0x000c
+   4850.9 ms  host0 btmon                 Scope: 0x03 (Now Playing)
+   4850.9 ms  host0 btmon                 UID: 0xffffffffffffffff (18446744073709551615)
+   4850.9 ms  host0 btmon                 UIDCounter: 0x0000 (0)
+   4850.9 ms  host0 btmon                 AttributeCount: 0x00 (0)
+   4850.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_browsing_pdu() AVRCP Browsing PDU 0x73, len 0x000C
+   4850.9 ms  host0 btmon       [196616]: < ACL Data TX: Handle 1 flags 0x00 dlen 15                                                                     #506 [hci0] 2026-12-16 02:09:52.147034
+   4850.9 ms  host0 btmon             Channel: 68 len 11 ctrl 0x0304 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4850.9 ms  host0 btmon             I-frame: Unsegmented TxSeq 2 ReqSeq 3
+   4850.9 ms  host0 btmon             AVCTP Browsing: Response: type 0x00 label 1 PID 0x110e
+   4850.9 ms  host0 btmon               AVRCP: GeneralReject: len 0x0001
+   4850.9 ms  host0 btmon                 Status: 0x00 (Invalid Command)
+   4851.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #507 [hci0] 2026-12-16 02:09:52.147190
+   4851.1 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.1 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 6 PID 0x110e
+   4851.1 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4851.1 ms  host0 btmon                 Subunit: Panel
+   4851.1 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.1 ms  host0 btmon                 Company ID: 0x001958
+   4851.1 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4851.1 ms  host0 btmon                   EventID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4851.1 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4851.1 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #508 [hci0] 2026-12-16 02:09:52.147191
+   4851.1 ms  host0 btmon               Num handles: 1
+   4851.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4851.1 ms  host0 btmon               Count: 1
+   4851.1 ms  host0 btmon               Channel: 68 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4851.1 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4851.1 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x31, company 0x001958 len 0x0005
+   4851.2 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 19                                                               #509 [hci0] 2026-12-16 02:09:52.147277
+   4851.2 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.2 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 6 PID 0x110e
+   4851.2 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4851.2 ms  host0 btmon                 Subunit: Panel
+   4851.2 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.2 ms  host0 btmon                 Company ID: 0x001958
+   4851.2 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4851.2 ms  host0 btmon                   EventID: 0x01 (EVENT_PLAYBACK_STATUS_CHANGED)
+   4851.2 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4851.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 18                                                                               #510 [hci0] 2026-12-16 02:09:52.147480
+   4851.4 ms  host0 btmon             Channel: 67 len 14 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.4 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 4 PID 0x110e
+   4851.4 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4851.4 ms  host0 btmon                 Subunit: Panel
+   4851.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.4 ms  host0 btmon                 Company ID: 0x001958
+   4851.4 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0001
+   4851.4 ms  host0 btmon                   EventID: 0x0a (EVENT_AVAILABLE_PLAYERS_CHANGED)
+   4851.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #511 [hci0] 2026-12-16 02:09:52.147481
+   4851.4 ms  host0 btmon               Num handles: 1
+   4851.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4851.4 ms  host0 btmon               Count: 1
+   4851.4 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.4 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4851.4 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #512 [hci0] 2026-12-16 02:09:52.147537
+   4851.4 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.4 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 5 PID 0x110e
+   4851.4 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4851.4 ms  host0 btmon                 Subunit: Panel
+   4851.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.4 ms  host0 btmon                 Company ID: 0x001958
+   4851.4 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4851.4 ms  host0 btmon                   EventID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4851.4 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4851.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #513 [hci0] 2026-12-16 02:09:52.147686
+   4851.6 ms  host0 btmon               Num handles: 1
+   4851.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4851.6 ms  host0 btmon               Count: 1
+   4851.6 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.6 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4851.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #514 [hci0] 2026-12-16 02:09:52.147687
+   4851.6 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.6 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 7 PID 0x110e
+   4851.6 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4851.6 ms  host0 btmon                 Subunit: Panel
+   4851.6 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.6 ms  host0 btmon                 Company ID: 0x001958
+   4851.6 ms  host0 btmon                 AVRCP: GetElementAttributes pt Single len 0x0009
+   4851.6 ms  host0 btmon                   Identifier: 0x0 (PLAYING)
+   4851.6 ms  host0 btmon                   AttributeCount: 0x00
+   4851.6 ms  host0 btmon       [196616]: < ACL Data TX: Handle 1 flags 0x00 dlen 24                                                                     #515 [hci0] 2026-12-16 02:09:52.147706
+   4851.6 ms  host0 btmon             Channel: 68 len 20 ctrl 0x0306 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4851.6 ms  host0 btmon             I-frame: Unsegmented TxSeq 3 ReqSeq 3
+   4851.6 ms  host0 btmon             AVCTP Browsing: Command: type 0x00 label 1 PID 0x110e
+   4851.6 ms  host0 btmon               AVRCP: GetFolderItems: len 0x000a
+   4851.6 ms  host0 btmon                 Scope: 0x00 (Media Player List)
+   4851.6 ms  host0 btmon                 StartItem: 0x00000000 (0)
+   4851.6 ms  host0 btmon                 EndItem: 0xffffffff (4294967295)
+   4851.6 ms  host0 btmon                 AttributeCount: 0x00 (0)
+   4851.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #516 [hci0] 2026-12-16 02:09:52.147913
+   4851.8 ms  host0 btmon               Num handles: 1
+   4851.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4851.8 ms  host0 btmon               Count: 1
+   4851.8 ms  host0 btmon               Channel: 68 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4851.8 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4851.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x20, company 0x001958 len 0x0009
+   4851.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:player_write_media_attribute() 1
+   4851.8 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                               #517 [hci0] 2026-12-16 02:09:52.147964
+   4851.8 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4851.8 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 7 PID 0x110e
+   4851.8 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4851.8 ms  host0 btmon                 Subunit: Panel
+   4851.8 ms  host0 btmon                 Opcode: Vendor Dependent
+   4851.8 ms  host0 btmon                 Company ID: 0x001958
+   4851.8 ms  host0 btmon                 AVRCP: GetElementAttributes pt Single len 0x0009
+   4851.8 ms  host0 btmon                   AttributeCount: 0x01
+   4851.8 ms  host0 btmon                   Attribute: 0x00000001 (Title)
+   4851.8 ms  host0 btmon                   CharsetID: 0x006a (UTF-8)
+   4851.8 ms  host0 btmon                   AttributeValueLength: 0x0000
+   4851.8 ms  host0 btmon                   AttributeValue: 
+   4852.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 22                                                                               #518 [hci0] 2026-12-16 02:09:52.148118
+   4852.0 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.0 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 5 PID 0x110e
+   4852.0 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4852.0 ms  host0 btmon                 Subunit: Panel
+   4852.0 ms  host0 btmon                 Opcode: Vendor Dependent
+   4852.0 ms  host0 btmon                 Company ID: 0x001958
+   4852.0 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4852.0 ms  host0 btmon                   EventID: 0x0b (EVENT_ADDRESSED_PLAYER_CHANGED)
+   4852.0 ms  host0 btmon                   PlayerID: 0x0000 (0)
+   4852.0 ms  host0 btmon                   UIDCounter: 0x0000 (0)
+   4852.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #519 [hci0] 2026-12-16 02:09:52.148119
+   4852.0 ms  host0 btmon               Num handles: 1
+   4852.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4852.0 ms  host0 btmon               Count: 1
+   4852.0 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.0 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4852.1 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 22                                                               #520 [hci0] 2026-12-16 02:09:52.148232
+   4852.1 ms  host0 btmon             Channel: 67 len 18 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.1 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 6 PID 0x110e
+   4852.1 ms  host0 btmon               AV/C: Notify: address 0x48 opcode 0x00
+   4852.1 ms  host0 btmon                 Subunit: Panel
+   4852.1 ms  host0 btmon                 Opcode: Vendor Dependent
+   4852.1 ms  host0 btmon                 Company ID: 0x001958
+   4852.1 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0005
+   4852.1 ms  host0 btmon                   EventID: 0x0d (EVENT_VOLUME_CHANGED)
+   4852.1 ms  host0 btmon                   Interval: 0x00000000 (0 seconds)
+   4852.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #521 [hci0] 2026-12-16 02:09:52.148471
+   4852.4 ms  host0 btmon               Num handles: 1
+   4852.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4852.4 ms  host0 btmon               Count: 1
+   4852.4 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.4 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4852.5 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 15                                                                               #522 [hci0] 2026-12-16 02:09:52.148619
+   4852.5 ms  host0 btmon             Channel: 68 len 11 ctrl 0x0406 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   4852.5 ms  host0 btmon             I-frame: Unsegmented TxSeq 3 ReqSeq 4
+   4852.5 ms  host0 btmon             AVCTP Browsing: Response: type 0x00 label 1 PID 0x110e
+   4852.5 ms  host0 btmon               AVRCP: GetFolderItems: len 0x0001
+   4852.5 ms  host0 btmon                 Status: 0x0b (Range Out of Bounds)
+   4852.5 ms  host0 btmon                 UIDCounter: 0x73c3 (29635)
+   4852.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 19                                                                               #523 [hci0] 2026-12-16 02:09:52.148817
+   4852.7 ms  host0 btmon             Channel: 67 len 15 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.7 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 6 PID 0x110e
+   4852.7 ms  host0 btmon               AV/C: Interim: address 0x48 opcode 0x00
+   4852.7 ms  host0 btmon                 Subunit: Panel
+   4852.7 ms  host0 btmon                 Opcode: Vendor Dependent
+   4852.7 ms  host0 btmon                 Company ID: 0x001958
+   4852.7 ms  host0 btmon                 AVRCP: RegisterNotification pt Single len 0x0002
+   4852.7 ms  host0 btmon                   EventID: 0x0d (EVENT_VOLUME_CHANGED)
+   4852.7 ms  host0 btmon                   Volume: 100.00% (127/127)
+   4852.8 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 17                                                               #524 [hci0] 2026-12-16 02:09:52.148896
+   4852.8 ms  host0 btmon             Channel: 67 len 13 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.8 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 7 PID 0x110e
+   4852.8 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4852.8 ms  host0 btmon                 Subunit: Panel
+   4852.8 ms  host0 btmon                 Opcode: Vendor Dependent
+   4852.8 ms  host0 btmon                 Company ID: 0x001958
+   4852.8 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0000
+   4852.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 17                                                                               #525 [hci0] 2026-12-16 02:09:52.149052
+   4852.9 ms  host0 btmon             Channel: 67 len 13 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.9 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 8 PID 0x110e
+   4852.9 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4852.9 ms  host0 btmon                 Subunit: Panel
+   4852.9 ms  host0 btmon                 Opcode: Vendor Dependent
+   4852.9 ms  host0 btmon                 Company ID: 0x001958
+   4852.9 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0000
+   4852.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #526 [hci0] 2026-12-16 02:09:52.149053
+   4852.9 ms  host0 btmon               Num handles: 1
+   4852.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4852.9 ms  host0 btmon               Count: 1
+   4852.9 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4852.9 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4852.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x30, company 0x001958 len 0x0000
+   4853.0 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                               #527 [hci0] 2026-12-16 02:09:52.149081
+   4853.0 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.0 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 8 PID 0x110e
+   4853.0 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4853.0 ms  host0 btmon                 Subunit: Panel
+   4853.0 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.0 ms  host0 btmon                 Company ID: 0x001958
+   4853.0 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0009
+   4853.0 ms  host0 btmon                   SongLength: 0xffffffff (4294967295 milliseconds)
+   4853.0 ms  host0 btmon                   SongPosition: 0x00000000 (0 milliseconds)
+   4853.0 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4853.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #528 [hci0] 2026-12-16 02:09:52.149278
+   4853.2 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.2 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 7 PID 0x110e
+   4853.2 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4853.2 ms  host0 btmon                 Subunit: Panel
+   4853.2 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.2 ms  host0 btmon                 Company ID: 0x001958
+   4853.2 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0009
+   4853.2 ms  host0 btmon                   SongLength: 0xffffffff (4294967295 milliseconds)
+   4853.2 ms  host0 btmon                   SongPosition: 0x00000000 (0 milliseconds)
+   4853.2 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4853.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #529 [hci0] 2026-12-16 02:09:52.149279
+   4853.2 ms  host0 btmon               Num handles: 1
+   4853.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4853.2 ms  host0 btmon               Count: 1
+   4853.2 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.2 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4853.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_duration() 4294967295
+   4853.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_position() 0
+   4853.2 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_status() stopped
+   4853.2 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 17                                                               #530 [hci0] 2026-12-16 02:09:52.149331
+   4853.2 ms  host0 btmon             Channel: 67 len 13 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.2 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 8 PID 0x110e
+   4853.2 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4853.2 ms  host0 btmon                 Subunit: Panel
+   4853.2 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.2 ms  host0 btmon                 Company ID: 0x001958
+   4853.2 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0000
+   4853.4 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 17                                                                               #531 [hci0] 2026-12-16 02:09:52.149474
+   4853.4 ms  host0 btmon             Channel: 67 len 13 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.4 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 9 PID 0x110e
+   4853.4 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4853.4 ms  host0 btmon                 Subunit: Panel
+   4853.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.4 ms  host0 btmon                 Company ID: 0x001958
+   4853.4 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0000
+   4853.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #532 [hci0] 2026-12-16 02:09:52.149475
+   4853.4 ms  host0 btmon               Num handles: 1
+   4853.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4853.4 ms  host0 btmon               Count: 1
+   4853.4 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.4 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4853.4 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/avrcp.c:handle_vendordep_pdu() AVRCP PDU 0x30, company 0x001958 len 0x0000
+   4853.4 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                               #533 [hci0] 2026-12-16 02:09:52.149505
+   4853.4 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.4 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 9 PID 0x110e
+   4853.4 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4853.4 ms  host0 btmon                 Subunit: Panel
+   4853.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.4 ms  host0 btmon                 Company ID: 0x001958
+   4853.4 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0009
+   4853.4 ms  host0 btmon                   SongLength: 0xffffffff (4294967295 milliseconds)
+   4853.4 ms  host0 btmon                   SongPosition: 0x00000000 (0 milliseconds)
+   4853.4 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4853.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #534 [hci0] 2026-12-16 02:09:52.149715
+   4853.6 ms  host0 btmon               Num handles: 1
+   4853.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4853.6 ms  host0 btmon               Count: 1
+   4853.6 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.6 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4853.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #535 [hci0] 2026-12-16 02:09:52.149716
+   4853.6 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.6 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 8 PID 0x110e
+   4853.6 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4853.6 ms  host0 btmon                 Subunit: Panel
+   4853.6 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.6 ms  host0 btmon                 Company ID: 0x001958
+   4853.6 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0009
+   4853.6 ms  host0 btmon                   SongLength: 0xffffffff (4294967295 milliseconds)
+   4853.6 ms  host0 btmon                   SongPosition: 0x00000000 (0 milliseconds)
+   4853.6 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4853.6 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_duration() 4294967295
+   4853.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_position() 0
+   4853.7 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_status() stopped
+   4853.7 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 26                                                               #536 [hci0] 2026-12-16 02:09:52.149805
+   4853.7 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.7 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 9 PID 0x110e
+   4853.7 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4853.7 ms  host0 btmon                 Subunit: Panel
+   4853.7 ms  host0 btmon                 Opcode: Vendor Dependent
+   4853.7 ms  host0 btmon                 Company ID: 0x001958
+   4853.7 ms  host0 btmon                 AVRCP: GetElementAttributes pt Single len 0x0009
+   4853.7 ms  host0 btmon                   Identifier: 0x0 (PLAYING)
+   4853.7 ms  host0 btmon                   AttributeCount: 0x00
+   4853.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #537 [hci0] 2026-12-16 02:09:52.150017
+   4853.9 ms  host0 btmon               Num handles: 1
+   4853.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4853.9 ms  host0 btmon               Count: 1
+   4853.9 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4853.9 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4854.3 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #538 [hci0] 2026-12-16 02:09:52.150393
+   4854.3 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4854.3 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 9 PID 0x110e
+   4854.3 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4854.3 ms  host0 btmon                 Subunit: Panel
+   4854.3 ms  host0 btmon                 Opcode: Vendor Dependent
+   4854.3 ms  host0 btmon                 Company ID: 0x001958
+   4854.3 ms  host0 btmon                 AVRCP: GetElementAttributes pt Single len 0x0009
+   4854.3 ms  host0 btmon                   AttributeCount: 0x01
+   4854.3 ms  host0 btmon                   Attribute: 0x00000001 (Title)
+   4854.3 ms  host0 btmon                   CharsetID: 0x006a (UTF-8)
+   4854.3 ms  host0 btmon                   AttributeValueLength: 0x0000
+   4854.3 ms  host0 btmon                   AttributeValue: 
+   4854.3 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_playlist_item() 18446744073709551615
+   4854.3 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_metadata() Title: 
+   4854.4 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   4854.4 ms  host0 btmon       bluetoothd[52]: < ACL Data TX: Handle 1 flags 0x00 dlen 17                                                               #539 [hci0] 2026-12-16 02:09:52.150528
+   4854.4 ms  host0 btmon             Channel: 67 len 13 [PSM 23 mode Basic (0x00)] {chan 3}
+   4854.4 ms  host0 btmon             AVCTP Control: Command: type 0x00 label 10 PID 0x110e
+   4854.4 ms  host0 btmon               AV/C: Status: address 0x48 opcode 0x00
+   4854.4 ms  host0 btmon                 Subunit: Panel
+   4854.4 ms  host0 btmon                 Opcode: Vendor Dependent
+   4854.4 ms  host0 btmon                 Company ID: 0x001958
+   4854.4 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0000
+   4854.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #540 [hci0] 2026-12-16 02:09:52.150929
+   4854.8 ms  host0 btmon               Num handles: 1
+   4854.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4854.8 ms  host0 btmon               Count: 1
+   4854.8 ms  host0 btmon               Channel: 67 [PSM 23 mode Basic (0x00)] {chan 3}
+   4854.8 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   4854.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 26                                                                               #541 [hci0] 2026-12-16 02:09:52.150931
+   4854.8 ms  host0 btmon             Channel: 67 len 22 [PSM 23 mode Basic (0x00)] {chan 3}
+   4854.8 ms  host0 btmon             AVCTP Control: Response: type 0x00 label 10 PID 0x110e
+   4854.8 ms  host0 btmon               AV/C: Stable: address 0x48 opcode 0x00
+   4854.8 ms  host0 btmon                 Subunit: Panel
+   4854.8 ms  host0 btmon                 Opcode: Vendor Dependent
+   4854.8 ms  host0 btmon                 Company ID: 0x001958
+   4854.8 ms  host0 btmon                 AVRCP: GetPlayStatus pt Single len 0x0009
+   4854.8 ms  host0 btmon                   SongLength: 0xffffffff (4294967295 milliseconds)
+   4854.8 ms  host0 btmon                   SongPosition: 0x00000000 (0 milliseconds)
+   4854.8 ms  host0 btmon                   PlayStatus: 0x00 (STOPPED)
+   4854.8 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_duration() 4294967295
+   4854.9 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   4854.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_position() 0
+   4854.9 ms  host0 bluetoothd  bluetoothd[52]: profiles/audio/player.c:media_player_set_status() stopped
+   4854.9 ms  host0 bluetoothd  bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   4962.7 ms  host0 btmon       bluetoothd[52]: = profiles/audio/avctp.c:init_uinput() AVRCP: failed to create uinput for BlueZ 5.72: No such file or directory      2026-12-16 02:09:52.258777
+   5052.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 8                                                                                #542 [hci0] 2026-12-16 02:09:52.348777
+   5052.7 ms  host0 btmon             Channel: 68 len 4 ctrl 0x0401 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   5052.7 ms  host0 btmon             S-frame: Receiver Ready (RR) ReqSeq 4
+   5052.7 ms  host0 btmon               frame too short
+   5052.7 ms  host0 btmon               15 27                                            .'              
+   5052.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #543 [hci0] 2026-12-16 02:09:52.348935
+   5052.8 ms  host0 btmon               Num handles: 1
+   5052.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   5052.8 ms  host0 btmon               Count: 1
+   5052.8 ms  host0 btmon               Channel: 68 [PSM 27 mode Enhanced Retransmission (0x03)] {chan 4}
+   5052.8 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+   5996.7 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #544 [hci0] 2026-12-16 02:09:53.292845
+   5996.7 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 13 len 4
+   5996.7 ms  host0 btmon               Destination CID: 64
+   5996.7 ms  host0 btmon               Source CID: 64
+   5997.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #545 [hci0] 2026-12-16 02:09:53.293497
+   5997.4 ms  host0 btmon               Num handles: 1
+   5997.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   5997.4 ms  host0 btmon               Count: 1
+   5997.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #546 [hci0] 2026-12-16 02:09:53.293906
+   5997.8 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 13 len 4
+   5997.8 ms  host0 btmon               Destination CID: 64
+   5997.8 ms  host0 btmon               Source CID: 64

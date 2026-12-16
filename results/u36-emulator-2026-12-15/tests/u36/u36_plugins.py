@@ -64,6 +64,9 @@ class CoBluetoothd(Bluetoothd):
         self.exe = os.environ[self.exe_var]
         if not os.path.isfile(self.exe):
             raise FileNotFoundError(self.exe)
+        extra = os.environ.get(self.exe_var + "_ARGS", "")
+        if extra:
+            self.args += tuple(extra.split())
 
     def setup(self, impl):
         os.environ.update(self.extra_env)
@@ -238,8 +241,62 @@ class Recorder(HostPlugin):
         except dbus.DBusException as exc:
             return "error:" + exc.get_dbus_name()
 
-    def call_method(self, method):
-        """async Device1.<method>() from the private client; record under
+    def sock_start(self, label, peer_addr, psm=1, timeout=12.0, keep=3.0):
+        """a plain L2CAP client socket connect() to <peer_addr> <psm> in a
+        thread; the result is recorded under socks[label]; returns the start
+        time"""
+        import socket
+        import threading
+
+        if not hasattr(self, "socks"):
+            self.socks = {}
+        rec = self.socks[label] = dict(t_start=_now_ns())
+
+        def run():
+            s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_SEQPACKET,
+                              socket.BTPROTO_L2CAP)
+            s.settimeout(timeout)
+            try:
+                s.connect((peer_addr, psm))
+                rec.update(result="connected", t_end=_now_ns())
+                time.sleep(keep)
+            except OSError as exc:
+                rec.update(result="error", errno=exc.errno, msg=str(exc),
+                           t_end=_now_ns())
+            finally:
+                s.close()
+                rec["done"] = True
+
+        threading.Thread(target=run, daemon=True).start()
+        return rec["t_start"]
+
+    def get_socks(self):
+        return {k: dict(v) for k, v in getattr(self, "socks", {}).items()}
+
+    def set_adapter_powered(self, value):
+        def go():
+            props = dbus.Interface(self.bus.get_object("org.bluez", "/org/bluez/hci0"),
+                                   PROPS_IFACE)
+            props.Set("org.bluez.Adapter1", "Powered", dbus.Boolean(value))
+            return _now_ns()
+
+        return utils.mainloop_invoke(go)
+
+    def remove_device(self):
+        """Adapter1.RemoveDevice for the peer; returns the time, or the error"""
+        def go():
+            adapter = dbus.Interface(self.bus.get_object("org.bluez", "/org/bluez/hci0"),
+                                     "org.bluez.Adapter1")
+            adapter.RemoveDevice(dbus.ObjectPath(self.peer))
+            return _now_ns()
+
+        try:
+            return utils.mainloop_invoke(go)
+        except dbus.DBusException as exc:
+            return "error:" + exc.get_dbus_name()
+
+    def call_method(self, method, *args):
+        """async Device1.<method>(*args) from the private client; record under
         calls[method]; returns the call time"""
         rec = self.calls[method] = {}
 
@@ -254,7 +311,8 @@ class Recorder(HostPlugin):
             def err(exc):
                 rec.update(t_reply=_now_ns(), error=exc.get_dbus_name())
 
-            getattr(iface, method)(reply_handler=ok, error_handler=err, timeout=40)
+            getattr(iface, method)(*args, reply_handler=ok, error_handler=err,
+                                   timeout=40)
             return False
 
         utils.mainloop_invoke(go)
@@ -313,7 +371,7 @@ class Headset(HostPlugin):
 
     def arm(self, peer_addr, reconnect=True, delay_ms=1400, retries=2,
             retry_gap_ms=3000, trigger_extra_ms=0, down_wait_ms=3000,
-            link_only=False, pages=None, end_link=True):
+            link_only=False, pages=None, end_link=True, stop_on_ok=True):
         """watch for the peer closing the A2DP transport"""
 
         def go():
@@ -321,7 +379,8 @@ class Headset(HostPlugin):
                             retry_gap_ms=retry_gap_ms,
                             trigger_extra_ms=trigger_extra_ms,
                             down_wait_ms=down_wait_ms, link_only=link_only,
-                            pages=pages, end_link=end_link)
+                            pages=pages, end_link=end_link,
+                            stop_on_ok=stop_on_ok)
             self.peer_addr = peer_addr
             self.peer = dev_path(peer_addr)
             self.state = "armed"
@@ -411,7 +470,7 @@ class Headset(HostPlugin):
         iface = dbus.Interface(obj, DEV_IFACE)
 
         def ok():
-            self.page_done = True
+            self.page_done = self.cfg.get("stop_on_ok", True)
             self._ev("page_ok", i)
 
         def err(exc):

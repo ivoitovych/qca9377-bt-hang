@@ -1,0 +1,1393 @@
+# t0 = Disconnect at 1797388107820221775
+      0.4 ms bluetoothd bluetoothd[52]: [:1.3:method_call] > org.freedesktop.DBus.Introspectable.Introspect [#6]
+      0.5 ms bluetoothd bluetoothd[52]: [:1.3:method_return] < [#6]
+      1.6 ms bluetoothd bluetoothd[52]: [:1.3:method_call] > org.bluez.Device1.Disconnect [#7]
+      2.0 ms bluetoothd bluetoothd[52]: src/adapter.c:btd_adapter_block_address() hci0 00:AA:01:01:00:42
+      2.1 ms bluetoothd bluetoothd[52]: src/device.c:device_hold_incoming() Holding incoming BR/EDR connections of /org/bluez/hci0/dev_00_AA_01_01_00_42
+      2.2 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x5060000066e0: device 00:AA:01:01:00:42 profile gap-profile state changed: connected -> disconnecting (0)
+      2.2 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x5060000066e0: device 00:AA:01:01:00:42 profile gap-profile state changed: disconnecting -> disconnected (0)
+      2.2 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x506000008000: device 00:AA:01:01:00:42 profile deviceinfo state changed: connected -> disconnecting (0)
+      2.2 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x506000008000: device 00:AA:01:01:00:42 profile deviceinfo state changed: disconnecting -> disconnected (0)
+      2.2 ms btmon bluetoothd[52]: @ MGMT Command: Block Device (0x0026) plen 7                                                         {0x0001} [hci0] 2026-12-16 02:28:27.822457
+      2.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      2.2 ms btmon @ MGMT Event: Device Blocked (0x0014) plen 7                                                                         {0x0002} [hci0] 2026-12-16 02:28:27.822459
+      2.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      2.2 ms btmon @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 02:28:27.822463
+      2.2 ms btmon       Block Device (0x0026) plen 7
+      2.2 ms btmon         Status: Success (0x00)
+      2.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      2.2 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:send_request() [0x0000] command 0x0026
+      2.4 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0026 complete: 0x00
+    317.8 ms btmon < HCI Command: Create Connection (0x01|0x0005) plen 13                                                                   #269 [hci0] 2026-12-16 02:28:28.138002
+    317.8 ms btmon         Address: 00:AA:01:01:00:42 (Intel Corporation)
+    317.8 ms btmon         Packet type: 0xcc18
+    317.8 ms btmon           DM1 may be used
+    317.8 ms btmon           DH1 may be used
+    317.8 ms btmon           DM3 may be used
+    317.8 ms btmon           DH3 may be used
+    317.8 ms btmon           DM5 may be used
+    317.8 ms btmon           DH5 may be used
+    317.8 ms btmon         Page scan repetition mode: R2 (0x02)
+    317.8 ms btmon         Page scan mode: Mandatory (0x00)
+    317.8 ms btmon         Clock offset: 0x0000
+    317.8 ms btmon         Role switch: Allow peripheral (0x01)
+    318.2 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #270 [hci0] 2026-12-16 02:28:28.138452
+    318.2 ms btmon       Create Connection (0x01|0x0005) ncmd 1
+    318.2 ms btmon         Status: Success (0x00)
+    318.9 ms btmon > HCI Event: Connect Complete (0x03) plen 11                                                                             #271 [hci0] 2026-12-16 02:28:28.139140
+    318.9 ms btmon         Status: Success (0x00)
+    318.9 ms btmon         Handle: 2
+    318.9 ms btmon         Address: 00:AA:01:01:00:42 (Intel Corporation)
+    318.9 ms btmon         Link type: ACL (0x01)
+    318.9 ms btmon         Encryption: Disabled (0x00)
+    319.0 ms btmon < HCI Command: Read Remote Supported Features (0x01|0x001b) plen 2                                                       #272 [hci0] 2026-12-16 02:28:28.139192
+    319.0 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    319.3 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #273 [hci0] 2026-12-16 02:28:28.139546
+    319.3 ms btmon       Read Remote Supported Features (0x01|0x001b) ncmd 1
+    319.3 ms btmon         Status: Success (0x00)
+    319.3 ms btmon > HCI Event: Read Remote Supported Features (0x0b) plen 11                                                               #274 [hci0] 2026-12-16 02:28:28.139548
+    319.3 ms btmon         Status: Success (0x00)
+    319.3 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    319.3 ms btmon         Features: 0xa7 0x08 0x08 0xc6 0xd8 0x1f 0x7b 0x83
+    319.3 ms btmon           3 slot packets
+    319.3 ms btmon           5 slot packets
+    319.3 ms btmon           Encryption
+    319.3 ms btmon           Role switch
+    319.3 ms btmon           Sniff mode
+    319.3 ms btmon           SCO link
+    319.3 ms btmon           Transparent synchronous data
+    319.3 ms btmon           Enhanced Data Rate ACL 2 Mbps mode
+    319.3 ms btmon           Enhanced Data Rate ACL 3 Mbps mode
+    319.3 ms btmon           RSSI with inquiry results
+    319.3 ms btmon           Extended SCO link (EV3 packets)
+    319.3 ms btmon           AFH capable peripheral
+    319.3 ms btmon           AFH classification peripheral
+    319.3 ms btmon           LE Supported (Controller)
+    319.3 ms btmon           3-slot Enhanced Data Rate ACL packets
+    319.3 ms btmon           5-slot Enhanced Data Rate ACL packets
+    319.3 ms btmon           Sniff subrating
+    319.3 ms btmon           Pause encryption
+    319.3 ms btmon           AFH capable central
+    319.3 ms btmon           AFH classification central
+    319.3 ms btmon           Extended Inquiry Response
+    319.3 ms btmon           Simultaneous LE and BR/EDR (Controller)
+    319.3 ms btmon           Secure Simple Pairing
+    319.3 ms btmon           Encapsulated PDU
+    319.3 ms btmon           Erroneous Data Reporting
+    319.3 ms btmon           Non-flushable Packet Boundary Flag
+    319.3 ms btmon           Link Supervision Timeout Changed Event
+    319.3 ms btmon           Inquiry TX Power Level
+    319.3 ms btmon           Extended features
+    319.3 ms btmon < HCI Command: Read Remote Extended Features (0x01|0x001c) plen 3                                                        #275 [hci0] 2026-12-16 02:28:28.139558
+    319.3 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    319.3 ms btmon         Page: 1
+    319.8 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #276 [hci0] 2026-12-16 02:28:28.139982
+    319.8 ms btmon       Read Remote Extended Features (0x01|0x001c) ncmd 1
+    319.8 ms btmon         Status: Success (0x00)
+    319.8 ms btmon > HCI Event: Read Remote Extended Features (0x23) plen 13                                                                #277 [hci0] 2026-12-16 02:28:28.139984
+    319.8 ms btmon         Status: Success (0x00)
+    319.8 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    319.8 ms btmon         Page: 1/1
+    319.8 ms btmon         Features: 0x0b 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+    319.8 ms btmon           Secure Simple Pairing (Host Support)
+    319.8 ms btmon           LE Supported (Host)
+    319.8 ms btmon           Secure Connections (Host Support)
+    319.8 ms btmon < HCI Command: Remote Name Request (0x01|0x0019) plen 10                                                                 #278 [hci0] 2026-12-16 02:28:28.139995
+    319.8 ms btmon         Address: 00:AA:01:01:00:42 (Intel Corporation)
+    319.8 ms btmon         Page scan repetition mode: R2 (0x02)
+    319.8 ms btmon         Page scan mode: Mandatory (0x00)
+    319.8 ms btmon         Clock offset: 0x0000
+    320.1 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 10                                                                               #279 [hci0] 2026-12-16 02:28:28.140366
+    320.1 ms btmon       L2CAP: Information Request (0x0a) ident 1 len 2
+    320.1 ms btmon         Type: Extended features supported (0x0002)
+    320.1 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #280 [hci0] 2026-12-16 02:28:28.140368
+    320.1 ms btmon       Remote Name Request (0x01|0x0019) ncmd 1
+    320.1 ms btmon         Status: Success (0x00)
+    320.2 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 16                                                                               #281 [hci0] 2026-12-16 02:28:28.140382
+    320.2 ms btmon       L2CAP: Information Response (0x0b) ident 1 len 8
+    320.2 ms btmon         Type: Extended features supported (0x0002)
+    320.2 ms btmon         Result: Success (0x0000)
+    320.2 ms btmon         Features: 0x000002b8
+    320.2 ms btmon           Enhanced Retransmission Mode
+    320.2 ms btmon           Streaming Mode
+    320.2 ms btmon           FCS Option
+    320.2 ms btmon           Fixed Channels
+    320.2 ms btmon           Unicast Connectionless Data Reception
+    320.2 ms btmon > HCI Event: Remote Name Req Complete (0x07) plen 255                                                                    #282 [hci0] 2026-12-16 02:28:28.140416
+    320.2 ms btmon         Status: Success (0x00)
+    320.2 ms btmon         Address: 00:AA:01:01:00:42 (Intel Corporation)
+    320.2 ms btmon         Name: BlueZ 5.72
+    320.2 ms btmon @ MGMT Event: Device Connected (0x000b) plen 25                                                                      {0x0001} [hci0] 2026-12-16 02:28:28.140421
+    320.2 ms btmon @ MGMT Event: Device Connected (0x000b) plen 25                                                                      {0x0002} [hci0] 2026-12-16 02:28:28.140421
+    320.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+    320.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+    320.2 ms btmon         Flags: 0x00000008
+    320.2 ms btmon         Flags: 0x00000008
+    320.2 ms btmon           Connection Locally Initiated
+    320.2 ms btmon           Connection Locally Initiated
+    320.2 ms btmon         Data length: 12
+    320.2 ms btmon         Data length: 12
+    320.2 ms btmon         Name (complete): BlueZ 5.72
+    320.2 ms btmon         Name (complete): BlueZ 5.72
+    320.3 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000b
+    320.3 ms bluetoothd bluetoothd[52]: src/adapter.c:connected_callback() hci0 device 00:AA:01:01:00:42 connected eir_len 12
+    320.5 ms bluetoothd bluetoothd[52]: src/device.c:device_set_auto_connect() 00:AA:01:01:00:42 auto connect: 0
+    320.5 ms bluetoothd bluetoothd[52]: Device is already marked as connected
+    320.9 ms bluetoothd bluetoothd[52]: plugins/policy.c:policy_connect_cb() Bonded BREDR ACL connected for /org/bluez/hci0/dev_00_AA_01_01_00_42
+    321.0 ms bluetoothd bluetoothd[52]: plugins/policy.c:policy_set_grace_timer() Starting 2 second grace period for /org/bluez/hci0/dev_00_AA_01_01_00_42
+    321.3 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+    322.0 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #283 [hci0] 2026-12-16 02:28:28.142255
+    322.0 ms btmon         Num handles: 1
+    322.0 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    322.0 ms btmon         Count: 1
+    322.0 ms btmon         #281: len 16 (128 Kb/s)
+    322.0 ms btmon         Latency: 1 msec (1-1 msec ~1 msec)
+    322.0 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 10                                                                               #284 [hci0] 2026-12-16 02:28:28.142257
+    322.0 ms btmon       L2CAP: Information Request (0x0a) ident 2 len 2
+    322.0 ms btmon         Type: Fixed channels supported (0x0003)
+    322.0 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 20                                                                               #285 [hci0] 2026-12-16 02:28:28.142266
+    322.0 ms btmon       L2CAP: Information Response (0x0b) ident 2 len 12
+    322.0 ms btmon         Type: Fixed channels supported (0x0003)
+    322.0 ms btmon         Result: Success (0x0000)
+    322.0 ms btmon         Channels: 0x0000000000000086
+    322.0 ms btmon           L2CAP Signaling (BR/EDR)
+    322.0 ms btmon           Connectionless reception
+    322.0 ms btmon           Security Manager (BR/EDR)
+    322.4 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #286 [hci0] 2026-12-16 02:28:28.142606
+    322.4 ms btmon         Num handles: 1
+    322.4 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    322.4 ms btmon         Count: 1
+    333.9 ms btmon btmon[47]: @ RAW Open: btmon (privileged) version 2.22                                                                      {0x0003} 2026-12-16 02:28:28.154094
+    333.9 ms btmon btmon[47]: @ RAW Close: btmon                                                                                               {0x0003} 2026-12-16 02:28:28.154097
+    369.8 ms btmon bluetoothd[52]: = Device is already marked as connected                                                                       [hci0] 2026-12-16 02:28:28.190039
+    560.3 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 12                                                                               #287 [hci0] 2026-12-16 02:28:28.380492
+    560.3 ms btmon       L2CAP: Connection Request (0x02) ident 3 len 4
+    560.3 ms btmon         PSM: 1 (0x0001)
+    560.3 ms btmon         Source CID: 64
+    560.3 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 16                                                                               #288 [hci0] 2026-12-16 02:28:28.380524
+    560.3 ms btmon       L2CAP: Connection Response (0x03) ident 3 len 8
+    560.3 ms btmon         Destination CID: 65
+    560.3 ms btmon         Source CID: 64
+    560.3 ms btmon         Result: Connection pending (0x0001)
+    560.3 ms btmon         Status: No further information available (0x0000)
+    560.7 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #289 [hci0] 2026-12-16 02:28:28.380916
+    560.7 ms btmon         Num handles: 1
+    560.7 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    560.7 ms btmon         Count: 1
+    560.7 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 10                                                                               #290 [hci0] 2026-12-16 02:28:28.380926
+    560.7 ms btmon       L2CAP: Information Request (0x0a) ident 1 len 2
+    560.7 ms btmon         Type: Extended features supported (0x0002)
+    561.0 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #291 [hci0] 2026-12-16 02:28:28.381262
+    561.0 ms btmon         Num handles: 1
+    561.0 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    561.0 ms btmon         Count: 1
+    561.4 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 16                                                                               #292 [hci0] 2026-12-16 02:28:28.381640
+    561.4 ms btmon       L2CAP: Information Response (0x0b) ident 1 len 8
+    561.4 ms btmon         Type: Extended features supported (0x0002)
+    561.4 ms btmon         Result: Success (0x0000)
+    561.4 ms btmon         Features: 0x000002b8
+    561.4 ms btmon           Enhanced Retransmission Mode
+    561.4 ms btmon           Streaming Mode
+    561.4 ms btmon           FCS Option
+    561.4 ms btmon           Fixed Channels
+    561.4 ms btmon           Unicast Connectionless Data Reception
+    561.4 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 10                                                                               #293 [hci0] 2026-12-16 02:28:28.381650
+    561.4 ms btmon       L2CAP: Information Request (0x0a) ident 2 len 2
+    561.4 ms btmon         Type: Fixed channels supported (0x0003)
+    561.8 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #294 [hci0] 2026-12-16 02:28:28.382040
+    561.8 ms btmon         Num handles: 1
+    561.8 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    561.8 ms btmon         Count: 1
+    562.0 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 20                                                                               #295 [hci0] 2026-12-16 02:28:28.382207
+    562.0 ms btmon       L2CAP: Information Response (0x0b) ident 2 len 12
+    562.0 ms btmon         Type: Fixed channels supported (0x0003)
+    562.0 ms btmon         Result: Success (0x0000)
+    562.0 ms btmon         Channels: 0x0000000000000086
+    562.0 ms btmon           L2CAP Signaling (BR/EDR)
+    562.0 ms btmon           Connectionless reception
+    562.0 ms btmon           Security Manager (BR/EDR)
+    562.0 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 12                                                                               #296 [hci0] 2026-12-16 02:28:28.382218
+    562.0 ms btmon       L2CAP: Connection Request (0x02) ident 3 len 4
+    562.0 ms btmon         PSM: 1 (0x0001)
+    562.0 ms btmon         Source CID: 64
+    562.3 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #297 [hci0] 2026-12-16 02:28:28.382523
+    562.3 ms btmon         Num handles: 1
+    562.3 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    562.3 ms btmon         Count: 1
+    562.3 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 16                                                                               #298 [hci0] 2026-12-16 02:28:28.382530
+    562.3 ms btmon       L2CAP: Connection Response (0x03) ident 3 len 8
+    562.3 ms btmon         Destination CID: 65
+    562.3 ms btmon         Source CID: 64
+    562.3 ms btmon         Result: Connection successful (0x0000)
+    562.3 ms btmon         Status: No further information available (0x0000)
+    562.6 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 16                                                                               #299 [hci0] 2026-12-16 02:28:28.382870
+    562.6 ms btmon       L2CAP: Connection Response (0x03) ident 3 len 8
+    562.6 ms btmon         Destination CID: 65
+    562.6 ms btmon         Source CID: 64
+    562.6 ms btmon         Result: Connection successful (0x0000)
+    562.6 ms btmon         Status: No further information available (0x0000)
+    562.7 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #300 [hci0] 2026-12-16 02:28:28.382872
+    562.7 ms btmon         Num handles: 1
+    562.7 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    562.7 ms btmon         Count: 1
+    562.7 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 23                                                                               #301 [hci0] 2026-12-16 02:28:28.382881
+    562.7 ms btmon       L2CAP: Configure Request (0x04) ident 4 len 15
+    562.7 ms btmon         Destination CID: 64
+    562.7 ms btmon         Flags: 0x0000
+    562.7 ms btmon         Option: Retransmission and Flow Control (0x04) [mandatory]
+    562.7 ms btmon           Mode: Basic (0x00)
+    562.7 ms btmon           TX window size: 0
+    562.7 ms btmon           Max transmit: 0
+    562.7 ms btmon           Retransmission timeout: 0
+    562.7 ms btmon           Monitor timeout: 0
+    562.7 ms btmon           Maximum PDU size: 0
+    563.0 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 23                                                                               #302 [hci0] 2026-12-16 02:28:28.383217
+    563.0 ms btmon       L2CAP: Configure Request (0x04) ident 4 len 15
+    563.0 ms btmon         Destination CID: 64
+    563.0 ms btmon         Flags: 0x0000
+    563.0 ms btmon         Option: Retransmission and Flow Control (0x04) [mandatory]
+    563.0 ms btmon           Mode: Basic (0x00)
+    563.0 ms btmon           TX window size: 0
+    563.0 ms btmon           Max transmit: 0
+    563.0 ms btmon           Retransmission timeout: 0
+    563.0 ms btmon           Monitor timeout: 0
+    563.0 ms btmon           Maximum PDU size: 0
+    563.0 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #303 [hci0] 2026-12-16 02:28:28.383219
+    563.0 ms btmon         Num handles: 1
+    563.0 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    563.0 ms btmon         Count: 1
+    563.0 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 23                                                                               #304 [hci0] 2026-12-16 02:28:28.383228
+    563.0 ms btmon       L2CAP: Configure Request (0x04) ident 5 len 15
+    563.0 ms btmon         Destination CID: 65
+    563.0 ms btmon         Flags: 0x0000
+    563.0 ms btmon         Option: Retransmission and Flow Control (0x04) [mandatory]
+    563.0 ms btmon           Mode: Basic (0x00)
+    563.0 ms btmon           TX window size: 0
+    563.0 ms btmon           Max transmit: 0
+    563.0 ms btmon           Retransmission timeout: 0
+    563.0 ms btmon           Monitor timeout: 0
+    563.0 ms btmon           Maximum PDU size: 0
+    563.3 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 23                                                                               #305 [hci0] 2026-12-16 02:28:28.383564
+    563.3 ms btmon       L2CAP: Configure Request (0x04) ident 5 len 15
+    563.3 ms btmon         Destination CID: 65
+    563.3 ms btmon         Flags: 0x0000
+    563.3 ms btmon         Option: Retransmission and Flow Control (0x04) [mandatory]
+    563.3 ms btmon           Mode: Basic (0x00)
+    563.3 ms btmon           TX window size: 0
+    563.3 ms btmon           Max transmit: 0
+    563.3 ms btmon           Retransmission timeout: 0
+    563.3 ms btmon           Monitor timeout: 0
+    563.3 ms btmon           Maximum PDU size: 0
+    563.3 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #306 [hci0] 2026-12-16 02:28:28.383565
+    563.3 ms btmon         Num handles: 1
+    563.3 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    563.3 ms btmon         Count: 1
+    563.4 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 18                                                                               #307 [hci0] 2026-12-16 02:28:28.383574
+    563.4 ms btmon       L2CAP: Configure Response (0x05) ident 4 len 10
+    563.4 ms btmon         Source CID: 65
+    563.4 ms btmon         Flags: 0x0000
+    563.4 ms btmon         Result: Success (0x0000)
+    563.4 ms btmon         Option: Maximum Transmission Unit (0x01) [mandatory]
+    563.4 ms btmon           MTU: 672
+    563.7 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 18                                                                               #308 [hci0] 2026-12-16 02:28:28.383884
+    563.7 ms btmon       L2CAP: Configure Response (0x05) ident 4 len 10
+    563.7 ms btmon         Source CID: 65
+    563.7 ms btmon         Flags: 0x0000
+    563.7 ms btmon         Result: Success (0x0000)
+    563.7 ms btmon         Option: Maximum Transmission Unit (0x01) [mandatory]
+    563.7 ms btmon           MTU: 672
+    563.7 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #309 [hci0] 2026-12-16 02:28:28.383885
+    563.7 ms btmon         Num handles: 1
+    563.7 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    563.7 ms btmon         Count: 1
+    563.7 ms btmon < ACL Data TX: Handle 2 flags 0x00 dlen 18                                                                               #310 [hci0] 2026-12-16 02:28:28.383895
+    563.7 ms btmon       L2CAP: Configure Response (0x05) ident 5 len 10
+    563.7 ms btmon         Source CID: 64
+    563.7 ms btmon         Flags: 0x0000
+    563.7 ms btmon         Result: Success (0x0000)
+    563.7 ms btmon         Option: Maximum Transmission Unit (0x01) [mandatory]
+    563.7 ms btmon           MTU: 672
+    564.0 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 18                                                                               #311 [hci0] 2026-12-16 02:28:28.384235
+    564.0 ms btmon       L2CAP: Configure Response (0x05) ident 5 len 10
+    564.0 ms btmon         Source CID: 64
+    564.0 ms btmon         Flags: 0x0000
+    564.0 ms btmon         Result: Success (0x0000)
+    564.0 ms btmon         Option: Maximum Transmission Unit (0x01) [mandatory]
+    564.0 ms btmon           MTU: 672
+    564.4 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #312 [hci0] 2026-12-16 02:28:28.384602
+    564.4 ms btmon         Num handles: 1
+    564.4 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    564.4 ms btmon         Count: 1
+    565.3 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x00 dlen 24                                                               #313 [hci0] 2026-12-16 02:28:28.385493
+    565.3 ms btmon       Channel: 65 len 20 [PSM 1 mode Basic (0x00)] {chan 1}
+    565.3 ms btmon       SDP: Service Search Attribute Request (0x06) tid 0 len 15
+    565.3 ms btmon         Search pattern: [len 5]
+    565.3 ms btmon           Sequence (6) with 3 bytes [8 extra bits] len 5
+    565.3 ms btmon             UUID (3) with 2 bytes [0 extra bits] len 3
+    565.3 ms btmon               L2CAP (0x0100)
+    565.3 ms btmon         Max record count: 65535
+    565.3 ms btmon         Attribute list: [len 7]
+    565.3 ms btmon           Sequence (6) with 5 bytes [8 extra bits] len 7
+    565.3 ms btmon             Unsigned Integer (1) with 4 bytes [0 extra bits] len 5
+    565.3 ms btmon               0x0000ffff
+    565.3 ms btmon         Continuation state: 0
+    565.5 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #314 [hci0] 2026-12-16 02:28:28.385692
+    565.5 ms btmon         Num handles: 1
+    565.5 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    565.5 ms btmon         Count: 1
+    565.5 ms btmon         Channel: 65 [PSM 1 mode Basic (0x00)] {chan 1}
+    565.5 ms btmon         Channel Latency: 0 msec (0-0 msec ~0 msec)
+    565.8 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 24                                                                               #315 [hci0] 2026-12-16 02:28:28.385993
+    565.8 ms btmon       Channel: 65 len 20 [PSM 1 mode Basic (0x00)] {chan 0}
+    565.8 ms btmon       SDP: Service Search Attribute Request (0x06) tid 0 len 15
+    565.8 ms btmon         Search pattern: [len 5]
+    565.8 ms btmon           Sequence (6) with 3 bytes [8 extra bits] len 5
+    565.8 ms btmon             UUID (3) with 2 bytes [0 extra bits] len 3
+    565.8 ms btmon               L2CAP (0x0100)
+    565.8 ms btmon         Max record count: 65535
+    565.8 ms btmon         Attribute list: [len 7]
+    565.8 ms btmon           Sequence (6) with 5 bytes [8 extra bits] len 7
+    565.8 ms btmon             Unsigned Integer (1) with 4 bytes [0 extra bits] len 5
+    565.8 ms btmon               0x0000ffff
+    565.8 ms btmon         Continuation state: 0
+    568.3 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 192                                                                              #316 [hci0] 2026-12-16 02:28:28.388484
+    568.5 ms btmon > ACL Data RX: Handle 2 flags 0x01 dlen 192                                                                              #317 [hci0] 2026-12-16 02:28:28.388747
+    568.7 ms btmon > ACL Data RX: Handle 2 flags 0x01 dlen 176                                                                              #318 [hci0] 2026-12-16 02:28:28.388911
+    568.7 ms btmon       Channel: 64 len 556 [PSM 1 mode Basic (0x00)] {chan 1}
+    568.7 ms btmon       SDP: Service Search Attribute Response (0x07) tid 0 len 551
+    568.7 ms btmon         Attribute bytes: 548
+    568.7 ms btmon           Attribute list: [len 163] {position 0}
+    568.7 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    568.7 ms btmon               0x00010001
+    568.7 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Generic Access Profile (0x1800)
+    568.7 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   L2CAP (0x0100)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x001f
+    568.7 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   ATT (0x0007)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0001
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0007
+    568.7 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Public Browse Root (0x1002)
+    568.7 ms btmon             Attribute: Documentation URL (0x000a) [len 2]
+    568.7 ms btmon               http://www.bluez.org/ [len 21]
+    568.7 ms btmon             Attribute: Client Executable URL (0x000b) [len 2]
+    568.7 ms btmon               http://www.bluez.org/ [len 21]
+    568.7 ms btmon             Attribute: Icon URL (0x000c) [len 2]
+    568.7 ms btmon               http://www.bluez.org/ [len 21]
+    568.7 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    568.7 ms btmon               Generic Access Profile [len 22]
+    568.7 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    568.7 ms btmon               BlueZ [len 5]
+    568.7 ms btmon           Attribute list: [len 88] {position 1}
+    568.7 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    568.7 ms btmon               0x00010002
+    568.7 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Generic Attribute Profile (0x1801)
+    568.7 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   L2CAP (0x0100)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x001f
+    568.7 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   ATT (0x0007)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0008
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0011
+    568.7 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Public Browse Root (0x1002)
+    568.7 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    568.7 ms btmon               Generic Attribute Profile [len 25]
+    568.7 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    568.7 ms btmon               BlueZ [len 5]
+    568.7 ms btmon           Attribute list: [len 81] {position 2}
+    568.7 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    568.7 ms btmon               0x00010003
+    568.7 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Device Information (0x180a)
+    568.7 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   L2CAP (0x0100)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x001f
+    568.7 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   ATT (0x0007)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0012
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0014
+    568.7 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Public Browse Root (0x1002)
+    568.7 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    568.7 ms btmon               Device Information [len 18]
+    568.7 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    568.7 ms btmon               BlueZ [len 5]
+    568.7 ms btmon           Attribute list: [len 103] {position 3}
+    568.7 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    568.7 ms btmon               0x00010004
+    568.7 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 A/V Remote Control (0x110e)
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 A/V Remote Control Controller (0x110f)
+    568.7 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   L2CAP (0x0100)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0017
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   AVCTP (0x0017)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0104
+    568.7 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Public Browse Root (0x1002)
+    568.7 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   A/V Remote Control (0x110e)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0106
+    568.7 ms btmon             Attribute: Additional Protocol Descriptor List (0x000d) [len 2]
+    568.7 ms btmon               Sequence (6) with 16 bytes [8 extra bits] len 18
+    568.7 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     L2CAP (0x0100)
+    568.7 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     0x001b
+    568.7 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     AVCTP (0x0017)
+    568.7 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     0x0104
+    568.7 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    568.7 ms btmon               AVRCP CT [len 8]
+    568.7 ms btmon             Attribute: Unknown (0x0311) [len 2]
+    568.7 ms btmon               0x004f
+    568.7 ms btmon           Attribute list: [len 100] {position 4}
+    568.7 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    568.7 ms btmon               0x00010005
+    568.7 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 A/V Remote Control Target (0x110c)
+    568.7 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   L2CAP (0x0100)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0017
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   AVCTP (0x0017)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0104
+    568.7 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    568.7 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                 Public Browse Root (0x1002)
+    568.7 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    568.7 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   A/V Remote Control (0x110e)
+    568.7 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                   0x0106
+    568.7 ms btmon             Attribute: Additional Protocol Descriptor List (0x000d) [len 2]
+    568.7 ms btmon               Sequence (6) with 16 bytes [8 extra bits] len 18
+    568.7 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     L2CAP (0x0100)
+    568.7 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     0x001b
+    568.7 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    568.7 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     AVCTP (0x0017)
+    568.7 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    568.7 ms btmon                     0x0104
+    568.7 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    568.7 ms btmon               AVRCP TG [len 8]
+    568.7 ms btmon             Attribute: Unknown (0x0311) [len 2]
+    568.7 ms btmon               0x005f
+    568.7 ms btmon         Continuation state: 0
+    568.8 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x00 dlen 192                                                              #319 [hci0] 2026-12-16 02:28:28.389045
+    569.1 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #320 [hci0] 2026-12-16 02:28:28.389290
+    569.1 ms btmon         Num handles: 1
+    569.1 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    569.1 ms btmon         Count: 1
+    569.1 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x01 dlen 192                                                              #321 [hci0] 2026-12-16 02:28:28.389297
+    569.4 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #322 [hci0] 2026-12-16 02:28:28.389585
+    569.4 ms btmon         Num handles: 1
+    569.4 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    569.4 ms btmon         Count: 1
+    569.4 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x01 dlen 176                                                              #323 [hci0] 2026-12-16 02:28:28.389593
+    569.4 ms btmon       Channel: 64 len 556 [PSM 1 mode Basic (0x00)] {chan 0}
+    569.4 ms btmon       SDP: Service Search Attribute Response (0x07) tid 0 len 551
+    569.4 ms btmon         Attribute bytes: 548
+    569.4 ms btmon           Attribute list: [len 163] {position 0}
+    569.4 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    569.4 ms btmon               0x00010001
+    569.4 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Generic Access Profile (0x1800)
+    569.4 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   L2CAP (0x0100)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x001f
+    569.4 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   ATT (0x0007)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0001
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0005
+    569.4 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Public Browse Root (0x1002)
+    569.4 ms btmon             Attribute: Documentation URL (0x000a) [len 2]
+    569.4 ms btmon               http://www.bluez.org/ [len 21]
+    569.4 ms btmon             Attribute: Client Executable URL (0x000b) [len 2]
+    569.4 ms btmon               http://www.bluez.org/ [len 21]
+    569.4 ms btmon             Attribute: Icon URL (0x000c) [len 2]
+    569.4 ms btmon               http://www.bluez.org/ [len 21]
+    569.4 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    569.4 ms btmon               Generic Access Profile [len 22]
+    569.4 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    569.4 ms btmon               BlueZ [len 5]
+    569.4 ms btmon           Attribute list: [len 88] {position 1}
+    569.4 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    569.4 ms btmon               0x00010002
+    569.4 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Generic Attribute Profile (0x1801)
+    569.4 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   L2CAP (0x0100)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x001f
+    569.4 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   ATT (0x0007)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0006
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x000f
+    569.4 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Public Browse Root (0x1002)
+    569.4 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    569.4 ms btmon               Generic Attribute Profile [len 25]
+    569.4 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    569.4 ms btmon               BlueZ [len 5]
+    569.4 ms btmon           Attribute list: [len 81] {position 2}
+    569.4 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    569.4 ms btmon               0x00010003
+    569.4 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Device Information (0x180a)
+    569.4 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   L2CAP (0x0100)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x001f
+    569.4 ms btmon               Sequence (6) with 9 bytes [8 extra bits] len 11
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   ATT (0x0007)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0010
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0012
+    569.4 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Public Browse Root (0x1002)
+    569.4 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    569.4 ms btmon               Device Information [len 18]
+    569.4 ms btmon             Attribute: Unknown (0x0102) [len 2]
+    569.4 ms btmon               BlueZ [len 5]
+    569.4 ms btmon           Attribute list: [len 103] {position 3}
+    569.4 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    569.4 ms btmon               0x00010004
+    569.4 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 A/V Remote Control (0x110e)
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 A/V Remote Control Controller (0x110f)
+    569.4 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   L2CAP (0x0100)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0017
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   AVCTP (0x0017)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0104
+    569.4 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Public Browse Root (0x1002)
+    569.4 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   A/V Remote Control (0x110e)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0106
+    569.4 ms btmon             Attribute: Additional Protocol Descriptor List (0x000d) [len 2]
+    569.4 ms btmon               Sequence (6) with 16 bytes [8 extra bits] len 18
+    569.4 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     L2CAP (0x0100)
+    569.4 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     0x001b
+    569.4 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     AVCTP (0x0017)
+    569.4 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     0x0104
+    569.4 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    569.4 ms btmon               AVRCP CT [len 8]
+    569.4 ms btmon             Attribute: Unknown (0x0311) [len 2]
+    569.4 ms btmon               0x03cf
+    569.4 ms btmon           Attribute list: [len 100] {position 4}
+    569.4 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    569.4 ms btmon               0x00010005
+    569.4 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 A/V Remote Control Target (0x110c)
+    569.4 ms btmon             Attribute: Protocol Descriptor List (0x0004) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   L2CAP (0x0100)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0017
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   AVCTP (0x0017)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0104
+    569.4 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    569.4 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                 Public Browse Root (0x1002)
+    569.4 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    569.4 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   A/V Remote Control (0x110e)
+    569.4 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                   0x0106
+    569.4 ms btmon             Attribute: Additional Protocol Descriptor List (0x000d) [len 2]
+    569.4 ms btmon               Sequence (6) with 16 bytes [8 extra bits] len 18
+    569.4 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     L2CAP (0x0100)
+    569.4 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     0x001b
+    569.4 ms btmon                 Sequence (6) with 6 bytes [8 extra bits] len 8
+    569.4 ms btmon                   UUID (3) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     AVCTP (0x0017)
+    569.4 ms btmon                   Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    569.4 ms btmon                     0x0104
+    569.4 ms btmon             Attribute: Unknown (0x0100) [len 2]
+    569.4 ms btmon               AVRCP TG [len 8]
+    569.4 ms btmon             Attribute: Unknown (0x0311) [len 2]
+    569.4 ms btmon               0x005f
+    569.4 ms btmon         Continuation state: 0
+    569.7 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #324 [hci0] 2026-12-16 02:28:28.389967
+    569.7 ms btmon         Num handles: 1
+    569.7 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    569.7 ms btmon         Count: 1
+    569.7 ms btmon         Channel: 64 [PSM 1 mode Basic (0x00)] {chan 0}
+    569.7 ms btmon         Channel Latency: 0 msec (0-0 msec ~0 msec)
+    572.4 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 24                                                                               #325 [hci0] 2026-12-16 02:28:28.392603
+    572.4 ms btmon       Channel: 65 len 20 [PSM 1 mode Basic (0x00)] {chan 0}
+    572.4 ms btmon       SDP: Service Search Attribute Request (0x06) tid 1 len 15
+    572.4 ms btmon         Search pattern: [len 5]
+    572.4 ms btmon           Sequence (6) with 3 bytes [8 extra bits] len 5
+    572.4 ms btmon             UUID (3) with 2 bytes [0 extra bits] len 3
+    572.4 ms btmon               PnP Information (0x1200)
+    572.4 ms btmon         Max record count: 65535
+    572.4 ms btmon         Attribute list: [len 7]
+    572.4 ms btmon           Sequence (6) with 5 bytes [8 extra bits] len 7
+    572.4 ms btmon             Unsigned Integer (1) with 4 bytes [0 extra bits] len 5
+    572.4 ms btmon               0x0000ffff
+    572.4 ms btmon         Continuation state: 0
+    574.0 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x00 dlen 88                                                               #326 [hci0] 2026-12-16 02:28:28.394178
+    574.0 ms btmon       Channel: 64 len 84 [PSM 1 mode Basic (0x00)] {chan 0}
+    574.0 ms btmon       SDP: Service Search Attribute Response (0x07) tid 1 len 79
+    574.0 ms btmon         Attribute bytes: 76
+    574.0 ms btmon           Attribute list: [len 72] {position 0}
+    574.0 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    574.0 ms btmon               0x00010000
+    574.0 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    574.0 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    574.0 ms btmon                 PnP Information (0x1200)
+    574.0 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    574.0 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    574.0 ms btmon                 Public Browse Root (0x1002)
+    574.0 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    574.0 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    574.0 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    574.0 ms btmon                   PnP Information (0x1200)
+    574.0 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    574.0 ms btmon                   0x0103
+    574.0 ms btmon             Attribute: Unknown (0x0200) [len 2]
+    574.0 ms btmon               0x0103
+    574.0 ms btmon             Attribute: Unknown (0x0201) [len 2]
+    574.0 ms btmon               0x1d6b
+    574.0 ms btmon             Attribute: Unknown (0x0202) [len 2]
+    574.0 ms btmon               0x0246
+    574.0 ms btmon             Attribute: Unknown (0x0203) [len 2]
+    574.0 ms btmon               0x0558
+    574.0 ms btmon             Attribute: Unknown (0x0204) [len 2]
+    574.0 ms btmon               true
+    574.0 ms btmon             Attribute: Unknown (0x0205) [len 2]
+    574.0 ms btmon               0x0002
+    574.0 ms btmon         Continuation state: 0
+    574.1 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #327 [hci0] 2026-12-16 02:28:28.394345
+    574.1 ms btmon         Num handles: 1
+    574.1 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    574.1 ms btmon         Count: 1
+    574.1 ms btmon         Channel: 64 [PSM 1 mode Basic (0x00)] {chan 0}
+    574.1 ms btmon         Channel Latency: 0 msec (0-0 msec ~0 msec)
+    574.2 ms btmon bluetoothd[52]: < ACL Data TX: Handle 2 flags 0x00 dlen 24                                                               #328 [hci0] 2026-12-16 02:28:28.394420
+    574.2 ms btmon       Channel: 65 len 20 [PSM 1 mode Basic (0x00)] {chan 1}
+    574.2 ms btmon       SDP: Service Search Attribute Request (0x06) tid 1 len 15
+    574.2 ms btmon         Search pattern: [len 5]
+    574.2 ms btmon           Sequence (6) with 3 bytes [8 extra bits] len 5
+    574.2 ms btmon             UUID (3) with 2 bytes [0 extra bits] len 3
+    574.2 ms btmon               PnP Information (0x1200)
+    574.2 ms btmon         Max record count: 65535
+    574.2 ms btmon         Attribute list: [len 7]
+    574.2 ms btmon           Sequence (6) with 5 bytes [8 extra bits] len 7
+    574.2 ms btmon             Unsigned Integer (1) with 4 bytes [0 extra bits] len 5
+    574.2 ms btmon               0x0000ffff
+    574.2 ms btmon         Continuation state: 0
+    574.4 ms btmon > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #329 [hci0] 2026-12-16 02:28:28.394598
+    574.4 ms btmon         Num handles: 1
+    574.4 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+    574.4 ms btmon         Count: 1
+    574.4 ms btmon         Channel: 65 [PSM 1 mode Basic (0x00)] {chan 1}
+    574.4 ms btmon         Channel Latency: 0 msec (0-0 msec ~0 msec)
+    575.9 ms btmon > ACL Data RX: Handle 2 flags 0x02 dlen 88                                                                               #330 [hci0] 2026-12-16 02:28:28.396119
+    575.9 ms btmon       Channel: 64 len 84 [PSM 1 mode Basic (0x00)] {chan 1}
+    575.9 ms btmon       SDP: Service Search Attribute Response (0x07) tid 1 len 79
+    575.9 ms btmon         Attribute bytes: 76
+    575.9 ms btmon           Attribute list: [len 72] {position 0}
+    575.9 ms btmon             Attribute: Service Record Handle (0x0000) [len 2]
+    575.9 ms btmon               0x00010000
+    575.9 ms btmon             Attribute: Service Class ID List (0x0001) [len 2]
+    575.9 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    575.9 ms btmon                 PnP Information (0x1200)
+    575.9 ms btmon             Attribute: Browse Group List (0x0005) [len 2]
+    575.9 ms btmon               UUID (3) with 2 bytes [0 extra bits] len 3
+    575.9 ms btmon                 Public Browse Root (0x1002)
+    575.9 ms btmon             Attribute: Bluetooth Profile Descriptor List (0x0009) [len 2]
+    575.9 ms btmon               Sequence (6) with 6 bytes [8 extra bits] len 8
+    575.9 ms btmon                 UUID (3) with 2 bytes [0 extra bits] len 3
+    575.9 ms btmon                   PnP Information (0x1200)
+    575.9 ms btmon                 Unsigned Integer (1) with 2 bytes [0 extra bits] len 3
+    575.9 ms btmon                   0x0103
+    575.9 ms btmon             Attribute: Unknown (0x0200) [len 2]
+    575.9 ms btmon               0x0103
+    575.9 ms btmon             Attribute: Unknown (0x0201) [len 2]
+    575.9 ms btmon               0x1d6b
+    575.9 ms btmon             Attribute: Unknown (0x0202) [len 2]
+    575.9 ms btmon               0x0246
+    575.9 ms btmon             Attribute: Unknown (0x0203) [len 2]
+    575.9 ms btmon               0x0548
+    575.9 ms btmon             Attribute: Unknown (0x0204) [len 2]
+    575.9 ms btmon               true
+    575.9 ms btmon             Attribute: Unknown (0x0205) [len 2]
+    575.9 ms btmon               0x0002
+    575.9 ms btmon         Continuation state: 0
+    576.2 ms bluetoothd bluetoothd[52]: profiles/audio/avrcp.c:avrcp_controller_probe() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+    576.5 ms bluetoothd bluetoothd[52]: profiles/audio/control.c:control_init() Registered interface org.bluez.MediaControl1 on path /org/bluez/hci0/dev_00_AA_01_01_00_42
+    576.6 ms bluetoothd bluetoothd[52]: src/service.c:btd_service_ref() 0x5060000158c0: ref=2
+    576.6 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x5060000158c0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: unavailable -> disconnected (0)
+    576.8 ms bluetoothd bluetoothd[52]: profiles/audio/avrcp.c:avrcp_target_probe() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+    576.9 ms bluetoothd bluetoothd[52]: src/service.c:btd_service_ref() 0x5060000159e0: ref=2
+    576.9 ms bluetoothd bluetoothd[52]: src/service.c:change_state() 0x5060000159e0: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: unavailable -> disconnected (0)
+    576.9 ms bluetoothd bluetoothd[52]: src/device.c:device_svc_resolved() /org/bluez/hci0/dev_00_AA_01_01_00_42 err 0
+    577.0 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+    577.5 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2315.9 ms bluetoothd bluetoothd[52]: plugins/policy.c:policy_grace_timeout() Grace period expired for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   2316.9 ms bluetoothd bluetoothd[52]: plugins/policy.c:policy_grace_timeout() Fallback profile connection failed: No such file or directory (2)
+   2316.9 ms btmon bluetoothd[52]: @ MGMT Command: Disconnect (0x0014) plen 7                                                           {0x0001} [hci0] 2026-12-16 02:28:30.137136
+   2316.9 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2316.9 ms btmon < HCI Command: Disconnect (0x01|0x0006) plen 3                                                                           #331 [hci0] 2026-12-16 02:28:30.137157
+   2316.9 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2316.9 ms btmon         Reason: Remote User Terminated Connection (0x13)
+   2317.1 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:send_request() [0x0000] command 0x0014
+   2317.3 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #332 [hci0] 2026-12-16 02:28:30.137487
+   2317.3 ms btmon       Disconnect (0x01|0x0006) ncmd 1
+   2317.3 ms btmon         Status: Success (0x00)
+   2317.3 ms btmon > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #333 [hci0] 2026-12-16 02:28:30.137489
+   2317.3 ms btmon         Status: Success (0x00)
+   2317.3 ms btmon         Handle: 2 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2317.3 ms btmon         Reason: Connection Terminated By Local Host (0x16)
+   2317.3 ms btmon @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 02:28:30.137498
+   2317.3 ms btmon @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 02:28:30.137498
+   2317.3 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2317.3 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2317.3 ms btmon         Reason: Connection terminated by local host (0x02)
+   2317.3 ms btmon         Reason: Connection terminated by local host (0x02)
+   2317.5 ms btmon @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 02:28:30.137686
+   2317.5 ms btmon       Disconnect (0x0014) plen 7
+   2317.5 ms btmon         Status: Success (0x00)
+   2317.5 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2317.5 ms btmon bluetoothd[52]: = plugins/policy.c:policy_grace_timeout() Fallback profile connection failed: No such file or directory (2)          2026-12-16 02:28:30.137696
+   2317.5 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+   2318.3 ms bluetoothd bluetoothd[52]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 2
+   2318.9 ms btmon bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:28:30.139149
+   2319.0 ms btmon bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:28:30.139172
+   2319.0 ms bluetoothd bluetoothd[52]: src/adapter.c:adapter_remove_connection() 
+   2319.4 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2319.9 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2320.3 ms bluetoothd bluetoothd[52]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+   2320.4 ms btmon bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:28:30.140587
+   2320.4 ms btmon bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:28:30.140594
+   2320.4 ms bluetoothd bluetoothd[52]: plugins/policy.c:disconnect_cb() reason 2
+   2320.8 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0014 complete: 0x00
+   2320.8 ms bluetoothd bluetoothd[52]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 2
+   2320.8 ms btmon bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:28:30.141040
+   2320.8 ms btmon bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:28:30.141045
+   2320.8 ms bluetoothd bluetoothd[52]: src/adapter.c:adapter_remove_connection() 
+   2320.8 ms btmon bluetoothd[52]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 02:28:30.141062
+   2320.8 ms btmon bluetoothd[52]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 02:28:30.141064
+   2320.8 ms bluetoothd bluetoothd[52]: plugins/policy.c:disconnect_cb() reason 2
+   2320.9 ms btmon bluetoothd[52]: @ MGMT Command: Disconnect (0x0014) plen 7                                                           {0x0001} [hci0] 2026-12-16 02:28:30.141090
+   2320.9 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2320.9 ms btmon < HCI Command: Disconnect (0x01|0x0006) plen 3                                                                           #334 [hci0] 2026-12-16 02:28:30.141100
+   2320.9 ms btmon         Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2320.9 ms btmon         Reason: Remote User Terminated Connection (0x13)
+   2321.2 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #335 [hci0] 2026-12-16 02:28:30.141404
+   2321.2 ms btmon       Disconnect (0x01|0x0006) ncmd 1
+   2321.2 ms btmon         Status: Success (0x00)
+   2321.2 ms btmon > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #336 [hci0] 2026-12-16 02:28:30.141406
+   2321.2 ms btmon         Status: Success (0x00)
+   2321.2 ms btmon         Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2321.2 ms btmon         Reason: Connection Terminated By Local Host (0x16)
+   2321.2 ms btmon @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 02:28:30.141413
+   2321.2 ms btmon @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 02:28:30.141413
+   2321.2 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2321.2 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2321.2 ms btmon         Reason: Connection terminated by local host (0x02)
+   2321.2 ms btmon         Reason: Connection terminated by local host (0x02)
+   2321.3 ms btmon @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 02:28:30.141478
+   2321.3 ms btmon       Disconnect (0x0014) plen 7
+   2321.3 ms btmon         Status: Success (0x00)
+   2321.3 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   2321.4 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:send_request() [0x0000] command 0x0014
+   2321.4 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+   2321.6 ms bluetoothd bluetoothd[52]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 2
+   2321.8 ms bluetoothd bluetoothd[52]: src/adapter.c:adapter_remove_connection() 
+   2322.0 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2322.8 ms bluetoothd bluetoothd[52]: [signal] org.bluez.Bearer.LE1.Disconnected
+   2322.9 ms bluetoothd bluetoothd[52]: [signal] org.bluez.Device1.Disconnected
+   2323.0 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   2323.0 ms bluetoothd bluetoothd[52]: [:1.3:method_return] < [#7]
+   2323.0 ms bluetoothd bluetoothd[52]: plugins/policy.c:disconnect_cb() reason 2
+   2323.0 ms bluetoothd bluetoothd[52]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 1 status 0xe
+   2323.1 ms bluetoothd bluetoothd[52]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+   2323.1 ms bluetoothd bluetoothd[52]: src/device.c:device_bonding_failed() status 14
+   2323.1 ms bluetoothd bluetoothd[52]: src/adapter.c:resume_discovery() 
+   2323.1 ms bluetoothd bluetoothd[52]: src/adapter.c:trigger_start_discovery() 
+   2323.1 ms bluetoothd bluetoothd[52]: src/adapter.c:cancel_passive_scanning() 
+   2323.1 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0014 complete: 0x00
+   2323.1 ms bluetoothd bluetoothd[52]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 2
+   2323.1 ms bluetoothd bluetoothd[52]: src/adapter.c:adapter_remove_connection() 
+   2323.1 ms bluetoothd bluetoothd[52]: No matching connection for device
+   2323.2 ms bluetoothd bluetoothd[52]: plugins/policy.c:disconnect_cb() reason 2
+   2323.2 ms bluetoothd bluetoothd[52]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 1 status 0xe
+   2323.2 ms bluetoothd bluetoothd[52]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+   2323.2 ms bluetoothd bluetoothd[52]: src/device.c:device_bonding_failed() status 14
+   2323.2 ms bluetoothd bluetoothd[52]: src/adapter.c:resume_discovery() 
+   2323.2 ms bluetoothd bluetoothd[52]: src/adapter.c:trigger_start_discovery() 
+   2323.2 ms bluetoothd bluetoothd[52]: src/adapter.c:cancel_passive_scanning() 
+   2323.2 ms bluetoothd bluetoothd[52]: src/shared/att.c:disconnect_cb() Channel 0x508000001ea0 disconnected: Software caused connection abort
+   2323.2 ms bluetoothd bluetoothd[52]: src/device.c:att_disconnected_cb() 
+   2323.3 ms bluetoothd bluetoothd[52]: src/device.c:att_disconnected_cb() Software caused connection abort (103)
+   2323.3 ms bluetoothd bluetoothd[52]: src/gatt-client.c:btd_gatt_client_disconnected() Device disconnected. Cleaning up.
+   2323.3 ms bluetoothd bluetoothd[52]: src/device.c:att_disconnected_cb() Automatic connection disabled
+   2324.1 ms bluetoothd bluetoothd[52]: src/gatt-database.c:btd_gatt_database_att_disconnected() 
+   2324.1 ms bluetoothd bluetoothd[52]: src/gatt-database.c:att_disconnected() 
+   2388.1 ms btmon bluetoothd[52]: = No matching connection for device                                                                           [hci0] 2026-12-16 02:28:30.208279
+   7315.9 ms bluetoothd bluetoothd[52]: src/adapter.c:start_discovery_timeout() 
+   7316.1 ms bluetoothd bluetoothd[52]: src/adapter.c:start_discovery_timeout() adapter->current_discovery_filter == 0
+   7316.1 ms btmon bluetoothd[52]: @ MGMT Command: Start Discovery (0x0023) plen 1                                                      {0x0001} [hci0] 2026-12-16 02:28:35.136365
+   7316.1 ms btmon         Address type: 0x07
+   7316.1 ms btmon           BR/EDR
+   7316.1 ms btmon           LE Public
+   7316.1 ms btmon           LE Random
+   7316.2 ms btmon < HCI Command: LE Set Address Resolution Enable (0x08|0x002d) plen 1                                                     #337 [hci0] 2026-12-16 02:28:35.136385
+   7316.2 ms btmon         Address resolution: Disabled (0x00)
+   7316.3 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:send_request() [0x0000] command 0x0023
+   7316.6 ms btmon > HCI Event: Command Complete (0x0e) plen 4                                                                              #338 [hci0] 2026-12-16 02:28:35.136813
+   7316.6 ms btmon       LE Set Address Resolution Enable (0x08|0x002d) ncmd 1
+   7316.6 ms btmon         Status: Success (0x00)
+   7316.6 ms btmon < HCI Command: LE Set Random Address (0x08|0x0005) plen 6                                                                #339 [hci0] 2026-12-16 02:28:35.136829
+   7316.6 ms btmon         Address: [random LE address] (Non-Resolvable)
+   7317.0 ms btmon > HCI Event: Command Complete (0x0e) plen 4                                                                              #340 [hci0] 2026-12-16 02:28:35.137220
+   7317.0 ms btmon       LE Set Random Address (0x08|0x0005) ncmd 1
+   7317.0 ms btmon         Status: Success (0x00)
+   7317.0 ms btmon < HCI Command: LE Set Extended Scan Parameters (0x08|0x0041) plen 13                                                     #341 [hci0] 2026-12-16 02:28:35.137232
+   7317.0 ms btmon         Own address type: Random (0x01)
+   7317.0 ms btmon         Filter policy: Accept all advertisement (0x00)
+   7317.0 ms btmon         PHYs: 0x05
+   7317.0 ms btmon         Entry 0: LE 1M
+   7317.0 ms btmon           Type: Active (0x01)
+   7317.0 ms btmon           Interval: 11.250 msec (0x0012)
+   7317.0 ms btmon           Window: 11.250 msec (0x0012)
+   7317.0 ms btmon         Entry 1: LE Coded
+   7317.0 ms btmon           Type: Active (0x01)
+   7317.0 ms btmon           Interval: 33.750 msec (0x0036)
+   7317.0 ms btmon           Window: 33.750 msec (0x0036)
+   7317.4 ms btmon > HCI Event: Command Complete (0x0e) plen 4                                                                              #342 [hci0] 2026-12-16 02:28:35.137591
+   7317.4 ms btmon       LE Set Extended Scan Parameters (0x08|0x0041) ncmd 1
+   7317.4 ms btmon         Status: Success (0x00)
+   7317.4 ms btmon < HCI Command: LE Set Extended Scan Enable (0x08|0x0042) plen 6                                                          #343 [hci0] 2026-12-16 02:28:35.137605
+   7317.4 ms btmon         Extended scan: Enabled (0x01)
+   7317.4 ms btmon         Filter duplicates: Enabled (0x01)
+   7317.4 ms btmon         Duration: 0 msec (0x0000)
+   7317.4 ms btmon         Period: 0.00 sec (0x0000)
+   7317.8 ms btmon > HCI Event: Command Complete (0x0e) plen 4                                                                              #344 [hci0] 2026-12-16 02:28:35.138003
+   7317.8 ms btmon       LE Set Extended Scan Enable (0x08|0x0042) ncmd 1
+   7317.8 ms btmon         Status: Success (0x00)
+   7317.8 ms btmon @ MGMT Event: Discovering (0x0013) plen 2                                                                            {0x0001} [hci0] 2026-12-16 02:28:35.138023
+   7317.8 ms btmon @ MGMT Event: Discovering (0x0013) plen 2                                                                            {0x0002} [hci0] 2026-12-16 02:28:35.138023
+   7317.8 ms btmon         Address type: 0x07
+   7317.8 ms btmon         Address type: 0x07
+   7317.8 ms btmon           BR/EDR
+   7317.8 ms btmon           BR/EDR
+   7317.8 ms btmon           LE Public
+   7317.8 ms btmon           LE Public
+   7317.8 ms btmon           LE Random
+   7317.8 ms btmon           LE Random
+   7317.8 ms btmon         Discovery: Enabled (0x01)
+   7317.8 ms btmon         Discovery: Enabled (0x01)
+   7317.8 ms btmon @ MGMT Event: Command Complete (0x0001) plen 4                                                                       {0x0001} [hci0] 2026-12-16 02:28:35.138037
+   7317.8 ms btmon       Start Discovery (0x0023) plen 1
+   7317.8 ms btmon         Status: Success (0x00)
+   7317.8 ms btmon         Address type: 0x07
+   7317.8 ms btmon           BR/EDR
+   7317.8 ms btmon           LE Public
+   7317.8 ms btmon           LE Random
+   7317.8 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0013
+   7317.9 ms bluetoothd bluetoothd[52]: src/adapter.c:discovering_callback() hci0 type 7 discovering 1 method 0
+   7317.9 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0023 complete: 0x00
+   7317.9 ms bluetoothd bluetoothd[52]: src/adapter.c:start_discovery_complete() status 0x00
+   7442.6 ms btmon > HCI Event: LE Meta Event (0x3e) plen 33                                                                                #345 [hci0] 2026-12-16 02:28:35.262798
+   7442.6 ms btmon       LE Extended Advertising Report (0x0d)
+   7442.6 ms btmon         Num reports: 1
+   7442.6 ms btmon         Entry 0
+   7442.6 ms btmon           Event type: 0x0013
+   7442.6 ms btmon             Props: 0x0013
+   7442.6 ms btmon               Connectable
+   7442.6 ms btmon               Scannable
+   7442.6 ms btmon               Use legacy advertising PDUs
+   7442.6 ms btmon             Data status: Complete
+   7442.6 ms btmon           Legacy PDU Type: ADV_IND (0x0013)
+   7442.6 ms btmon           Address type: Public (0x00)
+   7442.6 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+   7442.6 ms btmon           Primary PHY: LE 1M
+   7442.6 ms btmon           Secondary PHY: LE 1M
+   7442.6 ms btmon           SID: 0x00
+   7442.6 ms btmon           TX power: 127 dBm
+   7442.6 ms btmon           RSSI: not available (0x7f)
+   7442.6 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+   7442.6 ms btmon           Direct address type: Public (0x00)
+   7442.6 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+   7442.6 ms btmon           Data length: 0x07
+   7442.6 ms btmon         03 03 00 18 02 01 06                             .......         
+   7442.6 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   7442.6 ms btmon           Generic Access Profile (0x1800)
+   7442.6 ms btmon         Flags: 0x06
+   7442.6 ms btmon           LE General Discoverable Mode
+   7442.6 ms btmon           BR/EDR Not Supported
+   7442.6 ms btmon > HCI Event: LE Meta Event (0x3e) plen 26                                                                                #346 [hci0] 2026-12-16 02:28:35.262803
+   7442.6 ms btmon       LE Extended Advertising Report (0x0d)
+   7442.6 ms btmon         Num reports: 1
+   7442.6 ms btmon         Entry 0
+   7442.6 ms btmon           Event type: 0x001b
+   7442.6 ms btmon             Props: 0x001b
+   7442.6 ms btmon               Connectable
+   7442.6 ms btmon               Scannable
+   7442.6 ms btmon               Scan response
+   7442.6 ms btmon               Use legacy advertising PDUs
+   7442.6 ms btmon             Data status: Complete
+   7442.6 ms btmon           Legacy PDU Type: SCAN_RSP to an ADV_SCAN_IND (0x001b)
+   7442.6 ms btmon           Address type: Public (0x00)
+   7442.6 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+   7442.6 ms btmon           Primary PHY: LE 1M
+   7442.6 ms btmon           Secondary PHY: LE 1M
+   7442.6 ms btmon           SID: 0x00
+   7442.6 ms btmon           TX power: 127 dBm
+   7442.6 ms btmon           RSSI: not available (0x7f)
+   7442.6 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+   7442.6 ms btmon           Direct address type: Public (0x00)
+   7442.6 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+   7442.6 ms btmon           Data length: 0x00
+   7442.6 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0001} [hci0] 2026-12-16 02:28:35.262821
+   7442.6 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0002} [hci0] 2026-12-16 02:28:35.262821
+   7442.6 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   7442.6 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   7442.6 ms btmon         RSSI: invalid (0x7f)
+   7442.6 ms btmon         RSSI: invalid (0x7f)
+   7442.6 ms btmon         Flags: 0x00000000
+   7442.6 ms btmon         Flags: 0x00000000
+   7442.6 ms btmon         Data length: 7
+   7442.6 ms btmon         Data length: 7
+   7442.6 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   7442.6 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   7442.6 ms btmon           Generic Access Profile (0x1800)
+   7442.6 ms btmon           Generic Access Profile (0x1800)
+   7442.6 ms btmon         Flags: 0x06
+   7442.6 ms btmon         Flags: 0x06
+   7442.6 ms btmon           LE General Discoverable Mode
+   7442.6 ms btmon           LE General Discoverable Mode
+   7442.6 ms btmon           BR/EDR Not Supported
+   7442.6 ms btmon           BR/EDR Not Supported
+   7442.7 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0012
+   7442.8 ms bluetoothd bluetoothd[52]: src/adapter.c:device_found_callback() hci0 addr 00:AA:01:01:00:42, rssi 127 flags 0x0000 eir_len 7
+   7442.8 ms bluetoothd bluetoothd[52]: src/device.c:device_set_legacy() legacy 0
+   7442.9 ms bluetoothd bluetoothd[52]: src/device.c:device_set_flags() flags 6
+   8723.0 ms btmon > HCI Event: LE Meta Event (0x3e) plen 33                                                                                #347 [hci0] 2026-12-16 02:28:36.543206
+   8723.0 ms btmon       LE Extended Advertising Report (0x0d)
+   8723.0 ms btmon         Num reports: 1
+   8723.0 ms btmon         Entry 0
+   8723.0 ms btmon           Event type: 0x0013
+   8723.0 ms btmon             Props: 0x0013
+   8723.0 ms btmon               Connectable
+   8723.0 ms btmon               Scannable
+   8723.0 ms btmon               Use legacy advertising PDUs
+   8723.0 ms btmon             Data status: Complete
+   8723.0 ms btmon           Legacy PDU Type: ADV_IND (0x0013)
+   8723.0 ms btmon           Address type: Public (0x00)
+   8723.0 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8723.0 ms btmon           Primary PHY: LE 1M
+   8723.0 ms btmon           Secondary PHY: LE 1M
+   8723.0 ms btmon           SID: 0x00
+   8723.0 ms btmon           TX power: 127 dBm
+   8723.0 ms btmon           RSSI: not available (0x7f)
+   8723.0 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+   8723.0 ms btmon           Direct address type: Public (0x00)
+   8723.0 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+   8723.0 ms btmon           Data length: 0x07
+   8723.0 ms btmon         03 03 00 18 02 01 06                             .......         
+   8723.0 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   8723.0 ms btmon           Generic Access Profile (0x1800)
+   8723.0 ms btmon         Flags: 0x06
+   8723.0 ms btmon           LE General Discoverable Mode
+   8723.0 ms btmon           BR/EDR Not Supported
+   8723.0 ms btmon > HCI Event: LE Meta Event (0x3e) plen 26                                                                                #348 [hci0] 2026-12-16 02:28:36.543210
+   8723.0 ms btmon       LE Extended Advertising Report (0x0d)
+   8723.0 ms btmon         Num reports: 1
+   8723.0 ms btmon         Entry 0
+   8723.0 ms btmon           Event type: 0x001b
+   8723.0 ms btmon             Props: 0x001b
+   8723.0 ms btmon               Connectable
+   8723.0 ms btmon               Scannable
+   8723.0 ms btmon               Scan response
+   8723.0 ms btmon               Use legacy advertising PDUs
+   8723.0 ms btmon             Data status: Complete
+   8723.0 ms btmon           Legacy PDU Type: SCAN_RSP to an ADV_SCAN_IND (0x001b)
+   8723.0 ms btmon           Address type: Public (0x00)
+   8723.0 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8723.0 ms btmon           Primary PHY: LE 1M
+   8723.0 ms btmon           Secondary PHY: LE 1M
+   8723.0 ms btmon           SID: 0x00
+   8723.0 ms btmon           TX power: 127 dBm
+   8723.0 ms btmon           RSSI: not available (0x7f)
+   8723.0 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+   8723.0 ms btmon           Direct address type: Public (0x00)
+   8723.0 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+   8723.0 ms btmon           Data length: 0x00
+   8723.0 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0001} [hci0] 2026-12-16 02:28:36.543226
+   8723.0 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0002} [hci0] 2026-12-16 02:28:36.543226
+   8723.0 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8723.0 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8723.0 ms btmon         RSSI: invalid (0x7f)
+   8723.0 ms btmon         RSSI: invalid (0x7f)
+   8723.0 ms btmon         Flags: 0x00000000
+   8723.0 ms btmon         Flags: 0x00000000
+   8723.0 ms btmon         Data length: 7
+   8723.0 ms btmon         Data length: 7
+   8723.0 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   8723.0 ms btmon         16-bit Service UUIDs (complete): 1 entry
+   8723.0 ms btmon           Generic Access Profile (0x1800)
+   8723.0 ms btmon           Generic Access Profile (0x1800)
+   8723.0 ms btmon         Flags: 0x06
+   8723.0 ms btmon         Flags: 0x06
+   8723.0 ms btmon           LE General Discoverable Mode
+   8723.0 ms btmon           LE General Discoverable Mode
+   8723.0 ms btmon           BR/EDR Not Supported
+   8723.0 ms btmon           BR/EDR Not Supported
+   8723.1 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0012
+   8723.2 ms bluetoothd bluetoothd[52]: src/adapter.c:device_found_callback() hci0 addr 00:AA:01:01:00:42, rssi 127 flags 0x0000 eir_len 7
+   8723.2 ms bluetoothd bluetoothd[52]: src/device.c:device_set_legacy() legacy 0
+   8723.2 ms bluetoothd bluetoothd[52]: src/device.c:device_set_flags() flags 6
+  10003.0 ms btmon > HCI Event: LE Meta Event (0x3e) plen 33                                                                                #349 [hci0] 2026-12-16 02:28:37.823263
+  10003.0 ms btmon       LE Extended Advertising Report (0x0d)
+  10003.0 ms btmon         Num reports: 1
+  10003.0 ms btmon         Entry 0
+  10003.0 ms btmon           Event type: 0x0013
+  10003.0 ms btmon             Props: 0x0013
+  10003.0 ms btmon               Connectable
+  10003.0 ms btmon               Scannable
+  10003.0 ms btmon               Use legacy advertising PDUs
+  10003.0 ms btmon             Data status: Complete
+  10003.0 ms btmon           Legacy PDU Type: ADV_IND (0x0013)
+  10003.0 ms btmon           Address type: Public (0x00)
+  10003.0 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10003.0 ms btmon           Primary PHY: LE 1M
+  10003.0 ms btmon           Secondary PHY: LE 1M
+  10003.0 ms btmon           SID: 0x00
+  10003.0 ms btmon           TX power: 127 dBm
+  10003.0 ms btmon           RSSI: not available (0x7f)
+  10003.0 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+  10003.0 ms btmon           Direct address type: Public (0x00)
+  10003.0 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+  10003.0 ms btmon           Data length: 0x07
+  10003.0 ms btmon         03 03 00 18 02 01 06                             .......         
+  10003.0 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  10003.0 ms btmon           Generic Access Profile (0x1800)
+  10003.0 ms btmon         Flags: 0x06
+  10003.0 ms btmon           LE General Discoverable Mode
+  10003.0 ms btmon           BR/EDR Not Supported
+  10003.0 ms btmon > HCI Event: LE Meta Event (0x3e) plen 26                                                                                #350 [hci0] 2026-12-16 02:28:37.823268
+  10003.0 ms btmon       LE Extended Advertising Report (0x0d)
+  10003.0 ms btmon         Num reports: 1
+  10003.0 ms btmon         Entry 0
+  10003.0 ms btmon           Event type: 0x001b
+  10003.0 ms btmon             Props: 0x001b
+  10003.0 ms btmon               Connectable
+  10003.0 ms btmon               Scannable
+  10003.0 ms btmon               Scan response
+  10003.0 ms btmon               Use legacy advertising PDUs
+  10003.0 ms btmon             Data status: Complete
+  10003.0 ms btmon           Legacy PDU Type: SCAN_RSP to an ADV_SCAN_IND (0x001b)
+  10003.0 ms btmon           Address type: Public (0x00)
+  10003.0 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10003.0 ms btmon           Primary PHY: LE 1M
+  10003.0 ms btmon           Secondary PHY: LE 1M
+  10003.0 ms btmon           SID: 0x00
+  10003.0 ms btmon           TX power: 127 dBm
+  10003.0 ms btmon           RSSI: not available (0x7f)
+  10003.0 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+  10003.0 ms btmon           Direct address type: Public (0x00)
+  10003.0 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+  10003.0 ms btmon           Data length: 0x00
+  10003.1 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0001} [hci0] 2026-12-16 02:28:37.823284
+  10003.1 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0002} [hci0] 2026-12-16 02:28:37.823284
+  10003.1 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10003.1 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10003.1 ms btmon         RSSI: invalid (0x7f)
+  10003.1 ms btmon         RSSI: invalid (0x7f)
+  10003.1 ms btmon         Flags: 0x00000000
+  10003.1 ms btmon         Flags: 0x00000000
+  10003.1 ms btmon         Data length: 7
+  10003.1 ms btmon         Data length: 7
+  10003.1 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  10003.1 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  10003.1 ms btmon           Generic Access Profile (0x1800)
+  10003.1 ms btmon           Generic Access Profile (0x1800)
+  10003.1 ms btmon         Flags: 0x06
+  10003.1 ms btmon         Flags: 0x06
+  10003.1 ms btmon           LE General Discoverable Mode
+  10003.1 ms btmon           LE General Discoverable Mode
+  10003.1 ms btmon           BR/EDR Not Supported
+  10003.1 ms btmon           BR/EDR Not Supported
+  10003.2 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0012
+  10003.2 ms bluetoothd bluetoothd[52]: src/adapter.c:device_found_callback() hci0 addr 00:AA:01:01:00:42, rssi 127 flags 0x0000 eir_len 7
+  10003.3 ms bluetoothd bluetoothd[52]: src/device.c:device_set_legacy() legacy 0
+  10003.3 ms bluetoothd bluetoothd[52]: src/device.c:device_set_flags() flags 6
+  11283.1 ms btmon > HCI Event: LE Meta Event (0x3e) plen 33                                                                                #351 [hci0] 2026-12-16 02:28:39.103353
+  11283.1 ms btmon       LE Extended Advertising Report (0x0d)
+  11283.1 ms btmon         Num reports: 1
+  11283.1 ms btmon         Entry 0
+  11283.1 ms btmon           Event type: 0x0013
+  11283.1 ms btmon             Props: 0x0013
+  11283.1 ms btmon               Connectable
+  11283.1 ms btmon               Scannable
+  11283.1 ms btmon               Use legacy advertising PDUs
+  11283.1 ms btmon             Data status: Complete
+  11283.1 ms btmon           Legacy PDU Type: ADV_IND (0x0013)
+  11283.1 ms btmon           Address type: Public (0x00)
+  11283.1 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+  11283.1 ms btmon           Primary PHY: LE 1M
+  11283.1 ms btmon           Secondary PHY: LE 1M
+  11283.1 ms btmon           SID: 0x00
+  11283.1 ms btmon           TX power: 127 dBm
+  11283.1 ms btmon           RSSI: not available (0x7f)
+  11283.1 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+  11283.1 ms btmon           Direct address type: Public (0x00)
+  11283.1 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+  11283.1 ms btmon           Data length: 0x07
+  11283.1 ms btmon         03 03 00 18 02 01 06                             .......         
+  11283.1 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  11283.1 ms btmon           Generic Access Profile (0x1800)
+  11283.1 ms btmon         Flags: 0x06
+  11283.1 ms btmon           LE General Discoverable Mode
+  11283.1 ms btmon           BR/EDR Not Supported
+  11283.1 ms btmon > HCI Event: LE Meta Event (0x3e) plen 26                                                                                #352 [hci0] 2026-12-16 02:28:39.103357
+  11283.1 ms btmon       LE Extended Advertising Report (0x0d)
+  11283.1 ms btmon         Num reports: 1
+  11283.1 ms btmon         Entry 0
+  11283.1 ms btmon           Event type: 0x001b
+  11283.1 ms btmon             Props: 0x001b
+  11283.1 ms btmon               Connectable
+  11283.1 ms btmon               Scannable
+  11283.1 ms btmon               Scan response
+  11283.1 ms btmon               Use legacy advertising PDUs
+  11283.1 ms btmon             Data status: Complete
+  11283.1 ms btmon           Legacy PDU Type: SCAN_RSP to an ADV_SCAN_IND (0x001b)
+  11283.1 ms btmon           Address type: Public (0x00)
+  11283.1 ms btmon           Address: 00:AA:01:01:00:42 (Intel Corporation)
+  11283.1 ms btmon           Primary PHY: LE 1M
+  11283.1 ms btmon           Secondary PHY: LE 1M
+  11283.1 ms btmon           SID: 0x00
+  11283.1 ms btmon           TX power: 127 dBm
+  11283.1 ms btmon           RSSI: not available (0x7f)
+  11283.1 ms btmon           Periodic advertising interval: 0.00 msec (0x0000)
+  11283.1 ms btmon           Direct address type: Public (0x00)
+  11283.1 ms btmon           Direct address: 00:00:00:00:00:00 (OUI 00-00-00)
+  11283.1 ms btmon           Data length: 0x00
+  11283.2 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0001} [hci0] 2026-12-16 02:28:39.103374
+  11283.2 ms btmon @ MGMT Event: Device Found (0x0012) plen 21                                                                          {0x0002} [hci0] 2026-12-16 02:28:39.103374
+  11283.2 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+  11283.2 ms btmon         LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+  11283.2 ms btmon         RSSI: invalid (0x7f)
+  11283.2 ms btmon         RSSI: invalid (0x7f)
+  11283.2 ms btmon         Flags: 0x00000000
+  11283.2 ms btmon         Flags: 0x00000000
+  11283.2 ms btmon         Data length: 7
+  11283.2 ms btmon         Data length: 7
+  11283.2 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  11283.2 ms btmon         16-bit Service UUIDs (complete): 1 entry
+  11283.2 ms btmon           Generic Access Profile (0x1800)
+  11283.2 ms btmon           Generic Access Profile (0x1800)
+  11283.2 ms btmon         Flags: 0x06
+  11283.2 ms btmon         Flags: 0x06
+  11283.2 ms btmon           LE General Discoverable Mode
+  11283.2 ms btmon           LE General Discoverable Mode
+  11283.2 ms btmon           BR/EDR Not Supported
+  11283.2 ms btmon           BR/EDR Not Supported
+  11283.3 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0012
+  11283.4 ms bluetoothd bluetoothd[52]: src/adapter.c:device_found_callback() hci0 addr 00:AA:01:01:00:42, rssi 127 flags 0x0000 eir_len 7
+  11283.4 ms bluetoothd bluetoothd[52]: src/device.c:device_set_legacy() legacy 0
+  11283.4 ms bluetoothd bluetoothd[52]: src/device.c:device_set_flags() flags 6
+  12315.9 ms bluetoothd bluetoothd[52]: src/device.c:hold_release() Releasing hold of /org/bluez/hci0/dev_00_AA_01_01_00_42 (timeout)
+  12316.1 ms bluetoothd bluetoothd[52]: src/adapter.c:btd_adapter_unblock_address() hci0 00:AA:01:01:00:42
+  12316.2 ms btmon bluetoothd[52]: @ MGMT Command: Unblock Device (0x0027) plen 7                                                       {0x0001} [hci0] 2026-12-16 02:28:40.136423
+  12316.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12316.2 ms btmon @ MGMT Event: Device Unblocked (0x0015) plen 7                                                                       {0x0002} [hci0] 2026-12-16 02:28:40.136429
+  12316.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12316.2 ms btmon @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 02:28:40.136440
+  12316.2 ms btmon       Unblock Device (0x0027) plen 7
+  12316.2 ms btmon         Status: Success (0x00)
+  12316.2 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12316.3 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:send_request() [0x0000] command 0x0027
+  12316.3 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0027 complete: 0x00
+  12443.8 ms btmon < HCI Command: LE Set Extended Scan Enable (0x08|0x0042) plen 6                                                          #353 [hci0] 2026-12-16 02:28:40.264065
+  12443.8 ms btmon         Extended scan: Disabled (0x00)
+  12443.8 ms btmon         Filter duplicates: Disabled (0x00)
+  12443.8 ms btmon         Duration: 0 msec (0x0000)
+  12443.8 ms btmon         Period: 0.00 sec (0x0000)
+  12444.4 ms btmon > HCI Event: Command Complete (0x0e) plen 4                                                                              #354 [hci0] 2026-12-16 02:28:40.264573
+  12444.4 ms btmon       LE Set Extended Scan Enable (0x08|0x0042) ncmd 1
+  12444.4 ms btmon         Status: Success (0x00)
+  12444.4 ms btmon < HCI Command: Inquiry (0x01|0x0001) plen 5                                                                              #355 [hci0] 2026-12-16 02:28:40.264594
+  12444.4 ms btmon         Access code: 0x9e8b33 (General Inquiry)
+  12444.4 ms btmon         Length: 5.12s (0x04)
+  12444.4 ms btmon         Num responses: 0
+  12444.6 ms btmon > HCI Event: Command Status (0x0f) plen 4                                                                                #356 [hci0] 2026-12-16 02:28:40.264809
+  12444.6 ms btmon       Inquiry (0x01|0x0001) ncmd 1
+  12444.6 ms btmon         Status: Success (0x00)
+  12544.8 ms btmon > HCI Event: Extended Inquiry Result (0x2f) plen 255                                                                     #357 [hci0] 2026-12-16 02:28:40.365044
+  12544.8 ms btmon         Num responses: 1
+  12544.8 ms btmon         Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12544.8 ms btmon         Page scan repetition mode: R0 (0x00)
+  12544.8 ms btmon         Page period mode: P0 (0x00)
+  12544.8 ms btmon         Class: 0x000000
+  12544.8 ms btmon           Major class: Miscellaneous
+  12544.8 ms btmon           Minor class: 0x00
+  12544.8 ms btmon         Clock offset: 0x0000
+  12544.8 ms btmon         RSSI: -60 dBm (0xc4)
+  12544.8 ms btmon         Name (complete): BlueZ 5.72
+  12544.8 ms btmon         TX power: 0 dBm
+  12544.8 ms btmon         Device ID: USB Implementer's Forum assigned (0x0002)
+  12544.8 ms btmon           Vendor: Linux Foundation (0x1d6b)
+  12544.8 ms btmon           Product: 0x0246
+  12544.8 ms btmon           Version: 5.4.8 (0x0548)
+  12544.8 ms btmon         16-bit Service UUIDs (complete): 5 entries
+  12544.8 ms btmon           Generic Access Profile (0x1800)
+  12544.8 ms btmon           Generic Attribute Profile (0x1801)
+  12544.8 ms btmon           Device Information (0x180a)
+  12544.8 ms btmon           A/V Remote Control (0x110e)
+  12544.8 ms btmon           A/V Remote Control Target (0x110c)
+  12544.8 ms btmon @ MGMT Event: Device Found (0x0012) plen 56                                                                          {0x0001} [hci0] 2026-12-16 02:28:40.365057
+  12544.8 ms btmon @ MGMT Event: Device Found (0x0012) plen 56                                                                          {0x0002} [hci0] 2026-12-16 02:28:40.365057
+  12544.8 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12544.8 ms btmon         BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12544.8 ms btmon         RSSI: -60 dBm (0xc4)
+  12544.8 ms btmon         RSSI: -60 dBm (0xc4)
+  12544.8 ms btmon         Flags: 0x00000000
+  12544.8 ms btmon         Flags: 0x00000000
+  12544.8 ms btmon         Data length: 42
+  12544.8 ms btmon         Data length: 42
+  12544.8 ms btmon         Name (complete): BlueZ 5.72
+  12544.8 ms btmon         Name (complete): BlueZ 5.72
+  12544.8 ms btmon         TX power: 0 dBm
+  12544.8 ms btmon         TX power: 0 dBm
+  12544.8 ms btmon         Device ID: USB Implementer's Forum assigned (0x0002)
+  12544.8 ms btmon         Device ID: USB Implementer's Forum assigned (0x0002)
+  12544.8 ms btmon           Vendor: Linux Foundation (0x1d6b)
+  12544.8 ms btmon           Vendor: Linux Foundation (0x1d6b)
+  12544.8 ms btmon           Product: 0x0246
+  12544.8 ms btmon           Product: 0x0246
+  12544.8 ms btmon           Version: 5.4.8 (0x0548)
+  12544.8 ms btmon           Version: 5.4.8 (0x0548)
+  12544.8 ms btmon         16-bit Service UUIDs (complete): 5 entries
+  12544.8 ms btmon         16-bit Service UUIDs (complete): 5 entries
+  12544.8 ms btmon           Generic Access Profile (0x1800)
+  12544.8 ms btmon           Generic Access Profile (0x1800)
+  12544.8 ms btmon           Generic Attribute Profile (0x1801)
+  12544.8 ms btmon           Generic Attribute Profile (0x1801)
+  12544.8 ms btmon           Device Information (0x180a)
+  12544.8 ms btmon           Device Information (0x180a)
+  12544.8 ms btmon           A/V Remote Control (0x110e)
+  12544.8 ms btmon           A/V Remote Control (0x110e)
+  12544.8 ms btmon           A/V Remote Control Target (0x110c)
+  12544.8 ms btmon           A/V Remote Control Target (0x110c)
+  12544.8 ms btmon         Class: 0x000000
+  12544.8 ms btmon         Class: 0x000000
+  12544.8 ms btmon           Major class: Miscellaneous
+  12544.8 ms btmon           Major class: Miscellaneous
+  12544.8 ms btmon           Minor class: 0x00
+  12544.8 ms btmon           Minor class: 0x00
+  12545.0 ms bluetoothd bluetoothd[52]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0012
+  12545.0 ms bluetoothd bluetoothd[52]: src/adapter.c:device_found_callback() hci0 addr 00:AA:01:01:00:42, rssi -60 flags 0x0000 eir_len 42
+  12545.2 ms bluetoothd bluetoothd[52]: src/device.c:device_set_legacy() legacy 0
+  12545.3 ms bluetoothd bluetoothd[52]: src/device.c:device_set_rssi_with_delta() rssi -60 delta 187
+  12545.3 ms bluetoothd bluetoothd[52]: src/device.c:device_set_tx_power() tx_power 0
+  12545.4 ms bluetoothd bluetoothd[52]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
