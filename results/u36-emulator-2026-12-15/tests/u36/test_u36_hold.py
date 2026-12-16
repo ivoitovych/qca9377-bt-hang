@@ -46,6 +46,12 @@ SCEN = {
     "f": dict(pages=[1400, 2700, 4000], observe=30),
     "g": dict(pages=None, end_link=False, observe=20),
     "h": dict(pages=[8000], actions=[(3000, "restart")], observe=20),
+    # step 5
+    "A1": dict(pages=[8000], actions=[(3000, "kill")], observe=20),
+    "A2": dict(pages=[], actions=[(3000, "connect")], observe=15),
+    "A3": dict(pages=[1400], observe=14),
+    "i": dict(pages=[1400], link_only=True, observe=20),
+    "j": dict(legacy=True, observe=15),
 }
 
 DOWN = re.compile(r"Device ([0-9A-F:]{17}) disconnected, reason (\d+)")
@@ -55,7 +61,26 @@ BT = {
     "reject": re.compile(r"HCI Command: Reject Connection Request"),
     "mgmt_block": re.compile(r"MGMT Command: Block Device"),
     "mgmt_unblock": re.compile(r"MGMT Command: Unblock Device"),
+    "create_conn": re.compile(r"HCI Command: Create Connection"),
+    "conn_complete": re.compile(r"HCI Event: Connect Complete"),
+    "ev_blocked": re.compile(r"MGMT Event: Device Blocked"),
+    "ev_unblocked": re.compile(r"MGMT Event: Device Unblocked"),
+    "feat_event": re.compile(r"HCI Event: Read Remote Extended Features"),
+    "auth_complete": re.compile(r"HCI Event: Auth Complete"),
+    "name_req": re.compile(r"HCI Command: Remote Name Request"),
+    "mgmt_connected": re.compile(r"MGMT Event: Device Connected"),
 }
+POLICY = {
+    "bonded_acl": re.compile(r"Bonded BREDR ACL connected for"),
+    "grace_start": re.compile(r"Starting \d+ second grace period for"),
+    "grace_expired": re.compile(r"Grace period expired for"),
+    "grace_cancel": re.compile(r"Audio connected during grace period"),
+    "ending_returned": re.compile(r"Ending returned link of held device"),
+    "auth_while_held": re.compile(r"Authorization request while held"),
+    "auth_while_disc": re.compile(r"Authorization request while disconnecting"),
+    "connected_callback": re.compile(r"hci\d+ device [0-9A-F:]{17} connected eir_len"),
+}
+STATE = re.compile(r"device ([0-9A-F:]{17}) profile (\S+) state changed: (\S+) -> (\S+) ")
 HOLD = re.compile(r"Holding incoming BR/EDR connections of")
 RELEASE = re.compile(r"Releasing hold of .*\((\w+)\)")
 ERRLINE = re.compile(r"error|failed|critical|runtime error|Sanitizer", re.I)
@@ -75,9 +100,13 @@ def run(paired_hosts, caplog, sc, rep):
     time.sleep(1.5)
 
     host0.recorder.arm(host1.bdaddr)
-    host1.headset.arm(host0.bdaddr, reconnect=True,
-                      pages=cfg["pages"] if cfg["pages"] is not None else [],
-                      end_link=cfg.get("end_link", True))
+    if cfg.get("legacy"):
+        pg = None
+    else:
+        pg = cfg["pages"] if cfg["pages"] is not None else []
+    host1.headset.arm(host0.bdaddr, reconnect=True, pages=pg,
+                      end_link=cfg.get("end_link", True),
+                      link_only=cfg.get("link_only", False))
 
     t_call = host0.recorder.disconnect()
     acts = []
@@ -93,6 +122,8 @@ def run(paired_hosts, caplog, sc, rep):
             host0.recorder.set_prop("Blocked", False)
         elif what == "restart":
             host0.bluetoothd.restart()
+        elif what == "kill":
+            host0.bluetoothd.restart(hard=True)
         acts.append((ms(time.time_ns(), t_call), what))
     wait = (t_call + int(cfg["observe"] * 1e9) - time.time_ns()) / 1e9
     if wait > 0:
@@ -137,8 +168,61 @@ def run(paired_hosts, caplog, sc, rep):
     pages = [(ms(t, t_call), n, a) for t, n, a in hs_events
              if n.startswith("page") or n in ("link_down_seen", "end_link_cmd")]
 
+    # extra fields of step 5
+    pol = {k: [ms(t, t_call) for t, m in bd if p.search(m)]
+           for k, p in POLICY.items()}
+    states = [(ms(t, t_call), mm.group(2), mm.group(3), mm.group(4))
+              for t, m in bd for mm in [STATE.search(m)]
+              if mm and mm.group(1) == b1]
+    # time shown connected: Connected true to the next false (or to the end)
+    n_true = 0
+    total_conn_ms = 0.0
+    t_up = None
+    for t, val in connected_changes:
+        if val is True and t_up is None:
+            n_true += 1
+            t_up = t
+        elif val is False and t_up is not None:
+            total_conn_ms += t - t_up
+            t_up = None
+    if t_up is not None:
+        total_conn_ms += ms(t_end, t_call) - t_up
+    bearer_changes = [(ms(t, t_call), val) for t, path, iface, prop, val in rec_events
+                      if prop == "Connected" and "Bearer.BREDR1" in iface]
+    bearer_true = sum(1 for t, v in bearer_changes if v is True)
+    unblock_lines = [(ms(t, t_call), m[-90:]) for t, m in bd
+                     if re.search(r"unblock", m, re.I)]
+    # status lines after Create Connection / Connect Complete in the trace
+    conn_status = []
+    for i, (t, m) in enumerate(bm):
+        if BT["conn_complete"].search(m) or BT["create_conn"].search(m):
+            st = next((x for _, x in bm[i + 1:i + 6] if "Status:" in x), "")
+            conn_status.append((ms(t, t_call), re.sub(r"\x1b\[[0-9;]*m", "", m)[:40].strip(),
+                                re.sub(r"\x1b\[[0-9;]*m", "", st).strip()))
+    first_after = {}
+    if down is not None:
+        t_cc = next((t for t, m in bm if t > down and BT["conn_complete"].search(m)), None)
+        for k in ("feat_event", "auth_complete", "name_req", "mgmt_connected"):
+            first_after[k] = next((t for t, m in bm if t_cc is not None and t >= t_cc
+                                   and BT[k].search(m)), None)
+        first_after["conn_complete"] = t_cc
+    auth_before_features = bool(first_after.get("auth_complete") is not None and (
+        first_after.get("feat_event") is None
+        or first_after["auth_complete"] < first_after["feat_event"]))
+
     data = dict(
         scenario=sc, rep=rep, actions=acts,
+        policy=pol, profile_states=states, connected_true_count=n_true,
+        connected_total_ms=round(total_conn_ms, 1), unblock_lines=unblock_lines,
+        bearer_changes=bearer_changes, bearer_true_count=bearer_true,
+        conn_status=conn_status,
+        ev_blocked_ms=ev["ev_blocked"], ev_unblocked_ms=ev["ev_unblocked"],
+        create_conn_ms=ev["create_conn"],
+        hci_order={k: ms(v, t_call) for k, v in first_after.items()},
+        auth_before_features=auth_before_features,
+        mgmt_connected_seen=first_after.get("mgmt_connected") is not None,
+        accepted_links=len(ev["accept"]),
+        ended_links=len(pol["ending_returned"]),
         link_down_ms=ms(down, t_call), link_down_reason=reason,
         conn_request_ms=ev["conn_request"], accept_ms=ev["accept"],
         reject_ms=ev["reject"], mgmt_block_ms=ev["mgmt_block"],
@@ -216,3 +300,33 @@ def test_hold_g_own_timer_ends_link(paired_hosts, caplog, rep):
 @pytest.mark.parametrize("rep", range(REPS))
 def test_hold_h_restart_in_hold(paired_hosts, caplog, rep):
     run(paired_hosts, caplog, "h", rep)
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_hold_k1_hard_kill_in_hold(paired_hosts, caplog, rep):
+    run(paired_hosts, caplog, "A1", rep)
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_hold_k2_connect_in_hold_variant(paired_hosts, caplog, rep):
+    run(paired_hosts, caplog, "A2", rep)
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_hold_k3_mgmt_events(paired_hosts, caplog, rep):
+    run(paired_hosts, caplog, "A3", rep)
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_hold_i_link_only(paired_hosts, caplog, rep):
+    run(paired_hosts, caplog, "i", rep)
+
+
+@hosts_for()
+@pytest.mark.parametrize("rep", range(REPS))
+def test_hold_j_plain_pageback(paired_hosts, caplog, rep):
+    run(paired_hosts, caplog, "j", rep)

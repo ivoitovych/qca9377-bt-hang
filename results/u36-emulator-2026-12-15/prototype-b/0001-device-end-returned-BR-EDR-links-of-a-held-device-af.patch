@@ -1,0 +1,253 @@
+From cd4d32ce14cd17c5e0c57c50f4ec67ad63248a50 Mon Sep 17 00:00:00 2001
+From: u36 <>
+Date: Wed, 16 Dec 2026 01:02:43 +0100
+Subject: [PATCH] device: end returned BR/EDR links of a held device after
+ Disconnect (prototype B)
+
+After an explicit Disconnect, a BR/EDR link that returns from the device within DISCONNECT_HOLD_TIMER seconds of the link going down is ended at once, services are not authorized and the policy plugin does not start its grace period.
+---
+ plugins/policy.c |  4 +--
+ src/adapter.c    |  5 +++
+ src/bearer.c     |  3 ++
+ src/device.c     | 88 ++++++++++++++++++++++++++++++++++++++++++++++++
+ src/device.h     |  3 ++
+ 5 files changed, 101 insertions(+), 2 deletions(-)
+
+diff --git a/plugins/policy.c b/plugins/policy.c
+index c0004e7..44b6320 100644
+--- a/plugins/policy.c
++++ b/plugins/policy.c
+@@ -249,7 +249,7 @@ static bool policy_grace_timeout(gpointer user_data)
+ 
+ 	DBG("Grace period expired for %s", device_get_path(dev));
+ 
+-	if (policy_has_audio_profile(dev))
++	if (policy_has_audio_profile(dev) || device_is_held(dev))
+ 		return false;
+ 
+ 	err = btd_device_connect_services(dev, NULL);
+@@ -282,7 +282,7 @@ static void policy_connect_cb(struct btd_device *dev, uint8_t bdaddr_type)
+ 	if (!device_is_bonded(dev, BDADDR_BREDR))
+ 		return;
+ 
+-	if (policy_has_audio_profile(dev))
++	if (policy_has_audio_profile(dev) || device_is_held(dev))
+ 		return;
+ 
+ 	DBG("Bonded BREDR ACL connected for %s", device_get_path(dev));
+diff --git a/src/adapter.c b/src/adapter.c
+index b1ce325..54c5d83 100644
+--- a/src/adapter.c
++++ b/src/adapter.c
+@@ -8356,6 +8356,11 @@ static int adapter_authorize(struct btd_adapter *adapter, const bdaddr_t *dst,
+ 		return 0;
+ 	}
+ 
++	if (device_is_held(device)) {
++		DBG("Authorization request while held");
++		return 0;
++	}
++
+ 	/* Device connected? */
+ 	if (check_for_connection && !g_slist_find(adapter->connections, device))
+ 		btd_error(adapter->dev_id,
+diff --git a/src/bearer.c b/src/bearer.c
+index a0324c1..1ddf369 100644
+--- a/src/bearer.c
++++ b/src/bearer.c
+@@ -159,6 +159,7 @@ static DBusMessage *bearer_connect(DBusConnection *conn, DBusMessage *msg,
+ 	}
+ 
+ 	if (bearer->type == BDADDR_BREDR) {
++		device_release_incoming(device);
+ 		reply = device_connect_profiles(device, BDADDR_BREDR, msg,
+ 									NULL);
+ 		if (reply)
+@@ -202,6 +203,8 @@ static DBusMessage *bearer_disconnect(DBusConnection *conn, DBusMessage *msg,
+ 	/* Auto-connect is only done over LE */
+ 	if (bearer->type != BDADDR_BREDR)
+ 		device_pause_auto_connect(device);
++	else
++		device_hold_incoming(device);
+ 
+ 	if (msg)
+ 		queue_push_tail(bearer->disconnects, dbus_message_ref(msg));
+diff --git a/src/device.c b/src/device.c
+index 2d385ed..c45720f 100644
+--- a/src/device.c
++++ b/src/device.c
+@@ -67,6 +67,7 @@
+ #include "bearer.h"
+ 
+ #define DISCONNECT_TIMER	2
++#define DISCONNECT_HOLD_TIMER	10
+ #define DISCOVERY_TIMER		1
+ #define INVALID_FLAGS		0xff
+ 
+@@ -248,6 +249,8 @@ struct btd_device {
+ 	bool		connectable;
+ 	bool		cable_pairing;
+ 	unsigned int	disconn_timer;
++	unsigned int	hold_timer;		/* BR/EDR hold timer */
++	bool		hold_active;		/* returning links are ended */
+ 	unsigned int	discov_timer;
+ 	unsigned int	temporary_timer;	/* Temporary/disappear timer */
+ 	struct browse_req *browse;		/* service discover request */
+@@ -932,6 +935,9 @@ static void device_free(gpointer user_data)
+ 	if (device->disconn_timer)
+ 		timeout_remove(device->disconn_timer);
+ 
++	if (device->hold_timer)
++		timeout_remove(device->hold_timer);
++
+ 	if (device->discov_timer)
+ 		timeout_remove(device->discov_timer);
+ 
+@@ -1960,6 +1966,68 @@ static bool disconnect_all(gpointer user_data)
+ 	return FALSE;
+ }
+ 
++static void hold_release(struct btd_device *device, const char *reason)
++{
++	if (device->hold_timer) {
++		timeout_remove(device->hold_timer);
++		device->hold_timer = 0;
++	}
++
++	if (!device->hold_active)
++		return;
++
++	device->hold_active = false;
++
++	DBG("Releasing hold of %s (%s)", device->path, reason);
++}
++
++static bool hold_timeout(gpointer user_data)
++{
++	struct btd_device *device = user_data;
++
++	device->hold_timer = 0;
++	hold_release(device, "timeout");
++
++	return false;
++}
++
++static void hold_start_timer(struct btd_device *device)
++{
++	if (device->hold_timer)
++		timeout_remove(device->hold_timer);
++
++	device->hold_timer = timeout_add_seconds(DISCONNECT_HOLD_TIMER,
++						hold_timeout, device, NULL);
++}
++
++/* After an explicit disconnect, a BR/EDR link that comes back from the
++ * device is ended at once and no service is authorized, for a while.
++ */
++void device_hold_incoming(struct btd_device *device)
++{
++	if (!device->bredr)
++		return;
++
++	if (!device->hold_active) {
++		device->hold_active = true;
++		DBG("Holding incoming BR/EDR connections of %s", device->path);
++	}
++
++	/* otherwise the timer starts when the link goes down */
++	if (!device->bredr_state.connected)
++		hold_start_timer(device);
++}
++
++void device_release_incoming(struct btd_device *device)
++{
++	hold_release(device, "connect");
++}
++
++bool device_is_held(struct btd_device *device)
++{
++	return device->hold_active;
++}
++
+ int device_block(struct btd_device *device, gboolean update_only)
+ {
+ 	int err = 0;
+@@ -2411,6 +2479,8 @@ static DBusMessage *dev_disconnect(DBusConnection *conn, DBusMessage *msg,
+ 
+ 	device_pause_auto_connect(device);
+ 
++	device_hold_incoming(device);
++
+ 	device_request_disconnect(device, msg);
+ 
+ 	return NULL;
+@@ -2923,6 +2993,8 @@ static DBusMessage *dev_connect(DBusConnection *conn, DBusMessage *msg,
+ 	struct btd_device *dev = user_data;
+ 	uint8_t bdaddr_type;
+ 
++	hold_release(dev, "connect");
++
+ 	if (dev->bonding)
+ 		return btd_error_in_progress(msg);
+ 
+@@ -2987,6 +3059,8 @@ static DBusMessage *connect_profile(DBusConnection *conn, DBusMessage *msg,
+ 		return btd_error_invalid_args_str(msg,
+ 					ERR_BREDR_CONN_INVALID_ARGUMENTS);
+ 
++	hold_release(dev, "connect");
++
+ 	reply = device_connect_profiles(dev, BDADDR_BREDR, msg, uuid);
+ 	free(uuid);
+ 
+@@ -3977,6 +4051,14 @@ void device_add_connection(struct btd_device *dev, uint8_t bdaddr_type,
+ 	state->connected = true;
+ 	state->initiator = flags & BIT(3);
+ 
++	/* a link returning from a held device is ended at once */
++	if (bdaddr_type == BDADDR_BREDR && dev->hold_active &&
++							!state->initiator) {
++		DBG("Ending returned link of held device %s", dev->path);
++		btd_adapter_disconnect_device(dev->adapter, &dev->bdaddr,
++								BDADDR_BREDR);
++	}
++
+ 	if (dev->pending_accept)
+ 		device_accept_gatt_profiles(dev);
+ 
+@@ -4098,6 +4180,10 @@ void device_remove_connection(struct btd_device *device, uint8_t bdaddr_type,
+ 	device->pending_accept = false;
+ 	device->general_connect = FALSE;
+ 
++	/* count the hold time from the link going down */
++	if (bdaddr_type == BDADDR_BREDR && device->hold_active)
++		hold_start_timer(device);
++
+ 	device_set_svc_refreshed(device, false);
+ 
+ 	if (device->disconn_timer > 0) {
+@@ -5681,6 +5767,8 @@ void device_remove(struct btd_device *device, gboolean remove_stored)
+ {
+ 	DBG("Removing device %s", device->path);
+ 
++	hold_release(device, "removed");
++
+ 	if (device->auth_retry_id) {
+ 		device->auth_retry_id = 0;
+ 		timeout_remove(device->auth_retry_id);
+diff --git a/src/device.h b/src/device.h
+index 7fb06a3..d774181 100644
+--- a/src/device.h
++++ b/src/device.h
+@@ -163,6 +163,9 @@ void device_remove_connection(struct btd_device *device, uint8_t bdaddr_type,
+ 							uint8_t reason);
+ void device_request_disconnect(struct btd_device *device, DBusMessage *msg);
+ bool device_is_disconnecting(struct btd_device *device);
++void device_hold_incoming(struct btd_device *device);
++void device_release_incoming(struct btd_device *device);
++bool device_is_held(struct btd_device *device);
+ bool device_is_connecting(struct btd_device *device);
+ void device_set_ltk(struct btd_device *device, const uint8_t val[16],
+ 				bool central, uint8_t type, uint8_t enc_size);
+-- 
+2.43.0
+

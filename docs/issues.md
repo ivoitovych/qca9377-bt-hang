@@ -2690,6 +2690,26 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     again. Upstream's own bearer and A2DP tests give the same verdicts with and without it. Open: a hard
     kill of the daemon during a hold; outgoing connections by the daemon itself to a held address; other
     management clients seeing the events. A prototype for measuring, not yet a patch for sending.
+  - **Prototype B, three more checks on A, and the comparison, 2026-12-16** (the same folder, step 5).
+    *A correction first:* the block above says the eight tests were "all as expected", among them "a daemon
+    restart". In that test the page after the restart was accepted, but the connection was lost again 2 to
+    4 s later in 5 of 5 runs (the test's own media endpoint is gone after a restart: a reading, not checked),
+    and the kernel's entry was cleared by the new daemon's start-up, not by the old daemon's exit, whose
+    unblock never reached the kernel. Both were in the run's data; the record left them out.
+    *A, further:* after a hard kill the new daemon clears the entry at start (3 of 3); the kernel's list
+    refuses only incoming pages, so the daemon's own connections are not hindered (3 of 3); other
+    management clients see the hold as a block and an unblock (3 of 3).
+    *B* (let the link return and end it; a flag, a refusal of services, the policy timer gated): no profile
+    connected and no run ended connected in 45 runs, but the peer came back about six times in 10 s, each
+    time as a real link, `Connected` showed true for milliseconds on some of them, and 2 of 230 accepted
+    links were not ended because the management event was missing (BT-31); in one of those the link stayed
+    up 9.8 s, past the end of the hold.
+    *On the nine criteria fixed beforehand,* A is the one to take forward (our reading): the desktop never
+    shows the device connected and nothing depends on an event that can be missing. Its cost is an entry in
+    the kernel that the `Blocked` property does not show, seen by other management clients as a block, and
+    left in place while no daemon runs: the part to put plainly to the maintainer. Open before upstream
+    form: an adapter power cycle during a hold; a device connected only over LE; the removal path; the test
+    in upstream's own tools; one run with the real headset, on the owner's word; a second headset.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another

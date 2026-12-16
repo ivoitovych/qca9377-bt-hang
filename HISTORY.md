@@ -5390,6 +5390,12 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   fixes for U36 were set against nine criteria written before the comparison, and the first was being
   built when the owner asked for everything in hand to be written down at once, piece by piece, without
   re-reading; an addendum then checked that page against the files.
+- **Two prototypes, and a row that said too much (12-16).** The first candidate (refuse the page in the kernel
+  for ten seconds) passed its tests; the second (let the link return and end it) kept the profiles away but
+  let the peer return six times in ten seconds, and twice missed a link where the second defect had removed
+  the event it relied on. So the criteria written beforehand chose the first. A re-reading of the first
+  one's raw results the same night found that our own table had dropped a limit its run had reported; the
+  row was corrected with its date.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

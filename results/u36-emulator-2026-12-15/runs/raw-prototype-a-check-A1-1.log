@@ -1,0 +1,1503 @@
+# t0 = Disconnect call at 1797379650027176408 ns; ms after t0
+      0.6 ms  host0 bluetoothd  bluetoothd[72]: [:1.3:method_call] > org.freedesktop.DBus.Introspectable.Introspect [#3]
+      0.9 ms  host0 bluetoothd  bluetoothd[72]: [:1.3:method_return] < [#3]
+      1.8 ms  host0 bluetoothd  bluetoothd[72]: [:1.3:method_call] > org.bluez.Device1.Disconnect [#4]
+      2.2 ms  host0 bluetoothd  bluetoothd[72]: src/adapter.c:btd_adapter_block_address() hci0 00:AA:01:01:00:42
+      2.3 ms  host0 bluetoothd  bluetoothd[72]: src/device.c:device_hold_incoming() Holding incoming BR/EDR connections of /org/bluez/hci0/dev_00_AA_01_01_00_42
+      2.4 ms  host0 bluetoothd  bluetoothd[72]: src/service.c:change_state() 0x506000005ea0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: connected -> disconnecting (0)
+      2.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avrcp.c:avrcp_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      2.4 ms  host0 bluetoothd  bluetoothd[72]: src/service.c:change_state() 0x506000005fc0: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: connected -> disconnected (0)
+      2.4 ms  host0 bluetoothd  bluetoothd[72]: src/service.c:change_state() 0x506000005ea0: device 00:AA:01:01:00:42 profile avrcp-controller state changed: disconnecting -> disconnected (0)
+      2.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avrcp.c:controller_destroy() 0x5040000144d0
+      2.5 ms  host1 headset     armed {'reconnect': True, 'delay_ms': 1400, 'retries': 2, 'retry_gap_ms': 3000, 'trigger_extra_ms': 0, 'down_wait_ms': 3000, 'link_only': False, 'pages': [8000], 'end_link': True}
+      2.7 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/player.c:media_player_destroy() /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0
+      2.8 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      3.0 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaPlayer1 = None
+      3.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avrcp.c:target_destroy() 0x504000014390
+      3.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avctp.c:avctp_set_state() AVCTP Disconnected
+      3.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #250 [hci0] 2026-12-16 00:07:30.030607
+      3.4 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 14 len 4
+      3.4 ms  host0 btmon               Destination CID: 69
+      3.4 ms  host0 btmon               Source CID: 69
+      3.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #251 [hci0] 2026-12-16 00:07:30.030846
+      3.7 ms  host0 btmon               Num handles: 1
+      3.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      3.7 ms  host0 btmon               Count: 1
+      3.8 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #252 [hci0] 2026-12-16 00:07:30.030931
+      3.8 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 15 len 4
+      3.8 ms  host0 btmon               Destination CID: 68
+      3.8 ms  host0 btmon               Source CID: 68
+      4.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #253 [hci0] 2026-12-16 00:07:30.031162
+      4.0 ms  host0 btmon               Num handles: 1
+      4.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.0 ms  host0 btmon               Count: 1
+      4.0 ms  host0 bluetoothd  bluetoothd[72]: src/service.c:change_state() 0x506000006080: device 00:AA:01:01:00:42 profile a2dp-sink state changed: connected -> disconnecting (0)
+      4.1 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/a2dp.c:a2dp_sink_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      4.1 ms  host0 btmon       bluetoothd[72]: < ACL Data TX: Handle 1 flags 0x00 dlen 7                                                                #254 [hci0] 2026-12-16 00:07:30.031254
+      4.1 ms  host0 btmon             Channel: 65 len 3 [PSM 25 mode Basic (0x00)] {chan 1}
+      4.1 ms  host0 btmon             AVDTP: Close (0x08) Command (0x00) type 0x00 label 4 nosp 0
+      4.1 ms  host0 btmon               ACP SEID: 1
+      4.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #255 [hci0] 2026-12-16 00:07:30.031471
+      4.3 ms  host0 btmon               Num handles: 1
+      4.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.3 ms  host0 btmon               Count: 1
+      4.3 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+      4.3 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+      4.3 ms  host0 btmon       bluetoothd[72]: @ MGMT Command: Block Device (0x0026) plen 7                                                         {0x0001} [hci0] 2026-12-16 00:07:30.031499
+      4.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.3 ms  host0 btmon       @ MGMT Event: Device Blocked (0x0014) plen 7                                                                         {0x0002} [hci0] 2026-12-16 00:07:30.031501
+      4.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.3 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:07:30.031505
+      4.3 ms  host0 btmon             Block Device (0x0026) plen 7
+      4.3 ms  host0 btmon               Status: Success (0x00)
+      4.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.5 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #256 [hci0] 2026-12-16 00:07:30.031647
+      4.5 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 14 len 4
+      4.5 ms  host0 btmon               Destination CID: 69
+      4.5 ms  host0 btmon               Source CID: 69
+      4.5 ms  host0 bluetoothd  bluetoothd[72]: src/shared/mgmt.c:send_request() [0x0000] command 0x0026
+      4.6 ms  host0 bluetoothd  bluetoothd[72]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0026 complete: 0x00
+      4.8 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+      4.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #257 [hci0] 2026-12-16 00:07:30.032049
+      4.9 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 15 len 4
+      4.9 ms  host0 btmon               Destination CID: 68
+      4.9 ms  host0 btmon               Source CID: 68
+      5.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 6                                                                                #258 [hci0] 2026-12-16 00:07:30.032418
+      5.2 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+      5.2 ms  host0 btmon             AVDTP: Close (0x08) Response Accept (0x02) type 0x00 label 4 nosp 0
+      5.3 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:session_cb() 
+      5.3 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_parse_resp() CLOSE request succeeded
+      5.3 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: OPEN -> CLOSING
+      5.3 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #259 [hci0] 2026-12-16 00:07:30.032486
+      5.3 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 16 len 4
+      5.3 ms  host0 btmon               Destination CID: 67
+      5.3 ms  host0 btmon               Source CID: 67
+      5.6 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #260 [hci0] 2026-12-16 00:07:30.032728
+      5.6 ms  host0 btmon               Num handles: 1
+      5.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      5.6 ms  host0 btmon               Count: 1
+      5.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #261 [hci0] 2026-12-16 00:07:30.033099
+      5.9 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 16 len 4
+      5.9 ms  host0 btmon               Destination CID: 67
+      5.9 ms  host0 btmon               Source CID: 67
+      6.3 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:transport_cb() 
+      6.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/a2dp.c:close_cfm() Source 0x504000008ad0: Close_Cfm
+      6.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: CLOSING -> IDLE
+      6.5 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/a2dp.c:a2dp_stream_destroy() sep 0x506000004d00 stream 0x50b000005000
+      6.5 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+      6.9 ms  host0 bluetoothd  bluetoothd[72]: [:1.0:method_call] < org.bluez.MediaEndpoint1.ClearConfiguration
+      7.5 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      7.6 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+      7.6 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=1
+      7.6 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:set_disconnect_timer() timeout 0
+      8.1 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1/fd0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaTransport1 = None
+      8.2 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=2
+      8.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:connection_lost() Disconnected from 00:AA:01:01:00:42
+      8.4 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/sink.c:sink_set_state() State changed /org/bluez/hci0/dev_00_AA_01_01_00_42: SINK_STATE_CONNECTED -> SINK_STATE_DISCONNECTED
+      8.4 ms  host0 bluetoothd  bluetoothd[72]: src/service.c:change_state() 0x506000006080: device 00:AA:01:01:00:42 profile a2dp-sink state changed: disconnecting -> disconnected (0)
+      8.6 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/a2dp.c:channel_remove() chan 0x50600000b600
+      8.8 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      9.0 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaEndpoint1 = None
+      9.1 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+      9.1 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+      9.1 ms  host0 bluetoothd  bluetoothd[72]: profiles/audio/avdtp.c:avdtp_free() 0x51d000003c80
+      9.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #262 [hci0] 2026-12-16 00:07:30.036313
+      9.1 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 17 len 4
+      9.1 ms  host0 btmon               Destination CID: 65
+      9.1 ms  host0 btmon               Source CID: 65
+      9.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #263 [hci0] 2026-12-16 00:07:30.036614
+      9.4 ms  host0 btmon               Num handles: 1
+      9.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      9.4 ms  host0 btmon               Count: 1
+      9.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #264 [hci0] 2026-12-16 00:07:30.036882
+      9.7 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 17 len 4
+      9.7 ms  host0 btmon               Destination CID: 65
+      9.7 ms  host0 btmon               Source CID: 65
+     10.4 ms  host1 headset     transport_removed /org/bluez/hci0/dev_00_AA_01_00_00_42/fd0
+     17.5 ms  host1 headset     end_link_cmd None
+     30.8 ms  host0 btmon       > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #265 [hci0] 2026-12-16 00:07:30.057991
+     30.8 ms  host0 btmon               Status: Success (0x00)
+     30.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.8 ms  host0 btmon               Reason: Remote User Terminated Connection (0x13)
+     30.8 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 00:07:30.057998
+     30.8 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 00:07:30.057998
+     30.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.8 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     30.8 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     30.9 ms  host0 bluetoothd  bluetoothd[72]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+     31.1 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #266 [hci0] 2026-12-16 00:07:30.058300
+     31.1 ms  host0 btmon               Scan enable: Page Scan (0x02)
+     31.4 ms  host0 bluetoothd  bluetoothd[72]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 3
+     31.4 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #267 [hci0] 2026-12-16 00:07:30.058588
+     31.4 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+     31.4 ms  host0 btmon               Status: Success (0x00)
+     31.6 ms  host0 btmon       bluetoothd[72]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:30.058730
+     31.6 ms  host0 btmon       bluetoothd[72]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:30.058737
+     31.6 ms  host0 bluetoothd  bluetoothd[72]: src/adapter.c:adapter_remove_connection() 
+     32.1 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     32.2 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     32.3 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+     32.4 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.bluez.Device1.Disconnected
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: [:1.3:method_return] < [#4]
+     32.5 ms  host0 btmon       bluetoothd[72]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:30.059663
+     32.5 ms  host0 btmon       bluetoothd[72]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:30.059666
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: plugins/policy.c:disconnect_cb() reason 3
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 0 status 0xe
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: src/device.c:device_bonding_failed() status 14
+     32.5 ms  host0 bluetoothd  bluetoothd[72]: src/adapter.c:resume_discovery() 
+     32.9 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 ServicesResolved = False
+     33.1 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = False
+     33.2 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = False
+     35.5 ms  host1 headset     link_down_seen None
+     73.5 ms  host1 headset     end_link_done hci0 00:AA:01:00:00:42 type BR/EDR disconnected with reason 2
+00:AA:01:00:00:42 disconnected
+   3004.4 ms  host0 btmon       bluetoothd[72]: @ MGMT Close: bluetoothd                                                                                    {0x0001} 2026-12-16 00:07:33.031584
+   4053.0 ms  host0 bluetoothd  bluetoothd[77]: Bluetooth daemon 5.88
+   4053.4 ms  host0 btmon       bluetoothd[77]: = Bluetooth daemon 5.88                                                                                              2026-12-16 00:07:34.080591
+   4055.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config() parsing /run/bluetoothd-state-vih1gu4g/main.conf
+   4055.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.5 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.6 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “General”
+   4055.9 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “General”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “BR”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “LE”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “GATT”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “CSIS”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “CSIS”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “CSIS”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “CSIS”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “CSIS”
+   4056.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “AVDTP”
+   4056.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “AVDTP”
+   4056.8 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “AVRCP”
+   4057.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “AVRCP”
+   4057.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “Input”
+   4057.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_cs_role() Key file does not have group “ChannelSounding”
+   4057.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “ChannelSounding”
+   4057.0 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “ChannelSounding”
+   4057.1 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “AdvMon”
+   4057.2 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “HDT”
+   4057.3 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “HDT”
+   4057.3 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_string() Key file does not have group “HDT”
+   4057.3 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:parse_config_bool() Key file does not have group “HDT”
+   4063.3 ms  host0 btmon       bluetoothd[77]: @ MGMT Open: bluetoothd (privileged) version 1.23                                                           {0x0001} 2026-12-16 00:07:34.090507
+   4064.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_init() sending read version command
+   4066.6 ms  host0 bluetoothd  bluetoothd[77]: Starting SDP server
+   4069.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:register_device_id() Adding device id record for 0002:1d6b:0246:0558
+   4070.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:plugin_init() Loading builtin plugins
+   4070.4 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading hfp plugin
+   4070.6 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4070.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support hfp plugin
+   4070.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading asha plugin
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support asha plugin
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading gmap plugin
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support gmap plugin
+   4070.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading tmap plugin
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support tmap plugin
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading csip plugin
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support csip plugin
+   4070.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading ccp plugin
+   4071.1 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus testing not enabled
+   4071.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support ccp plugin
+   4071.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading micp plugin
+   4071.4 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/micp.c:micp_init() D-Bus experimental not enabled
+   4071.4 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support micp plugin
+   4071.4 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading vcp plugin
+   4071.6 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4071.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support vcp plugin
+   4071.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading mcp plugin
+   4071.7 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4071.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support mcp plugin
+   4071.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading bass plugin
+   4072.1 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4072.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support bass plugin
+   4072.3 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading bap plugin
+   4072.5 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4072.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support bap plugin
+   4072.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading rap plugin
+   4072.9 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4072.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support rap plugin
+   4073.0 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading fastpair plugin
+   4073.2 ms  host0 bluetoothd  bluetoothd[77]: src/profile.c:btd_profile_register() D-Bus experimental not enabled
+   4073.3 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:init_plugin() System does not support fastpair plugin
+   4073.3 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading battery plugin
+   4073.5 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin battery loaded
+   4073.5 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading deviceinfo plugin
+   4073.5 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin deviceinfo loaded
+   4073.5 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading scanparam plugin
+   4073.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin scanparam loaded
+   4073.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading gap plugin
+   4073.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin gap loaded
+   4073.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading hog plugin
+   4074.6 ms  host0 bluetoothd  bluetoothd[77]: profiles/input/suspend-none.c:suspend_init() 
+   4074.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin hog loaded
+   4074.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading input plugin
+   4075.0 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin input loaded
+   4075.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading network plugin
+   4075.5 ms  host0 bluetoothd  bluetoothd[77]: profiles/network/manager.c:read_config() Config options: Security=true
+   4075.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin network loaded
+   4075.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading avrcp plugin
+   4076.3 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/avrcp-player.c:avrcp_player_init() 
+   4076.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin avrcp loaded
+   4076.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading a2dp plugin
+   4077.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin a2dp loaded
+   4077.1 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading policy plugin
+   4077.6 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin policy loaded
+   4077.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading autopair plugin
+   4077.8 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin autopair loaded
+   4077.9 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Loading hostname plugin
+   4078.1 ms  host0 bluetoothd  bluetoothd[77]: plugins/hostname.c:read_transient_hostname() read transient hostname: 'hosts11.0'
+   4079.8 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4079.9 ms  host0 bluetoothd  bluetoothd[77]: [org.freedesktop.DBus:method_call] < org.freedesktop.DBus.AddMatch
+   4080.6 ms  host0 bluetoothd  bluetoothd[77]: [org.freedesktop.DBus:method_call] < org.freedesktop.DBus.StartServiceByName
+   4080.7 ms  host0 bluetoothd  bluetoothd[77]: src/plugin.c:add_plugin() Plugin hostname loaded
+   4080.7 ms  host0 bluetoothd  bluetoothd[77]: src/rfkill.c:rfkill_init() No RFKILL device available at '/dev/rfkill'
+   4080.7 ms  host0 bluetoothd  bluetoothd[77]: src/main.c:main() Entering main loop
+   4081.5 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Management Version Information (0x0001) plen 0                                         {0x0001} 2026-12-16 00:07:34.108647
+   4081.5 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                              {0x0001} 2026-12-16 00:07:34.108648
+   4081.5 ms  host0 btmon             Read Management Version Information (0x0001) plen 3
+   4081.5 ms  host0 btmon               Status: Success (0x00)
+   4081.5 ms  host0 btmon               Version: 1.23
+   4081.9 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0xffff] command 0x0001
+   4082.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0xffff] command 0x0001 complete: 0x00
+   4082.5 ms  host0 bluetoothd  bluetoothd[77]: Bluetooth management interface 1.23 initialized
+   4082.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_version_complete() sending read supported commands command
+   4082.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_version_complete() sending read index list command
+   4082.7 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Management Supported Commands (0x0002) plen 0                                          {0x0001} 2026-12-16 00:07:34.109918
+   4082.7 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 273                                                                            {0x0001} 2026-12-16 00:07:34.109919
+   4082.7 ms  host0 btmon             Read Management Supported Commands (0x0002) plen 270
+   4082.7 ms  host0 btmon               Status: Success (0x00)
+   4082.7 ms  host0 btmon               Commands: 89
+   4082.7 ms  host0 btmon                 Read Controller Index List (0x0003)
+   4082.7 ms  host0 btmon                 Read Controller Information (0x0004)
+   4082.7 ms  host0 btmon                 Set Powered (0x0005)
+   4082.7 ms  host0 btmon                 Set Discoverable (0x0006)
+   4082.7 ms  host0 btmon                 Set Connectable (0x0007)
+   4082.7 ms  host0 btmon                 Set Fast Connectable (0x0008)
+   4082.7 ms  host0 btmon                 Set Bondable (0x0009)
+   4082.7 ms  host0 btmon                 Set Link Security (0x000a)
+   4082.7 ms  host0 btmon                 Set Secure Simple Pairing (0x000b)
+   4082.7 ms  host0 btmon                 Set High Speed (0x000c)
+   4082.7 ms  host0 btmon                 Set Low Energy (0x000d)
+   4082.7 ms  host0 btmon                 Set Device Class (0x000e)
+   4082.7 ms  host0 btmon                 Set Local Name (0x000f)
+   4082.7 ms  host0 btmon                 Add UUID (0x0010)
+   4082.7 ms  host0 btmon                 Remove UUID (0x0011)
+   4082.7 ms  host0 btmon                 Load Link Keys (0x0012)
+   4082.7 ms  host0 btmon                 Load Long Term Keys (0x0013)
+   4082.7 ms  host0 btmon                 Disconnect (0x0014)
+   4082.7 ms  host0 btmon                 Get Connections (0x0015)
+   4082.7 ms  host0 btmon                 PIN Code Reply (0x0016)
+   4082.7 ms  host0 btmon                 PIN Code Negative Reply (0x0017)
+   4082.7 ms  host0 btmon                 Set IO Capability (0x0018)
+   4082.7 ms  host0 btmon                 Pair Device (0x0019)
+   4082.7 ms  host0 btmon                 Cancel Pair Device (0x001a)
+   4082.7 ms  host0 btmon                 Unpair Device (0x001b)
+   4082.7 ms  host0 btmon                 User Confirmation Reply (0x001c)
+   4082.7 ms  host0 btmon                 User Confirmation Negative Reply (0x001d)
+   4082.7 ms  host0 btmon                 User Passkey Reply (0x001e)
+   4082.7 ms  host0 btmon                 User Passkey Negative Reply (0x001f)
+   4082.7 ms  host0 btmon                 Read Local Out Of Band Data (0x0020)
+   4082.7 ms  host0 btmon                 Add Remote Out Of Band Data (0x0021)
+   4082.7 ms  host0 btmon                 Remove Remote Out Of Band Data (0x0022)
+   4082.7 ms  host0 btmon                 Start Discovery (0x0023)
+   4082.7 ms  host0 btmon                 Stop Discovery (0x0024)
+   4082.7 ms  host0 btmon                 Confirm Name (0x0025)
+   4082.7 ms  host0 btmon                 Block Device (0x0026)
+   4082.7 ms  host0 btmon                 Unblock Device (0x0027)
+   4082.7 ms  host0 btmon                 Set Device ID (0x0028)
+   4082.7 ms  host0 btmon                 Set Advertising (0x0029)
+   4082.7 ms  host0 btmon                 Set BR/EDR (0x002a)
+   4082.7 ms  host0 btmon                 Set Static Address (0x002b)
+   4082.7 ms  host0 btmon                 Set Scan Parameters (0x002c)
+   4082.7 ms  host0 btmon                 Set Secure Connections (0x002d)
+   4082.7 ms  host0 btmon                 Set Debug Keys (0x002e)
+   4082.7 ms  host0 btmon                 Set Privacy (0x002f)
+   4082.7 ms  host0 btmon                 Load Identity Resolving Keys (0x0030)
+   4082.7 ms  host0 btmon                 Get Connection Information (0x0031)
+   4082.7 ms  host0 btmon                 Get Clock Information (0x0032)
+   4082.7 ms  host0 btmon                 Add Device (0x0033)
+   4082.7 ms  host0 btmon                 Remove Device (0x0034)
+   4082.7 ms  host0 btmon                 Load Connection Parameters (0x0035)
+   4082.7 ms  host0 btmon                 Read Unconfigured Controller Index List (0x0036)
+   4082.7 ms  host0 btmon                 Read Controller Configuration Information (0x0037)
+   4082.7 ms  host0 btmon                 Set External Configuration (0x0038)
+   4082.7 ms  host0 btmon                 Set Public Address (0x0039)
+   4082.7 ms  host0 btmon                 Start Service Discovery (0x003a)
+   4082.7 ms  host0 btmon                 Read Local Out Of Band Extended Data (0x003b)
+   4082.7 ms  host0 btmon                 Read Extended Controller Index List (0x003c)
+   4082.7 ms  host0 btmon                 Read Advertising Features (0x003d)
+   4082.7 ms  host0 btmon                 Add Advertising (0x003e)
+   4082.7 ms  host0 btmon                 Remove Advertising (0x003f)
+   4082.7 ms  host0 btmon                 Get Advertising Size Information (0x0040)
+   4082.7 ms  host0 btmon                 Start Limited Discovery (0x0041)
+   4082.7 ms  host0 btmon                 Read Extended Controller Information (0x0042)
+   4082.7 ms  host0 btmon                 Set Appearance (0x0043)
+   4082.7 ms  host0 btmon                 Get PHY Configuration (0x0044)
+   4082.7 ms  host0 btmon                 Set PHY Configuration (0x0045)
+   4082.7 ms  host0 btmon                 Load Blocked Keys (0x0046)
+   4082.7 ms  host0 btmon                 Set Wideband Speech (0x0047)
+   4082.7 ms  host0 btmon                 Read Controller Capabilities (0x0048)
+   4082.7 ms  host0 btmon                 Read Experimental Features Information (0x0049)
+   4082.7 ms  host0 btmon                 Set Experimental Feature (0x004a)
+   4082.7 ms  host0 btmon                 Read Default System Configuration (0x004b)
+   4082.7 ms  host0 btmon                 Set Default System Configuration (0x004c)
+   4082.7 ms  host0 btmon                 Read Default Runtime Configuration (0x004d)
+   4082.7 ms  host0 btmon                 Set Default Runtime Configuration (0x004e)
+   4082.7 ms  host0 btmon                 Get Device Flags (0x004f)
+   4082.7 ms  host0 btmon                 Set Device Flags (0x0050)
+   4082.7 ms  host0 btmon                 Read Advertisement Monitor Features (0x0051)
+   4082.7 ms  host0 btmon                 Add Advertisement Patterns Monitor (0x0052)
+   4082.7 ms  host0 btmon                 Remove Advertisement Monitor (0x0053)
+   4082.7 ms  host0 btmon                 Add Extended Advertising Parameters (0x0054)
+   4082.7 ms  host0 btmon                 Add Extended Advertising Data (0x0055)
+   4082.7 ms  host0 btmon                 Add Advertisement Patterns Monitor With RSSI Threshold (0x0056)
+   4082.7 ms  host0 btmon                 Set Mesh Receiver (0x0057)
+   4082.7 ms  host0 btmon                 Read Mesh Features (0x0058)
+   4082.7 ms  host0 btmon                 Mesh Send (0x0059)
+   4082.7 ms  host0 btmon                 Reserved (0x005a)
+   4082.7 ms  host0 btmon                 Reserved (0x005b)
+   4082.7 ms  host0 btmon               Events: 44
+   4082.7 ms  host0 btmon                 Controller Error (0x0003)
+   4082.7 ms  host0 btmon                 Index Added (0x0004)
+   4082.7 ms  host0 btmon                 Index Removed (0x0005)
+   4082.7 ms  host0 btmon                 New Settings (0x0006)
+   4082.7 ms  host0 btmon                 Class Of Device Changed (0x0007)
+   4082.7 ms  host0 btmon                 Local Name Changed (0x0008)
+   4082.7 ms  host0 btmon                 New Link Key (0x0009)
+   4082.7 ms  host0 btmon                 New Long Term Key (0x000a)
+   4082.7 ms  host0 btmon                 Device Connected (0x000b)
+   4082.7 ms  host0 btmon                 Device Disconnected (0x000c)
+   4082.7 ms  host0 btmon                 Connect Failed (0x000d)
+   4082.7 ms  host0 btmon                 PIN Code Request (0x000e)
+   4082.7 ms  host0 btmon                 User Confirmation Request (0x000f)
+   4082.7 ms  host0 btmon                 User Passkey Request (0x0010)
+   4082.7 ms  host0 btmon                 Authentication Failed (0x0011)
+   4082.7 ms  host0 btmon                 Device Found (0x0012)
+   4082.7 ms  host0 btmon                 Discovering (0x0013)
+   4082.7 ms  host0 btmon                 Device Blocked (0x0014)
+   4082.7 ms  host0 btmon                 Device Unblocked (0x0015)
+   4082.7 ms  host0 btmon                 Device Unpaired (0x0016)
+   4082.7 ms  host0 btmon                 Passkey Notify (0x0017)
+   4082.7 ms  host0 btmon                 New Identity Resolving Key (0x0018)
+   4082.7 ms  host0 btmon                 New Signature Resolving Key (0x0019)
+   4082.7 ms  host0 btmon                 Device Added (0x001a)
+   4082.7 ms  host0 btmon                 Device Removed (0x001b)
+   4082.7 ms  host0 btmon                 New Connection Parameter (0x001c)
+   4082.7 ms  host0 btmon                 Unconfigured Index Added (0x001d)
+   4082.7 ms  host0 btmon                 Unconfigured Index Removed (0x001e)
+   4082.7 ms  host0 btmon                 New Configuration Options (0x001f)
+   4082.7 ms  host0 btmon                 Extended Index Added (0x0020)
+   4082.7 ms  host0 btmon                 Extended Index Removed (0x0021)
+   4082.7 ms  host0 btmon                 Local Out Of Band Extended Data Updated (0x0022)
+   4082.7 ms  host0 btmon                 Advertising Added (0x0023)
+   4082.7 ms  host0 btmon                 Advertising Removed (0x0024)
+   4082.7 ms  host0 btmon                 Extended Controller Information Changed (0x0025)
+   4082.7 ms  host0 btmon                 PHY Configuration Changed (0x0026)
+   4082.7 ms  host0 btmon                 Experimental Feature Changed (0x0027)
+   4082.7 ms  host0 btmon                 Device Flags Changed (0x002a)
+   4082.7 ms  host0 btmon                 Advertisement Monitor Added (0x002b)
+   4082.7 ms  host0 btmon                 Advertisement Monitor Removed (0x002c)
+   4082.7 ms  host0 btmon                 Controller Suspended (0x002d)
+   4082.7 ms  host0 btmon                 Controller Resumed (0x002e)
+   4082.7 ms  host0 btmon                 ADV Monitor Device Found (0x002f)
+   4082.7 ms  host0 btmon                 ADV Monitor Device Lost (0x0030)
+   4082.7 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0xffff] command 0x0002
+   4082.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0xffff] command 0x0002 complete: 0x00
+   4082.9 ms  host0 btmon       bluetoothd[77]: = Starting SDP server                                                                                                2026-12-16 00:07:34.110101
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() Number of commands: 89
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() Number of events: 44
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() enabling kernel-side connection control
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports the set_blocked_keys op
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports controller cap command
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports exp features
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports set system confic
+   4083.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports ext adv commands
+   4083.2 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_commands_complete() kernel supports suspend/resume events
+   4083.2 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Controller Index List (0x0003) plen 0                                                  {0x0001} 2026-12-16 00:07:34.110344
+   4083.2 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 7                                                                              {0x0001} 2026-12-16 00:07:34.110346
+   4083.2 ms  host0 btmon             Read Controller Index List (0x0003) plen 4
+   4083.2 ms  host0 btmon               Status: Success (0x00)
+   4083.2 ms  host0 btmon               Controllers: 1
+   4083.2 ms  host0 btmon                 hci0
+   4083.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0xffff] command 0x0003
+   4083.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0xffff] command 0x0003 complete: 0x00
+   4083.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_index_list_complete() Number of controllers: 1
+   4083.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_index_list_complete() Found index 0
+   4083.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:index_added() index 0
+   4084.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:reset_adv_monitors() sending remove Adv Monitor command with handle 0
+   4084.5 ms  host0 bluetoothd  bluetoothd[77]: src/rfkill.c:rfkill_get_blocked() Failed to open RFKILL control device
+   4084.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() System name: BlueZ 5.88
+   4084.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() Major class: 0
+   4084.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() Minor class: 0
+   4084.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() Modalias: usb:v1D6Bp0246d0558
+   4084.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() Discoverable timeout: 180 seconds
+   4084.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_new() Pairable timeout: 0 seconds
+   4084.9 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Remove Advertisement Monitor (0x0053) plen 2                                         {0x0001} [hci0] 2026-12-16 00:07:34.112051
+   4084.9 ms  host0 btmon               Handle: 0
+   4084.9 ms  host0 btmon       @ MGMT Event: Advertisement Monitor Removed (0x002c) plen 2                                                          {0x0002} [hci0] 2026-12-16 00:07:34.112057
+   4084.9 ms  host0 btmon               Handle: 0
+   4084.9 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 5                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.112060
+   4084.9 ms  host0 btmon             Remove Advertisement Monitor (0x0053) plen 2
+   4084.9 ms  host0 btmon               Status: Success (0x00)
+   4084.9 ms  host0 btmon               Handle: 0
+   4084.9 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0053
+   4085.0 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0053 complete: 0x00
+   4085.4 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:reset_adv_monitors_complete() Removed all Adv Monitors
+   4085.5 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Experimental Features Information (0x0049) plen 0                               {0x0001} [hci0] 2026-12-16 00:07:34.112639
+   4085.5 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 85                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.112644
+   4085.5 ms  host0 btmon             Read Experimental Features Information (0x0049) plen 82
+   4085.5 ms  host0 btmon               Status: Success (0x00)
+   4085.5 ms  host0 btmon               Features: 4
+   4085.5 ms  host0 btmon               UUID: BlueZ Experimental Debug
+   4085.5 ms  host0 btmon               Flags: 0x00000000
+   4085.5 ms  host0 btmon               UUID: BlueZ Experimental Simultaneous Central and Peripheral
+   4085.5 ms  host0 btmon               Flags: 0x00000000
+   4085.5 ms  host0 btmon               UUID: BlueZ Experimental ISO Socket
+   4085.5 ms  host0 btmon               Flags: 0x00000000
+   4085.5 ms  host0 btmon               UUID: Vendor specific
+   4085.5 ms  host0 btmon               Flags: 0x00000000
+   4085.5 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0049
+   4085.5 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0049 complete: 0x00
+   4085.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_exp_features_complete() index 0 status 0x00
+   4085.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_exp_features_complete() [experimental-feature UUID] flags 0 action 0
+   4085.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_exp_features_complete() [experimental-feature UUID] flags 0 action 0
+   4085.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_exp_features_complete() [experimental-feature UUID] flags 0 action 0
+   4085.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_info() sending read info command for index 0
+   4085.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Controller Information (0x0004) plen 0                                          {0x0001} [hci0] 2026-12-16 00:07:34.113012
+   4085.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 283                                                                     {0x0001} [hci0] 2026-12-16 00:07:34.113014
+   4085.8 ms  host0 btmon             Read Controller Information (0x0004) plen 280
+   4085.8 ms  host0 btmon               Status: Success (0x00)
+   4085.8 ms  host0 btmon               Address: 00:AA:01:00:00:42 (Intel Corporation)
+   4085.8 ms  host0 btmon               Version: Bluetooth 5.2 (0x0b)
+   4085.8 ms  host0 btmon               Manufacturer: The Linux Foundation (1521)
+   4085.8 ms  host0 btmon               Supported settings: 0x01fdbeff
+   4085.8 ms  host0 btmon                 Powered
+   4085.8 ms  host0 btmon                 Connectable
+   4085.8 ms  host0 btmon                 Fast Connectable
+   4085.8 ms  host0 btmon                 Discoverable
+   4085.8 ms  host0 btmon                 Bondable
+   4085.8 ms  host0 btmon                 Link Security
+   4085.8 ms  host0 btmon                 Secure Simple Pairing
+   4085.8 ms  host0 btmon                 BR/EDR
+   4085.8 ms  host0 btmon                 Low Energy
+   4085.8 ms  host0 btmon                 Advertising
+   4085.8 ms  host0 btmon                 Secure Connections
+   4085.8 ms  host0 btmon                 Debug Keys
+   4085.8 ms  host0 btmon                 Privacy
+   4085.8 ms  host0 btmon                 Static Address
+   4085.8 ms  host0 btmon                 PHY Configuration
+   4085.8 ms  host0 btmon                 CIS Central
+   4085.8 ms  host0 btmon                 CIS Peripheral
+   4085.8 ms  host0 btmon                 ISO Broadcaster
+   4085.8 ms  host0 btmon                 Sync Receiver
+   4085.8 ms  host0 btmon                 Unknown settings (0x01c00000)
+   4085.8 ms  host0 btmon               Current settings: 0x01fc0ad1
+   4085.8 ms  host0 btmon                 Powered
+   4085.8 ms  host0 btmon                 Bondable
+   4085.8 ms  host0 btmon                 Secure Simple Pairing
+   4085.8 ms  host0 btmon                 BR/EDR
+   4085.8 ms  host0 btmon                 Low Energy
+   4085.8 ms  host0 btmon                 Secure Connections
+   4085.8 ms  host0 btmon                 CIS Central
+   4085.8 ms  host0 btmon                 CIS Peripheral
+   4085.8 ms  host0 btmon                 ISO Broadcaster
+   4085.8 ms  host0 btmon                 Sync Receiver
+   4085.8 ms  host0 btmon                 Unknown settings (0x01c00000)
+   4085.8 ms  host0 btmon               Class: 0x080000
+   4085.8 ms  host0 btmon                 Major class: Miscellaneous
+   4085.8 ms  host0 btmon                 Minor class: 0x00
+   4085.8 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4085.8 ms  host0 btmon               Name: BlueZ 5.88
+   4085.8 ms  host0 btmon               Short name: 
+   4085.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0004
+   4085.9 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0004 complete: 0x00
+   4086.3 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:read_info_complete() index 0 status 0x00
+   4086.4 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:clear_uuids() sending clear uuids command for index 0
+   4086.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:clear_devices() sending clear devices command for index 0
+   4086.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_privacy() sending set privacy command for index 0
+   4086.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_privacy() setting privacy mode 0x00 for index 0
+   4087.2 ms  host0 bluetoothd  bluetoothd[77]: src/battery.c:manager_new() 
+   4087.3 ms  host0 bluetoothd  bluetoothd[77]: Battery Provider Manager created
+   4087.5 ms  host0 bluetoothd  bluetoothd[77]: src/ranging.c:manager_new() 
+   4087.6 ms  host0 bluetoothd  bluetoothd[77]: Ranging Provider Manager created
+   4089.9 ms  host0 bluetoothd  bluetoothd[77]: src/gatt-database.c:btd_gatt_database_new() GATT Manager registered for adapter: /org/bluez/hci0
+   4093.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+   4094.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10001
+   4094.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000007-0000-1000-8000-00805f9
+   4094.2 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+   4094.2 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+   4094.2 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001800-0000-1000-8000-00805f9
+   4094.4 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4094.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10002
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000007-0000-1000-8000-00805f9
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001801-0000-1000-8000-00805f9
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4095.0 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10003
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000007-0000-1000-8000-00805f9
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000180a-0000-1000-8000-00805f9
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4095.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4095.6 ms  host0 bluetoothd  bluetoothd[77]: src/advertising.c:btd_adv_manager_new() LE Advertising Manager created for adapter: /org/bluez/hci0
+   4097.2 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/a2dp.c:media_server_probe() path /org/bluez/hci0
+   4097.5 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:policy_adapter_probe() 
+   4097.6 ms  host0 bluetoothd  bluetoothd[77]: plugins/hostname.c:hostname_probe() 
+   4098.2 ms  host0 bluetoothd  bluetoothd[77]: profiles/network/manager.c:panu_server_probe() path /org/bluez/hci0
+   4098.6 ms  host0 bluetoothd  bluetoothd[77]: profiles/network/server.c:server_register() Registered interface org.bluez.NetworkServer1 on path /org/bluez/hci0
+   4098.7 ms  host0 bluetoothd  bluetoothd[77]: profiles/network/manager.c:gn_server_probe() path /org/bluez/hci0
+   4098.7 ms  host0 bluetoothd  bluetoothd[77]: profiles/network/manager.c:nap_server_probe() path /org/bluez/hci0
+   4098.8 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/avrcp.c:avrcp_controller_server_probe() path /org/bluez/hci0
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10004
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110f-0000-1000-8000-00805f9
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4099.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4099.9 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/avrcp.c:avrcp_target_server_probe() path /org/bluez/hci0
+   4099.9 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_add() /org/bluez/hci0
+   4100.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Adding record with handle 0x10005
+   4100.0 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000017-0000-1000-8000-00805f9
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00000100-0000-1000-8000-00805f9
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 00001002-0000-1000-8000-00805f9
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110c-0000-1000-8000-00805f9
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/sdpd-service.c:add_record_to_server() Record pattern UUID 0000110e-0000-1000-8000-00805f9
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4100.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4100.3 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/a2dp.c:a2dp_sink_server_probe() path /org/bluez/hci0
+   4100.4 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/a2dp.c:a2dp_source_server_probe() path /org/bluez/hci0
+   4100.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:btd_adapter_unblock_address() hci0 00:00:00:00:00:00
+   4102.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:get_ltk_info() 00:AA:01:01:00:42
+   4102.2 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:get_peripheral_ltk_info() 00:AA:01:01:00:42
+   4102.9 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_create_from_storage() address 00:AA:01:01:00:42
+   4103.1 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_new() address 00:AA:01:01:00:42
+   4103.8 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_new() Creating device /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4106.9 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:btd_device_set_temporary() temporary 0
+   4107.6 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_set_bonded() setting bonded for device to true
+   4107.9 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_link_keys() hci0 keys 1 debug_keys 0
+   4107.9 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_ltks() hci0 keys 1
+   4108.3 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_set_bonded() setting bonded for device to true
+   4108.4 ms  host0 btmon       bluetoothd[77]: = Bluetooth management interface 1.23 initialized                                                                    2026-12-16 00:07:34.135583
+   4108.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_irks() hci0 irks 0
+   4108.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_conn_params() hci0 conn params 0
+   4109.4 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:change_state() 0x506000004b80: device 00:AA:01:01:00:42 profile deviceinfo state changed: unavailable -> disconnected (0)
+   4110.1 ms  host0 bluetoothd  bluetoothd[77]: profiles/gap/gas.c:gap_probe() GAP profile probe (00:AA:01:01:00:42)
+   4110.5 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:change_state() 0x506000004be0: device 00:AA:01:01:00:42 profile gap-profile state changed: unavailable -> disconnected (0)
+   4110.6 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/avrcp.c:avrcp_controller_probe() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4110.8 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/control.c:control_init() Registered interface org.bluez.MediaControl1 on path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4110.9 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:btd_service_ref() 0x506000004c40: ref=2
+   4110.9 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:change_state() 0x506000004c40: device 00:AA:01:01:00:42 profile avrcp-controller state changed: unavailable -> disconnected (0)
+   4111.0 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/avrcp.c:avrcp_target_probe() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4111.0 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:btd_service_ref() 0x506000004d60: ref=2
+   4111.0 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:change_state() 0x506000004d60: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: unavailable -> disconnected (0)
+   4111.1 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/a2dp.c:a2dp_sink_probe() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4111.2 ms  host0 bluetoothd  bluetoothd[77]: profiles/audio/sink.c:sink_init() /org/bluez/hci0/dev_00_AA_01_01_00_42
+   4111.4 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:btd_service_ref() 0x506000004e20: ref=2
+   4111.7 ms  host0 bluetoothd  bluetoothd[77]: src/service.c:change_state() 0x506000004e20: device 00:AA:01:01:00:42 profile a2dp-sink state changed: unavailable -> disconnected (0)
+   4113.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_connections() sending get connections command for index 0
+   4113.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_service_insert() /org/bluez/hci0
+   4113.6 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_uuid() sending add uuid command for index 0
+   4113.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_did() hci0 source 2 vendor 1d6b product 246 version 558
+   4113.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_register() Adapter /org/bluez/hci0 registered
+   4113.9 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_dev_class() sending set device class command for index 0
+   4113.9 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_name() sending set local name command for index 0
+   4114.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_set_power_state() on
+   4114.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_start() adapter /org/bluez/hci0 has been enabled
+   4114.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:trigger_passive_scanning() 
+   4114.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Remove UUID (0x0011) plen 16                                                         {0x0001} [hci0] 2026-12-16 00:07:34.141971
+   4114.8 ms  host0 btmon               UUID: Vendor specific
+   4114.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.141974
+   4114.8 ms  host0 btmon             Remove UUID (0x0011) plen 3
+   4114.8 ms  host0 btmon               Status: Success (0x00)
+   4114.8 ms  host0 btmon               Class: 0x080000
+   4114.8 ms  host0 btmon                 Major class: Miscellaneous
+   4114.8 ms  host0 btmon                 Minor class: 0x00
+   4114.8 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4114.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0011
+   4114.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0011 complete: 0x00
+   4114.9 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Remove Device (0x0034) plen 7                                                        {0x0001} [hci0] 2026-12-16 00:07:34.142121
+   4114.9 ms  host0 btmon               BR/EDR Address: 00:00:00:00:00:00 (OUI 00-00-00)
+   4114.9 ms  host0 btmon       @ MGMT Event: Device Removed (0x001b) plen 7                                                                         {0x0002} [hci0] 2026-12-16 00:07:34.142123
+   4114.9 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4114.9 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.142126
+   4114.9 ms  host0 btmon             Remove Device (0x0034) plen 7
+   4114.9 ms  host0 btmon               Status: Success (0x00)
+   4114.9 ms  host0 btmon               BR/EDR Address: 00:00:00:00:00:00 (OUI 00-00-00)
+   4115.0 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #268 [hci0] 2026-12-16 00:07:34.142134
+   4115.0 ms  host0 btmon               Scan enable: No Scans (0x00)
+   4115.1 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #269 [hci0] 2026-12-16 00:07:34.142313
+   4115.1 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+   4115.1 ms  host0 btmon               Status: Success (0x00)
+   4115.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0034
+   4115.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0034 complete: 0x00
+   4115.2 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Set Privacy (0x002f) plen 17                                                         {0x0001} [hci0] 2026-12-16 00:07:34.142398
+   4115.2 ms  host0 btmon               Privacy: Disabled (0x00)
+   4115.2 ms  host0 btmon               Key: 00000000000000000000000000000000
+   4115.2 ms  host0 btmon       @ MGMT Event: Command Status (0x0002) plen 3                                                                         {0x0001} [hci0] 2026-12-16 00:07:34.142400
+   4115.2 ms  host0 btmon             Set Privacy (0x002f)
+   4115.2 ms  host0 btmon               Status: Rejected (0x0b)
+   4115.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x002f
+   4115.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x2f status: 0x0b
+   4115.4 ms  host0 bluetoothd  bluetoothd[77]: Failed to set privacy: Rejected (0x0b)
+   4115.4 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.142565
+   4115.4 ms  host0 btmon               UUID: Generic Access Profile
+   4115.4 ms  host0 btmon               Service class: 0x00
+   4115.4 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.142570
+   4115.4 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4115.4 ms  host0 btmon               Status: Success (0x00)
+   4115.4 ms  host0 btmon               Class: 0x080000
+   4115.4 ms  host0 btmon                 Major class: Miscellaneous
+   4115.4 ms  host0 btmon                 Minor class: 0x00
+   4115.4 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4115.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4115.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4115.6 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.142753
+   4115.6 ms  host0 btmon               UUID: Generic Attribute Profile
+   4115.6 ms  host0 btmon               Service class: 0x00
+   4115.6 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.142756
+   4115.6 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4115.6 ms  host0 btmon               Status: Success (0x00)
+   4115.6 ms  host0 btmon               Class: 0x080000
+   4115.6 ms  host0 btmon                 Major class: Miscellaneous
+   4115.6 ms  host0 btmon                 Minor class: 0x00
+   4115.6 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4115.6 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4115.6 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4115.6 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.142791
+   4115.6 ms  host0 btmon               UUID: Device Information
+   4115.6 ms  host0 btmon               Service class: 0x00
+   4115.7 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.142868
+   4115.7 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4115.7 ms  host0 btmon               Status: Success (0x00)
+   4115.7 ms  host0 btmon               Class: 0x080000
+   4115.7 ms  host0 btmon                 Major class: Miscellaneous
+   4115.7 ms  host0 btmon                 Minor class: 0x00
+   4115.7 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4115.7 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4115.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4115.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Advertising Features (0x003d) plen 0                                            {0x0001} [hci0] 2026-12-16 00:07:34.142943
+   4115.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 11                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.142944
+   4115.8 ms  host0 btmon             Read Advertising Features (0x003d) plen 8
+   4115.8 ms  host0 btmon               Status: Success (0x00)
+   4115.8 ms  host0 btmon               Flags: 0x0001ffff
+   4115.8 ms  host0 btmon                 Switch into Connectable mode
+   4115.8 ms  host0 btmon                 Advertise as Discoverable
+   4115.8 ms  host0 btmon                 Advertise as Limited Discoverable
+   4115.8 ms  host0 btmon                 Add Flags field to Advertising Data
+   4115.8 ms  host0 btmon                 Add TX Power field to Advertising Data
+   4115.8 ms  host0 btmon                 Add Appearance field to Scan Response
+   4115.8 ms  host0 btmon                 Add Local Name in Scan Response
+   4115.8 ms  host0 btmon                 Advertise in 1M on Secondary channel
+   4115.8 ms  host0 btmon                 Advertise in 2M on Secondary channel
+   4115.8 ms  host0 btmon                 Advertise in CODED on Secondary channel
+   4115.8 ms  host0 btmon                 Support setting Tx Power
+   4115.8 ms  host0 btmon                 Support HW offload
+   4115.8 ms  host0 btmon                 Use provided duration parameter
+   4115.8 ms  host0 btmon                 Use provided timeout parameter
+   4115.8 ms  host0 btmon                 Use provided interval parameters
+   4115.8 ms  host0 btmon                 Use provided tx power parameter
+   4115.8 ms  host0 btmon                 Contain Scan Response Data
+   4115.8 ms  host0 btmon               Advertising data length: 251
+   4115.8 ms  host0 btmon               Scan response length: 251
+   4115.8 ms  host0 btmon               Max instances: 3
+   4115.8 ms  host0 btmon               Instances: 0
+   4115.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x003d
+   4115.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x003d complete: 0x00
+   4116.1 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Read Controller Capabilities (0x0048) plen 0                                         {0x0001} [hci0] 2026-12-16 00:07:34.143266
+   4116.1 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 16                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.143268
+   4116.1 ms  host0 btmon             Read Controller Capabilities (0x0048) plen 13
+   4116.1 ms  host0 btmon               Status: Success (0x00)
+   4116.1 ms  host0 btmon               0b 00 02 01 0e 03 03 10 00 03 04 de 07           .............   
+   4116.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0048
+   4116.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0048 complete: 0x00
+   4116.3 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.143481
+   4116.3 ms  host0 btmon               UUID: A/V Remote Control
+   4116.3 ms  host0 btmon               Service class: 0x00
+   4116.3 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.143484
+   4116.3 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4116.3 ms  host0 btmon               Status: Success (0x00)
+   4116.3 ms  host0 btmon               Class: 0x080000
+   4116.3 ms  host0 btmon                 Major class: Miscellaneous
+   4116.3 ms  host0 btmon                 Minor class: 0x00
+   4116.3 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4116.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4116.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4116.4 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.143531
+   4116.4 ms  host0 btmon               UUID: A/V Remote Control Target
+   4116.4 ms  host0 btmon               Service class: 0x00
+   4116.4 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.143534
+   4116.4 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4116.4 ms  host0 btmon               Status: Success (0x00)
+   4116.4 ms  host0 btmon               Class: 0x080000
+   4116.4 ms  host0 btmon                 Major class: Miscellaneous
+   4116.4 ms  host0 btmon                 Minor class: 0x00
+   4116.4 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4116.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4116.5 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4116.6 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Unblock Device (0x0027) plen 7                                                       {0x0001} [hci0] 2026-12-16 00:07:34.143817
+   4116.6 ms  host0 btmon               BR/EDR Address: 00:00:00:00:00:00 (OUI 00-00-00)
+   4116.6 ms  host0 btmon       @ MGMT Event: Device Unblocked (0x0015) plen 7                                                                       {0x0002} [hci0] 2026-12-16 00:07:34.143818
+   4116.6 ms  host0 btmon               BR/EDR Address: 00:00:00:00:00:00 (OUI 00-00-00)
+   4116.6 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.143820
+   4116.6 ms  host0 btmon             Unblock Device (0x0027) plen 7
+   4116.6 ms  host0 btmon               Status: Success (0x00)
+   4116.6 ms  host0 btmon               BR/EDR Address: 00:00:00:00:00:00 (OUI 00-00-00)
+   4116.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0027
+   4116.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0027 complete: 0x00
+   4116.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add Device (0x0033) plen 8                                                           {0x0001} [hci0] 2026-12-16 00:07:34.143990
+   4116.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4116.8 ms  host0 btmon               Action: Allow incoming connection (0x01)
+   4116.8 ms  host0 btmon       @ MGMT Event: Device Added (0x001a) plen 8                                                                           {0x0002} [hci0] 2026-12-16 00:07:34.143992
+   4116.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4116.8 ms  host0 btmon               Action: Allow incoming connection (0x01)
+   4116.8 ms  host0 btmon       @ MGMT Event: Device Flags Changed (0x002a) plen 15                                                                  {0x0001} [hci0] 2026-12-16 00:07:34.143994
+   4116.8 ms  host0 btmon       @ MGMT Event: Device Flags Changed (0x002a) plen 15                                                                  {0x0002} [hci0] 2026-12-16 00:07:34.143994
+   4116.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4116.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4116.8 ms  host0 btmon               Supported Flags: 0x0000000e
+   4116.8 ms  host0 btmon               Supported Flags: 0x0000000e
+   4116.8 ms  host0 btmon                 Device Privacy Mode
+   4116.8 ms  host0 btmon                 Device Privacy Mode
+   4116.8 ms  host0 btmon                 Unknown Flags (0x0000000c)
+   4116.8 ms  host0 btmon                 Unknown Flags (0x0000000c)
+   4116.8 ms  host0 btmon               Current Flags: 0x00000000
+   4116.8 ms  host0 btmon               Current Flags: 0x00000000
+   4116.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:07:34.143995
+   4116.8 ms  host0 btmon             Add Device (0x0033) plen 7
+   4116.8 ms  host0 btmon               Status: Success (0x00)
+   4116.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4116.8 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #270 [hci0] 2026-12-16 00:07:34.144000
+   4116.8 ms  host0 btmon               Scan enable: Page Scan (0x02)
+   4117.0 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #271 [hci0] 2026-12-16 00:07:34.144132
+   4117.0 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+   4117.0 ms  host0 btmon               Status: Success (0x00)
+   4117.0 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0033
+   4117.0 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x002a
+   4117.5 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0033 complete: 0x00
+   4117.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:add_accept_list_complete() 00:AA:01:01:00:42 added to kernel accept list
+   4117.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Load Link Keys (0x0012) plen 28                                                      {0x0001} [hci0] 2026-12-16 00:07:34.144978
+   4117.8 ms  host0 btmon               Debug keys: Disabled (0x00)
+   4117.8 ms  host0 btmon               Keys: 1
+   4117.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4117.8 ms  host0 btmon               Key type: Authenticated Combination key from P-256 (0x08)
+   4117.8 ms  host0 btmon               Link key: 00010203040506070809000102030405
+   4117.8 ms  host0 btmon               PIN length: 0
+   4117.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.144980
+   4117.8 ms  host0 btmon             Load Link Keys (0x0012) plen 0
+   4117.8 ms  host0 btmon               Status: Success (0x00)
+   4117.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0012
+   4117.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0012 complete: 0x00
+   4118.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_link_keys_complete() link keys loaded for hci0
+   4118.1 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Load Long Term Keys (0x0013) plen 38                                                 {0x0001} [hci0] 2026-12-16 00:07:34.145288
+   4118.1 ms  host0 btmon               Keys: 1
+   4118.1 ms  host0 btmon               LE Address: 00:AA:01:01:00:42 (Intel Corporation)
+   4118.1 ms  host0 btmon               Key type: Authenticated key from P-256 (0x03)
+   4118.1 ms  host0 btmon               Central: 0x00
+   4118.1 ms  host0 btmon               Encryption size: 16
+   4118.1 ms  host0 btmon               Diversifier: 0000
+   4118.1 ms  host0 btmon               Randomizer: 0000000000000000
+   4118.1 ms  host0 btmon               Key: 79bc1132138a4169e2b3cc5eeb095ee8
+   4118.1 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.145289
+   4118.1 ms  host0 btmon             Load Long Term Keys (0x0013) plen 0
+   4118.1 ms  host0 btmon               Status: Success (0x00)
+   4118.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0013
+   4118.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0013 complete: 0x00
+   4118.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_ltks_complete() LTKs loaded for hci0
+   4118.2 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Load Identity Resolving Keys (0x0030) plen 2                                         {0x0001} [hci0] 2026-12-16 00:07:34.145328
+   4118.2 ms  host0 btmon               Keys: 0
+   4118.2 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.145329
+   4118.2 ms  host0 btmon             Load Identity Resolving Keys (0x0030) plen 0
+   4118.2 ms  host0 btmon               Status: Success (0x00)
+   4118.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0030
+   4118.2 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0030 complete: 0x00
+   4118.3 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_irks_complete() IRKs loaded for hci0
+   4118.3 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Load Connection Parameters (0x0035) plen 2                                           {0x0001} [hci0] 2026-12-16 00:07:34.145490
+   4118.3 ms  host0 btmon               Parameters: 0
+   4118.3 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.145491
+   4118.3 ms  host0 btmon             Load Connection Parameters (0x0035) plen 0
+   4118.3 ms  host0 btmon               Status: Success (0x00)
+   4118.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0035
+   4118.3 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0035 complete: 0x00
+   4118.3 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:load_conn_params_complete() Connection Parameters loaded for hci0
+   4118.4 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Get Connections (0x0015) plen 0                                                      {0x0001} [hci0] 2026-12-16 00:07:34.145530
+   4118.4 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 5                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.145531
+   4118.4 ms  host0 btmon             Get Connections (0x0015) plen 2
+   4118.4 ms  host0 btmon               Status: Success (0x00)
+   4118.4 ms  host0 btmon               Connections: 0
+   4118.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0015
+   4118.5 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0015 complete: 0x00
+   4118.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:get_connections_complete() Connection count: 0
+   4118.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Add UUID (0x0010) plen 17                                                            {0x0001} [hci0] 2026-12-16 00:07:34.145967
+   4118.8 ms  host0 btmon               UUID: PnP Information
+   4118.8 ms  host0 btmon               Service class: 0x00
+   4118.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.145972
+   4118.8 ms  host0 btmon             Add UUID (0x0010) plen 3
+   4118.8 ms  host0 btmon               Status: Success (0x00)
+   4118.8 ms  host0 btmon               Class: 0x080000
+   4118.8 ms  host0 btmon                 Major class: Miscellaneous
+   4118.8 ms  host0 btmon                 Minor class: 0x00
+   4118.8 ms  host0 btmon                 Capturing (Scanner, Microphone)
+   4118.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0010
+   4118.9 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0010 complete: 0x00
+   4119.0 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Set Device ID (0x0028) plen 8                                                        {0x0001} [hci0] 2026-12-16 00:07:34.146142
+   4119.0 ms  host0 btmon               Device ID: USB Implementer's Forum assigned (0x0002)
+   4119.0 ms  host0 btmon                 Vendor: Linux Foundation (0x1d6b)
+   4119.0 ms  host0 btmon                 Product: 0x0246
+   4119.0 ms  host0 btmon                 Version: 5.5.8 (0x0558)
+   4119.0 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.146143
+   4119.0 ms  host0 btmon             Set Device ID (0x0028) plen 0
+   4119.0 ms  host0 btmon               Status: Success (0x00)
+   4119.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0028
+   4119.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0028 complete: 0x00
+   4119.4 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Set Device Class (0x000e) plen 2                                                     {0x0001} [hci0] 2026-12-16 00:07:34.146578
+   4119.4 ms  host0 btmon               Major class: 0x00
+   4119.4 ms  host0 btmon               Minor class: 0x00
+   4119.4 ms  host0 btmon       < HCI Command: Write Extended Inquiry Response (0x03|0x0052) plen 241                                                    #272 [hci0] 2026-12-16 00:07:34.146585
+   4119.4 ms  host0 btmon               FEC: Not required (0x00)
+   4119.4 ms  host0 btmon               Name (complete): BlueZ 5.88
+   4119.4 ms  host0 btmon               TX power: 0 dBm
+   4119.4 ms  host0 btmon               Device ID: USB Implementer's Forum assigned (0x0002)
+   4119.4 ms  host0 btmon                 Vendor: Linux Foundation (0x1d6b)
+   4119.4 ms  host0 btmon                 Product: 0x0246
+   4119.4 ms  host0 btmon                 Version: 5.5.8 (0x0558)
+   4119.4 ms  host0 btmon               16-bit Service UUIDs (complete): 5 entries
+   4119.4 ms  host0 btmon                 Generic Access Profile (0x1800)
+   4119.4 ms  host0 btmon                 Generic Attribute Profile (0x1801)
+   4119.4 ms  host0 btmon                 Device Information (0x180a)
+   4119.4 ms  host0 btmon                 A/V Remote Control (0x110e)
+   4119.4 ms  host0 btmon                 A/V Remote Control Target (0x110c)
+   4119.5 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #273 [hci0] 2026-12-16 00:07:34.146717
+   4119.5 ms  host0 btmon             Write Extended Inquiry Response (0x03|0x0052) ncmd 1
+   4119.5 ms  host0 btmon               Status: Success (0x00)
+   4119.5 ms  host0 btmon       < HCI Command: Write Class of Device (0x03|0x0024) plen 3                                                                #274 [hci0] 2026-12-16 00:07:34.146725
+   4119.5 ms  host0 btmon               Class: 0x000000
+   4119.5 ms  host0 btmon                 Major class: Miscellaneous
+   4119.5 ms  host0 btmon                 Minor class: 0x00
+   4119.7 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x000e
+   4119.7 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #275 [hci0] 2026-12-16 00:07:34.146850
+   4119.7 ms  host0 btmon             Write Class of Device (0x03|0x0024) ncmd 1
+   4119.7 ms  host0 btmon               Status: Success (0x00)
+   4119.7 ms  host0 btmon       @ MGMT Event: Class Of Device Changed (0x0007) plen 3                                                                {0x0001} [hci0] 2026-12-16 00:07:34.146854
+   4119.7 ms  host0 btmon       @ MGMT Event: Class Of Device Changed (0x0007) plen 3                                                                {0x0002} [hci0] 2026-12-16 00:07:34.146854
+   4119.7 ms  host0 btmon               Class: 0x000000
+   4119.7 ms  host0 btmon               Class: 0x000000
+   4119.7 ms  host0 btmon                 Major class: Miscellaneous
+   4119.7 ms  host0 btmon                 Major class: Miscellaneous
+   4119.7 ms  host0 btmon                 Minor class: 0x00
+   4119.7 ms  host0 btmon                 Minor class: 0x00
+   4119.7 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 6                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.146859
+   4119.7 ms  host0 btmon             Set Device Class (0x000e) plen 3
+   4119.7 ms  host0 btmon               Status: Success (0x00)
+   4119.7 ms  host0 btmon               Class: 0x000000
+   4119.7 ms  host0 btmon                 Major class: Miscellaneous
+   4119.7 ms  host0 btmon                 Minor class: 0x00
+   4119.7 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x0007
+   4119.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:dev_class_changed_callback() Class: 0x000000
+   4119.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x000e complete: 0x00
+   4119.8 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Set Local Name (0x000f) plen 260                                                     {0x0001} [hci0] 2026-12-16 00:07:34.146942
+   4119.8 ms  host0 btmon               Name: BlueZ 5.88
+   4119.8 ms  host0 btmon               Short name: 
+   4119.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 263                                                                     {0x0001} [hci0] 2026-12-16 00:07:34.146943
+   4119.8 ms  host0 btmon             Set Local Name (0x000f) plen 260
+   4119.8 ms  host0 btmon               Status: Success (0x00)
+   4119.8 ms  host0 btmon               Name: BlueZ 5.88
+   4119.8 ms  host0 btmon               Short name: 
+   4119.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x000f
+   4119.8 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x000f complete: 0x00
+   4120.1 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Load Blocked Keys (0x0046) plen 36                                                   {0x0001} [hci0] 2026-12-16 00:07:34.147235
+   4120.1 ms  host0 btmon               02 00 01 bf 01 fb 9d 4e f3 bc 36 d8 74 f5 39 41  .......N..6.t.9A
+   4120.1 ms  host0 btmon               38 68 4c 02 a5 99 ba e4 e1 7c a6 18 22 8e 07 56  8hL......|.."..V
+   4120.1 ms  host0 btmon               b4 e8 5f 01                                      .._.            
+   4120.1 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.147237
+   4120.1 ms  host0 btmon             Load Blocked Keys (0x0046) plen 0
+   4120.1 ms  host0 btmon               Status: Success (0x00)
+   4120.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0046
+   4120.1 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0046 complete: 0x00
+   4120.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:set_blocked_keys_complete() Successfully set blocked keys for index 0
+   4120.1 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_call] > org.freedesktop.DBus.ObjectManager.GetManagedObjects [#56]
+   4125.3 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4125.9 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesAdded
+   4125.9 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_return] < [#56]
+   4125.9 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_call] > org.freedesktop.DBus.ObjectManager.GetManagedObjects [#57]
+   4126.5 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_return] < [#57]
+   4127.0 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_call] > org.freedesktop.DBus.ObjectManager.GetManagedObjects [#58]
+   4128.0 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_return] < [#58]
+   4128.6 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_call] > org.bluez.AgentManager1.RegisterAgent [#62]
+   4129.3 ms  host0 bluetoothd  bluetoothd[77]: src/agent.c:add_default_agent() Default agent set to :1.2 /org/bluez/agent
+   4129.5 ms  host0 bluetoothd  bluetoothd[77]: src/agent.c:agent_ref() 0x504000009ad0: ref=1
+   4129.6 ms  host0 bluetoothd  bluetoothd[77]: src/agent.c:register_agent() agent :1.2
+   4129.8 ms  host0 bluetoothd  bluetoothd[77]: [:1.2:method_return] < [#62]
+   4131.6 ms  host0 btmon       bluetoothd[77]: @ MGMT Command: Set IO Capability (0x0018) plen 1                                                    {0x0001} [hci0] 2026-12-16 00:07:34.158791
+   4131.6 ms  host0 btmon               Capability: KeyboardDisplay (0x04)
+   4131.6 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 3                                                                       {0x0001} [hci0] 2026-12-16 00:07:34.158792
+   4131.6 ms  host0 btmon             Set IO Capability (0x0018) plen 0
+   4131.6 ms  host0 btmon               Status: Success (0x00)
+   4131.6 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:send_request() [0x0000] command 0x0018
+   4131.6 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0018 complete: 0x00
+   4134.6 ms  host0 btmon       bluetoothd[77]: = Battery Provider Manager created                                                                                   2026-12-16 00:07:34.161731
+   4135.1 ms  host0 btmon       bluetoothd[77]: = Ranging Provider Manager created                                                                                   2026-12-16 00:07:34.162278
+   4168.8 ms  host0 btmon       bluetoothd[77]: = Failed to set privacy: Rejected (0x0b)                                                                      [hci0] 2026-12-16 00:07:34.195992
+   4526.9 ms  host0 bluetoothd  bluetoothd[77]: [:1.0:method_call] > org.freedesktop.DBus.Introspectable.Introspect [#24]
+   4527.1 ms  host0 bluetoothd  bluetoothd[77]: [:1.0:method_return] < [#24]
+   4527.9 ms  host0 bluetoothd  bluetoothd[77]: [:1.0:method_call] > org.freedesktop.DBus.Properties.Get [#25]
+   4528.3 ms  host0 bluetoothd  bluetoothd[77]: [:1.0:method_return] < [#25]
+   4528.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 InterfacesAdded org.freedesktop.DBus.Introspectable,org.bluez.Device1,org.freedesktop.DBus.Properties,org.bluez.Bearer.BREDR1,org.bluez.Bearer.LE1,org.bluez.MediaControl1 = None
+   8037.5 ms  host1 headset     page_call 0
+   8037.6 ms  host0 btmon       > HCI Event: Connect Request (0x04) plen 10                                                                              #276 [hci0] 2026-12-16 00:07:38.064792
+   8037.6 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8037.6 ms  host0 btmon               Class: 0x040000
+   8037.6 ms  host0 btmon                 Major class: Miscellaneous
+   8037.6 ms  host0 btmon                 Minor class: 0x00
+   8037.6 ms  host0 btmon                 Rendering (Printing, Speaker)
+   8037.6 ms  host0 btmon               Link type: ACL (0x01)
+   8037.7 ms  host0 btmon       < HCI Command: Accept Connection Request (0x01|0x0009) plen 7                                                            #277 [hci0] 2026-12-16 00:07:38.064833
+   8037.7 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8037.7 ms  host0 btmon               Role: Central (0x00)
+   8038.1 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #278 [hci0] 2026-12-16 00:07:38.065244
+   8038.1 ms  host0 btmon             Accept Connection Request (0x01|0x0009) ncmd 1
+   8038.1 ms  host0 btmon               Status: Success (0x00)
+   8038.1 ms  host0 btmon       > HCI Event: Connect Complete (0x03) plen 11                                                                             #279 [hci0] 2026-12-16 00:07:38.065246
+   8038.1 ms  host0 btmon               Status: Success (0x00)
+   8038.1 ms  host0 btmon               Handle: 1
+   8038.1 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8038.1 ms  host0 btmon               Link type: ACL (0x01)
+   8038.1 ms  host0 btmon               Encryption: Disabled (0x00)
+   8038.1 ms  host0 btmon       < HCI Command: Read Remote Supported Features (0x01|0x001b) plen 2                                                       #280 [hci0] 2026-12-16 00:07:38.065305
+   8038.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8038.5 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #281 [hci0] 2026-12-16 00:07:38.065717
+   8038.5 ms  host0 btmon             Read Remote Supported Features (0x01|0x001b) ncmd 1
+   8038.5 ms  host0 btmon               Status: Success (0x00)
+   8038.5 ms  host0 btmon       > HCI Event: Read Remote Supported Features (0x0b) plen 11                                                               #282 [hci0] 2026-12-16 00:07:38.065719
+   8038.5 ms  host0 btmon               Status: Success (0x00)
+   8038.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8038.5 ms  host0 btmon               Features: 0xa7 0x08 0x08 0xc6 0xd8 0x1f 0x7b 0x83
+   8038.5 ms  host0 btmon                 3 slot packets
+   8038.5 ms  host0 btmon                 5 slot packets
+   8038.5 ms  host0 btmon                 Encryption
+   8038.5 ms  host0 btmon                 Role switch
+   8038.5 ms  host0 btmon                 Sniff mode
+   8038.5 ms  host0 btmon                 SCO link
+   8038.5 ms  host0 btmon                 Transparent synchronous data
+   8038.5 ms  host0 btmon                 Enhanced Data Rate ACL 2 Mbps mode
+   8038.5 ms  host0 btmon                 Enhanced Data Rate ACL 3 Mbps mode
+   8038.5 ms  host0 btmon                 RSSI with inquiry results
+   8038.5 ms  host0 btmon                 Extended SCO link (EV3 packets)
+   8038.5 ms  host0 btmon                 AFH capable peripheral
+   8038.5 ms  host0 btmon                 AFH classification peripheral
+   8038.5 ms  host0 btmon                 LE Supported (Controller)
+   8038.5 ms  host0 btmon                 3-slot Enhanced Data Rate ACL packets
+   8038.5 ms  host0 btmon                 5-slot Enhanced Data Rate ACL packets
+   8038.5 ms  host0 btmon                 Sniff subrating
+   8038.5 ms  host0 btmon                 Pause encryption
+   8038.5 ms  host0 btmon                 AFH capable central
+   8038.5 ms  host0 btmon                 AFH classification central
+   8038.5 ms  host0 btmon                 Extended Inquiry Response
+   8038.5 ms  host0 btmon                 Simultaneous LE and BR/EDR (Controller)
+   8038.5 ms  host0 btmon                 Secure Simple Pairing
+   8038.5 ms  host0 btmon                 Encapsulated PDU
+   8038.5 ms  host0 btmon                 Erroneous Data Reporting
+   8038.5 ms  host0 btmon                 Non-flushable Packet Boundary Flag
+   8038.5 ms  host0 btmon                 Link Supervision Timeout Changed Event
+   8038.5 ms  host0 btmon                 Inquiry TX Power Level
+   8038.5 ms  host0 btmon                 Extended features
+   8038.6 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #283 [hci0] 2026-12-16 00:07:38.065731
+   8038.6 ms  host0 btmon               Scan enable: No Scans (0x00)
+   8038.9 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #284 [hci0] 2026-12-16 00:07:38.066106
+   8038.9 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+   8038.9 ms  host0 btmon               Status: Success (0x00)
+   8038.9 ms  host0 btmon       < HCI Command: Read Remote Extended Features (0x01|0x001c) plen 3                                                        #285 [hci0] 2026-12-16 00:07:38.066115
+   8038.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8038.9 ms  host0 btmon               Page: 1
+   8039.4 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #286 [hci0] 2026-12-16 00:07:38.066544
+   8039.4 ms  host0 btmon             Read Remote Extended Features (0x01|0x001c) ncmd 1
+   8039.4 ms  host0 btmon               Status: Success (0x00)
+   8039.4 ms  host0 btmon       > HCI Event: Read Remote Extended Features (0x23) plen 13                                                                #287 [hci0] 2026-12-16 00:07:38.066546
+   8039.4 ms  host0 btmon               Status: Success (0x00)
+   8039.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.4 ms  host0 btmon               Page: 1/1
+   8039.4 ms  host0 btmon               Features: 0x0b 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+   8039.4 ms  host0 btmon                 Secure Simple Pairing (Host Support)
+   8039.4 ms  host0 btmon                 LE Supported (Host)
+   8039.4 ms  host0 btmon                 Secure Connections (Host Support)
+   8039.4 ms  host0 btmon       < HCI Command: Remote Name Request (0x01|0x0019) plen 10                                                                 #288 [hci0] 2026-12-16 00:07:38.066561
+   8039.4 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.4 ms  host0 btmon               Page scan repetition mode: R2 (0x02)
+   8039.4 ms  host0 btmon               Page scan mode: Mandatory (0x00)
+   8039.4 ms  host0 btmon               Clock offset: 0x0000
+   8039.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #289 [hci0] 2026-12-16 00:07:38.066565
+   8039.4 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+   8039.4 ms  host0 btmon               Type: Extended features supported (0x0002)
+   8039.7 ms  host0 btmon       > HCI Event: Auth Complete (0x06) plen 3                                                                                 #290 [hci0] 2026-12-16 00:07:38.066878
+   8039.7 ms  host0 btmon               Status: Success (0x00)
+   8039.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.7 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #291 [hci0] 2026-12-16 00:07:38.066883
+   8039.7 ms  host0 btmon             Remote Name Request (0x01|0x0019) ncmd 1
+   8039.7 ms  host0 btmon               Status: Success (0x00)
+   8039.9 ms  host0 btmon       > HCI Event: Remote Name Req Complete (0x07) plen 255                                                                    #292 [hci0] 2026-12-16 00:07:38.067027
+   8039.9 ms  host0 btmon               Status: Success (0x00)
+   8039.9 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.9 ms  host0 btmon               Name: BlueZ 5.72
+   8039.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #293 [hci0] 2026-12-16 00:07:38.067028
+   8039.9 ms  host0 btmon               Num handles: 1
+   8039.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.9 ms  host0 btmon               Count: 1
+   8039.9 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0001} [hci0] 2026-12-16 00:07:38.067033
+   8039.9 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0002} [hci0] 2026-12-16 00:07:38.067033
+   8039.9 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.9 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8039.9 ms  host0 btmon               Flags: 0x00000000
+   8039.9 ms  host0 btmon               Flags: 0x00000000
+   8039.9 ms  host0 btmon               Data length: 17
+   8039.9 ms  host0 btmon               Data length: 17
+   8039.9 ms  host0 btmon               Name (complete): BlueZ 5.72
+   8039.9 ms  host0 btmon               Name (complete): BlueZ 5.72
+   8039.9 ms  host0 btmon               Class: 0x040000
+   8039.9 ms  host0 btmon               Class: 0x040000
+   8039.9 ms  host0 btmon                 Major class: Miscellaneous
+   8039.9 ms  host0 btmon                 Major class: Miscellaneous
+   8039.9 ms  host0 btmon                 Minor class: 0x00
+   8039.9 ms  host0 btmon                 Minor class: 0x00
+   8039.9 ms  host0 btmon                 Rendering (Printing, Speaker)
+   8039.9 ms  host0 btmon                 Rendering (Printing, Speaker)
+   8040.0 ms  host0 btmon       > HCI Event: Encryption Change (0x08) plen 4                                                                             #294 [hci0] 2026-12-16 00:07:38.067148
+   8040.0 ms  host0 btmon               Status: Success (0x00)
+   8040.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8040.0 ms  host0 btmon               Encryption: Enabled with AES-CCM (0x02)
+   8040.0 ms  host0 btmon       < HCI Command: Read Encryption Key Size (0x05|0x0008) plen 2                                                             #295 [hci0] 2026-12-16 00:07:38.067156
+   8040.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8040.2 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 7                                                                              #296 [hci0] 2026-12-16 00:07:38.067387
+   8040.2 ms  host0 btmon             Read Encryption Key Size (0x05|0x0008) ncmd 1
+   8040.2 ms  host0 btmon               Status: Success (0x00)
+   8040.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8040.2 ms  host0 btmon               Key size: 16
+   8040.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #297 [hci0] 2026-12-16 00:07:38.067771
+   8040.6 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+   8040.6 ms  host0 btmon               Type: Extended features supported (0x0002)
+   8040.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #298 [hci0] 2026-12-16 00:07:38.067774
+   8040.6 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+   8040.6 ms  host0 btmon               Type: Extended features supported (0x0002)
+   8040.6 ms  host0 btmon               Result: Success (0x0000)
+   8040.6 ms  host0 btmon               Features: 0x000002b8
+   8040.6 ms  host0 btmon                 Enhanced Retransmission Mode
+   8040.6 ms  host0 btmon                 Streaming Mode
+   8040.6 ms  host0 btmon                 FCS Option
+   8040.6 ms  host0 btmon                 Fixed Channels
+   8040.6 ms  host0 btmon                 Unicast Connectionless Data Reception
+   8040.6 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 16                                                                               #299 [hci0] 2026-12-16 00:07:38.067787
+   8040.6 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+   8040.6 ms  host0 btmon               Type: Extended features supported (0x0002)
+   8040.6 ms  host0 btmon               Result: Success (0x0000)
+   8040.6 ms  host0 btmon               Features: 0x000002b8
+   8040.6 ms  host0 btmon                 Enhanced Retransmission Mode
+   8040.6 ms  host0 btmon                 Streaming Mode
+   8040.6 ms  host0 btmon                 FCS Option
+   8040.6 ms  host0 btmon                 Fixed Channels
+   8040.6 ms  host0 btmon                 Unicast Connectionless Data Reception
+   8041.1 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #300 [hci0] 2026-12-16 00:07:38.068254
+   8041.1 ms  host0 btmon               Num handles: 1
+   8041.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8041.1 ms  host0 btmon               Count: 1
+   8041.1 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #301 [hci0] 2026-12-16 00:07:38.068255
+   8041.1 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+   8041.1 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   8041.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #302 [hci0] 2026-12-16 00:07:38.068282
+   8041.1 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+   8041.1 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   8041.4 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #303 [hci0] 2026-12-16 00:07:38.068588
+   8041.4 ms  host0 btmon               Num handles: 1
+   8041.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8041.4 ms  host0 btmon               Count: 1
+   8041.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 20                                                                               #304 [hci0] 2026-12-16 00:07:38.068596
+   8041.4 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+   8041.4 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   8041.4 ms  host0 btmon               Result: Success (0x0000)
+   8041.4 ms  host0 btmon               Channels: 0x0000000000000086
+   8041.4 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+   8041.4 ms  host0 btmon                 Connectionless reception
+   8041.4 ms  host0 btmon                 Security Manager (BR/EDR)
+   8041.6 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 20                                                                               #305 [hci0] 2026-12-16 00:07:38.068756
+   8041.6 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+   8041.6 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+   8041.6 ms  host0 btmon               Result: Success (0x0000)
+   8041.6 ms  host0 btmon               Channels: 0x0000000000000086
+   8041.6 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+   8041.6 ms  host0 btmon                 Connectionless reception
+   8041.6 ms  host0 btmon                 Security Manager (BR/EDR)
+   8041.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #306 [hci0] 2026-12-16 00:07:38.068908
+   8041.7 ms  host0 btmon               Num handles: 1
+   8041.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8041.7 ms  host0 btmon               Count: 1
+   8042.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #307 [hci0] 2026-12-16 00:07:38.069170
+   8042.0 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 3 len 4
+   8042.0 ms  host0 btmon               PSM: 25 (0x0019)
+   8042.0 ms  host0 btmon               Source CID: 64
+   8042.0 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 16                                                                               #308 [hci0] 2026-12-16 00:07:38.069180
+   8042.0 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 3 len 8
+   8042.0 ms  host0 btmon               Destination CID: 0
+   8042.0 ms  host0 btmon               Source CID: 64
+   8042.0 ms  host0 btmon               Result: Connection refused - PSM not supported (0x0002)
+   8042.0 ms  host0 btmon               Status: No further information available (0x0000)
+   8042.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #309 [hci0] 2026-12-16 00:07:38.069505
+   8042.3 ms  host0 btmon               Num handles: 1
+   8042.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+   8042.3 ms  host0 btmon               Count: 1
+   8042.4 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000b
+   8043.1 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:connected_callback() hci0 device 00:AA:01:01:00:42 connected eir_len 17
+   8044.8 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:policy_connect_cb() Bonded BREDR ACL connected for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   8045.0 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:policy_set_grace_timer() Starting 2 second grace period for /org/bluez/hci0/dev_00_AA_01_01_00_42
+   8045.8 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   8046.3 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = True
+   8046.4 ms  host1 headset     page_error [0, 'org.bluez.Error.Failed', 'br-connection-unknown']
+   8046.5 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+   8046.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = True
+   8057.7 ms  host0 btmon       btmon[68]: @ RAW Open: btmon (privileged) version 2.22                                                                      {0x0003} 2026-12-16 00:07:38.084923
+   8057.7 ms  host0 btmon       btmon[68]: @ RAW Close: btmon                                                                                               {0x0003} 2026-12-16 00:07:38.084925
+  10058.5 ms  host0 btmon       > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #310 [hci0] 2026-12-16 00:07:40.085726
+  10058.5 ms  host0 btmon               Status: Success (0x00)
+  10058.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10058.5 ms  host0 btmon               Reason: Remote User Terminated Connection (0x13)
+  10058.6 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 00:07:40.085743
+  10058.6 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 00:07:40.085743
+  10058.6 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10058.6 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10058.6 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+  10058.6 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+  10058.7 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+  10059.0 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #311 [hci0] 2026-12-16 00:07:40.086173
+  10059.0 ms  host0 btmon               Scan enable: Page Scan (0x02)
+  10059.4 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #312 [hci0] 2026-12-16 00:07:40.086553
+  10059.4 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+  10059.4 ms  host0 btmon               Status: Success (0x00)
+  10059.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 3
+  10059.7 ms  host0 btmon       bluetoothd[77]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:40.086886
+  10059.7 ms  host0 btmon       bluetoothd[77]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:40.086895
+  10059.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_remove_connection() 
+  10060.2 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  10060.5 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+  10060.7 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.bluez.Device1.Disconnected
+  10060.8 ms  host0 btmon       bluetoothd[77]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:40.087971
+  10060.8 ms  host0 btmon       bluetoothd[77]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:40.087975
+  10061.3 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:disconnect_cb() reason 3
+  10061.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 0 status 0xe
+  10061.7 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = False
+  10061.8 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+  10061.9 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_bonding_failed() status 14
+  10062.0 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:resume_discovery() 
+  10062.0 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  10062.3 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = False
+  10062.8 ms  host1 headset     link_down_seen None
+  10595.1 ms  host0 btmon       > HCI Event: Connect Request (0x04) plen 10                                                                              #313 [hci0] 2026-12-16 00:07:40.622265
+  10595.1 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10595.1 ms  host0 btmon               Class: 0x040000
+  10595.1 ms  host0 btmon                 Major class: Miscellaneous
+  10595.1 ms  host0 btmon                 Minor class: 0x00
+  10595.1 ms  host0 btmon                 Rendering (Printing, Speaker)
+  10595.1 ms  host0 btmon               Link type: ACL (0x01)
+  10595.1 ms  host0 btmon       < HCI Command: Accept Connection Request (0x01|0x0009) plen 7                                                            #314 [hci0] 2026-12-16 00:07:40.622294
+  10595.1 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10595.1 ms  host0 btmon               Role: Central (0x00)
+  10595.4 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #315 [hci0] 2026-12-16 00:07:40.622610
+  10595.4 ms  host0 btmon             Accept Connection Request (0x01|0x0009) ncmd 1
+  10595.4 ms  host0 btmon               Status: Success (0x00)
+  10595.4 ms  host0 btmon       > HCI Event: Connect Complete (0x03) plen 11                                                                             #316 [hci0] 2026-12-16 00:07:40.622613
+  10595.4 ms  host0 btmon               Status: Success (0x00)
+  10595.4 ms  host0 btmon               Handle: 1
+  10595.4 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10595.4 ms  host0 btmon               Link type: ACL (0x01)
+  10595.4 ms  host0 btmon               Encryption: Disabled (0x00)
+  10595.6 ms  host0 btmon       < HCI Command: Read Remote Supported Features (0x01|0x001b) plen 2                                                       #317 [hci0] 2026-12-16 00:07:40.622754
+  10595.6 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10595.9 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #318 [hci0] 2026-12-16 00:07:40.623037
+  10595.9 ms  host0 btmon             Read Remote Supported Features (0x01|0x001b) ncmd 1
+  10595.9 ms  host0 btmon               Status: Success (0x00)
+  10595.9 ms  host0 btmon       > HCI Event: Read Remote Supported Features (0x0b) plen 11                                                               #319 [hci0] 2026-12-16 00:07:40.623039
+  10595.9 ms  host0 btmon               Status: Success (0x00)
+  10595.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10595.9 ms  host0 btmon               Features: 0xa7 0x08 0x08 0xc6 0xd8 0x1f 0x7b 0x83
+  10595.9 ms  host0 btmon                 3 slot packets
+  10595.9 ms  host0 btmon                 5 slot packets
+  10595.9 ms  host0 btmon                 Encryption
+  10595.9 ms  host0 btmon                 Role switch
+  10595.9 ms  host0 btmon                 Sniff mode
+  10595.9 ms  host0 btmon                 SCO link
+  10595.9 ms  host0 btmon                 Transparent synchronous data
+  10595.9 ms  host0 btmon                 Enhanced Data Rate ACL 2 Mbps mode
+  10595.9 ms  host0 btmon                 Enhanced Data Rate ACL 3 Mbps mode
+  10595.9 ms  host0 btmon                 RSSI with inquiry results
+  10595.9 ms  host0 btmon                 Extended SCO link (EV3 packets)
+  10595.9 ms  host0 btmon                 AFH capable peripheral
+  10595.9 ms  host0 btmon                 AFH classification peripheral
+  10595.9 ms  host0 btmon                 LE Supported (Controller)
+  10595.9 ms  host0 btmon                 3-slot Enhanced Data Rate ACL packets
+  10595.9 ms  host0 btmon                 5-slot Enhanced Data Rate ACL packets
+  10595.9 ms  host0 btmon                 Sniff subrating
+  10595.9 ms  host0 btmon                 Pause encryption
+  10595.9 ms  host0 btmon                 AFH capable central
+  10595.9 ms  host0 btmon                 AFH classification central
+  10595.9 ms  host0 btmon                 Extended Inquiry Response
+  10595.9 ms  host0 btmon                 Simultaneous LE and BR/EDR (Controller)
+  10595.9 ms  host0 btmon                 Secure Simple Pairing
+  10595.9 ms  host0 btmon                 Encapsulated PDU
+  10595.9 ms  host0 btmon                 Erroneous Data Reporting
+  10595.9 ms  host0 btmon                 Non-flushable Packet Boundary Flag
+  10595.9 ms  host0 btmon                 Link Supervision Timeout Changed Event
+  10595.9 ms  host0 btmon                 Inquiry TX Power Level
+  10595.9 ms  host0 btmon                 Extended features
+  10595.9 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #320 [hci0] 2026-12-16 00:07:40.623049
+  10595.9 ms  host0 btmon               Scan enable: No Scans (0x00)
+  10596.2 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #321 [hci0] 2026-12-16 00:07:40.623391
+  10596.2 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+  10596.2 ms  host0 btmon               Status: Success (0x00)
+  10596.2 ms  host0 btmon       < HCI Command: Read Remote Extended Features (0x01|0x001c) plen 3                                                        #322 [hci0] 2026-12-16 00:07:40.623400
+  10596.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.2 ms  host0 btmon               Page: 1
+  10596.5 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #323 [hci0] 2026-12-16 00:07:40.623696
+  10596.5 ms  host0 btmon             Read Remote Extended Features (0x01|0x001c) ncmd 1
+  10596.5 ms  host0 btmon               Status: Success (0x00)
+  10596.5 ms  host0 btmon       > HCI Event: Read Remote Extended Features (0x23) plen 13                                                                #324 [hci0] 2026-12-16 00:07:40.623698
+  10596.5 ms  host0 btmon               Status: Success (0x00)
+  10596.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.5 ms  host0 btmon               Page: 1/1
+  10596.5 ms  host0 btmon               Features: 0x0b 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+  10596.5 ms  host0 btmon                 Secure Simple Pairing (Host Support)
+  10596.5 ms  host0 btmon                 LE Supported (Host)
+  10596.5 ms  host0 btmon                 Secure Connections (Host Support)
+  10596.5 ms  host0 btmon       < HCI Command: Remote Name Request (0x01|0x0019) plen 10                                                                 #325 [hci0] 2026-12-16 00:07:40.623712
+  10596.5 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.5 ms  host0 btmon               Page scan repetition mode: R2 (0x02)
+  10596.5 ms  host0 btmon               Page scan mode: Mandatory (0x00)
+  10596.5 ms  host0 btmon               Clock offset: 0x0000
+  10596.5 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #326 [hci0] 2026-12-16 00:07:40.623716
+  10596.5 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+  10596.5 ms  host0 btmon               Type: Extended features supported (0x0002)
+  10596.8 ms  host0 btmon       > HCI Event: Auth Complete (0x06) plen 3                                                                                 #327 [hci0] 2026-12-16 00:07:40.624008
+  10596.8 ms  host0 btmon               Status: Success (0x00)
+  10596.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.8 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #328 [hci0] 2026-12-16 00:07:40.624010
+  10596.8 ms  host0 btmon             Remote Name Request (0x01|0x0019) ncmd 1
+  10596.8 ms  host0 btmon               Status: Success (0x00)
+  10596.9 ms  host0 btmon       > HCI Event: Remote Name Req Complete (0x07) plen 255                                                                    #329 [hci0] 2026-12-16 00:07:40.624035
+  10596.9 ms  host0 btmon               Status: Success (0x00)
+  10596.9 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.9 ms  host0 btmon               Name: BlueZ 5.72
+  10596.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #330 [hci0] 2026-12-16 00:07:40.624036
+  10596.9 ms  host0 btmon               Num handles: 1
+  10596.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.9 ms  host0 btmon               Count: 1
+  10596.9 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0001} [hci0] 2026-12-16 00:07:40.624039
+  10596.9 ms  host0 btmon       @ MGMT Event: Device Connected (0x000b) plen 30                                                                      {0x0002} [hci0] 2026-12-16 00:07:40.624039
+  10596.9 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.9 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10596.9 ms  host0 btmon               Flags: 0x00000000
+  10596.9 ms  host0 btmon               Flags: 0x00000000
+  10596.9 ms  host0 btmon               Data length: 17
+  10596.9 ms  host0 btmon               Data length: 17
+  10596.9 ms  host0 btmon               Name (complete): BlueZ 5.72
+  10596.9 ms  host0 btmon               Name (complete): BlueZ 5.72
+  10596.9 ms  host0 btmon               Class: 0x040000
+  10596.9 ms  host0 btmon               Class: 0x040000
+  10596.9 ms  host0 btmon                 Major class: Miscellaneous
+  10596.9 ms  host0 btmon                 Major class: Miscellaneous
+  10596.9 ms  host0 btmon                 Minor class: 0x00
+  10596.9 ms  host0 btmon                 Minor class: 0x00
+  10596.9 ms  host0 btmon                 Rendering (Printing, Speaker)
+  10596.9 ms  host0 btmon                 Rendering (Printing, Speaker)
+  10596.9 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000b
+  10597.2 ms  host0 btmon       > HCI Event: Encryption Change (0x08) plen 4                                                                             #331 [hci0] 2026-12-16 00:07:40.624409
+  10597.2 ms  host0 btmon               Status: Success (0x00)
+  10597.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10597.2 ms  host0 btmon               Encryption: Enabled with AES-CCM (0x02)
+  10597.2 ms  host0 btmon       < HCI Command: Read Encryption Key Size (0x05|0x0008) plen 2                                                             #332 [hci0] 2026-12-16 00:07:40.624418
+  10597.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10597.5 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 7                                                                              #333 [hci0] 2026-12-16 00:07:40.624647
+  10597.5 ms  host0 btmon             Read Encryption Key Size (0x05|0x0008) ncmd 1
+  10597.5 ms  host0 btmon               Status: Success (0x00)
+  10597.5 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10597.5 ms  host0 btmon               Key size: 16
+  10597.5 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:connected_callback() hci0 device 00:AA:01:01:00:42 connected eir_len 17
+  10597.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #334 [hci0] 2026-12-16 00:07:40.624978
+  10597.8 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 1 len 2
+  10597.8 ms  host0 btmon               Type: Extended features supported (0x0002)
+  10597.8 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 16                                                                               #335 [hci0] 2026-12-16 00:07:40.624986
+  10597.8 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+  10597.8 ms  host0 btmon               Type: Extended features supported (0x0002)
+  10597.8 ms  host0 btmon               Result: Success (0x0000)
+  10597.8 ms  host0 btmon               Features: 0x000002b8
+  10597.8 ms  host0 btmon                 Enhanced Retransmission Mode
+  10597.8 ms  host0 btmon                 Streaming Mode
+  10597.8 ms  host0 btmon                 FCS Option
+  10597.8 ms  host0 btmon                 Fixed Channels
+  10597.8 ms  host0 btmon                 Unicast Connectionless Data Reception
+  10598.0 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 16                                                                               #336 [hci0] 2026-12-16 00:07:40.625206
+  10598.0 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 1 len 8
+  10598.0 ms  host0 btmon               Type: Extended features supported (0x0002)
+  10598.0 ms  host0 btmon               Result: Success (0x0000)
+  10598.0 ms  host0 btmon               Features: 0x000002b8
+  10598.0 ms  host0 btmon                 Enhanced Retransmission Mode
+  10598.0 ms  host0 btmon                 Streaming Mode
+  10598.0 ms  host0 btmon                 FCS Option
+  10598.0 ms  host0 btmon                 Fixed Channels
+  10598.0 ms  host0 btmon                 Unicast Connectionless Data Reception
+  10598.0 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #337 [hci0] 2026-12-16 00:07:40.625208
+  10598.0 ms  host0 btmon               Num handles: 1
+  10598.0 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10598.0 ms  host0 btmon               Count: 1
+  10598.0 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 10                                                                               #338 [hci0] 2026-12-16 00:07:40.625217
+  10598.0 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+  10598.0 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+  10598.2 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 10                                                                               #339 [hci0] 2026-12-16 00:07:40.625419
+  10598.2 ms  host0 btmon             L2CAP: Information Request (0x0a) ident 2 len 2
+  10598.2 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+  10598.2 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #340 [hci0] 2026-12-16 00:07:40.625420
+  10598.2 ms  host0 btmon               Num handles: 1
+  10598.2 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10598.2 ms  host0 btmon               Count: 1
+  10598.3 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 20                                                                               #341 [hci0] 2026-12-16 00:07:40.625428
+  10598.3 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+  10598.3 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+  10598.3 ms  host0 btmon               Result: Success (0x0000)
+  10598.3 ms  host0 btmon               Channels: 0x0000000000000086
+  10598.3 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+  10598.3 ms  host0 btmon                 Connectionless reception
+  10598.3 ms  host0 btmon                 Security Manager (BR/EDR)
+  10598.8 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #342 [hci0] 2026-12-16 00:07:40.625945
+  10598.8 ms  host0 btmon               Num handles: 1
+  10598.8 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10598.8 ms  host0 btmon               Count: 1
+  10598.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 20                                                                               #343 [hci0] 2026-12-16 00:07:40.625948
+  10598.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #344 [hci0] 2026-12-16 00:07:40.625948
+  10598.8 ms  host0 btmon             L2CAP: Information Response (0x0b) ident 2 len 12
+  10598.8 ms  host0 btmon             L2CAP: Connection Request (0x02) ident 3 len 4
+  10598.8 ms  host0 btmon               Type: Fixed channels supported (0x0003)
+  10598.8 ms  host0 btmon               PSM: 25 (0x0019)
+  10598.8 ms  host0 btmon               Result: Success (0x0000)
+  10598.8 ms  host0 btmon               Source CID: 64
+  10598.8 ms  host0 btmon               Channels: 0x0000000000000086
+  10598.8 ms  host0 btmon                 L2CAP Signaling (BR/EDR)
+  10598.8 ms  host0 btmon                 Connectionless reception
+  10598.8 ms  host0 btmon                 Security Manager (BR/EDR)
+  10598.8 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 16                                                                               #345 [hci0] 2026-12-16 00:07:40.625962
+  10598.8 ms  host0 btmon             L2CAP: Connection Response (0x03) ident 3 len 8
+  10598.8 ms  host0 btmon               Destination CID: 0
+  10598.8 ms  host0 btmon               Source CID: 64
+  10598.8 ms  host0 btmon               Result: Connection refused - PSM not supported (0x0002)
+  10598.8 ms  host0 btmon               Status: No further information available (0x0000)
+  10599.1 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #346 [hci0] 2026-12-16 00:07:40.626253
+  10599.1 ms  host0 btmon               Num handles: 1
+  10599.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10599.1 ms  host0 btmon               Count: 1
+  10599.2 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:policy_connect_cb() Bonded BREDR ACL connected for /org/bluez/hci0/dev_00_AA_01_01_00_42
+  10599.3 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:policy_set_grace_timer() Starting 2 second grace period for /org/bluez/hci0/dev_00_AA_01_01_00_42
+  10600.0 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  10600.2 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  10601.3 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = True
+  10601.5 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = True
+  10613.3 ms  host0 btmon       btmon[68]: @ RAW Open: btmon (privileged) version 2.22                                                                      {0x0003} 2026-12-16 00:07:40.640522
+  10613.3 ms  host0 btmon       btmon[68]: @ RAW Close: btmon                                                                                               {0x0003} 2026-12-16 00:07:40.640526
+  12618.7 ms  host0 btmon       > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #347 [hci0] 2026-12-16 00:07:42.645875
+  12618.7 ms  host0 btmon               Status: Success (0x00)
+  12618.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12618.7 ms  host0 btmon               Reason: Remote User Terminated Connection (0x13)
+  12618.7 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 00:07:42.645894
+  12618.7 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 00:07:42.645894
+  12618.7 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12618.7 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  12618.7 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+  12618.7 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+  12619.0 ms  host0 bluetoothd  bluetoothd[77]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+  12619.0 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 3
+  12619.0 ms  host0 btmon       bluetoothd[77]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:42.646218
+  12619.2 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #348 [hci0] 2026-12-16 00:07:42.646393
+  12619.2 ms  host0 btmon               Scan enable: Page Scan (0x02)
+  12619.3 ms  host0 btmon       bluetoothd[77]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:42.646522
+  12619.4 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:adapter_remove_connection() 
+  12619.6 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  12619.6 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+  12619.7 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.bluez.Device1.Disconnected
+  12619.7 ms  host0 btmon       bluetoothd[77]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:07:42.646876
+  12619.7 ms  host0 btmon       bluetoothd[77]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:07:42.646879
+  12619.7 ms  host0 bluetoothd  bluetoothd[77]: plugins/policy.c:disconnect_cb() reason 3
+  12619.7 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 0 status 0xe
+  12619.7 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+  12619.7 ms  host0 bluetoothd  bluetoothd[77]: src/device.c:device_bonding_failed() status 14
+  12619.8 ms  host0 bluetoothd  bluetoothd[77]: src/adapter.c:resume_discovery() 
+  12619.8 ms  host0 bluetoothd  bluetoothd[77]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+  12620.1 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #349 [hci0] 2026-12-16 00:07:42.647252
+  12620.1 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+  12620.1 ms  host0 btmon               Status: Success (0x00)
+  12623.0 ms  host1 headset     link_down_seen None
+  12623.5 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = False
+  12623.6 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = False

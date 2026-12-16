@@ -70,15 +70,19 @@ class CoBluetoothd(Bluetoothd):
         logging.getLogger("u36").info(f"bluetoothd {self.exe} env {self.extra_env}")
         super().setup(impl)
 
-    def restart(self):
-        """stop and start bluetoothd again with the same state directory;
-        returns (time stopped, time ready) in ns"""
+    def restart(self, hard=False):
+        """stop (SIGTERM, or SIGKILL if hard) and start bluetoothd again
+        with the same state directory; returns (time stopped, time ready)
+        in ns"""
         import subprocess
         from pathlib import Path
 
         import dbus
 
-        self.job.terminate()
+        if hard:
+            self.job.kill()
+        else:
+            self.job.terminate()
         self.job.wait(timeout=30)
         t_stop = time.time_ns()
         time.sleep(0.5)
@@ -152,7 +156,7 @@ class Recorder(HostPlugin):
     def _on_props(self, iface, changed, invalidated, path=None):
         if self.peer is None or not str(path).startswith(self.peer):
             return
-        if iface not in (DEV_IFACE, TRANSPORT_IFACE):
+        if iface not in (DEV_IFACE, TRANSPORT_IFACE, "org.bluez.Bearer.BREDR1"):
             return
         t = _now_ns()
         for k, v in changed.items():

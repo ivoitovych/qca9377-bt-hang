@@ -84,7 +84,18 @@ host0 = master + the patch, host1 = 5.72 with a fixture that ends the link and t
 | e | `Blocked=true` set during the hold | 5 of 5: the block survives the time the hold would have ended (pages at 14 s and later rejected, `Blocked` true); after `Blocked=false` a page is accepted |
 | f | control, unmodified master, as a | 5 of 5 connected again at the first page |
 | g | the peer does not end the link; host0's own 2 s timer does | 5 of 5: hold armed, released 10.0 s after the link's end, no new error lines |
-| h | daemon restarted during the hold | 5 of 5: a later page is accepted. The old daemon released the hold as it exited, so the start-up clearing was not tested alone; a hard kill was not tested |
+| h | daemon restarted during the hold | 5 of 5: a page 8 s after the link's end is accepted. **Corrected 2026-12-16, see below the table:** the connection was then lost again in 5 of 5, and the kernel's entry was cleared by the new daemon's start-up, not by the old daemon's exit |
+
+**Correction to row h, 2026-12-16** (found on re-reading the raw results the same night; the row first said
+"a later page is accepted. The old daemon released the hold as it exited, so the start-up clearing was not tested
+alone"):
+- The accepted connection did not last. In 5 of 5 runs it was lost again about 2 to 4 s later and the run ends not
+  connected; in 3 of 5 a second connection was accepted and lost the same way. The report of the run said so and
+  this page left it out. The likely cause is the test's own media endpoint, which is not registered again after
+  the restart; that is a reading, not checked. It also happens after a hard kill (step 5, A1).
+- The old daemon logs the release and calls its unblock function while shutting down, but the monitor shows no
+  Unblock Device command for the device's address (`runs/raw-prototype-a-test-h-0.log`). The only one is the new
+  daemon's start-up command for the any-address, 1.2 s later. So the start-up clearing is what removed the entry.
 
 In a and b more pages were rejected than the fixture made (host1's own daemon retried); all were rejected.
 The release time scatters by about 0.7 s because the daemon's timer counts whole seconds.
@@ -104,6 +115,80 @@ harness was not looked at.
 - Other management clients would see the kernel's blocked and unblocked events for the hold.
 - Checked after the run: tables recomputed from the raw results for test a; test e's raw log read
   (`runs/raw-prototype-a-test-e-1.log`); the host's system packages unchanged.
+
+## Step 5: three more checks on prototype A; prototype B; the comparison (2026-12-16)
+
+### Prototype A, three checks (3 runs each)
+
+| | Check | Result |
+|---|---|---|
+| A1 | bluetoothd killed with SIGKILL during a hold, started again; a page 8 s after the link's end | 3 of 3: no release line (the exit path did not run); the new daemon sends Unblock Device for the any-address at start (about 4.1 s); the page is accepted. As in test h the connection is then lost again (the test's endpoint is gone; a reading) |
+| A2 | an outgoing connection to a held address. A test-only variant whose `Connect` does not release the hold | 3 of 3: `Create Connection` is followed by `Connect Complete`, status Success, 1 ms later; the link is up while the address is on the reject list. So the kernel's list refuses incoming pages only; the daemon's own connections are not hindered by a hold. (In this variant `Connect()` later failed and the peer ended the link at about 7 s; not looked into, and not prototype A's behaviour) |
+| A3 | what another management socket sees | 3 of 3: `MGMT Event: Device Blocked` when the hold is armed and `Device Unblocked` when it ends, on a second socket. Other management clients see the hold as a block and an unblock of the device |
+
+Between a kill and the next start the entry stays in the kernel; in that time there is no daemon to use a link.
+An adapter power cycle during a hold was not tested.
+
+In the two ported raw logs that contain a daemon start (`runs/raw-prototype-a-check-A1-1.log`,
+`runs/raw-prototype-a-test-h-0.log`) three of BlueZ's experimental-feature UUIDs are replaced by the words
+"[experimental-feature UUID]": this repository's publish check refuses UUIDs. Nothing else in them is changed
+beyond the colour codes and the work-area path, as in the earlier steps.
+
+### Prototype B: let the link return and end it
+
+One commit on the same upstream master: `prototype-b/0001-device-end-returned-BR-EDR-links-of-a-held-device-af.patch`
+(`src/device.c` +88, `src/adapter.c` +5, `plugins/policy.c` 2 lines, `src/bearer.c` +3, `src/device.h` +3). The same
+arming and release as A, without any kernel list: a flag on the device; `device_add_connection()` ends a BR/EDR
+link not started by us while the flag is set; `adapter_authorize()` refuses while it is set; the policy plugin's
+grace timer does not start or act while it is set. Also a prototype for measuring.
+
+host0 = master + the patch, host1 = 5.72 with the same fixtures. Five runs each, j thirty:
+
+| | Test | Result |
+|---|---|---|
+| a | three pages, 1.3 s apart | 5 of 5: every link accepted and ended (4 of 4 per run); no profile connected; ends not connected |
+| b | three pages, 2.5 s apart | 4 runs 5 of 5 ended; **one run 4 of 5** (one link came up without the management event and was not ended); no profile connected |
+| c | one page 12 s after the link's end | accepted and kept, 5 of 5 (one of them showed BT-31: profiles up, shown as not connected) |
+| d | `Device1.Connect` 3 s into the hold | 5 of 5: released, connected, stays |
+| e | `Blocked=true` during the hold | 5 of 5: `Blocked` behaves as today; the hold ends on its own timer |
+| g | host0's own 2 s timer ends the link | 5 of 5: hold released 10 s after the link's end |
+| i | the peer brings back only the link | 5 of 5: every link ended; the policy timer does not start; no profile connected |
+| j | plain page-back, 30 runs | 0 of 30 end connected; 174 of 175 accepted links ended. **Run 14 is BT-31:** no `MGMT Event: Device Connected`, so nothing ended the link; it stayed up for 9.8 s until the peer left; six service requests were refused ("Authorization request while held"), which was the only protection; the hold ran out at 10.0 s with the link still up |
+
+What the runs show beyond the table:
+- The peer keeps coming back: about six returns in 10 s in every run of j, each accepted and ended. Each link's
+  end restarts the hold, so it ran 17 to 20 s in a and b, not 10 s.
+- `Connected` becomes true for 0.5 to 5 ms on some returns (in a, b and i: 11 times in 15 runs, as far as D-Bus showed it).
+- Upstream's `test_bearer.py` and `test_a2dp.py`: the same 13 pass and 4 fail as on unmodified master and with A.
+
+### The two candidates on the nine criteria
+
+The criteria are those of `reviews/2026-12-15T2300Z-u36-route-reviews-findings-and-checks.md` section 3, fixed
+before either prototype was built.
+
+| | Criterion | A: reject list for a fixed time | B: accept and end |
+|---|---|---|---|
+| 1 | Not usable again after Disconnect, 5.72 behaviour and master | yes: every page rejected, no link (tests a, b) | yes for profiles in all 45 runs of a, b, i, j; a link exists each time, and in the BT-31 run for 9.8 s |
+| 2 | Does `Connected` become true in between | never | yes, for milliseconds, on some returns; on the laptop the same method showed it once or twice per disconnect |
+| 3 | `Connect` during the hold works at once | yes, 5 of 5 | yes, 5 of 5 |
+| 4 | A real `Blocked` survives | yes, 5 of 5, with code that hands the kernel entry over to the real block | yes, 5 of 5, nothing to hand over |
+| 5 | Nothing left behind | restart and hard kill: cleared at the daemon's start (h, A1); removal releases (by reading); adapter power cycle not tested; while no daemon runs the entry stays | nothing is put anywhere |
+| 6 | Other devices and LE untouched | only this device's BR/EDR address; but other management clients see Blocked/Unblocked events (A3); the daemon's own outgoing connections are not hindered (A2) | only this device; nothing visible outside the daemon except the short links |
+| 7 | Does not depend on an event that can be missing (BT-31) | does not: the page is refused before a link exists | does: two accepted links of 230 were not ended (b-4, j-14); the service refusal is its fallback, and it ends with the hold |
+| 8 | Size; no new kernel or D-Bus interface | 96 lines in 3 files; uses the reject list for something the `Blocked` property does not show | 101 lines in 5 files; one flag read in three more places |
+| 9 | A deterministic test that fails without it | "no Accept Connection Request during the hold": 10 of 10 with, 0 of 5 on unmodified master (f) | "no profile connected": 45 of 45; "every returned link ended" is not deterministic (228 of 230) |
+
+**Reading (ours; the choice of what is sent is the owner's):** A is the one to take forward. Criteria 2 and 7
+decide it: with A the desktop never shows the device connected and nothing depends on an event that BT-31 can
+remove; with B the peer returns again and again, each time as a real link. This agrees with the laptop: refused,
+the headset paged three times and stopped; accepted and dropped, it came back once or twice and was shown
+connected each time. What A costs is on criteria 5 and 6: an entry in the kernel that the `Blocked` property does
+not show, visible to other management clients as a block, and left in place while no daemon runs. That is the
+part a maintainer may see differently, and the part to put to him plainly with the patch.
+
+Still open before A can take upstream form: an adapter power cycle during a hold; a device connected only over
+LE at the moment of Disconnect; the removal path in a test; the same test written for upstream's own test tools;
+one run with the real headset (a patched daemon on the laptop: the owner's word); a second headset.
 
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms

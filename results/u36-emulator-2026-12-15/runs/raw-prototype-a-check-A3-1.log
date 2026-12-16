@@ -1,0 +1,196 @@
+# t0 = Disconnect call at 1797379837791427048 ns; ms after t0
+     -3.4 ms  host1 headset     armed {'reconnect': True, 'delay_ms': 1400, 'retries': 2, 'retry_gap_ms': 3000, 'trigger_extra_ms': 0, 'down_wait_ms': 3000, 'link_only': False, 'pages': [1400], 'end_link': True}
+      0.4 ms  host0 bluetoothd  bluetoothd[71]: [:1.3:method_call] > org.freedesktop.DBus.Introspectable.Introspect [#3]
+      0.7 ms  host0 bluetoothd  bluetoothd[71]: [:1.3:method_return] < [#3]
+      1.8 ms  host0 bluetoothd  bluetoothd[71]: [:1.3:method_call] > org.bluez.Device1.Disconnect [#4]
+      2.2 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:btd_adapter_block_address() hci0 00:AA:01:01:00:42
+      2.2 ms  host0 bluetoothd  bluetoothd[71]: src/device.c:device_hold_incoming() Holding incoming BR/EDR connections of /org/bluez/hci0/dev_00_AA_01_01_00_42
+      2.2 ms  host0 bluetoothd  bluetoothd[71]: src/service.c:change_state() 0x506000005f60: device 00:AA:01:01:00:42 profile avrcp-controller state changed: connected -> disconnecting (0)
+      2.3 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avrcp.c:avrcp_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      2.3 ms  host0 bluetoothd  bluetoothd[71]: src/service.c:change_state() 0x506000006080: device 00:AA:01:01:00:42 profile audio-avrcp-target state changed: connected -> disconnected (0)
+      2.3 ms  host0 bluetoothd  bluetoothd[71]: src/service.c:change_state() 0x506000005f60: device 00:AA:01:01:00:42 profile avrcp-controller state changed: disconnecting -> disconnected (0)
+      2.4 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avrcp.c:controller_destroy() 0x5040000144d0
+      2.6 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/player.c:media_player_destroy() /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0
+      2.8 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      2.9 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avrcp.c:target_destroy() 0x504000014390
+      2.9 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avctp.c:avctp_set_state() AVCTP Disconnected
+      2.9 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #254 [hci0] 2026-12-16 00:10:37.794336
+      2.9 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 14 len 4
+      2.9 ms  host0 btmon               Destination CID: 69
+      2.9 ms  host0 btmon               Source CID: 69
+      3.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #255 [hci0] 2026-12-16 00:10:37.794695
+      3.3 ms  host0 btmon               Num handles: 1
+      3.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      3.3 ms  host0 btmon               Count: 1
+      3.4 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #256 [hci0] 2026-12-16 00:10:37.794871
+      3.4 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 15 len 4
+      3.4 ms  host0 btmon               Destination CID: 68
+      3.4 ms  host0 btmon               Source CID: 68
+      3.7 ms  host0 bluetoothd  bluetoothd[71]: src/service.c:change_state() 0x506000006140: device 00:AA:01:01:00:42 profile a2dp-sink state changed: connected -> disconnecting (0)
+      3.8 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/a2dp.c:a2dp_sink_disconnect() path /org/bluez/hci0/dev_00_AA_01_01_00_42
+      3.9 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #257 [hci0] 2026-12-16 00:10:37.795282
+      3.9 ms  host0 btmon               Num handles: 1
+      3.9 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      3.9 ms  host0 btmon               Count: 1
+      3.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #258 [hci0] 2026-12-16 00:10:37.795284
+      3.9 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 14 len 4
+      3.9 ms  host0 btmon               Destination CID: 69
+      3.9 ms  host0 btmon               Source CID: 69
+      3.9 ms  host0 btmon       bluetoothd[71]: < ACL Data TX: Handle 1 flags 0x00 dlen 7                                                                #259 [hci0] 2026-12-16 00:10:37.795305
+      3.9 ms  host0 btmon             Channel: 65 len 3 [PSM 25 mode Basic (0x00)] {chan 1}
+      3.9 ms  host0 btmon             AVDTP: Close (0x08) Command (0x00) type 0x00 label 4 nosp 0
+      3.9 ms  host0 btmon               ACP SEID: 1
+      4.0 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/avrcp/player0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaPlayer1 = None
+      4.1 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #260 [hci0] 2026-12-16 00:10:37.795519
+      4.1 ms  host0 btmon               Num handles: 1
+      4.1 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.1 ms  host0 btmon               Count: 1
+      4.1 ms  host0 btmon               Channel: 65 [PSM 25 mode Basic (0x00)] {chan 1}
+      4.1 ms  host0 btmon               Channel Latency: 0 msec (0-0 msec ~0 msec)
+      4.2 ms  host1 headset     transport_removed /org/bluez/hci0/dev_00_AA_01_00_00_42/fd0
+      4.2 ms  host0 btmon       bluetoothd[71]: @ MGMT Command: Block Device (0x0026) plen 7                                                         {0x0001} [hci0] 2026-12-16 00:10:37.795662
+      4.2 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.2 ms  host0 btmon       @ MGMT Event: Device Blocked (0x0014) plen 7                                                                         {0x0002} [hci0] 2026-12-16 00:10:37.795665
+      4.2 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.3 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:10:37.795744
+      4.3 ms  host0 btmon             Block Device (0x0026) plen 7
+      4.3 ms  host0 btmon               Status: Success (0x00)
+      4.3 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+      4.3 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #261 [hci0] 2026-12-16 00:10:37.795759
+      4.3 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 15 len 4
+      4.3 ms  host0 btmon               Destination CID: 68
+      4.3 ms  host0 btmon               Source CID: 68
+      4.4 ms  host0 bluetoothd  bluetoothd[71]: src/shared/mgmt.c:send_request() [0x0000] command 0x0026
+      4.6 ms  host0 bluetoothd  bluetoothd[71]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0026 complete: 0x00
+      4.8 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 6                                                                                #262 [hci0] 2026-12-16 00:10:37.796223
+      4.8 ms  host0 btmon             Channel: 65 len 2 [PSM 25 mode Basic (0x00)] {chan 1}
+      4.8 ms  host0 btmon             AVDTP: Close (0x08) Response Accept (0x02) type 0x00 label 4 nosp 0
+      4.9 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+      5.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:session_cb() 
+      5.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_parse_resp() CLOSE request succeeded
+      5.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: OPEN -> CLOSING
+      5.1 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #263 [hci0] 2026-12-16 00:10:37.796548
+      5.1 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 16 len 4
+      5.1 ms  host0 btmon               Destination CID: 67
+      5.1 ms  host0 btmon               Source CID: 67
+      5.3 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #264 [hci0] 2026-12-16 00:10:37.796754
+      5.3 ms  host0 btmon               Num handles: 1
+      5.3 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      5.3 ms  host0 btmon               Count: 1
+      5.7 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #265 [hci0] 2026-12-16 00:10:37.797161
+      5.7 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 16 len 4
+      5.7 ms  host0 btmon               Destination CID: 67
+      5.7 ms  host0 btmon               Source CID: 67
+      6.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:transport_cb() 
+      6.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/a2dp.c:close_cfm() Source 0x504000008ad0: Close_Cfm
+      6.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_stream_set_state() stream state changed: CLOSING -> IDLE
+      6.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/a2dp.c:a2dp_stream_destroy() sep 0x506000004dc0 stream 0x50b000005000
+      6.1 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+      6.5 ms  host0 bluetoothd  bluetoothd[71]: [:1.0:method_call] < org.bluez.MediaEndpoint1.ClearConfiguration
+      7.1 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      7.2 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+      7.2 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=1
+      7.2 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:set_disconnect_timer() timeout 0
+      7.8 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_ref() 0x51d000003c80: ref=2
+      7.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1/fd0 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaTransport1 = None
+      7.9 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:connection_lost() Disconnected from 00:AA:01:01:00:42
+      7.9 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/sink.c:sink_set_state() State changed /org/bluez/hci0/dev_00_AA_01_01_00_42: SINK_STATE_CONNECTED -> SINK_STATE_DISCONNECTED
+      8.0 ms  host0 bluetoothd  bluetoothd[71]: src/service.c:change_state() 0x506000006140: device 00:AA:01:01:00:42 profile a2dp-sink state changed: disconnecting -> disconnected (0)
+      8.3 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/a2dp.c:channel_remove() chan 0x50600000b6c0
+      8.4 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.ObjectManager.InterfacesRemoved
+      8.4 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=1
+      8.4 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_unref() 0x51d000003c80: ref=0
+      8.5 ms  host0 bluetoothd  bluetoothd[71]: profiles/audio/avdtp.c:avdtp_free() 0x51d000003c80
+      8.5 ms  host0 btmon       < ACL Data TX: Handle 1 flags 0x00 dlen 12                                                                               #266 [hci0] 2026-12-16 00:10:37.799898
+      8.5 ms  host0 btmon             L2CAP: Disconnection Request (0x06) ident 17 len 4
+      8.5 ms  host0 btmon               Destination CID: 65
+      8.5 ms  host0 btmon               Source CID: 65
+      8.7 ms  host0 btmon       > HCI Event: Number of Completed Packets (0x13) plen 5                                                                   #267 [hci0] 2026-12-16 00:10:37.800149
+      8.7 ms  host0 btmon               Num handles: 1
+      8.7 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+      8.7 ms  host0 btmon               Count: 1
+      8.9 ms  host0 btmon       > ACL Data RX: Handle 1 flags 0x02 dlen 12                                                                               #268 [hci0] 2026-12-16 00:10:37.800344
+      8.9 ms  host0 btmon             L2CAP: Disconnection Response (0x07) ident 17 len 4
+      8.9 ms  host0 btmon               Destination CID: 65
+      8.9 ms  host0 btmon               Source CID: 65
+      9.3 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42/sep1 InterfacesRemoved org.freedesktop.DBus.Properties,org.freedesktop.DBus.Introspectable,org.bluez.MediaEndpoint1 = None
+     10.6 ms  host1 headset     end_link_cmd None
+     29.2 ms  host1 headset     link_down_seen None
+     30.4 ms  host0 btmon       > HCI Event: Disconnect Complete (0x05) plen 4                                                                           #269 [hci0] 2026-12-16 00:10:37.821842
+     30.4 ms  host0 btmon               Status: Success (0x00)
+     30.4 ms  host0 btmon               Handle: 1 Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.4 ms  host0 btmon               Reason: Remote User Terminated Connection (0x13)
+     30.4 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0002} [hci0] 2026-12-16 00:10:37.821852
+     30.4 ms  host0 btmon       @ MGMT Event: Device Disconnected (0x000c) plen 8                                                                    {0x0001} [hci0] 2026-12-16 00:10:37.821852
+     30.4 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.4 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+     30.4 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     30.4 ms  host0 btmon               Reason: Connection terminated by remote host (0x03)
+     30.5 ms  host0 btmon       < HCI Command: Write Scan Enable (0x03|0x001a) plen 1                                                                    #270 [hci0] 2026-12-16 00:10:37.821913
+     30.5 ms  host0 btmon               Scan enable: Page Scan (0x02)
+     30.7 ms  host0 bluetoothd  bluetoothd[71]: src/shared/mgmt.c:can_read_data() [0x0000] event 0x000c
+     30.8 ms  host0 btmon       > HCI Event: Command Complete (0x0e) plen 4                                                                              #271 [hci0] 2026-12-16 00:10:37.822192
+     30.8 ms  host0 btmon             Write Scan Enable (0x03|0x001a) ncmd 1
+     30.8 ms  host0 btmon               Status: Success (0x00)
+     31.0 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:dev_disconnected() Device 00:AA:01:01:00:42 disconnected, reason 3
+     31.1 ms  host0 btmon       bluetoothd[71]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:10:37.822566
+     31.1 ms  host0 btmon       bluetoothd[71]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:10:37.822573
+     31.2 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:adapter_remove_connection() 
+     31.6 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     31.7 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     31.7 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.bluez.Bearer.BREDR1.Disconnected
+     31.7 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.bluez.Device1.Disconnected
+     31.7 ms  host0 bluetoothd  bluetoothd[71]: [signal] org.freedesktop.DBus.Properties.PropertiesChanged
+     31.7 ms  host0 bluetoothd  bluetoothd[71]: [:1.3:method_return] < [#4]
+     31.7 ms  host0 btmon       bluetoothd[71]: @ RAW Open: bluetoothd (privileged) version 2.22                                                     {0x0003} [hci0] 2026-12-16 00:10:37.823171
+     31.7 ms  host0 btmon       bluetoothd[71]: @ RAW Close: bluetoothd                                                                              {0x0003} [hci0] 2026-12-16 00:10:37.823174
+     31.8 ms  host0 bluetoothd  bluetoothd[71]: plugins/policy.c:disconnect_cb() reason 3
+     31.8 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:bonding_attempt_complete() hci0 bdaddr 00:AA:01:01:00:42 type 0 status 0xe
+     31.8 ms  host0 bluetoothd  bluetoothd[71]: src/device.c:device_bonding_complete() bonding (nil) status 0x0e
+     31.8 ms  host0 bluetoothd  bluetoothd[71]: src/device.c:device_bonding_failed() status 14
+     31.8 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:resume_discovery() 
+     32.6 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 ServicesResolved = False
+     32.8 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Bearer.BREDR1 Connected = False
+     32.9 ms  host0 dbus        /org/bluez/hci0/dev_00_AA_01_01_00_42 org.bluez.Device1 Connected = False
+     67.7 ms  host1 headset     end_link_done hci0 00:AA:01:00:00:42 type BR/EDR disconnected with reason 2
+00:AA:01:00:00:42 disconnected
+   1431.6 ms  host1 headset     page_call 0
+   1436.1 ms  host1 headset     page_error [0, 'org.bluez.Error.Failed', 'br-connection-unknown']
+   1437.7 ms  host0 btmon       > HCI Event: Connect Request (0x04) plen 10                                                                              #272 [hci0] 2026-12-16 00:10:39.229089
+   1437.7 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   1437.7 ms  host0 btmon               Class: 0x040000
+   1437.7 ms  host0 btmon                 Major class: Miscellaneous
+   1437.7 ms  host0 btmon                 Minor class: 0x00
+   1437.7 ms  host0 btmon                 Rendering (Printing, Speaker)
+   1437.7 ms  host0 btmon               Link type: ACL (0x01)
+   1437.7 ms  host0 btmon       < HCI Command: Reject Connection Request (0x01|0x000a) plen 7                                                            #273 [hci0] 2026-12-16 00:10:39.229110
+   1437.7 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   1437.7 ms  host0 btmon               Reason: Connection Rejected due to Unacceptable BD_ADDR (0x0f)
+   1438.1 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #274 [hci0] 2026-12-16 00:10:39.229535
+   1438.1 ms  host0 btmon             Reject Connection Request (0x01|0x000a) ncmd 1
+   1438.1 ms  host0 btmon               Status: Success (0x00)
+   3491.2 ms  host0 btmon       > HCI Event: Connect Request (0x04) plen 10                                                                              #275 [hci0] 2026-12-16 00:10:41.282644
+   3491.2 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   3491.2 ms  host0 btmon               Class: 0x040000
+   3491.2 ms  host0 btmon                 Major class: Miscellaneous
+   3491.2 ms  host0 btmon                 Minor class: 0x00
+   3491.2 ms  host0 btmon                 Rendering (Printing, Speaker)
+   3491.2 ms  host0 btmon               Link type: ACL (0x01)
+   3491.2 ms  host0 btmon       < HCI Command: Reject Connection Request (0x01|0x000a) plen 7                                                            #276 [hci0] 2026-12-16 00:10:41.282666
+   3491.2 ms  host0 btmon               Address: 00:AA:01:01:00:42 (Intel Corporation)
+   3491.2 ms  host0 btmon               Reason: Connection Rejected due to Unacceptable BD_ADDR (0x0f)
+   3491.6 ms  host0 btmon       > HCI Event: Command Status (0x0f) plen 4                                                                                #277 [hci0] 2026-12-16 00:10:41.283059
+   3491.6 ms  host0 btmon             Reject Connection Request (0x01|0x000a) ncmd 1
+   3491.6 ms  host0 btmon               Status: Success (0x00)
+  10240.7 ms  host0 bluetoothd  bluetoothd[71]: src/device.c:hold_release() Releasing hold of /org/bluez/hci0/dev_00_AA_01_01_00_42 (timeout)
+  10240.8 ms  host0 bluetoothd  bluetoothd[71]: src/adapter.c:btd_adapter_unblock_address() hci0 00:AA:01:01:00:42
+  10240.8 ms  host0 btmon       bluetoothd[71]: @ MGMT Command: Unblock Device (0x0027) plen 7                                                       {0x0001} [hci0] 2026-12-16 00:10:48.032269
+  10240.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10240.8 ms  host0 btmon       @ MGMT Event: Device Unblocked (0x0015) plen 7                                                                       {0x0002} [hci0] 2026-12-16 00:10:48.032273
+  10240.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10240.8 ms  host0 btmon       @ MGMT Event: Command Complete (0x0001) plen 10                                                                      {0x0001} [hci0] 2026-12-16 00:10:48.032277
+  10240.8 ms  host0 btmon             Unblock Device (0x0027) plen 7
+  10240.8 ms  host0 btmon               Status: Success (0x00)
+  10240.8 ms  host0 btmon               BR/EDR Address: 00:AA:01:01:00:42 (Intel Corporation)
+  10240.9 ms  host0 bluetoothd  bluetoothd[71]: src/shared/mgmt.c:send_request() [0x0000] command 0x0027
+  10240.9 ms  host0 bluetoothd  bluetoothd[71]: src/shared/mgmt.c:can_read_data() [0x0000] command 0x0027 complete: 0x00
