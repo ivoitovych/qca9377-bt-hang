@@ -262,7 +262,8 @@ Limits and things not explained:
 - **P3: host0 itself started a BR/EDR connection to the peer 0.23 to 0.32 s after the Disconnect call** (seen in
   the trace: `Create Connection` during the hold). The link came up and was ended by host0's own 2 s timer
   together with the LE link. Which part of the daemon starts it was not found, and the same test was not run on
-  unmodified master, so whether this is the prototype's doing or master's is open.
+  unmodified master, so whether this is the prototype's doing or master's is open. **Answered in step 7: it is
+  master's own, made at a fixed moment after the pairing; and this case was LE-only for a short window only.**
 
 ### What this changes in the comparison
 
@@ -277,6 +278,50 @@ figures are the run's own report. The host's system packages unchanged. The port
 and the work-area path, as before.
 In `runs/raw-prototype-a-case-P3-0.log` the virtual advertiser's random LE address, generated inside the guest, is
 replaced by "[random LE address]": the publish check cannot tell it from a real device's.
+
+## Step 7: the LE-only case explained; the reproducer in upstream's test form (2026-12-16)
+
+### The LE-only case (P3) was not what its name says
+
+- **The control on unmodified master (3 runs):** the same BR/EDR connection is made there as well, 14, 47 and
+  110 ms *before* the Disconnect call (the run's report, from its test log; three `Create Connection` commands
+  counted in that log here, their times not derived again). With prototype A it fell 264 to 316 ms after the call.
+  So it is made at a fixed moment after the test's pairing, whatever Disconnect does: **not the prototype's doing.**
+- **What starts it:** most likely bluetoothd's reverse service discovery, a 1 s timer set when a bond completes;
+  its log line stands 1.1 to 1.4 s before the connection, and the timer itself logs nothing. A reading from the
+  source and the timing, not an observation.
+- **So P3 held a truly LE-only device for a few hundred milliseconds only.** On master the Disconnect met a device
+  already connected over both. "A device connected only over LE at Disconnect" is tested for that short window and
+  no further; step 6's row stands with this limit.
+- **On the link host0 made itself during the hold** (prototype A, read in `runs/raw-prototype-a-case-P3-0.log`):
+  0.24 s after the link came up the peer's own request for the SDP channel arrives, and host0's waiting request
+  goes out 1.7 ms later; an SDP exchange follows; no audio profile connects; host0's 2 s timer ends this link and
+  the LE one. So "no channel at link-up to a listed address" (step 6) lasts only until something else happens on
+  the link: the policy timer there, the peer's request here. How either releases the waiting channel was not
+  traced. And on a link that host0 itself made during a hold, prototype A refuses nothing.
+
+### The reproducer as a test in upstream's own form
+
+`upstream-form/test_disconnect_return.py` (133 lines), written for upstream's `test/functional/` and neutral about
+how the defect is fixed. It reuses the A2DP tests' host set-up; the one helper it adds ends the link on the peer's
+side, which the framework cannot do by itself. Two tests: after `Device1.Disconnect` the peer ends the link and
+connects again 1.4 s later, and 10 s after the call the device must not be connected and must have no transport;
+and a `Connect` by the user 3 s after the call must connect within 5 s.
+
+| Build (both hosts) | peer returns | then connect |
+|---|---|---|
+| unmodified master | **fails 5 of 5** (the device is connected) | passes 5 of 5 |
+| master + prototype A | passes 5 of 5 | passes 5 of 5 |
+| master + prototype B | passes 5 of 5 | passes 5 of 5 |
+
+Each test's verdict line read in all fifteen logs here. About 17 s per test, guests' start included.
+
+Limits, as the run reported them:
+- Upstream's framework runs one build on both hosts, so the peer is the prototype too; it never calls Disconnect,
+  so its own hold should never be armed (a reading).
+- The check at 10 s is close to the prototypes' own release, 9.85 to 10.7 s after the call; the margin was not
+  tested. A test for upstream should not sit on that edge.
+- The peer returns once, not three times; and the test is a first draft, not yet read against upstream's style.
 
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms

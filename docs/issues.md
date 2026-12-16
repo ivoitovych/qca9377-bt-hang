@@ -2730,6 +2730,16 @@ Snapshot commands (as the desktop user): `wpctl status`; `wpctl inspect @DEFAULT
     hold without error. *Limits:* a peer still paging when the hold ends gets in (the virtual peer did, 0.25 s
     after the end, in 2 of 3 power-cycle runs); in the LE-only case host0 itself started a BR/EDR connection
     0.3 s after Disconnect, and no control on unmodified master was run, so its origin is open.
+  - **The LE-only case explained, and the reproducer in upstream's test form, 2026-12-16** (the same folder,
+    step 7). The outgoing BR/EDR connection of the block above is made on unmodified master too, a moment
+    after the test's pairing and whatever Disconnect does (most likely the daemon's reverse service
+    discovery; a reading): not the prototype's doing. It also means that case was LE-only for a few hundred
+    milliseconds only. On a link the host itself makes during a hold, the waiting channel goes out as soon
+    as the peer asks for one, and prototype A refuses nothing there. *The test:* one file for upstream's
+    `test/functional/`, neutral about the fix: after Disconnect the peer ends the link and connects again;
+    10 s later the device must not be connected. It fails 5 of 5 on unmodified master and passes 5 of 5 with
+    either prototype; a `Connect` by the user 3 s after the call passes on all three. Limits: its check sits
+    close to the prototypes' own release time; the peer returns once; a first draft.
   - **Not known yet.** Whether the Shure and the other headsets do the same; how often and how long the
     MOMENTUM 4 would retry if refused; what other systems do with the same headset; whether anything was
     audible in the started stream; the 2017 patch's own list posting (the thread links a copy on another
