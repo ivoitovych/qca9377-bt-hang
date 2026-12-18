@@ -1,0 +1,149 @@
+From ec64130ddb602db33f0600938f0eb9d1d1acb614 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Fri, 18 Dec 2026 10:52:33 +0100
+Subject: [PATCH] cdio_get_track_sec_count: use the disc's track numbers, not
+ their count
+
+cdio_get_track_sec_count() compares the track number with the number of
+tracks, so it is only right for a disc whose first track is 1. The
+first track number need not be 1; a CUE sheet may start at any track
+number.
+
+For a BIN/CUE image of three tracks of 300, 150 and 450 sectors:
+
+  tracks 1 to 3: 300, 150, 450 sectors (correct)
+  tracks 2 to 4: 300, 600, 0 sectors
+  tracks 5 to 7: 0, 0, 0 sectors
+
+A track number above the number of tracks is refused. The track whose
+number equals the number of tracks is taken for the last one and gets
+everything up to the lead-out (track 3 above). That second error came
+with a790e8c2; 2.2.0 and earlier only have the first.
+
+Compare the track number with the first and last track numbers of the
+disc, and take the last track, not the track numbered as the count, for
+the one that ends at the lead-out. Say in the doc comment that the
+first track need not be 1.
+
+test/driver/bincue.c checks the sector count of every track of sheets
+that start at track 1, 2 and 5, and that the tracks next to them have
+none.
+
+Found through gvfs's audio-CD backend, which takes track durations
+from this function for every track but the last.
+---
+ lib/driver/track.c   | 11 +++++----
+ test/driver/bincue.c | 54 +++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 60 insertions(+), 5 deletions(-)
+
+diff --git a/lib/driver/track.c b/lib/driver/track.c
+index bb9c56fd..084e9d0d 100644
+--- a/lib/driver/track.c
++++ b/lib/driver/track.c
+@@ -405,16 +405,19 @@ cdio_get_track_preemphasis(const CdIo *p_cdio, track_t u_track)
+ /**
+   Return the number of sectors between this track an the next.  This
+   includes any pregap sectors before the start of the next track.
+-  Tracks start at 1.
++  u_track is a track number of the disc, from its first to its last
++  track. The first need not be 1.
+   0 is returned if there is an error.
+ */
+ unsigned int
+ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+ {
+-  const track_t u_tracks = cdio_get_num_tracks(p_cdio);
++  const track_t u_first_track = cdio_get_first_track_num(p_cdio);
++  const track_t u_last_track = cdio_get_last_track_num(p_cdio);
+   lba_t start_lba, next_lba;
+ 
+-  if (u_track < 1 || u_track > u_tracks)
++  if (u_first_track == CDIO_INVALID_TRACK || u_last_track == CDIO_INVALID_TRACK
++      || u_track < u_first_track || u_track > u_last_track)
+     return 0;
+ 
+   start_lba = cdio_get_track_lba(p_cdio, u_track);
+@@ -422,7 +425,7 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+     return 0;
+ 
+   /* For the last track, use the leadout track to calculate sector count */
+-  if (u_track == u_tracks) {
++  if (u_track == u_last_track) {
+     next_lba = cdio_get_track_lba(p_cdio, CDIO_CDROM_LEADOUT_TRACK);
+   } else {
+     next_lba = cdio_get_track_lba(p_cdio, u_track + 1);
+diff --git a/test/driver/bincue.c b/test/driver/bincue.c
+index a6535597..ec1abac1 100644
+--- a/test/driver/bincue.c
++++ b/test/driver/bincue.c
+@@ -429,6 +429,58 @@ check_track_sequence(void)
+   return ret;
+ }
+ 
++/* The sector count of a track is the same whatever the number of the
++   first track is. A track numbered above the number of tracks used to
++   get 0, and the track numbered as the number of tracks was taken for
++   the last one */
++static int
++check_track_sec_count(void)
++{
++  static const track_t first[] = { 1, 2, 5 };
++  static const unsigned int want[] = { 1, 1, 2 };
++  unsigned int i, j;
++  int ret = 0;
++
++  for (i = 0; i < sizeof(first) / sizeof(first[0]); i++) {
++    char body[200];
++    CdIo_t *p_cdio;
++
++    snprintf(body, sizeof(body),
++             "  TRACK %02u AUDIO\n    INDEX 01 00:00:00\n"
++             "  TRACK %02u AUDIO\n    INDEX 01 00:00:01\n"
++             "  TRACK %02u AUDIO\n    INDEX 01 00:00:02\n",
++             (unsigned int) first[i], (unsigned int) first[i] + 1,
++             (unsigned int) first[i] + 2);
++    p_cdio = open_bin_cue(body);
++    if (!p_cdio) {
++      printf("Can't open a cue sheet whose tracks are %u to %u\n",
++             (unsigned int) first[i], (unsigned int) first[i] + 2);
++      remove_bin_cue(NULL);
++      ret = 1;
++      continue;
++    }
++    for (j = 0; j < 3; j++) {
++      unsigned int n = cdio_get_track_sec_count(p_cdio, first[i] + j);
++
++      if (n != want[j]) {
++        printf("Incorrect: track %u of tracks %u to %u has %u sectors, "
++               "not %u.\n", (unsigned int) first[i] + j,
++               (unsigned int) first[i], (unsigned int) first[i] + 2, n,
++               want[j]);
++        ret = 1;
++      }
++    }
++    if (0 != cdio_get_track_sec_count(p_cdio, first[i] + 3)
++        || (first[i] > 1 && 0 != cdio_get_track_sec_count(p_cdio, first[i] - 1))) {
++      printf("Incorrect: a track the tracks %u to %u don't have has sectors.\n",
++             (unsigned int) first[i], (unsigned int) first[i] + 2);
++      ret = 1;
++    }
++    remove_bin_cue(p_cdio);
++  }
++  return ret;
++}
++
+ /* A keyword given twice replaces the first value. The first value
+    used to be leaked, which only a memory checker sees */
+ static int
+@@ -531,7 +583,7 @@ main(int argc, const char *argv[])
+   if (check_read_past_end())
+     ret = 1;
+   if (check_track_range() || check_track_sequence()
+-      || check_repeated_keywords())
++      || check_track_sec_count() || check_repeated_keywords())
+     ret = 1;
+   if (check_mode2_seek("mode2-2048.cue", "MODE2/2048")
+       || check_mode2_seek("mode2-2324.cue", "MODE2/2324"))
+-- 
+2.43.0
+

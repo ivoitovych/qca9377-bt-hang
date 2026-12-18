@@ -1,0 +1,109 @@
+== git log --all --grep
+59bfac5e 2026-11-25 22:17:07 +0200 gnu_linux: keep TOC reads within the track arrays
+6ef35de9 2026-11-24 09:10:28 -0500 Merge pull request #122 from nicosp/image-driver-fixes
+609fd57e 2026-11-17 17:58:31 +0200 test: track numbers out of range or sequence, and repeated keywords
+6ac6f23f 2026-11-17 17:57:35 +0200 bincue: reject track numbers that are out of sequence
+d80e3894 2026-11-17 17:57:10 +0200 image: return an error for a track the image doesn't have
+8b3cdad3 2026-11-15 17:22:45 -0500 Merge pull request #115 from nicosp/fix-bincue-last-track
+e518f0c4 2026-11-15 11:37:32 +0200 bincue: set the last track's sector count when the first track isn't 1
+343ef732 2026-11-11 09:17:34 +0200 cdrdao: read mode 1 and mode 2 sectors from each track's file
+8356610d 2026-10-22 21:52:44 +0300 cdrdao: read audio sectors from each track's data file
+84703111 2026-08-18 10:28:37 -0400 Merge pull request #85 from acts-1631/fix-bincue-file-index
+09183d35 2026-08-16 16:08:21 -0400 bincue: test FILE before first track
+3c7896d3 2026-08-15 18:38:06 -0400 bincue: avoid indexing before the first track
+a790e8c2 2025-09-04 16:21:32 +0800 Fix incorrect track length calculation for the last track on CDs
+1ef70780 2020-05-22 16:42:37 +0100 Fixed win32 implementation of .get_track_msf() for CD with first track number > 1
+1c4bd050 2018-12-29 20:19:03 +0100 Fixed another wrong track number assumption in BIN/CUE driver
+eaa4f630 2018-12-28 16:55:08 +0100 Fixed in gnu_linux.c some wrong assumptions that the start track number is always 1
+6a129e46 2018-12-16 16:47:07 +0000 NetBSD/OpenBSD: Do not assume the first track number is 1.
+fd300506 2016-04-13 23:24:18 +0200 Add cdtext binary parser and track number to public api
+1d3def7c 2013-05-15 21:33:12 -0400 Test whther TOC is init'd and init if not when asking for track number.
+ff3eb9f2 2012-10-18 20:47:56 +0200 Fix bin/cue cdtext parsing using wrong track number. Thanks to Robert William Fuller
+2c37ff8d 2009-04-20 07:06:02 -0400 paranoia.cpp: write WAV file of up to the first 300 sectors of the first track */Makefile.am remove any created WAV files. README: update paranoia descriptions parananoia.c: track-01.wav -> track01s.wav
+256034ad 2007-06-18 00:42:08 +0000 Don't expect TOC reading to report audio mode if we are trying to rip prior to the very first track. And don't give an error here either.
+770244c1 2004-08-30 01:21:59 +0000 Use generic routines for getting first track and number of tracks.
+78f68a67 2004-07-29 02:48:55 +0000 Convert to use generic routines for first track, num tracks and getting discmode.
+0d8a3e2a 2004-07-29 02:16:20 +0000 Tighten code by putting more generic routines in cdio_generic:   to get first track number and number of tracks   to get discmode
+d07ed752 2004-07-17 02:43:41 +0000 Corrections for new cdtext interface. Some more precise track handling when the first track is not 1. Some of this needs to be tested.
+0c36493f 2004-07-17 02:18:26 +0000 Expand get_cdtext to include a track number. 0 = disc info.
+48adac95 2004-06-17 01:15:17 +0000 getFirstrack_osx and getNumberOfTracks_osx do duplicate scanning that could be done when looking for the leadout track. Revised code to removes these routines, consolidating the searching in one loop.
+fe4a50c8 2004-06-06 11:37:59 +0000 Remove another first track is 1 assumption.
+5e2642af 2004-06-02 00:43:53 +0000 Remove some of the bogus assume 1 is first track.
+33be1e3e 2004-06-01 11:15:58 +0000 Some variable renaming. Also less pervasive assumption that the first track is 1.
+0ab4b1ad 2004-05-27 12:10:21 +0000 Remove the bogus assumption that the first track is always 1. May help down the line with multi-session CDs.
+92ab8ff3 2004-05-27 10:58:11 +0000 Remove some of the bogosity in assuming the first track starts at 1. (Probably will be useful on multi-session CD's).
+f4882802 2003-03-29 17:32:00 +0000 Add simple (non-mode2) read/seek. _cdio_generic.c: place to save common driver routines add cdio_get_track_sec_count.
+== API search: sec_count
+0
+== API search: track count first track
+12
+115 closed PR bincue: fix the last track's sector count when the first track isn't 1
+129 closed PR gnu_linux: keep TOC reads within the track arrays
+132 closed PR win32: read a CD-Extra's TOC, and fail MMC commands the drive rejects
+85 closed PR bincue: avoid indexing before the first track
+150 open PR bincue: several FILEs, WAVE and MOTOROLA files, PREGAP and POSTGAP
+113 closed PR cdrdao: fix reading data tracks, mostly Mode 2
+98 closed PR Reject BIN/CUE sheets without tracks
+80 closed PR cdrdao: reject directives before tracks
+122 closed PR Image drivers: check track numbers, and free values given again
+108 closed PR cdrdao: fix DATAFILE lengths, data file paths and sub-channel images
+133 closed PR win32: ask the drive for the last session, MCN and ISRCs, with the ioctls as fallback
+35 closed issue Provide Mechanism to Retrieve File Descriptor from CdIo_t
+== API search: cdio_get_track
+0
+== open pull requests
+2
+150 bincue: several FILEs, WAVE and MOTOROLA files, PREGAP and POSTGAP
+73 Revise `mmc-get-drive-cap` to use the MMC/SCSCI `INQUIRY` command.
+== open issues
+8
+162 issue _cdio_strsplit reentrant
+150 PR bincue: several FILEs, WAVE and MOTOROLA files, PREGAP and POSTGAP
+134 issue USB optical drive hangs on READ CD transfers exceeding 64 KiB
+73 PR Revise `mmc-get-drive-cap` to use the MMC/SCSCI `INQUIRY` command.
+70 issue Incorrect implementation of routine that returns MMC version
+68 issue Field `min_rate` in `cdio_dvd_struct_t` should be named `max_rate`
+54 issue MMC commands stall for a long time on MT1959-based drive.
+51 issue BluRay drive support
+== recent merged/closed pull requests (titles)
+40
+161 meson: give dependency(..., static: true) the static libraries
+160 Report short reads and failed writes in libudf, iso-read and cd-read
+159 cd-read: preserve const qualifier of bsearch result
+158 tests: initialize CUE stream before error cleanup
+157 ci: add Clang Static Analyzer workflow
+156 ci: retain test logs on failure
+155 ci: enable leak detection in Clang ASan job
+154 Free what cdtext-raw and the tools' --version leak
+153 ci: run Linux tests with Clang AddressSanitizer
+152 ci: run Linux tests with Clang UndefinedBehaviorSanitizer
+151 Fix two warnings that fail a build with -Werror
+149 iso9660: don't copy a follow-up extent's name into the first one's buffer
+148 iso9660: use compatible callback function types
+147 Mark exported symbols in the headers instead of .sym files
+146 meson: build and run testisom2f2, as test/Makefile.am does
+145 ci: run Linux tests with GCC UndefinedBehaviorSanitizer
+144 cd-read: use the correct key type in suboption comparison
+143 Avoid signed shifts in from_733
+142 iso9660_get_mode2form2_size(): a Mode 2 Form 2 file's size
+141 Drivers and MMC: types MSVC flags as mismatched, and flag_t deprecated
+140 CI: check the GitHub Actions for updates with Dependabot
+139 fopen_utf8: rename to cdio_fopen_utf8 and declare it privately
+138 Add a Meson build alongside autotools
+137 Image drivers: a private struct per driver
+135 Drop the redundant declarations, and warn about new ones
+133 win32: ask the drive for the last session, MCN and ISRCs, with the ioctls as fallback
+132 win32: read a CD-Extra's TOC, and fail MMC commands the drive rejects
+131 cdrdao: read the CD-TEXT that cdrdao read-toc writes
+130 Find a CUE sheet's files next to it on Windows
+129 gnu_linux: keep TOC reads within the track arrays
+128 iso9660: define iso9660_find_fs_lsn on every platform, and deprecate it
+126 Convert CD-Text from its code page on Windows without iconv
+125 Decode Rock Ridge file types portably
+124 Build with MSVC without a unistd.h shim
+123 Guard against using a NULL udf_dirent psz_name
+122 Image drivers: check track numbers, and free values given again
+121 Validate MSF strings strictly, and stop cdio_read() at the last track
+120 iso9660: fix memory errors and an abort on crafted Rock Ridge images
+119 udf: read Extended File Entries
+118 udf: fix time conversion for years 1 to 9999 and big-endian hosts
