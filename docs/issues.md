@@ -1347,6 +1347,15 @@ trace is recorded there, so the management event's absence is read from the log,
 U36 prototype, whose hold had ended 4.3 s earlier; nothing of it was active. Consequence met in practice: a test
 that asserts `Connected` after a peer's connection is unreliable on master at about this rate.
 
+**Fixed upstream, found 2026-12-18:** kernel commit `029fb4b08860` ("Bluetooth: hci_event: Fix not emitting Device
+Connected event", by the Bluetooth maintainer, dated 2026-12-03, in bluetooth-next) describes this defect: a remote
+that connects and asks for authentication early, a security event arriving before the remote features are read, the
+connection marked connected, and the management event never sent; it quotes the same daemon line and names BlueZ
+issue #2485. It sends the event whenever an ACL or LE connection reaches the connected state. Our emulator guests ran
+kernel 7.2, which does not have it. **Not checked:** that our reproducer stops showing the defect on a kernel with
+this commit; whether it is queued for stable. So this entry changes from "new" to "fixed upstream, to verify, and a
+backport question for Ubuntu 24.04".
+
 ## U1–U31 — userspace problems seen during the E1/E3 tests (2026-09-26 →)
 
 | id | one line | state (`STATUS.md`) |
