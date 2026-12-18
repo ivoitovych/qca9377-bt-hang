@@ -28,3 +28,8 @@ for this report in his review of !369 (2026-12-10).
 - **Origin of the report and patch:** an outside reviewer of our gvfs revision supplied a rewritten report and the
   fix; every claim of it was reproduced here before this dossier was written. The test and the commit are ours.
 - The project's own recent commits carry no sign-off line; ours has none.
+
+**After review round 8 (2026-12-18):** the test also covers a sheet with tracks 97 to 99 and track 0; the message names
+the releases checked (2.1.1, 2.2.0). Rerun under autotools and Meson on three trees: `bincue` passes with the patch and
+fails with only the test (eight failure lines). The pull-request text is in
+`../../reviews/2026-12-18T1400Z-gvfs-369-libcdio-round8-findings-and-final-texts.md`, section 3.3.

@@ -1,4 +1,4 @@
-From 41e3904f12e62ad80e517851a3118980c00021ff Mon Sep 17 00:00:00 2001
+From c1ed15b9303b91c043adf1f13fd7c782f29c6773 Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
 Date: Fri, 18 Dec 2026 05:43:56 +0100
 Subject: [PATCH 2/2] cdda: Refuse to open invalid and non-audio tracks
@@ -28,15 +28,16 @@ numbers; the first need not be 1. Check this in one helper shared
 with do_query_info(), which used the track count as its upper bound.
 Reject track access when libcdio cannot report the first or last
 track number, or they are outside 1 to 99 or in the wrong order. If
-libcdio still reports a bad sector range, fail with an error naming
-libcdio instead of reading.
+libcdio still reports a bad sector range when a track is opened, fail
+with an error naming libcdio instead of reading.
 
 Keep direct reads of Track 0, which libcdio-paranoia uses for the
 initial pregap before the first track, when the disc has valid track
 numbers, such a pregap, and an audio first track. libcdio-paranoia
 gives Track 0 a sector range whenever the first track starts above
 sector 0, also when that track is data; in a disc image with INDEX 00
-before a data first track, those sectors were readable as audio.
+before a data first track, those data sectors were returned as a WAV
+stream.
 Track 0 remains unlisted, but query_info now answers for it, so that a
 client which checks a file before opening it can reach it. On a disc
 image with an initial pregap before an audio track, it returns the
@@ -62,7 +63,7 @@ Fixes: https://gitlab.gnome.org/GNOME/gvfs/-/work_items/894
  1 file changed, 117 insertions(+), 22 deletions(-)
 
 diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
-index b5c490ca..5c20b6f4 100644
+index b5c490ca..05bf3e69 100644
 --- a/daemon/gvfsbackendcdda.c
 +++ b/daemon/gvfsbackendcdda.c
 @@ -447,19 +447,69 @@ do_unmount (GVfsBackend *backend,
@@ -123,10 +124,10 @@ index b5c490ca..5c20b6f4 100644
 +         cdio_cddap_track_audiop (cdda_backend->drive, track_num);
 +}
 +
-+/* Track 0 is libcdio-paranoia's initial pregap before the first track. The
-+ * disc has one when it has valid track numbers and libcdio reports a sector
-+ * range for track 0, which the caller passes, and its first track is audio.
-+ * It can be opened and queried; it is not listed */
++/* Track 0 is libcdio-paranoia's initial pregap before the first track. Accept
++ * it only when the disc has valid track numbers, an audio first track and a
++ * valid sector range for track 0, which the caller passes. It can be opened
++ * and queried; it is not listed */
 +static gboolean
 +has_pregap (GVfsBackendCdda *cdda_backend,
 +            long first_sector,
