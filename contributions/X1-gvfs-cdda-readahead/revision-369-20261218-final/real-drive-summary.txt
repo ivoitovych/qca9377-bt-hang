@@ -1,0 +1,54 @@
+list rc=0
+cat Track 0: rc=2 gio: cdda://sr0/Track%200.wav: No such file /Track 0.wav on drive /dev/sr0 
+cat Track 00: rc=2 gio: cdda://sr0/Track%2000.wav: No such file /Track 00.wav on drive /dev/sr0 
+cat Track 14: rc=2 gio: cdda://sr0/Track%2014.wav: No such file /Track 14.wav on drive /dev/sr0 
+cat Track 99: rc=2 gio: cdda://sr0/Track%2099.wav: No such file /Track 99.wav on drive /dev/sr0 
+cat Track 100: rc=2 gio: cdda://sr0/Track%20100.wav: No such file /Track 100.wav on drive /dev/sr0 
+cat Track 257: rc=2 gio: cdda://sr0/Track%20257.wav: No such file /Track 257.wav on drive /dev/sr0 
+cat Track 4294967297: rc=2 gio: cdda://sr0/Track%204294967297.wav: No such file /Track 4294967297.wav on drive /dev/sr0 
+cat Track 1junk: rc=2 gio: cdda://sr0/Track%201junk.wav: No such file /Track 1junk.wav on drive /dev/sr0 
+cat Track +1: rc=2 gio: cdda://sr0/Track%20+1.wav: No such file /Track +1.wav on drive /dev/sr0 
+cat Track -2: rc=2 gio: cdda://sr0/Track%20-2.wav: No such file /Track -2.wav on drive /dev/sr0 
+info Track 0: rc=2 gio: cdda://sr0/Track%200.wav: The file does not exist or isn’t an audio track 
+info Track 14: rc=2 gio: cdda://sr0/Track%2014.wav: The file does not exist or isn’t an audio track 
+gio Track 1: rc=0
+gio Track 2: rc=0
+gio Track 3: rc=0
+gio Track 4: rc=0
+gio Track 5: rc=0
+gio Track 6: rc=0
+gio Track 7: rc=0
+gio Track 8: rc=0
+gio Track 9: rc=0
+gio Track 10: rc=0
+gio Track 11: rc=0
+gio Track 12: rc=0
+gio Track 13: rc=0
+cd-paranoia track 1: rc=0
+cd-paranoia track 2: rc=0
+cd-paranoia track 3: rc=0
+cd-paranoia track 4: rc=0
+cd-paranoia track 5: rc=0
+cd-paranoia track 6: rc=0
+cd-paranoia track 7: rc=0
+cd-paranoia track 8: rc=0
+cd-paranoia track 9: rc=0
+cd-paranoia track 10: rc=0
+cd-paranoia track 11: rc=0
+cd-paranoia track 12: rc=0
+cd-paranoia track 13: rc=0
+track 1: identical dda8bb98ac7d6270
+track 2: identical b4a41d8ef54eb2a1
+track 3: identical 6da5355ed46a7d48
+track 4: identical ee6fee01f76c7f5b
+track 5: identical 727f5b97705ba6d4
+track 6: identical 949696382873bd31
+track 7: identical b649d5da6f7f4811
+track 8: identical 3ce09b25c0c264ce
+track 9: identical 5730a209cdb9fdc8
+track 10: identical cf08de7aeb050ced
+track 11: identical 12a8efb66bee51b6
+track 12: identical 89c7ddf74f068c18
+track 13: identical a899d4ae41ae864a
+Track 01 = Track 1: True
+13 of 13 tracks identical to cd-paranoia
