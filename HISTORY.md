@@ -5318,7 +5318,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
 
-## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-16)
+## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-18)
 
 *Written 2026-12-14. The first paragraph stood at the end of the previous chapter until this one was opened.*
 
@@ -5399,6 +5399,16 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   not hinder the laptop's own connections, on runs where only the link came up and the connect failed; the
   kernel's source says no channel is made to a listed address. The first candidate kept its lead and gained
   a cost.
+- **The cost measured, a test in upstream's form, and an old defect met again (12-16 → 12-17).** A plain socket
+  to a held device fails or is late, as for a blocked one; the reproducer became a test file for upstream's own
+  framework, failing on unmodified master and passing with either candidate, and in its runs the second defect
+  (BT-31) showed itself without any fixture of ours. On 12-17 the owner paired the Shure and got its microphone
+  with the sound on the laptop's speakers: the session log traced it to three choices made in the Sound panel
+  57 hours before (U21 a third time, with U11).
+- **A reply that had been waiting eight days (12-18).** Asked whether we were stuck, we read every upstream
+  again. The list held nothing new. The owner's mail did: the gvfs maintainer had reviewed !369 a second time
+  on 12-10, with four requests, while our records said "waiting for the maintainer" and planned a reminder to
+  him. The notification had not been read; the weekly reading of that mailbox had not been done since 12-12.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 

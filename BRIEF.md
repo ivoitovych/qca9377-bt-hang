@@ -254,7 +254,7 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   the CO-25, CO-02 v2 and CO-44 notes; the review-order wording. Not done: STATUS's machine section (line above).
 >
 > **UPDATE 2026-12-03, 02:45 local (supersedes everything below where they differ).**
-> - **gvfs !369: done on our side; waiting for the maintainer, Ondrej Holy.**
+> - **gvfs !369: NOT waiting for the maintainer (corrected 12-18): Ondrej Holy reviewed it again on 12-10, four requests, unanswered; see `contributions/X1-gvfs-cdda-readahead/review-20261210-maintainer-second-review.md`. What this line said before:** done on our side; waiting for the maintainer, Ondrej Holy.
 >   - **Pushed:** the operator force-pushed `5b722652` (= reviewed `f11b5795`, rebased on GNOME master `926dd3c`) to
 >     `cdda-refuse-invalid-tracks`, from the clean clone `/root/exp/gvfs-369-push`. CI pipeline 1157530 is a
 >     success.
