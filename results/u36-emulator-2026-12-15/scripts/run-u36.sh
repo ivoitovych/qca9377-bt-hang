@@ -27,7 +27,7 @@ exec docker run --rm --cpu-shares 256 \
     co03-noble-vm:1 \
     nice -n 10 ionice -c 2 -n 7 \
     python3 -m pytest -c /u36/tests/pytest.ini --rootdir /u36/tests /u36/tests/u36 \
-        --kernel /bluez-kernel/bzImage --bluez-src-dir /u36/build/tools \
+        --kernel "${U36_KERNEL:-/bluez-kernel/bzImage}" --bluez-src-dir /u36/build/tools \
         -ra -vv --vm-timeout 60 -p no:cacheprovider \
         -o log_file="/u36/runs/$run/pytest.log" -o log_file_level=0 \
         "$@"

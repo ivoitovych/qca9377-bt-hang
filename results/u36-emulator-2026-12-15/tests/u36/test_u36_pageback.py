@@ -192,7 +192,13 @@ def run_case(paired_hosts, caplog, name, rep, reconnect, link_only=False):
     t_auth = bfirst(r"HCI Event: Auth Complete", t_cc)
     t_name = bfirst(r"HCI Command: Remote Name Request", t_cc)
     t_mgmt = bfirst(r"MGMT Event: Device Connected", t_cc)
+    mgmt_ev = []
+    for t, m in bm:
+        if t_cc is not None and t >= t_cc and "MGMT Event: Device Connected" in m:
+            ck = re.search(r"\{(0x[0-9a-f]+)\}", m)
+            mgmt_ev.append((ms(t, t_call), ck.group(1) if ck else None))
     data.update(
+        mgmt_connected_events=mgmt_ev,
         hci_connect_complete_ms=ms(t_cc, t_call),
         hci_remote_features_event_ms=ms(t_feat, t_call),
         hci_first_auth_complete_ms=ms(t_auth, t_call),

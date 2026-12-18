@@ -355,6 +355,33 @@ Limits, as the run reported them: the formatting tool the tree names (Black) was
 so the file was formatted by hand; the tree's test documentation lists each test and this one was not added
 there; both hosts run the same build; the margin of the 8 s check was not tested separately.
 
+## Step 9: BT-31 against its upstream kernel fix (2026-12-18)
+
+Kernel commit `029fb4b08860` ("Bluetooth: hci_event: Fix not emitting Device Connected event") describes the defect
+registered as BT-31. Two guest kernels were built that differ only by it: the commit's parent `1ee9692a4073`
+("before") and the commit itself ("after"), version 7.3.0, the same configuration (BlueZ's `doc/tester.config`
+with `make olddefconfig`), the three files of the commit the only source difference. host0 runs unmodified BlueZ
+master, host1 5.72 with the page-back fixture of step 3.
+
+| | Before the fix | After the fix |
+|---|---|---|
+| Page-back, peer returns at once, 100 runs | **37 anomalous** (no `MGMT Event: Device Connected` for the link; profiles up, `Connected` false) | **0 anomalous** |
+| Upstream-form test "peer connects later", 30 runs | 27 pass, 3 fail (`Connected` false) | 30 pass |
+| Upstream-form tests "peer returns" and "then connect", 30 runs | fail 30 (the U36 defect, in the daemon), pass 30 | the same |
+
+- On the fixed kernel 45 of the 100 runs still have `Auth Complete` before the remote features: the order of events
+  is unchanged, the missing event is what is fixed. Every run has the event once per management socket, none twice.
+- No WARNING, BUG, KASAN, refcount or use-after-free line in the kernel logs of the 100 + 100 runs.
+- The rate by the peer's delay on the unfixed kernel (20 runs each): 9, 6 of 19, 4, 4, 4 for 0.0, 0.1, 0.2, 0.5 and
+  1.4 s.
+
+Checked here: the two anomaly counts and run counts from the raw results; the differing Bluetooth source files.
+
+Limits, as the run reported them: these guests are 7.3.0 from `tester.config`, not the 7.2.0 kernel of the earlier
+steps, and two test streams ran in parallel, so the 37 % is not comparable with the earlier 2 in 80; one of the
+part-1 anomalous runs lacks the auth-before-features order and was not looked into; other delays were not run on
+the fixed kernel; real hardware was not involved.
+
 **What differs from the real case.**
 - The fixture ends the link with its own management command when its audio transport disappears, about 10 ms
   after the call; the real headset took a quarter to half a second, and what triggers it is not known.

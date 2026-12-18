@@ -1356,6 +1356,15 @@ kernel 7.2, which does not have it. **Not checked:** that our reproducer stops s
 this commit; whether it is queued for stable. So this entry changes from "new" to "fixed upstream, to verify, and a
 backport question for Ubuntu 24.04".
 
+**Verified in the emulator, 2026-12-18** (`results/u36-emulator-2026-12-15/README.md`, step 9): on two guest kernels
+that differ only by `029fb4b08860`, the reproducer shows the defect in 37 of 100 runs before the fix and in 0 of 100
+after; a test in upstream's own framework fails 3 of 30 before and 0 of 30 after; no kernel warning appeared and the
+event is never sent twice. **Where the fix is (read 2026-12-18):** only in the Bluetooth development tree; not in
+mainline, not in any stable line. The commit it names as the origin, `7967dc8f797f` (November 2024), is in every
+stable line from 6.12 on. **State: fixed upstream by its maintainer, verified here; waiting for mainline, then a
+stable request for the lines that have `7967dc8f797f`, and the Ubuntu 24.04 question.** Not done: a check that the
+laptop's kernel has `7967dc8f797f`; any run on hardware.
+
 ## U1–U31 — userspace problems seen during the E1/E3 tests (2026-09-26 →)
 
 | id | one line | state (`STATUS.md`) |

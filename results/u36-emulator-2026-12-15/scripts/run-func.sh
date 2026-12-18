@@ -18,7 +18,7 @@ exec docker run --rm --cpu-shares 256 \
     nice -n 10 ionice -c 2 -n 7 \
     python3 -m pytest -c /u36/tests/pytest.ini --rootdir "/u36/$dir/test/functional" \
         "/u36/$dir/test/functional/$file" \
-        --kernel /bluez-kernel/bzImage --bluez-src-dir "/u36/$dir" \
+        --kernel "${U36_KERNEL:-/bluez-kernel/bzImage}" --bluez-src-dir "/u36/$dir" \
         -ra -vv --vm-timeout 60 -p no:cacheprovider \
         -o log_file="/u36/runs/$run/pytest.log" -o log_file_level=0 \
         "$@"
