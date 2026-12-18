@@ -1,4 +1,4 @@
-From b1bd68247ec038209fe8e45057da35732b591d5b Mon Sep 17 00:00:00 2001
+From 4084db05d271e9aac4d294b37714d75212d46ada Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
 Date: Fri, 18 Dec 2026 05:43:56 +0100
 Subject: [PATCH 2/2] cdda: Refuse to open invalid and non-audio tracks
@@ -44,9 +44,10 @@ track by its offset from the first track in set_info_for_track(). A
 disc numbered above 1 was not at hand, so listing and file info were
 checked against a simulated drive.
 
-On that 13-track disc, which has no initial pregap, Track 0, 14, 99,
-257 and 1junk fail at once with "No such file", and Track 1 to 13
-read as before.
+An earlier revision of this change was run on that 13-track disc,
+which has no initial pregap: Track 0, 14, 99, 257 and 1junk failed at
+once with "No such file", and Track 1 to 13 read as before. This
+revision was checked with simulated drives and a disc image only.
 
 Fixes: https://gitlab.gnome.org/GNOME/gvfs/-/work_items/894
 ---

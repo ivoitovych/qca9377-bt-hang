@@ -3117,6 +3117,21 @@ CI tooling, `github.com/bluez/action-ci` (read at `c7d077f185`, `main`, 2026-11-
 
 ---
 
+## X10 — Off-topic: gvfs cdda, `track_free()` does not free the track itself
+
+Registered 2026-12-18 from two outside reviews of the !369 revision; read in gvfs master `926dd3cd`,
+`daemon/gvfsbackendcdda.c`: `track_free()` frees `track->artist` and `track->title` and returns, while
+`fetch_metadata()` allocates each track with `g_new0()` and `release_metadata()` frees the list with
+`g_list_free_full (…, track_free)`. So one small structure per track leaks at every unmount or metadata release.
+- **State:** confirmed by reading; not run under a leak checker; not reported. For a merge request of its own, after !369.
+
+## X11 — Off-topic: gvfs cdda, a relative or from-end seek reports the wrong position
+
+Registered 2026-12-18 from one outside review of the !369 revision; read in the same file: `do_seek_on_read()`
+computes `new_offset` for `G_SEEK_CUR` and `G_SEEK_END`, stores it in the cursor, and then reports the *requested*
+`offset` with `g_vfs_job_seek_read_set_offset (job, offset)`. For `G_SEEK_SET` the two are equal.
+- **State:** confirmed by reading; effect on a client not tested; not reported. For a merge request of its own.
+
 ## On the wider claim
 
 It is tempting — and this investigation supplies plenty of emotional support for it — to

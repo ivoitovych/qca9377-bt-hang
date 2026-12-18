@@ -12,3 +12,8 @@ Built and tested in containers on 2026-12-18 (simulated drives and a disc image;
 not exercised by any test). Results, limits, the texts to post and a draft report for libcdio are in the review
 request `../../../reviews/2026-12-18T0454Z-gvfs-369-second-maintainer-review-revision-round7-selfcontained.md`.
 The working clone and the test output are on the machine only (the work area `gvfs-369-r7`).
+
+**After review round 7 (2026-12-18):** the second commit's message now says that an earlier revision ran on the real
+disc; same code (`4084db05`, the tree of the tested `b1bd6824`). The libcdio draft of the request is withdrawn: the two
+`…from-reviewer-6-UNVERIFIED…` files here are an outside reviewer's rewrite and patch, to be reproduced by us before
+anything is filed. Findings: `../../../reviews/2026-12-18T0700Z-gvfs-369-round7-findings-and-checks.md`.
