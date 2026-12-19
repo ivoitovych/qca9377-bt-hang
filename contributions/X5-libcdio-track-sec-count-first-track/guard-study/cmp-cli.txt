@@ -1,0 +1,436 @@
+sanitizer reports in any run: 0
+## cd-info [old library] audio-short: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 08000e03
+## cd-info [old library] audio-short: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 00000e03
+## cd-info [old library] audio-long: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 08007a03
+## cd-info [old library] audio-long: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 00007a03
+## cd-info [old library] mixed-short: numbering 1-3 vs 2-4: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 data   false  no   
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 08000e03
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [old library] mixed-short: numbering 1-3 vs 5-7: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 data   false  no   
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 00000e03
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [old library] mixed-long: numbering 1-3 vs 2-4: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 data   false  no   
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 08007a03
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [old library] mixed-long: numbering 1-3 vs 5-7: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 data   false  no   
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 00007a03
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [final library] audio-short: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 08000e03
+## cd-info [final library] audio-short: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 00000e03
+## cd-info [final library] audio-long: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 08007a03
+## cd-info [final library] audio-long: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 audio  false  no    2        no
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 00007a03
+## cd-info [final library] mixed-short: numbering 1-3 vs 2-4: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 data   false  no   
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 08000e03
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [final library] mixed-short: numbering 1-3 vs 5-7: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 data   false  no   
+    -Audio CD, CDDB disc ID is 10000c03
+    +Audio CD, CDDB disc ID is 00000e03
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [final library] mixed-long: numbering 1-3 vs 2-4: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 data   false  no   
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 08007a03
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info [final library] mixed-long: numbering 1-3 vs 5-7: 12 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 data   false  no   
+    -Audio CD, CDDB disc ID is 10007803
+    +Audio CD, CDDB disc ID is 00007a03
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [old library] audio-short: numbering 1-3 vs 2-4: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 audio  false  no    2        no
+## cd-info-nocddb [old library] audio-short: numbering 1-3 vs 5-7: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 audio  false  no    2        no
+## cd-info-nocddb [old library] audio-long: numbering 1-3 vs 2-4: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 audio  false  no    2        no
+## cd-info-nocddb [old library] audio-long: numbering 1-3 vs 5-7: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 audio  false  no    2        no
+## cd-info-nocddb [old library] mixed-short: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 data   false  no   
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [old library] mixed-short: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 data   false  no   
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [old library] mixed-long: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 data   false  no   
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [old library] mixed-long: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 data   false  no   
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [final library] audio-short: numbering 1-3 vs 2-4: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 audio  false  no    2        no
+## cd-info-nocddb [final library] audio-short: numbering 1-3 vs 5-7: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 audio  false  no    2        no
+## cd-info-nocddb [final library] audio-long: numbering 1-3 vs 2-4: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 audio  false  no    2        no
+## cd-info-nocddb [final library] audio-long: numbering 1-3 vs 5-7: 8 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 audio  false  no    2        no
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 audio  false  no    2        no
+## cd-info-nocddb [final library] mixed-short: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:06:00  000300 audio  false  no    2        no
+    +  4: 00:08:00  000450 data   false  no   
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [final library] mixed-short: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:06:00  000300 audio  false  no    2        no
+    -  3: 00:08:00  000450 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:06:00  000300 audio  false  no    2        no
+    +  7: 00:08:00  000450 data   false  no   
+    -session #2 starts at track  3, LSN: 450, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [final library] mixed-long: numbering 1-3 vs 2-4: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (2 - 4)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  2: 00:02:00  000000 audio  false  no    2        no
+    +  3: 00:42:00  003000 audio  false  no    2        no
+    +  4: 01:02:00  004500 data   false  no   
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cd-info-nocddb [final library] mixed-long: numbering 1-3 vs 5-7: 10 differing lines
+    -CD-ROM Track List (1 - 3)
+    +CD-ROM Track List (5 - 7)
+    -  1: 00:02:00  000000 audio  false  no    2        no
+    -  2: 00:42:00  003000 audio  false  no    2        no
+    -  3: 01:02:00  004500 data   false  no   
+    +  5: 00:02:00  000000 audio  false  no    2        no
+    +  6: 00:42:00  003000 audio  false  no    2        no
+    +  7: 01:02:00  004500 data   false  no   
+    -session #2 starts at track  3, LSN: 4500, ISO 9660 blocks:      0
+    -ISO 9660: 0 blocks, label `'
+## cdinfo-linux [old library] audio-short: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [old library] audio-short: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [old library] audio-long: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [old library] audio-long: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [old library] mixed-short: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [old library] mixed-short: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [old library] mixed-long: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [old library] mixed-long: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [final library] audio-short: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [final library] audio-short: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [final library] audio-long: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [final library] audio-long: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [final library] mixed-short: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [final library] mixed-short: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+## cdinfo-linux [final library] mixed-long: numbering 1-3 vs 2-4: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 2, give up
+    -Track List (1 - 3)
+    +Track List (2 - 3)
+## cdinfo-linux [final library] mixed-long: numbering 1-3 vs 5-7: 4 differing lines
+    -cdinfo-linux-manual: read TOC entry ioctl failed for track 1, give up
+    +cdinfo-linux-manual: read TOC entry ioctl failed for track 5, give up
+    -Track List (1 - 3)
+    +Track List (5 - 3)
+
+## unpatched vs patched library, same image
+(no line printed above means identical)

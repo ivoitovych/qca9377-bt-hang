@@ -1,0 +1,92 @@
+== c-00-01.cue
+   INFO: Track number out of range 1 to 99, got 00.
+OPEN fail
+== c-00-alone.cue
+   INFO: Track number out of range 1 to 99, got 00.
+OPEN fail
+== c-100-tracks-1-100.cue
+   INFO: Track number out of range 1 to 99, got 100.
+OPEN fail
+== c-98-99-100.cue
+   INFO: Track number out of range 1 to 99, got 100.
+OPEN fail
+== c-98-99.cue
+++ WARN: 4 fewer than pregap (150) sectors in track 2
+--DEBUG: opened source...
+OPEN ok
+FNL 98 2 99
+== c-99-then-01.cue
+   INFO: /work/p7/img/c-99-then-01.cue line 4: track number out of sequence. Expected 100, got 1
+OPEN fail
+== c-99-then-100.cue
+   INFO: Track number out of range 1 to 99, got 100.
+OPEN fail
+== c-99-tracks-1-99.cue
+++ WARN: 4 fewer than pregap (150) sectors in track 2
+++ WARN: 4 fewer than pregap (150) sectors in track 3
+++ WARN: 4 fewer than pregap (150) sectors in track 4
+++ WARN: 4 fewer than pregap (150) sectors in track 5
+== c-descending-3-2-1.cue
+   INFO: /work/p7/img/c-descending-3-2-1.cue line 4: track number out of sequence. Expected 4, got 2
+OPEN fail
+== c-duplicate-1-1.cue
+   INFO: /work/p7/img/c-duplicate-1-1.cue line 4: track number out of sequence. Expected 2, got 1
+OPEN fail
+== c-first-100.cue
+   INFO: Track number out of range 1 to 99, got 100.
+OPEN fail
+== c-first-170-171.cue
+   INFO: Track number out of range 1 to 99, got 170.
+OPEN fail
+== c-first-255-ish.cue
+   INFO: Track number out of range 1 to 99, got 255.
+OPEN fail
+== c-first-99-alone.cue
+--DEBUG: opened source...
+OPEN ok
+FNL 99 1 99
+== c-nonconsecutive-1-3-5.cue
+   INFO: /work/p7/img/c-nonconsecutive-1-3-5.cue line 4: track number out of sequence. Expected 2, got 3
+OPEN fail
+== c-ok-1-3.cue
+++ WARN: 4 fewer than pregap (150) sectors in track 2
+++ WARN: 4 fewer than pregap (150) sectors in track 3
+--DEBUG: opened source...
+OPEN ok
+== t-1-tracks.toc
+OPEN ok
+FNL 1 1 1
+== t-100-tracks.toc
+   INFO: /work/p7/img/t-100-tracks.toc line 400:
+   INFO: Maximum number of tracks 99 exceeded.
+--DEBUG: source name /work/p7/img/t-100-tracks.toc is not recognized as a TOC file
+OPEN fail
+== t-101-tracks.toc
+   INFO: /work/p7/img/t-101-tracks.toc line 400:
+   INFO: Maximum number of tracks 99 exceeded.
+--DEBUG: source name /work/p7/img/t-101-tracks.toc is not recognized as a TOC file
+OPEN fail
+== t-255-tracks.toc
+   INFO: /work/p7/img/t-255-tracks.toc line 400:
+   INFO: Maximum number of tracks 99 exceeded.
+--DEBUG: source name /work/p7/img/t-255-tracks.toc is not recognized as a TOC file
+OPEN fail
+== t-256-tracks.toc
+   INFO: /work/p7/img/t-256-tracks.toc line 400:
+   INFO: Maximum number of tracks 99 exceeded.
+--DEBUG: source name /work/p7/img/t-256-tracks.toc is not recognized as a TOC file
+OPEN fail
+== t-3-tracks.toc
+OPEN ok
+FNL 1 3 3
+== t-98-tracks.toc
+OPEN ok
+FNL 1 98 98
+== t-99-tracks.toc
+OPEN ok
+FNL 1 99 99
+== too-many-tracks.nrg
+--DEBUG: opened source...
+--DEBUG: detected Nero version 5.5.x (64-bit offsets) NRG magic
+--DEBUG: .NRG footer start = 0, length = 4096
+--DEBUG: CUEX type image detected

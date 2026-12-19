@@ -1,0 +1,13 @@
+diff --git a/lib/driver/track.c b/lib/driver/track.c
+index 084e9d0d..3f6bfe5c 100644
+--- a/lib/driver/track.c
++++ b/lib/driver/track.c
+@@ -417,6 +417,8 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+   lba_t start_lba, next_lba;
+ 
+   if (u_first_track == CDIO_INVALID_TRACK || u_last_track == CDIO_INVALID_TRACK
++      || u_first_track < CDIO_CD_MIN_TRACK_NO || u_last_track > CDIO_CD_MAX_TRACKS
++      || u_first_track > u_last_track
+       || u_track < u_first_track || u_track > u_last_track)
+     return 0;
+ 

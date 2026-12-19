@@ -1,4 +1,4 @@
-From 236d03495ac32bd36947d707f2eae88d7d952f12 Mon Sep 17 00:00:00 2001
+From d1722d660a8ebb8f57855eadebdd9906cc6e6cd2 Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
 Date: Fri, 18 Dec 2026 10:52:33 +0100
 Subject: [PATCH] cdio_get_track_sec_count: use the disc's track numbers, not
@@ -22,8 +22,10 @@ with a790e8c2; 2.1.1 and 2.2.0 only have the first.
 
 Compare the track number with the first and last track numbers of the
 disc, and take the last track, not the track numbered as the count, for
-the one that ends at the lead-out. Say in the doc comment that the
-first track need not be 1.
+the one that ends at the lead-out. Keep refusing track 0 and track
+numbers above 99 whatever the driver reports, as the comparison with
+the count did for track 0. Say in the doc comment that the first track
+need not be 1.
 
 test/driver/bincue.c checks the sector count of every track of sheets
 that start at track 1, 2, 5 and 97, and that the track numbers next to
@@ -32,15 +34,15 @@ them have none.
 Found through gvfs's audio-CD backend, which takes track durations
 from this function for every track but the last.
 ---
- lib/driver/track.c   | 11 +++++----
+ lib/driver/track.c   | 12 ++++++----
  test/driver/bincue.c | 54 +++++++++++++++++++++++++++++++++++++++++++-
- 2 files changed, 60 insertions(+), 5 deletions(-)
+ 2 files changed, 61 insertions(+), 5 deletions(-)
 
 diff --git a/lib/driver/track.c b/lib/driver/track.c
-index bb9c56fd..084e9d0d 100644
+index bb9c56fd..717eb90e 100644
 --- a/lib/driver/track.c
 +++ b/lib/driver/track.c
-@@ -405,16 +405,19 @@ cdio_get_track_preemphasis(const CdIo *p_cdio, track_t u_track)
+@@ -405,16 +405,20 @@ cdio_get_track_preemphasis(const CdIo *p_cdio, track_t u_track)
  /**
    Return the number of sectors between this track an the next.  This
    includes any pregap sectors before the start of the next track.
@@ -59,11 +61,12 @@ index bb9c56fd..084e9d0d 100644
  
 -  if (u_track < 1 || u_track > u_tracks)
 +  if (u_first_track == CDIO_INVALID_TRACK || u_last_track == CDIO_INVALID_TRACK
++      || u_track < CDIO_CD_MIN_TRACK_NO || u_track > CDIO_CD_MAX_TRACKS
 +      || u_track < u_first_track || u_track > u_last_track)
      return 0;
  
    start_lba = cdio_get_track_lba(p_cdio, u_track);
-@@ -422,7 +425,7 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+@@ -422,7 +426,7 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
      return 0;
  
    /* For the last track, use the leadout track to calculate sector count */

@@ -1,0 +1,28 @@
+##### careful / normal sector numbers
+ NEW nonzero outside, OLD not: 598 {'u=0': 4, 'u>=100': 594}
+    u=0 [((0, 1, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 1, 0)), ((0, 3, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 3, 2)), ((0, 99, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 99, 98))]
+    u>=100 [((2, 99, 100), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (2, 99, 100)), ((2, 100, 101), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (2, 100, 101)), ((97, 99, 100), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (97, 99, 195))]
+ OLD nonzero outside, NEW not: 1070 {'count>99': 1070}
+    count>99 [((0, 255, 100), 'old', 100, 'new', 0, 'newg', 0), ((0, 255, 101), 'old', 100, 'new', 0, 'newg', 0), ((0, 255, 102), 'old', 100, 'new', 0, 'newg', 0)]
+    below first []
+    other []
+ ASan only in OLD: 0 []  ASan only in NEW: 0 []
+ NEW+G differs from NEW in 1106 cells; all of them n!=0 & outside-range: False
+ valid-looking cells (1..99 and F..F+N-1) where NEW answers and NEW+G does not: 503 [(0, 3, 1), (0, 3, 2), (0, 99, 1)]
+ OLD answers (nonzero) inside the driver's range where NEW does not: 300
+ NEW answers inside the driver's range where OLD does not: 11 [(0, 3, 2), (0, 99, 98), (0, 100, 99)]
+ ubsan cells old/new/newg: 0 0 0
+##### careless / normal sector numbers
+ NEW nonzero outside, OLD not: 598 {'u=0': 4, 'u>=100': 594}
+    u=0 [((0, 1, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 1, 0)), ((0, 3, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 3, 2)), ((0, 99, 0), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (0, 99, 98))]
+    u>=100 [((2, 99, 100), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (2, 99, 100)), ((2, 100, 101), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (2, 100, 101)), ((97, 99, 100), 'old', 0, 'new', 100, 'newg', 0, 'reported first/num/last', (97, 99, 195))]
+ OLD nonzero outside, NEW not: 1110 {'count>99': 1087, 'below first': 23}
+    count>99 [((0, 255, 100), 'old', 100, 'new', 0, 'newg', 0), ((0, 255, 101), 'old', 100, 'new', 0, 'newg', 0), ((0, 255, 102), 'old', 100, 'new', 0, 'newg', 0)]
+    below first [((97, 99, 10), 'old', 855079049, 'new', 0, 'newg', 0), ((97, 99, 20), 'old', 855079069, 'new', 0, 'newg', 0), ((97, 99, 26), 'old', 855079089, 'new', 0, 'newg', 0)]
+    other []
+ ASan only in OLD: 1372 [(2, 1, 1), (2, 3, 1), (2, 99, 1)]  ASan only in NEW: 0 []
+ NEW+G differs from NEW in 1106 cells; all of them n!=0 & outside-range: False
+ valid-looking cells (1..99 and F..F+N-1) where NEW answers and NEW+G does not: 503 [(0, 3, 1), (0, 3, 2), (0, 99, 1)]
+ OLD answers (nonzero) inside the driver's range where NEW does not: 300
+ NEW answers inside the driver's range where OLD does not: 8 [(2, 1, 2), (2, 3, 4), (97, 1, 97)]
+ ubsan cells old/new/newg: 0 0 0

@@ -3132,6 +3132,22 @@ computes `new_offset` for `G_SEEK_CUR` and `G_SEEK_END`, stores it in the cursor
 `offset` with `g_vfs_job_seek_read_set_offset (job, offset)`. For `G_SEEK_SET` the two are equal.
 - **State:** confirmed by reading; effect on a client not tested; not reported. For a merge request of its own.
 
+## X12 — Off-topic: libcdio, the CDDB disc id is wrong for a disc whose first track is above 1
+
+Found 2026-12-19 by experiment while deciding what the libcdio pull request for X5 should say
+(`contributions/X5-libcdio-track-sec-count-first-track/guard-study/cmp-cli.txt`). `cddb_discid()` in `src/cddb.c`
+loops from track 1 to the track count. `cd-info` on BIN/CUE images of one audio layout prints `CDDB disc ID is
+10000c03` for tracks 1 to 3 (the value computed by hand), `08000e03` for 2 to 4 and `00000e03` for 5 to 7.
+- **State:** observed on libcdio main (`04eff54b`) in containers, sanitizer builds, no report from the checkers;
+  no physical disc; not reported, no patch.
+
+## X13 — Off-topic: libcdio `cd-info` drops the session and ISO 9660 lines when the first track is above 1
+
+Found with X12. A loop in `src/cd-info.c` compares the first data track's number with the track count. On images
+with two audio tracks and a data track, the lines "session #2 starts at track …" and "ISO 9660 …" print for
+tracks 1 to 3 and are missing for 2 to 4 and 5 to 7.
+- **State:** observed as X12; not reported, no patch.
+
 ## On the wider claim
 
 It is tempting — and this investigation supplies plenty of emotional support for it — to

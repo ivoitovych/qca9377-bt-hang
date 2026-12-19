@@ -30,11 +30,11 @@ review worth having is the maintainer's.
 | 5 | libcdio message: "2.2.0 and earlier" claims more history than was checked | 3 | **Adopted:** "2.1.1 and 2.2.0" |
 | 6 | libcdio test: add a sheet ending at track 99 (the case the rewrite of 2025 was for), and check the number below the first one also for the sheet starting at 1 (track 0) | 2, 8, 9 | **Adopted:** the test now runs sheets starting at 1, 2, 5 and 97; rerun under both build systems (section 4) |
 | 7 | libcdio test: a clearer failure message | 8 | **Adopted** |
-| 8 | libcdio: add range sanity checks on what the driver reports (first below 1, last above 99) | 2 (asks), 9 (would not) | **Not adopted.** No driver was shown to report such values, and the function still refuses any number outside the reported range. Kept as an answer if the maintainer asks |
+| 8 | libcdio: add range sanity checks on what the driver reports (first below 1, last above 99) | 2 (asks), 9 (would not) | ~~Not adopted. No driver was shown to report such values, and the function still refuses any number outside the reported range.~~ **Wrong, corrected 2026-12-19, section 6.1:** measured; a per-track guard adopted |
 | 9 | libcdio test: call the new check on its own line, not inside the existing chain | 2 (asks), 9 (the chain is the local style) | Not adopted; the file's style is kept |
 | 10 | libcdio pull-request text: `GNOME/gvfs!369` does not link on GitHub | 6, 8 | **Adopted:** the full address |
 | 11 | libcdio pull-request text: say that `make check` ends with a documentation-build error on every tree | 2, 9 | **Adopted** |
-| 12 | libcdio pull-request text: the paragraph on other loops that count from 1 | keep: 1, 6; leave out: 2, 3, 8, 9 | **Left out.** They are outside this function and untested; they stay in our dossier for a separate report |
+| 12 | libcdio pull-request text: the paragraph on other loops that count from 1 | keep: 1, 6; leave out: 2, 3, 8, 9 | ~~Left out.~~ **Decided by experiment 2026-12-19, section 6.2:** two of the loops give wrong output; one sentence in the text, and their own registration |
 | 13 | gvfs texts: say that the real-disc run used these changes on Ubuntu's gvfs 1.54.4, not the master build; say "PCM" for what was compared | 2, 8, 9 | **Adopted.** Checked: the comparison script hashes the audio data of each file with the header ignored |
 | 14 | gvfs reply on Track 0: put "audio first track" in its first sentence; shorter | 3, 9 (first sentence), 6 (shorter) | **Adopted** |
 | 15 | gvfs reply on libcdio: no "last year" | 8 | **Adopted** |
@@ -115,6 +115,92 @@ Title: the commit's subject. Body:
   lines above `has_pregap()` differ; builds with `--werror`, no warning; 70 of 70 matrix blocks, 12 of 12 Track 0
   cases and 6 of 6 images identical to the run before the comment change.
 - The backend on the laptop was built before the comment change; its code is the same.
+
+## 6. Correction, 2026-12-19: two decisions of section 2 rested on votes, not on data
+
+The owner, on reading this page: a doubt or a disagreement between reviewers is settled by research and
+experiment, not by the balance of votes and not by "no case was shown". Two rows above were decided the wrong way.
+
+### 6.1 Row 8, the range guard in libcdio: declined with "no driver was shown to report such values"
+
+That sentence was false and unmeasured. What reading and experiment show (details and raw output:
+`contributions/X5-libcdio-track-sec-count-first-track/guard-study/`):
+
+- **Reading every driver:** the Linux and the image drivers validate track numbers (1 to 99, consecutive). The
+  FreeBSD, NetBSD, Solaris, AIX and two of the Windows back ends take the first and last track number from the
+  drive without validating them. (Read, not run.)
+- **Experiment:** a fake driver reporting any first track F and count N, every requested track 0 to 255, 13,824
+  combinations, under AddressSanitizer and UBSan, on four builds:
+
+  | | old code | our fix as reviewed | + the reviewer's guard | + a per-track guard |
+  |---|---|---|---|---|
+  | answers for a track outside 1 to 99 or outside the driver's range | 1,075 | 603 | 0 | 0 |
+  | of these, where the old code refused and the fix answered | — | **598** (track 0 when F = 0: 4; tracks 100 and up: 594) | 0 | 0 |
+  | out-of-bounds reads with a driver that indexes without checking | **1,372** | 0 | 0 | 0 |
+  | valid tracks (1 to 99, inside the driver's range) refused although the fix answered them | — | — | **503** | 0 |
+
+- **So:** our fix did lose a refusal the old code had; the reviewer was right about that. His guard restores it
+  but also refuses whole discs whose reported numbers look odd. A one-line guard on the requested track
+  (`u_track < CDIO_CD_MIN_TRACK_NO || u_track > CDIO_CD_MAX_TRACKS`) restores exactly what was lost and nothing
+  more.
+- **Reachability:** through image files, not at all (of 27 crafted images the 15 with bad numbering are refused by
+  the drivers; no sanitizer report on any build). Through a real drive on the systems whose back ends do not
+  validate: possible by reading, not run.
+- **Decision, from the data:** the per-track guard is in the commit. Rerun on libcdio's current head (`04eff54b`):
+  the patch applies; autotools driver tests 9 pass, Meson 41 pass, `bincue` fails with only the test applied
+  (eight lines); the grid and the 27 images give the numbers of the last column.
+
+### 6.2 Row 12, the other loops that count from 1: left out of the pull-request text on a 4 to 2 count
+
+Tested instead, with libcdio's own `cd-info` on the same layout numbered 1 to 3, 2 to 4 and 5 to 7 (CDDB pointed at
+a closed local port; no outside contact), on sanitizer builds, with and without our patch (identical output):
+
+| Loop | Reached | Observed |
+|---|---|---|
+| `cddb_discid()` in `src/cddb.c` | yes | **a wrong disc id:** `10000c03` for tracks 1 to 3 (the value computed by hand), `08000e03` for 2 to 4, `00000e03` for 5 to 7; the same with a ten times longer image (`10007803`, `08007a03`, `00007a03`) |
+| the data-track loop in `src/cd-info.c` | yes, on a disc with a data track | **output lost:** the "session #2 starts at track …" and "ISO 9660 …" lines print for 1 to 3 and are missing for 2 to 4 and 5 to 7 |
+| the two loops in `src/cdinfo-linux.c` | no | that program is not built by the project and needs a real device |
+
+So two of the loops are real defects with visible effects, separate from this function. **Decision, from the
+data:** the pull-request text names them in one sentence with the observed effect, and they are registered here
+for a fix of their own.
+
+### 6.3 What stays as decided, and why
+
+- Row 9 (the new test on its own line): nothing measurable; any failing check in that chain already fails the test.
+- Row 1 (CD-i Ready): recorded on three reviewers' word and their sources; **not verified by us**, no such disc
+  here. It is stated as unverified.
+
+### 6.4 The libcdio pull-request text, replacing section 3.3
+
+> `cdio_get_track_sec_count()` compares the track number with the number of tracks instead of the disc's track
+> numbers, which gives wrong results when the numbering starts above 1. For a BIN/CUE image of three tracks of
+> 300, 150 and 450 sectors:
+>
+> | tracks | main | with this change |
+> |---|---|---|
+> | 1 to 3 | 300, 150, 450 | 300, 150, 450 |
+> | 2 to 4 | 300, 600, 0 | 300, 150, 450 |
+> | 5 to 7 | 0, 0, 0 | 300, 150, 450 |
+>
+> The 600 came with a790e8c2, which takes the track numbered as the count for the last track; 2.1.1 and 2.2.0
+> return 300, 150, 0 there.
+>
+> The change compares with the disc's first and last track numbers and uses the lead-out for the actual last
+> track. It keeps refusing track 0 and numbers above 99 whatever the driver reports: the old comparison with the
+> count refused track 0, and several back ends pass the drive's first and last track numbers on unchecked.
+> `test/driver/bincue.c` gets a check for sheets starting at track 1, 2, 5 and 97; it fails without the fix and
+> passes with it, under the autotools driver tests and under `meson test`, on Linux. (`make check` as a whole ends
+> with a documentation-build error here, the same with and without the change.)
+>
+> Found through gvfs's audio-CD backend
+> ([GNOME/gvfs!369](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369)), which takes track durations from
+> this function for every track but the last. I have no physical disc numbered above 1; this is tested with
+> BIN/CUE images.
+>
+> Not changed here, seen while testing: for the same images `cd-info` prints a different CDDB disc id for each
+> numbering (`cddb_discid()` in `src/cddb.c` starts at track 1), and on a disc with a data track its session and
+> ISO 9660 lines are missing when the first track is above 1.
 
 ## 5. Order of the remaining steps (all the owner's)
 
