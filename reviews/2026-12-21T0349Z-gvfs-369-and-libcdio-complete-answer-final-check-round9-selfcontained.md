@@ -1,5 +1,9 @@
 # gvfs audio-CD backend and libcdio: the complete answer, for a final check (review round 9)
 
+> **HELD, 2026-12-21: not given to reviewers.** The owner asked why a round starts while limits remain that we can
+> still close ourselves. He is right: section 7.3 hands the reviewers our homework. This page is kept as written; a
+> new request follows when the closable limits are closed.
+
 Written 2026-12-21 03:49 UTC. Self-contained: all code, all test results and all texts to post are on this page.
 Nothing here has been pushed, posted or opened.
 
