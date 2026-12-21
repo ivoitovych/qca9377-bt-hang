@@ -180,3 +180,17 @@ This reduces three limits named in the review's section 4.3: unusual layouts and
 tested with the real daemon, on a virtual drive and not on pressed discs. The libcdio helper has not reported.
 The helper's test machine could not be shut down by it or by me (the project's process tool refuses a process it did
 not start); it is still running and idle.
+
+## Added later on 2026-12-21: C12 corrected (the capture archive)
+
+**Corrected.** C12 said that nothing is lost and that I had not checked what happens to new captures. Checked now:
+
+- The archiver has refused new captures since 2026-12-20 17:29 local (its log: "BUDGET REACHED (24.09 GB of 24 GB)");
+  three closed captures are not archived (those of 12-20 from 17:18 on), and every new one will join them.
+- Nothing has been lost so far. The capture tool deletes its own oldest files when it holds more than 400 or when
+  the disk has less than 15 GB free; it holds about 150 now, and its oldest are of 12-11 and are archived. So the
+  unarchived ones, being the newest, are the last it would delete.
+- **The disk has 15 GB free of 432 (97 % used), which is exactly that floor.** Below it the capture tool starts
+  deleting its oldest files (archived ones first). The helpers' work areas of this stretch hold about 28 GB.
+- So "nothing is lost by this" holds today and does not hold for long. Both the budget and what to remove from the
+  disk are the owner's decisions.
