@@ -2,7 +2,7 @@
 
 Round 10 (request: `2026-12-21T0530Z-gvfs-369-and-libcdio-answer-after-round9-checks-round10-selfcontained.md`)
 was run by the owner. Five answers came back (reviewers 1, 2, 3, 8, 9; the texts of 8 and 9 are identical as
-pasted; reviewer 6 was still working, reviewer 7 not available). Nothing has been sent, pushed or opened upstream.
+pasted; reviewer 6 answered later, see section 7; reviewer 7 was not available). Nothing has been sent, pushed or opened upstream.
 
 ## 1. What the reviewers said, in one paragraph
 
@@ -43,7 +43,8 @@ Counts the reviewers reproduced independently: 4,851; 82,075; 503; 16,777,216; t
 
 ## 3. The code after round 10
 
-gvfs: unchanged (`1dc3993b`, `c1ed15b9`).
+gvfs: the code is unchanged (`1dc3993b`, `c1ed15b9`). After reviewer 6 (section 7) the second commit's message
+names the virtual-drive runs; that commit is now `292256d0`, with the same tree.
 
 libcdio: three commits on main `643d9b5b`, in
 `contributions/X5-libcdio-track-sec-count-first-track/patch-r11-three-commits/`. No library line changed since
@@ -53,7 +54,7 @@ round 10; the differences are two header comments, the test file and one build f
 |---|---|---|
 | 1, the fix | `9054b91e` (tree `ac8b9c29`) | `include/cdio/track.h`: "and the next"; "usually 1" replaced by "i_track is a track number of the disc, from its first to its last track. The first need not be 1."; `include/cdio++/track.hpp`: "and the next"; the message |
 | 2, the test with a small driver | `11432960` (tree `8323d5d4`) | Meson: the private include directory for `track` only; the checks moved to the start of `main()`; the message |
-| 3, subtract as unsigned | `e8aa9855` (tree `5781720a`) | the test case uses `INT32_MAX` and `UINT32_C(2147483648)`; the message no longer names cdrdao and no longer says "the same bits" |
+| 3, subtract as unsigned | `2fb1d056` (tree `5781720a`; `e8aa9855` before one word of its message was corrected, section 7) | the test case uses `INT32_MAX` and `UINT32_C(2147483648)`; the message no longer names cdrdao and no longer says "the same bits" |
 
 ## 4. The runs made for round 10
 
@@ -221,7 +222,7 @@ Commit 3:
 
     test/driver/track.c gets a case with such a pair. The old expression
     has undefined behaviour there; on the builds tested it happened to
-    return the same value, so the case fails only where an UBSan report is
+    return the same value, so the case fails only where a UBSan report is
     fatal, as with the flags of the clang-ubsan workflow.
 
 ### 5.5 libcdio, the pull request
@@ -247,8 +248,8 @@ Commit 3:
 > the first track need not be 1.
 >
 > One effect outside the function: `cdio_guess_cd_type()` bounds its reads with it (in `_cdio_read_block()`), so
-> for a data track of a disc numbered above 1 it now recognises an ISO 9660 file system where it did not (tested
-> with images). Results for valid discs numbered from 1 are unchanged. `cd-info`'s output did not change for these images:
+> for a data track of a disc numbered above 1 it now recognises an ISO 9660 file system in the layouts where the
+> count had been 0 (tested with images). Results for valid discs numbered from 1 are unchanged. `cd-info`'s output did not change for these images:
 > its own loop over the data tracks compares the track number with the track count and stops before it asks (see
 > the end).
 >
@@ -266,7 +267,7 @@ Commit 3:
 >
 > Tested: the whole series with the autotools tests and `meson test` on Linux, also in ASan and UBSan builds.
 > `bincue` and `track` also pass on FreeBSD 15.1 and NetBSD 11.1 in QEMU (autotools) and built with MinGW under
-> Wine. Found through gvfs's audio-CD backend
+> Wine; that covers the image drivers and the test driver, not the drive back ends of those systems. Found through gvfs's audio-CD backend
 > ([GNOME/gvfs!369](https://gitlab.gnome.org/GNOME/gvfs/-/merge_requests/369)), which takes track durations from
 > this function for every track but the last. I have no physical disc numbered above 1; this is tested with
 > BIN/CUE images and with drivers that report chosen numbers.
@@ -274,15 +275,41 @@ Commit 3:
 > Not changed here, seen while testing with those images: `cd-info` prints a different CDDB disc id for each
 > numbering of the same audio (`cddb_discid()` in `src/cddb.c` starts at track 1); with a data track its session
 > and ISO 9660 lines were missing when the first track was above 1; the FreeBSD driver's table-of-contents loop
-> runs the track number up to the track count, so it loses entries on such a disc; and the cdrdao image driver's
+> and its track lookups compare the track number with the track count, so with a real drive on FreeBSD such a
+> disc still gets wrong sector counts after this change; and the cdrdao image driver's
 > `START` handling (`cdrdao.c:1001`) adds two signed values, which overflows for a crafted TOC file.
 
 ## 6. What remains
 
-- Reviewer 6's answer was not in when this was written; it is weighed when it comes.
+- Reviewer 6's answer came later; it is weighed in section 7, and the texts above include its corrections.
 - Untested, as before and for the same reasons: physical discs with these layouts; a physical drive on FreeBSD;
   the Solaris, AIX, OS X and Windows drive back ends; the projects' own CI (it runs after the push and the pull
   request).
 - The steps are the owner's: open the libcdio pull request (its link goes into the third gvfs reply and the
   description update), then push the two gvfs commits and post the replies, the comment and the update. Before
   posting, the posted description is to be compared with the update once more.
+
+## 7. Reviewer 6 (arrived after the other five)
+
+No defect in the code of any of the five commits; every commit applied and the main test claims were reproduced
+by the reviewer (`make check` exit 0 on main and on each commit; the two mutation failures with the same eight
+lines; the UBSan pair; the 300, 150, 450 table; an own driver over every first track and count: 792,382 wrong
+answers on main, none with the three commits).
+
+| # | Finding | Check | Result | Change |
+|---|---|---|---|---|
+| 1 | The description's bullet on master and discs numbered above 1 is wrong for 2 to 4 | run already made (section 4.1) | the same conclusion | already reworded (5.3) |
+| 2 | The cdrdao example overflows earlier, in the parser; line 1001 is the `START` offset | run already made (4.2); the reviewer's own run agrees | the same conclusion | already done: cdrdao is not named in commit 3; X15 |
+| 3 | The FreeBSD driver problem is larger than we said: its track lookups also compare the track number with the count (`freebsd.c` 720, 755, 780) and index by `track - first`. For a disc numbered 5 to 7, tracks 5 to 7 are refused, so the count stays 0 even with our fix | read at `643d9b5b`; our own run of the driver's code with supplied answers had shown exactly that (0 for every track of 5 to 7 with the fix) without our drawing the conclusion | right | the pull-request text says that the BSD runs cover the image drivers and the test driver, and that a real drive on FreeBSD still gets wrong counts on such a disc; X14 extended |
+| 4 | "the other caller": say "the only caller inside the library" | — | the phrase is gone since section 5.5 | none |
+| 5 | "now recognises" an ISO 9660 file system is too broad: one layout was recognised before | our own table says so | right | "in the layouts where the count had been 0" |
+| 6 | The public header has its own copy of the comment | — | found by another reviewer too | done in commit 1 |
+| 7 | Meson include path for every driver test | — | the same | done in commit 2 |
+| 8 | "an UBSan report" → "a UBSan report" in commit 3's message | — | right | corrected; the commit is `2fb1d056`, tree unchanged |
+| 9 | gvfs commit 2's message mentions only simulated drives and disc images; the virtual-drive run is stronger evidence | — | fair | two sentences of the message now end "and, with the backend mounted, on a virtual drive"; the commit is `292256d0`, tree unchanged (`contributions/X1-gvfs-cdda-readahead/revision-369-20261218-final/patches-message-r11/`) |
+| 10 | The patches in sections 4 and 6.3 of the request lost a trailing blank context line, so `git apply` calls them corrupt | the page generator strips trailing blank lines of each embedded patch | right; a fault of the page, not of the commits | the patch files in the dossiers are intact; the generator is to be corrected before any further request |
+| 11 | On master, tracks 2 and 3 of a disc numbered 2 to 4 also get the wrong metadata (index `track - 1`) | read only; our images carry no CD-Text | plausible, not run | none; the commit indexes by the offset from the first track |
+| 12 | Meson totals 42 ok, 14 skipped against our 43, 13 | — | no failure either way; a difference in installed tools | none |
+
+The reviewer also names a read outside the driver's table in the same FreeBSD code as worth a report of its own.
+It is not part of this pull request and is kept with the other finding in that driver for a separate report.

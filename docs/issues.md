@@ -3156,8 +3156,12 @@ Found 2026-12-21 while running the X5 fix against the FreeBSD driver's code in a
 `read_toc_freebsd()` (`lib/driver/FreeBSD/freebsd.c`) runs the track number up to the track *count*: for a disc
 numbered 2 to 4 it stops after track 3 and takes that entry's successor for the lead-out, so track 3 is reported
 with 600 sectors instead of 150 with or without the X5 fix; for 5 to 7 it reads no entry at all.
+- **Wider than the loop (2026-12-21, an outside reviewer, confirmed in the source):** the driver's track lookups
+  (`freebsd.c` lines 720, 755, 780 at `643d9b5b`) also compare the track number with the track count. For a disc
+  numbered 5 to 7 they refuse tracks 5 to 7, so the sector count is 0 for every track even with the X5 fix, which
+  is what our run of the driver's code had shown.
 - **State:** observed on libcdio main (`643d9b5b`) with supplied answers, not with a drive; the same pattern in the
-  other drive back ends not examined; not reported, no patch.
+  other drive back ends not examined; named in the X5 pull-request text as "not changed here"; no patch.
 
 ## X15 — Off-topic: libcdio, the cdrdao image driver adds signed values without a check
 

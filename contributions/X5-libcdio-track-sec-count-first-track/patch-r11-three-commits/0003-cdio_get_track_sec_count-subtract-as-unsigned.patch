@@ -1,4 +1,4 @@
-From e8aa9855a4503f9df45d27c755da93467620a40c Mon Sep 17 00:00:00 2001
+From 2fb1d05694907e342a239a5daedc3e53eb437865 Mon Sep 17 00:00:00 2001
 From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
 Date: Mon, 21 Dec 2026 06:19:03 +0100
 Subject: [PATCH 3/3] cdio_get_track_sec_count: subtract as unsigned
@@ -20,7 +20,7 @@ which is well defined and gives that difference.
 
 test/driver/track.c gets a case with such a pair. The old expression
 has undefined behaviour there; on the builds tested it happened to
-return the same value, so the case fails only where an UBSan report is
+return the same value, so the case fails only where a UBSan report is
 fatal, as with the flags of the clang-ubsan workflow.
 ---
  lib/driver/track.c  |  4 +++-
