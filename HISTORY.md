@@ -5318,7 +5318,7 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   own checks: "in the tree by commit date" became "public before the mail", proven by the base of a later
   pull request; and "another version was applied" was withdrawn for the patches whose changes are identical.
 
-## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-18)
+## Six opinions weighed, one more hole closed, and finished work shown, not offered (2026-12-14 → 12-21)
 
 *Written 2026-12-14. The first paragraph stood at the end of the previous chapter until this one was opened.*
 
@@ -5409,6 +5409,22 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   again. The list held nothing new. The owner's mail did: the gvfs maintainer had reviewed !369 a second time
   on 12-10, with four requests, while our records said "waiting for the maintainer" and planned a reminder to
   him. The notification had not been read; the weekly reading of that mailbox had not been done since 12-12.
+- **Answering him properly (12-18 → 12-21).** His four requests became two gvfs commits and, for the third, a fix
+  in another project, libcdio, whose function gvfs takes track lengths from. Three review rounds in four days.
+  The first found our libcdio report out of date and raised two points that most reviewers said to leave; the
+  owner said to investigate instead, and both were real: a data track's pregap had been served as audio, and a
+  lookup was done twice. The final code was run on the real disc: 13 of 13 tracks identical to a direct read.
+- **"Did we research all the drivers in the universe?" (12-19).** In the second round a reviewer proposed a
+  safety check in libcdio and we declined it, because most reviewers saw no need and "no driver was shown" to
+  misbehave. The owner would not have a decision rest on a vote or on a missing example. An experiment with a
+  made-up driver, 13,824 cases under a memory checker, showed that our fix had indeed dropped a refusal the
+  old code made, that the reviewer's check refused too much, and that a third, one-line check was right.
+- **Two more lessons about asking (12-21).** A request for a third round listed eight known limits and asked
+  the reviewers for a plain yes. The owner asked why a round starts while we can still close limits
+  ourselves, and, when he ran it anyway, why its wording told the reviewers what not to say. They said it all
+  the same: no defect in the code, and half a dozen true remarks, among them another sentence of ours that
+  claimed more than had been checked. The limits are being closed by experiment; the next request will ask in
+  neutral words.
 
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
