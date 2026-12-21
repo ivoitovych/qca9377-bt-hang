@@ -1,0 +1,31 @@
+diff --git a/cdemu-daemon/src/device-commands.c b/cdemu-daemon/src/device-commands.c
+index fb5cd07c..8abd6b4c 100644
+--- a/cdemu-daemon/src/device-commands.c
++++ b/cdemu-daemon/src/device-commands.c
+@@ -1927,7 +1927,11 @@ static gboolean command_read_toc_pma_atip (CdemuDevice *self, const guint8 *raw_
+             g_object_unref(lsession);
+ 
+             ret_header->length = GUINT16_TO_BE(self->priv->buffer_size - 2);
+-            ret_header->ftrack = 0x01;
++            {
++                MirageTrack *first_trk = mirage_disc_get_track_by_index(disc, 0, NULL);
++                ret_header->ftrack = first_trk ? mirage_track_layout_get_track_number(first_trk) : 0x01;
++                if (first_trk) g_object_unref(first_trk);
++            }
+             ret_header->ltrack = ltrack;
+ 
+             break;
+diff --git a/libmirage/images/image-cue/parser.c b/libmirage/images/image-cue/parser.c
+index 835eaa81..7635b8ff 100644
+--- a/libmirage/images/image-cue/parser.c
++++ b/libmirage/images/image-cue/parser.c
+@@ -207,6 +207,9 @@ static gboolean mirage_parser_cue_add_track (MirageParserCue *self, gint number,
+     self->priv->prev_track = self->priv->cur_track;
+ 
+     /* Add new track, store the pointer and release reference */
++    if (self->priv->prev_track == NULL) {
++        mirage_disc_layout_set_first_track(self->priv->disc, number);
++    }
+     self->priv->cur_track = g_object_new(MIRAGE_TYPE_TRACK, NULL);
+     if (!mirage_session_add_track_by_number(self->priv->cur_session, number, self->priv->cur_track, error)) {
+         MIRAGE_DEBUG(self, MIRAGE_DEBUG_WARNING, "%s: failed to add track!", __debug__);

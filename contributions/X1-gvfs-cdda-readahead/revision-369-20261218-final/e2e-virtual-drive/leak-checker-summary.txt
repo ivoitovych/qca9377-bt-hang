@@ -1,0 +1,176 @@
+
+===== final-A-busy
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+cat in progress: pid 25745 alive=True
+mount -u cdda://sr1/                                         rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/: File system is busy: 1 open file
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report final-A-busy.report.25739: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-A-nonexist
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/nosuchfile                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/nosuchfile: No such file
+cat cdda://sr1/nosuchfile                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/nosuchfile: No such file /nosuchfile on drive /dev/sr1
+info cdda://sr1/readme.txt                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/readme.txt: No such file
+cat cdda://sr1/readme.txt                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/readme.txt: No such file /readme.txt on drive /dev/sr1
+info cdda://sr1/Track.wav                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track.wav: No such file
+cat cdda://sr1/Track.wav                                     rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track.wav: No such file /Track.wav on drive /dev/sr1
+info cdda://sr1/Track x.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20x.wav: No such file
+cat cdda://sr1/Track x.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20x.wav: No such file /Track x.wav on drive /dev/sr1
+info cdda://sr1/Track 1junk.wav                              rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201junk.wav: No such file
+cat cdda://sr1/Track 1junk.wav                               rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201junk.wav: No such file /Track 1junk.wav on drive /dev/sr1
+list cdda://sr1/                                             rc=0 wedged=False 0.0s bytes=36 
+info cdda://sr1/Track 1.wav                                  rc=0 wedged=False 0.0s bytes=558 
+cat cdda://sr1/Track 1.wav                                   rc=0 wedged=False 0.3s bytes=705714 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.1s bytes=0
+  report final-A-nonexist.report.25392: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-A-range
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/Track 4.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 4.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: No such file /Track 4.wav on drive /dev/sr1
+info cdda://sr1/Track 14.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2014.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 14.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2014.wav: No such file /Track 14.wav on drive /dev/sr1
+info cdda://sr1/Track 99.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2099.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 99.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2099.wav: No such file /Track 99.wav on drive /dev/sr1
+info cdda://sr1/Track 257.wav                                rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20257.wav: No such file
+cat cdda://sr1/Track 257.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20257.wav: No such file /Track 257.wav on drive /dev/sr1
+info cdda://sr1/Track 0.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%200.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 0.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%200.wav: No such file /Track 0.wav on drive /dev/sr1
+info cdda://sr1/Track 00.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2000.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 00.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2000.wav: No such file /Track 00.wav on drive /dev/sr1
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.1s bytes=0
+  report final-A-range.report.25523: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-A-range2
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/Track 4.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 4.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: No such file /Track 4.wav on drive /dev/sr1
+info cdda://sr1/Track 257.wav                                rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20257.wav: No such file
+cat cdda://sr1/Track 257.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20257.wav: No such file /Track 257.wav on drive /dev/sr1
+info cdda://sr1/Track 1junk.wav                              rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201junk.wav: No such file
+cat cdda://sr1/Track 1junk.wav                               rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201junk.wav: No such file /Track 1junk.wav on drive /dev/sr1
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.1s bytes=0
+  report final-A-range2.report.26784: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-B-pregap
+mount cdda://sr1/                                            rc=0 wedged=False 0.1s bytes=0 
+info cdda://sr1/Track 0.wav                                  rc=0 wedged=False 0.0s bytes=523 
+cat cdda://sr1/Track 0.wav                                   rc=0 wedged=False 0.6s bytes=1764114 
+cat cdda://sr1/Track 1.wav                                   rc=0 wedged=False 0.3s bytes=705714 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report final-B-pregap.report.26977: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-D-data
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/Track 1.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 1.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201.wav: No such file /Track 1.wav on drive /dev/sr1
+info cdda://sr1/Track 2.wav                                  rc=0 wedged=False 0.0s bytes=558 
+cat cdda://sr1/Track 2.wav                                   rc=0 wedged=False 0.2s bytes=529314 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.1s bytes=0
+  report final-D-data.report.25647: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== final-D-datainfo
+mount cdda://sr1/                                            rc=0 wedged=False 0.1s bytes=0 
+info cdda://sr1/Track 1.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201.wav: The file does not exist or isn’t an audio track
+info cdda://sr1/Track 2.wav                                  rc=0 wedged=False 0.0s bytes=558 
+cat cdda://sr1/Track 2.wav                                   rc=0 wedged=False 0.2s bytes=529314 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report final-D-datainfo.report.26884: 72 byte(s) leaked in 3 allocation(s).; records naming gvfsbackendcdda.c: 1, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+
+===== master-A-busy
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+cat in progress: pid 25312 alive=True
+mount -u cdda://sr1/                                         rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/: File system is busy: 1 open file
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.2s bytes=0
+  report master-A-busy.report.25306: 121 byte(s) leaked in 5 allocation(s).; records naming gvfsbackendcdda.c: 3, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+    Direct leak 16 B in 1 obj: do_unmount:426
+    Indirect leak 33 B in 1 obj: do_unmount:426
+
+===== master-A-nonexist
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/nosuchfile                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/nosuchfile: No such file
+cat cdda://sr1/nosuchfile                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/nosuchfile: No such file /nosuchfile on drive /dev/sr1
+info cdda://sr1/readme.txt                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/readme.txt: No such file
+cat cdda://sr1/readme.txt                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/readme.txt: No such file /readme.txt on drive /dev/sr1
+info cdda://sr1/Track.wav                                    rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track.wav: No such file
+cat cdda://sr1/Track.wav                                     rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track.wav: No such file /Track.wav on drive /dev/sr1
+info cdda://sr1/Track x.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20x.wav: No such file
+cat cdda://sr1/Track x.wav                                   rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20x.wav: No such file /Track x.wav on drive /dev/sr1
+info cdda://sr1/Track 1junk.wav                              rc=0 wedged=False 0.0s bytes=578 
+cat cdda://sr1/Track 1junk.wav                               rc=0 wedged=False 0.4s bytes=705714 
+list cdda://sr1/                                             rc=0 wedged=False 0.0s bytes=36 
+info cdda://sr1/Track 1.wav                                  rc=0 wedged=False 0.0s bytes=558 
+cat cdda://sr1/Track 1.wav                                   rc=0 wedged=False 0.4s bytes=705714 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.1s bytes=0
+  report master-A-nonexist.report.24967: 512 byte(s) leaked in 27 allocation(s).; records naming gvfsbackendcdda.c: 7, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+    Direct leak 64 B in 4 obj: do_query_info:922
+    Direct leak 64 B in 4 obj: do_open_for_read:622
+    Direct leak 44 B in 4 obj: get_track_num_from_name:452 <- do_open_for_read:619
+    Direct leak 44 B in 4 obj: get_track_num_from_name:452 <- do_query_info:919
+    Indirect leak 172 B in 4 obj: do_open_for_read:622
+    Indirect leak 52 B in 4 obj: do_query_info:922
+
+===== master-A-range
+mount cdda://sr1/                                            rc=0 wedged=False 0.2s bytes=0 
+info cdda://sr1/Track 4.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: File doesn’t exist
+cat cdda://sr1/Track 4.wav                                   rc=0 wedged=False 0.0s bytes=114 
+info cdda://sr1/Track 14.wav                                 rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%2014.wav: File doesn’t exist
+cat cdda://sr1/Track 14.wav                                  rc=-9 wedged=True 15.0s bytes=114 
+WEDGED on Track 14.wav; stopping this scenario
+daemon wedged: no clean unmount possible
+mount -u cdda://sr1/                                         rc=2 wedged=False 0.1s bytes=0 gio: cdda://sr1/: File system is busy
+  (no sanitizer report written)
+
+===== master-A-range2
+mount cdda://sr1/                                            rc=0 wedged=False 0.1s bytes=0 
+info cdda://sr1/Track 4.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%204.wav: File doesn’t exist
+cat cdda://sr1/Track 4.wav                                   rc=0 wedged=False 0.0s bytes=114 
+info cdda://sr1/Track 257.wav                                rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%20257.wav: File doesn’t exist
+cat cdda://sr1/Track 257.wav                                 rc=0 wedged=False 0.3s bytes=705714 
+info cdda://sr1/Track 1junk.wav                              rc=0 wedged=False 0.0s bytes=578 
+cat cdda://sr1/Track 1junk.wav                               rc=0 wedged=False 0.3s bytes=705714 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report master-A-range2.report.26508: 146 byte(s) leaked in 7 allocation(s).; records naming gvfsbackendcdda.c: 3, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+    Direct leak 32 B in 2 obj: do_query_info:929
+    Indirect leak 42 B in 2 obj: do_query_info:929
+
+===== master-B-pregap
+mount cdda://sr1/                                            rc=0 wedged=False 0.1s bytes=0 
+info cdda://sr1/Track 0.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%200.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 0.wav                                   rc=0 wedged=False 0.7s bytes=1764114 
+cat cdda://sr1/Track 1.wav                                   rc=0 wedged=False 0.3s bytes=705714 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report master-B-pregap.report.26696: 138 byte(s) leaked in 5 allocation(s).; records naming gvfsbackendcdda.c: 3, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+    Direct leak 16 B in 1 obj: do_query_info:936
+    Indirect leak 50 B in 1 obj: do_query_info:936
+
+===== master-D-data
+mount cdda://sr1/                                            rc=0 wedged=False 0.3s bytes=0 
+info cdda://sr1/Track 1.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201.wav: The file does not exist or isn’t an audio track
+cat cdda://sr1/Track 1.wav                                   rc=-9 wedged=True 20.0s bytes=4818 
+info cdda://sr1/Track 2.wav                                  rc=-9 wedged=True 20.0s bytes=0 
+cat cdda://sr1/Track 2.wav                                   rc=-9 wedged=True 20.0s bytes=0 
+mount -u cdda://sr1/                                         rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/: File system is busy
+  (no sanitizer report written)
+
+===== master-D-datainfo
+mount cdda://sr1/                                            rc=0 wedged=False 0.1s bytes=0 
+info cdda://sr1/Track 1.wav                                  rc=2 wedged=False 0.0s bytes=0 gio: cdda://sr1/Track%201.wav: The file does not exist or isn’t an audio track
+info cdda://sr1/Track 2.wav                                  rc=0 wedged=False 0.0s bytes=558 
+cat cdda://sr1/Track 2.wav                                   rc=0 wedged=False 0.2s bytes=529314 
+mount -u cdda://sr1/                                         rc=0 wedged=False 0.0s bytes=0
+  report master-D-datainfo.report.26608: 138 byte(s) leaked in 5 allocation(s).; records naming gvfsbackendcdda.c: 3, other records: 0
+    Direct leak 72 B in 3 obj: fetch_metadata:194 <- do_mount:347
+    Direct leak 16 B in 1 obj: do_query_info:936
+    Indirect leak 50 B in 1 obj: do_query_info:936

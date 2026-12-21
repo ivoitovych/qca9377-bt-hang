@@ -167,3 +167,16 @@ reviewer 7's count (C6), STATUS's section on the laptop (C11), the register's in
 - BRIEF's hand-off names both (C11).
 - The reviews index has a row for each.
 - The private companion of the working session names both first, with what cannot be public.
+
+## Added later on 2026-12-21: C10, the virtual-drive helper has reported
+
+**New.** The real gvfs daemon was run against a virtual CD drive in a test machine
+(`contributions/X1-gvfs-cdda-readahead/revision-369-20261218-final/e2e-virtual-drive/README.md`). On every layout the
+final revision behaves as intended through the mounted file system: file info then read of Track 0 works (size equal
+to the bytes read, audio equal to the pregap); a disc numbered 5 to 7 is listed and read (upstream master lists
+nothing there); the data track's pregap is refused where master and our pushed commit hang. The leak fixes hold in
+the real daemon; one leak remains on every build and is the defect already registered as X10, now measured.
+This reduces three limits named in the review's section 4.3: unusual layouts and the mounted file system are now
+tested with the real daemon, on a virtual drive and not on pressed discs. The libcdio helper has not reported.
+The helper's test machine could not be shut down by it or by me (the project's process tool refuses a process it did
+not start); it is still running and idle.

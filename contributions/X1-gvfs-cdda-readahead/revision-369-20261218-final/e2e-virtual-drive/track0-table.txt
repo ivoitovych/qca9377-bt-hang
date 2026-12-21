@@ -1,0 +1,32 @@
+
+== image B: pregap 750 sectors, kind audio, expected sha 78498646
+  master  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  master  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  pushed  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  pushed  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  final   info->cat info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes True
+  final   cat first info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes True
+
+== image C5p: pregap 750 sectors, kind audio, expected sha 78498646
+  master  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  master  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  pushed  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  pushed  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes n/a
+  final   info->cat info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes True
+  final   cat first info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm 78498646 (=pregap) first16 4cd800c7d277d16d05b079ab9eafa7c2 | size==bytes True
+
+== image E: pregap 750 sectors, kind data, expected sha a1574f03
+  master  info->cat info rc2 size None | cat rc-9   4818B wedged=True pcm 2b59c3dc  first16 00000000000000000000000000000000 | size==bytes n/a
+  master  cat first info rc2 size None | cat rc-9   4818B wedged=True pcm 2b59c3dc  first16 00000000000000000000000000000000 | size==bytes n/a
+  pushed  info->cat info rc2 size None | cat rc-9   4818B wedged=True pcm 2b59c3dc  first16 00000000000000000000000000000000 | size==bytes n/a
+  pushed  cat first info rc2 size None | cat rc-9   4818B wedged=True pcm 2b59c3dc  first16 00000000000000000000000000000000 | size==bytes n/a
+  final   info->cat info rc2 size None | cat rc2      0B wedged=False pcm -  first16 - | size==bytes n/a
+  final   cat first info rc2 size None | cat rc2      0B wedged=False pcm -  first16 - | size==bytes n/a
+
+== image G: pregap 750 sectors, kind cdi, expected sha cdd4a732
+  master  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes n/a
+  master  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes n/a
+  pushed  info->cat info rc2 size None | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes n/a
+  pushed  cat first info rc2 size None | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes n/a
+  final   info->cat info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes True
+  final   cat first info rc0 size 1764114 | cat rc0 1764114B wedged=False pcm cdd4a732 (=pregap) first16 00ffffffffffffffffffff009eafa7c2 | size==bytes True
