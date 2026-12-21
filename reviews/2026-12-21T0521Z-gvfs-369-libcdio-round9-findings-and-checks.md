@@ -234,3 +234,14 @@ manager shows such a disc as empty on master. One bullet is added to the descrip
 > - On a disc numbered above 1, master lists no tracks and refuses file information for them, though it reads one
 >   opened by name. With this change such a disc lists and reads normally (tested on a virtual drive; I have no
 >   such disc).
+
+### 7.3 The amended third commit, its exact tree
+
+`9f58f143` (tree `6715c155`) is identical, by tree id and by an empty diff, to the tree of the clang and gcc
+pairs of 7.1. Checked out exactly: `make check` exit 0 (driver tests 16: 9 pass, 7 skip, 0 fail; `bincue` and
+`track` pass); Meson 43 ok, 1 expected fail, 13 skipped, both ok. The library code is that of `57c0f75d`, so its
+sanitizer grid stands; the grid was not run again on this commit.
+
+So the branch for the pull request is `531acbba`, `dde3a53c`, `9f58f143` on libcdio main `643d9b5b`. In the
+pull-request text of section 4.2, the third commit's paragraph gains: "It adds a case to the second commit's
+test, which fails without the change in the clang-ubsan job and passes with it."
