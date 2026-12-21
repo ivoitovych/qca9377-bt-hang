@@ -42,3 +42,8 @@ for this report in his review of !369 (2026-12-10).
 the releases checked (2.1.1, 2.2.0). Rerun under autotools and Meson on three trees: `bincue` passes with the patch and
 fails with only the test (eight failure lines). The pull-request text is in
 `../../reviews/2026-12-18T1400Z-gvfs-369-libcdio-round8-findings-and-final-texts.md`, section 3.3.
+
+**2026-12-21:** rebased onto libcdio main `643d9b5b` (2026-12-20; none of the new commits touches the files concerned).
+Rerun there: `git am` clean; autotools driver tests 9 pass, Meson 42 pass; `bincue` fails with only the test (eight
+lines); the sanitizer grid and the 27 images as before; the two `cd-info` effects reproduced. Round-9 request:
+`../../reviews/2026-12-21T0349Z-gvfs-369-and-libcdio-complete-answer-final-check-round9-selfcontained.md`.
