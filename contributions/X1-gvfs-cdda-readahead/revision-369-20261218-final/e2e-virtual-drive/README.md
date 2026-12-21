@@ -28,7 +28,8 @@ Tracks that exist read identically on all three builds, with the expected audio.
 |---|---|---|---|
 | A, F: `Track 0`, `Track 99` on a disc without a pregap | hangs | refused at once | refused at once |
 | A, F: `Track 257`, `Track 1junk` | returns track 1 | refused | refused |
-| A: `Track 4`; F: `Track 14` (one past the last) | an empty 114-byte file; hangs | refused | refused |
+| A: `Track 4`; F: `Track 14` (one past the last) | an empty 114-byte file | refused | refused |
+| A: `Track 14` (further past the last; leak-checker run) | hangs | not run | refused |
 | B, C5p: `Track 0`, file info then read | info refused; read returns the pregap audio | the same | **info answers, size 1,764,114 = bytes read, audio = the pregap** |
 | C5, C5p: the listing | **empty** | tracks 5, 6, 7 | tracks 5, 6, 7 |
 | C5, C5p: tracks 5, 6, 7 | not offered | read correctly | read correctly |
