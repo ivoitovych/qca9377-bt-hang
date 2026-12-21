@@ -68,3 +68,17 @@ only (the work area `gvfs-e2e-20261221`).
 but `gio cat` of each returns the right audio; `Track 2.wav` and `Track 3.wav` (within the count, not tracks of
 the disc) hang. The pushed commit and the final revision list the three tracks, answer file info with a size equal
 to the bytes read, and return the right audio.
+
+## Added after review round 10: a disc numbered 2 to 4, and the pushed build under the leak checker
+
+Three reviewers read in master's code that on a disc numbered 2 to 4 it lists tracks 2 and 3, not nothing. Run
+(`disc-numbered-2-to-4-table.txt`): **they are right.** Master lists Track 2 and Track 3 and answers file info for
+them; Track 4 is missing from the listing and refused by file info, though reading it by name returns its audio;
+`Track 1.wav` hangs and `Track 5.wav` returns an empty 114-byte file. The pushed commit and the final revision
+list 2, 3 and 4, answer file info with a size equal to the bytes read, and refuse 1 and 5 at once. So "master lists
+nothing" holds for the disc numbered 5 to 7 only; in general master loses the tracks whose number is above the
+track count.
+
+The pushed commit under the leak checker (`leak-checker-summary.txt`, the `pushed-` blocks): no leak on the
+bad-name and out-of-range paths, as on the final revision; **the busy-unmount leak (`do_unmount`) is still there
+on the pushed commit** and gone on the final revision, which is the sixth site that the separate leak commit adds.

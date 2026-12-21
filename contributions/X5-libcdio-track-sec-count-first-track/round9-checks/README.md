@@ -108,3 +108,12 @@ the sanitizer grid on the third (`three-commits-sanitizer-grid.txt`): 0 overflow
 314, every return value the same. With one more case (track 1 at sector -1, the next at the largest value) the
 `track` test fails without the third commit's change under the flags of the project's clang-ubsan workflow and
 passes with it; with gcc and no sanitizer it passes either way. That case is part of the third commit.
+
+## Added after review round 10: the revised commits
+
+`../patch-r11-three-commits/` replaces `../patch-r10-three-commits/` as the branch for the pull request
+(`9054b91e`, `11432960`, `e8aa9855` on `643d9b5b`); no library line differs. Changes, runs and results:
+`reviews/2026-12-21T1637Z-gvfs-369-libcdio-round10-findings-and-final-texts.md`, sections 3 and 4. Two statements
+above are corrected there: the cdrdao case reaches the subtraction only through an overflow in the cdrdao parser
+itself (`cdrdao.c:1001` is the `START` addition, not a sum of track lengths; registered as X15), and the new
+`track` test now also passes on FreeBSD, NetBSD and under Wine.

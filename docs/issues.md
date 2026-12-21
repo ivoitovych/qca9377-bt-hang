@@ -3159,6 +3159,17 @@ with 600 sectors instead of 150 with or without the X5 fix; for 5 to 7 it reads 
 - **State:** observed on libcdio main (`643d9b5b`) with supplied answers, not with a drive; the same pattern in the
   other drive back ends not examined; not reported, no patch.
 
+## X15 — Off-topic: libcdio, the cdrdao image driver adds signed values without a check
+
+Found 2026-12-21 while checking where a track's start can become negative
+(`reviews/2026-12-21T1637Z-gvfs-369-libcdio-round10-findings-and-final-texts.md`, section 4.2). In
+`lib/driver/image/cdrdao.c` the `START` handling does `start_lba += lba` (line 1001 at `643d9b5b`) on signed
+values. A crafted TOC file (a track of 477217:00:00 followed by `START 477217:00:00`) makes the sanitizer report
+`signed integer overflow: 2147476500 + 2147476650` there, at open; without halting, the next track then has a
+negative start and `cdio_get_track_sec_count()` answers 2147491396 for it.
+- **State:** observed in a sanitizer build of libcdio main with our three commits; what a negative start leads to
+  further on was not examined; named in the X5 pull-request text as "not changed here"; no patch.
+
 ## X10, measured 2026-12-21
 
 The leak of X10 was measured in the real daemon under a leak checker: 72 bytes in 3 objects per mount of a

@@ -1,0 +1,21 @@
+
+master: list rc0 -> ['Track 2.wav\t705714\t(regular)', 'Track 3.wav\t529314\t(regular)']
+   Track 1.wav  info rc2 size None | cat rc-9     114B WEDGED pcm e3b0c442 -> no track of this disc | size==bytes n/a restarts ['after cat']
+   Track 2.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a -> audio of track 2 | size==bytes True
+   Track 3.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f -> audio of track 3 | size==bytes True
+   Track 4.wav  info rc2 size None | cat rc0  529314B pcm 0a68d7b9 -> audio of track 4 | size==bytes n/a
+   Track 5.wav  info rc2 size None | cat rc0     114B pcm e3b0c442 -> no track of this disc | size==bytes n/a
+
+pushed: list rc0 -> ['Track 2.wav\t705714\t(regular)', 'Track 3.wav\t529314\t(regular)', 'Track 4.wav\t529314\t(regular)']
+   Track 1.wav  info rc2 size None | cat rc2       0B no wav -> - | size==bytes n/a
+   Track 2.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a -> audio of track 2 | size==bytes True
+   Track 3.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f -> audio of track 3 | size==bytes True
+   Track 4.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 -> audio of track 4 | size==bytes True
+   Track 5.wav  info rc2 size None | cat rc2       0B no wav -> - | size==bytes n/a
+
+final: list rc0 -> ['Track 2.wav\t705714\t(regular)', 'Track 3.wav\t529314\t(regular)', 'Track 4.wav\t529314\t(regular)']
+   Track 1.wav  info rc2 size None | cat rc2       0B no wav -> - | size==bytes n/a
+   Track 2.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a -> audio of track 2 | size==bytes True
+   Track 3.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f -> audio of track 3 | size==bytes True
+   Track 4.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 -> audio of track 4 | size==bytes True
+   Track 5.wav  info rc2 size None | cat rc2       0B no wav -> - | size==bytes n/a
