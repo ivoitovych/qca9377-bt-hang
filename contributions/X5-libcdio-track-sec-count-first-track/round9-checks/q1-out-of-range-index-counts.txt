@@ -1,0 +1,22 @@
+##### old: 13824 cells; (a) op called with an index outside 0..N: 2127; (b) ASan report: 1372; in both 1372; (a) not (b): 755; (b) not (a): 0
+   (a)-(b) category: every out-of-range read was at an address ASan had not poisoned (inside another valid allocation / gap): 755
+      examples ((F,N,u), min idx, max idx, return): [((97, 99, 1), -96, -95, 0), ((97, 99, 2), -95, -94, 0), ((97, 99, 3), -94, -93, 0)]
+   (a)-(b) by direction: {'negative index': 755}
+   (a)&(b) by direction (min idx of the calls that were printed before ASan stopped): {'negative': 1372}
+   (a)-(b): lowest index -254, highest index -27 (bytes before the array: 108 to 1016)
+   (a)&(b): lowest index -254, highest index -1
+   examples in both: [((2, 1, 1), -1, -1), ((2, 3, 1), -1, -1), ((2, 99, 1), -1, -1)]
+   (b)-(a): []
+   (a) cells with u below first: 2127 ; with u at or above first: 0
+##### new: 13824 cells; (a) op called with an index outside 0..N: 0; (b) ASan report: 0; in both 0; (a) not (b): 0; (b) not (a): 0
+   (a)-(b) by direction: {}
+   (a)&(b) by direction (min idx of the calls that were printed before ASan stopped): {}
+   examples in both: []
+   (b)-(a): []
+   (a) cells with u below first: 0 ; with u at or above first: 0
+##### final: 13824 cells; (a) op called with an index outside 0..N: 0; (b) ASan report: 0; in both 0; (a) not (b): 0; (b) not (a): 0
+   (a)-(b) by direction: {}
+   (a)&(b) by direction (min idx of the calls that were printed before ASan stopped): {}
+   examples in both: []
+   (b)-(a): []
+   (a) cells with u below first: 0 ; with u at or above first: 0

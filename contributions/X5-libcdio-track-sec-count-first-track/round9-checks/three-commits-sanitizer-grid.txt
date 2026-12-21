@@ -1,0 +1,6 @@
+op style / sectors | cells | nonzero outside | ASan | UBSan | died | return values differing from final-patch run | first/num/last differing | sanitizer kind differing
+careful/normal | 13824 | 0 | 0 | 0 (final patch: 0) | 0 | 0 | 0 | 0
+careful/extreme | 13824 | 0 | 0 | 0 (final patch: 314) | 0 | 0 | 0 | 314
+careless/normal | 13824 | 0 | 0 | 0 (final patch: 0) | 0 | 0 | 0 | 0
+careless/extreme | 13824 | 0 | 0 | 0 (final patch: 314) | 0 | 0 | 0 | 314
+images: 27 probed, identical to the earlier final-patch output: 27, with a sanitizer example file: 0

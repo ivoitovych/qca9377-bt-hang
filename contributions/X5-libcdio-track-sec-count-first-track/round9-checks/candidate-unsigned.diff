@@ -1,0 +1,13 @@
+diff --git a/lib/driver/track.c b/lib/driver/track.c
+index 717eb90e..755594e8 100644
+--- a/lib/driver/track.c
++++ b/lib/driver/track.c
+@@ -439,5 +439,7 @@ cdio_get_track_sec_count(const CdIo_t *p_cdio, track_t u_track)
+   if (next_lba <= start_lba)
+     return 0;
+ 
+-  return (unsigned int)(next_lba - start_lba);
++  /* next_lba > start_lba here, so the difference is below 2^32; subtract
++     as unsigned so that it is well defined also when it exceeds INT_MAX. */
++  return (unsigned int) next_lba - (unsigned int) start_lba;
+ }

@@ -60,3 +60,10 @@ at mount, which is the defect registered as X10 (the track structures are never 
 Checked here: the Track 0 table (`track0-table.txt`) and the leak summary recomputed from the raw results with the
 helper's scripts; the host's system packages unchanged. The scripts, images and raw results are on the machine
 only (the work area `gvfs-e2e-20261221`).
+
+## Added the same day: tracks of a disc numbered 5 to 7, opened by name
+
+`open-by-name-table.txt`. Upstream master lists nothing on such a disc and refuses file info for Track 5, 6 and 7,
+but `gio cat` of each returns the right audio; `Track 2.wav` and `Track 3.wav` (within the count, not tracks of
+the disc) hang. The pushed commit and the final revision list the three tracks, answer file info with a size equal
+to the bytes read, and return the right audio.

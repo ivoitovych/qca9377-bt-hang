@@ -1,0 +1,134 @@
+diff --git a/test/driver/Makefile.am b/test/driver/Makefile.am
+index 2bb40388..3218a9e9 100644
+--- a/test/driver/Makefile.am
++++ b/test/driver/Makefile.am
+@@ -52,6 +52,7 @@ nrg_LDADD        = $(LIBCDIO_LIBS) $(LTLIBICONV)
+ osx_LDADD        = $(LIBCDIO_LIBS) $(LTLIBICONV)
+ 
+ track_SOURCES      = track.c
++track_CPPFLAGS     = $(AM_CPPFLAGS) -I$(top_srcdir)/lib/driver
+ track_LDADD        = $(LIBCDIO_LIBS)
+ 
+ solaris_LDADD    = $(LIBCDIO_LIBS) $(LTLIBICONV)
+diff --git a/test/driver/meson.build b/test/driver/meson.build
+index 2e6983ca..c9ac9897 100644
+--- a/test/driver/meson.build
++++ b/test/driver/meson.build
+@@ -23,7 +23,7 @@ driver_tests = {
+ foreach name, extra : driver_tests
+   exe = executable('driver-' + name, name + '.c', extra,
+     c_args: driver_test_c_args,
+-    include_directories: test_inc,
++    include_directories: test_inc + [include_directories('../../lib/driver')],
+     dependencies: libcdio_dep,
+   )
+   test(name, exe,
+diff --git a/test/driver/track.c b/test/driver/track.c
+index 7a2cf791..cb5b60c7 100644
+--- a/test/driver/track.c
++++ b/test/driver/track.c
+@@ -19,7 +19,7 @@
+    Regression test for lib/driver/track.c
+ 
+    To compile as standalone program:
+-gcc -g3 -Wall -DHAVE_CONFIG_H -I../.. -I../../include track.c ../../lib/driver/.libs/libcdio.a -o track
++gcc -g3 -Wall -DHAVE_CONFIG_H -I../.. -I../../include -I../../lib/driver track.c ../../lib/driver/.libs/libcdio.a -o track
+ */
+ 
+ #ifdef HAVE_CONFIG_H
+@@ -43,6 +43,7 @@ gcc -g3 -Wall -DHAVE_CONFIG_H -I../.. -I../../include track.c ../../lib/driver/.
+ #include <cdio/cdio.h>
+ #include <cdio/cd_types.h>
+ #include <cdio/logging.h>
++#include "cdio_private.h"
+ 
+ #ifndef DATA_DIR
+ #define DATA_DIR "../data"
+@@ -60,12 +61,72 @@ log_handler (cdio_log_level_t level, const char message[])
+   }
+ }
+ 
++/* A driver that reports the first track and the number of tracks it is
++   told to, and whose tracks are 100 sectors long. Like the real drivers
++   it only answers for the tracks it reports and for the lead-out. */
++static track_t fake_first, fake_num;
++
++static track_t
++fake_get_first_track_num(void *p_env)
++{
++  return fake_first;
++}
++
++static track_t
++fake_get_num_tracks(void *p_env)
++{
++  return fake_num;
++}
++
++static lba_t
++fake_get_track_lba(void *p_env, track_t i_track)
++{
++  if (CDIO_CDROM_LEADOUT_TRACK == i_track)
++    return 100 * fake_num;
++  if (i_track < fake_first || i_track >= fake_first + fake_num)
++    return CDIO_INVALID_LBA;
++  return 100 * (i_track - fake_first);
++}
++
++/* A CD has tracks 1 to 99, so the sector count of any other track number
++   is 0 even if a driver reports it; the tracks that the driver reports
++   within 1 to 99 have their length, wherever the numbering starts */
++static int
++check_sec_count(track_t i_first, track_t i_num)
++{
++  CdIo_t cdio;
++  unsigned int u;
++  int ret = 0;
++
++  memset(&cdio, 0, sizeof(cdio));
++  cdio.op.get_first_track_num = fake_get_first_track_num;
++  cdio.op.get_num_tracks = fake_get_num_tracks;
++  cdio.op.get_track_lba = fake_get_track_lba;
++  fake_first = i_first;
++  fake_num = i_num;
++
++  for (u = 0; u < 256; u++) {
++    unsigned int want = (u >= 1 && u <= 99 && u >= i_first
++                         && u < (unsigned int) i_first + i_num) ? 100 : 0;
++    unsigned int got = cdio_get_track_sec_count(&cdio, u);
++
++    if (got != want) {
++      printf("Incorrect: track %u of a disc with %u tracks from %u has %u "
++             "sectors, not %u.\n", u, (unsigned int) i_num,
++             (unsigned int) i_first, got, want);
++      ret = 1;
++    }
++  }
++  return ret;
++}
++
+ int
+ main(int argc, const char *argv[])
+ {
+   CdIo_t *cdObj;
+   track_t i_track;
+   lsn_t lsn;
++  int ret;
+ 
+   cdio_log_set_handler (log_handler);
+ 
+@@ -108,5 +169,14 @@ main(int argc, const char *argv[])
+ 
+   cdio_destroy(cdObj);
+ 
++  /* first track 0, the first track above 1, and numbers above 99 */
++  ret = check_sec_count(1, 3);
++  ret |= check_sec_count(0, 3);
++  ret |= check_sec_count(2, 99);
++  ret |= check_sec_count(97, 4);
++  ret |= check_sec_count(250, 5);
++  if (ret)
++    return 5;
++
+   return 0;
+ }

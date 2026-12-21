@@ -3148,6 +3148,23 @@ with two audio tracks and a data track, the lines "session #2 starts at track �
 tracks 1 to 3 and are missing for 2 to 4 and 5 to 7.
 - **State:** observed as X12; not reported, no patch.
 
+## X14 — Off-topic: libcdio, the FreeBSD driver loses tracks of a disc whose first track is above 1
+
+Found 2026-12-21 while running the X5 fix against the FreeBSD driver's code in a FreeBSD 15.1 guest, the
+`ioctl()` answers supplied by the test program
+(`contributions/X5-libcdio-track-sec-count-first-track/round9-checks/README.md`, section 7). The loop in
+`read_toc_freebsd()` (`lib/driver/FreeBSD/freebsd.c`) runs the track number up to the track *count*: for a disc
+numbered 2 to 4 it stops after track 3 and takes that entry's successor for the lead-out, so track 3 is reported
+with 600 sectors instead of 150 with or without the X5 fix; for 5 to 7 it reads no entry at all.
+- **State:** observed on libcdio main (`643d9b5b`) with supplied answers, not with a drive; the same pattern in the
+  other drive back ends not examined; not reported, no patch.
+
+## X10, measured 2026-12-21
+
+The leak of X10 was measured in the real daemon under a leak checker: 72 bytes in 3 objects per mount of a
+three-track disc, on upstream master, on our pushed commit and on the final revision alike
+(`contributions/X1-gvfs-cdda-readahead/revision-369-20261218-final/e2e-virtual-drive/leak-checker-summary.txt`).
+
 ## On the wider claim
 
 It is tempting — and this investigation supplies plenty of emotional support for it — to

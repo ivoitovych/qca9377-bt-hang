@@ -1,0 +1,30 @@
+
+== image C5
+ master (list afterwards: [])
+   Track 5.wav  info rc2 size None | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes n/a
+   Track 6.wav  info rc2 size None | cat rc0  529314B pcm 3e1f7d6f =track6 0.1s | size==bytes n/a
+   Track 7.wav  info rc2 size None | cat rc0  529314B pcm 0a68d7b9 =track7 0.1s | size==bytes n/a
+   Track 2.wav  info rc2 size None | cat rc-9     114B WEDGED pcm e3b0c442 25.0s | size==bytes n/a restarts ['after cat']
+   Track 3.wav  info rc2 size None | cat rc-9     114B WEDGED pcm e3b0c442 25.0s | size==bytes n/a restarts ['after cat']
+ pushed (list afterwards: ['Track', '5.wav', 'Track', '6.wav', 'Track', '7.wav'])
+   Track 5.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes True
+   Track 6.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f =track6 0.1s | size==bytes True
+   Track 7.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 =track7 0.1s | size==bytes True
+ final (list afterwards: ['Track', '5.wav', 'Track', '6.wav', 'Track', '7.wav'])
+   Track 5.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes True
+   Track 6.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f =track6 0.0s | size==bytes True
+   Track 7.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 =track7 0.0s | size==bytes True
+
+== image C5p
+ master (list afterwards: [])
+   Track 5.wav  info rc2 size None | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes n/a
+   Track 6.wav  info rc2 size None | cat rc0  529314B pcm 3e1f7d6f =track6 0.0s | size==bytes n/a
+   Track 7.wav  info rc2 size None | cat rc0  529314B pcm 0a68d7b9 =track7 0.0s | size==bytes n/a
+ pushed (list afterwards: ['Track', '5.wav', 'Track', '6.wav', 'Track', '7.wav'])
+   Track 5.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes True
+   Track 6.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f =track6 0.1s | size==bytes True
+   Track 7.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 =track7 0.0s | size==bytes True
+ final (list afterwards: ['Track', '5.wav', 'Track', '6.wav', 'Track', '7.wav'])
+   Track 5.wav  info rc0 size 705714 | cat rc0  705714B pcm 9326b63a =track5 0.1s | size==bytes True
+   Track 6.wav  info rc0 size 529314 | cat rc0  529314B pcm 3e1f7d6f =track6 0.0s | size==bytes True
+   Track 7.wav  info rc0 size 529314 | cat rc0  529314B pcm 0a68d7b9 =track7 0.0s | size==bytes True
