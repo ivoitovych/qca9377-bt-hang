@@ -163,6 +163,11 @@
 1	2026-11-02 20:08:59	2026-11-02 20:08:59	1	6	pipewire-pulse	mod.protocol-pulse: client 0x631bff451630 [VLC media player (LibVLC 3.0.20)]: ERROR command:-1 (invalid) tag:282 error:5 (No such file or directory)
 1	2026-11-03 11:48:55	2026-11-03 11:48:55	1	6	pipewire-pulse	mod.protocol-pulse: client 0x631bff51bf90 [Videos]: ERROR command:14 (GET_PLAYBACK_LATENCY) tag:15 error:5 (No such file or directory)
 1	2026-10-23 11:03:28	2026-10-23 11:03:28	1	6	pipewire-pulse	mod.protocol-pulse: client 0x6122bc8906e0 [gsd-power]: ERROR command:-1 (invalid) tag:4 error:5 (No such file or directory)
+313	2026-10-12 02:13:45	2026-11-06 22:28:55	6	5	systemd	apport-coredump-hook%4011-1617965-0.service: Main process exited, code=exited, status=1/FAILURE
+313	2026-10-12 02:13:45	2026-11-06 22:28:55	6	4	systemd	apport-coredump-hook%4011-1617965-0.service: Failed with result 'exit-code'.
+313	2026-10-12 02:13:45	2026-11-06 22:28:55	6	3	systemd	Failed to start apport-coredump-hook%4011-1617965-0.service.
+1	2026-10-30 10:54:24	2026-10-30 10:54:24	1	4	systemd	apport-coredump-hook%400-447565-0.service: Main process exited, code=killed, status=15/TERM
+1	2026-10-30 10:54:24	2026-10-30 10:54:24	1	4	systemd	apport-coredump-hook%400-447565-0.service: Failed with result 'signal'.
 1	2026-11-04 13:53:32	2026-11-04 13:53:32	1	5	systemd	system-apport\\x2dcoredump\\x2dhook.slice: Consumed 30min 11.563s CPU time, 3.7G memory peak, 2.5M memory swap peak.
 53	2026-10-13 05:22:28	2026-11-07 11:32:07	7	2	systemd-coredump	Process 2833 (btmon) of user 0 dumped core.\n\nModule libudev.so.1 from deb systemd-255.4-1ubuntu8.17.amd64\nStack trace of thread 2833:\n#0  0x000078990049ec0c __pthread_kill_implementation (libc.so.6 + 0x9ec0c)\n#1  0x000078990044527e __GI_raise (libc.so.6 + 0x4527e)\n#2  0x00007899004288ff __GI_a
 6	2026-10-28 05:45:02	2026-10-28 06:49:14	1	2	systemd-coredump	Process 3081828 (test-spa) of user 0 dumped core.\n\nStack trace of thread 24257:\n#0  0x000075817890cc0c __pthread_kill_implementation (libc.so.6 + 0x9ec0c)\n#1  0x00007581788b327e __GI_raise (libc.so.6 + 0x4527e)\n#2  0x00007581788968ff __GI_abort (libc.so.6 + 0x288ff)\n#3  0x000060b166fb6b37 n/a 

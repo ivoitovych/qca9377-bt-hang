@@ -1,0 +1,53 @@
+01:10:50 START probe1 archive
+01:19:30 START docker build e3-test-base
+01:20:34 scripts written: btusb-e3, tests/lib.sh, s1; waiting for docker build
+01:38:52 START s1 install 38 (network)
+01:38:54 image built; s1 started
+01:41:27 END s1
+01:42:15 START s1 install 38 (network)
+01:43:10 END s1
+01:43:10 START s2 install 42 no network
+01:43:54 END s2
+01:43:54 START s3 retry online
+01:44:30 chain run 1 in flight (s3.. use old lib); will rerun all after fixes (grub stub, messages)
+01:44:41 START s1 install 38 (network)
+01:44:43 START chain run 2 (all scenarios)
+01:45:22 END s1
+01:45:22 START s2 install 42 no network
+01:45:53 END s2
+01:45:53 START s3 retry online
+01:49:19 START s1 install 38 (network)
+01:49:20 START chain run 3 (grub stub fixed: systemd-detect-virt in /usr/bin)
+01:50:13 END s1
+01:50:13 START s2 install 42 no network
+01:50:53 END s2
+01:50:53 START s3 retry online
+01:52:31 END s3
+01:52:31 START s4-noheaders
+01:55:49 END s4-noheaders
+01:55:49 START s5-patch-fails
+01:57:47 END s5-patch-fails
+01:57:47 START s6-present-43
+01:58:18 END s6-present-43
+01:58:18 START s7 twice
+01:58:28 END s7
+01:59:20 START s1 install 38 (network)
+01:59:22 START chain run 4 FINAL (all s1..s9, final script)
+02:00:19 END s1
+02:00:19 START s2 install 42 no network
+02:01:06 END s2
+02:01:06 START s8-running-and-killswitch
+02:01:07 END s8-running-and-killswitch
+02:01:07 START s9-rollback
+02:01:07 END s9-rollback
+02:01:07 START s3 retry online
+02:02:56 END s3
+02:02:56 START s4-noheaders
+02:04:30 END s4-noheaders
+02:04:30 START s5-patch-fails
+02:05:54 END s5-patch-fails
+02:05:54 START s6-present-43
+02:06:15 END s6-present-43
+02:06:15 START s7 twice
+02:06:21 END s7
+02:07:42 END all: docs and SHA256SUMS written

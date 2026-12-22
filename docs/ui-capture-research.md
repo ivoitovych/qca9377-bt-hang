@@ -571,3 +571,7 @@ with `-d`.
   state-file history are analysis tasks, not logging.
 - Comments on tracker issues were not read (the GitLab notes endpoint answers 401 without a
   login; issue descriptions only).
+
+## Negative controls and older versions of `bt-ui-capture` (2026-11-15)
+
+Negative controls (2026-11-15, kept in the work-area archive of 2026-12-21, work areas `ui-light-20261115-tools` and `ui-light-persist-20261115-tools`): `broken-no-timer` is the tool with the light keeper's timer unit left out of `enable-light`; `broken-newdir-every-call` is the tool with the reuse of the current light directory disabled, so each `start-light` call opens a new directory. `scripts/prove-ui-capture.sh` is meant to fail on both. Two older whole versions of the tool (`broken-tool`, `broken-tool2`) are also kept: they lack the accessibility recorder's event-type registration and use other light-directory defaults; they were set aside as superseded. Whether the proof script was run against the four files is not recorded.

@@ -8,7 +8,7 @@ Append-only. Newest last.
 - **Shown:** the same day's gates showed it in QEMU (`STATE-MACHINE.md`, update block):
   - four call paths fire the added lockdep assertion;
   - KCSAN reports races in 5 of 15 boots on bluetooth-next, and 4 of 15 on our v3;
-  - no KASAN report.
+  - no KASAN report in those runs (a smoke run of 2026-11-01 on the unmodified kernel did report one; see the section at the end of this file).
 - **Results file:** `docs/mesh-tester-ci/gates-2026-10-05.md`.
 
 ## 2026-10-20 — still unfixed upstream
@@ -140,3 +140,11 @@ Then: regenerate on today's base, preflight, the bot's CI, cover letter, recipie
 - **Not re-run, with reasons:** the 503-case one-by-one mgmt-tester (the bot's 515-case run with the
   series replaces it); the `MGMT_STATUS_BUSY` early return of 1/2 (no test fills every advertising
   set first; the path only unlocks and returns).
+
+## 2026-11-01: capacity smoke run stopped on a use-after-free (base kernel)
+
+The capacity race test (one free advertising set, a loop adding and removing an instance on it, and 300 Mesh Sends with three in flight) was started once, as a smoke run, on an unmodified bluetooth-next (`42b8c2d72926`, KASAN, 12:50:19 to 12:54:28). Its first case, "Cap race - one slot", reported `BUG: KASAN: slab-use-after-free in mesh_send_start_complete+0x1a6` (read, kworker `hci_cmd_sync_work`), the object having been allocated by `mesh_send` through `mgmt_mesh_add` and freed by `mesh_send_start_complete+0x17b` in the same task; a general protection fault in `mgmt_mesh_remove` followed, and the case timed out. The status in the failing path was 0x0a (`MGMT_STATUS_BUSY`), the same early-return branch discussed above as untested.
+
+The run was stopped by hand: the decision of 2026-10-29 excludes failures that flow into `mesh_send_start_complete()` and any reproduction of the use-after-free. No further capacity run exists, so the stale-check point has no measured number; the reply on the other author's thread rests on source analysis (decision of 2026-11-02: do not run the test).
+
+Relation to other reports (2026-11-02): same object and same freeing function as syzbot's report and the CO-04 ownership case 3, but a different place of the read (see `contributions/CO-04-mesh-test-14888791/experiments/results-2026-10-29.md`, addendum "three use sites"). Whether the CO-04 fix also closes this path needs a fresh source read of `mesh_send_start_complete()`; until then a "fixed-kernel" run of the capacity test could still trigger it.

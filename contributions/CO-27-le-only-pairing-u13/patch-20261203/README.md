@@ -76,3 +76,5 @@ has no public-address restriction, so `9965f36c6` must come first. Commit 3 is n
 - **Not tested:** a real headset, the 5.72 port of commit 3, and the BlueZ CI bot.
 - The Flags semantics are quoted from memory of the Core Specification (Vol 3 Part C 13.1, CSS Part A 1.3). Check
   them before any mail cites them.
+
+Provenance (2026-12-22): the four patches in this directory are byte-identical to the final series of the 2026-12-03 work (local commits `48ae45d14`, `7009b150e`, `06f3dc540`, `857f8c0bc` on BlueZ master `736384fcdc45`) except for the author line, which that work kept as a placeholder. `WORK-README.md` is that work's README. An earlier first series (two commits) and an intermediate set (four commits before the final test order) are superseded and not kept here. `after-bot-ci/` is the series to use.

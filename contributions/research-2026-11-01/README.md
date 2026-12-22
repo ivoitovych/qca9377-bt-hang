@@ -63,3 +63,5 @@ Raw captures, downloaded web pages and mboxes (they hold addresses) stay in the 
 - CO-05: Cen Zhang's 14927631 (2026-10-30, `new`) takes `hdev->lock` around
   `hci_add_adv_instance()` in `mesh_send_sync()`. CO-05 1/2 no longer applies on top of it;
   CO-04 still does.
+
+The saved local-commit patch sets of the old kernel and BlueZ work areas are classified in `docs/saved-local-commit-sets-2026-12-22.md`.

@@ -55,6 +55,8 @@ The state was checked on 2026-11-16:
 No Launchpad or Debian bug for this exists. Upstream issue #31486 describes a broader scaling problem
 with the number of files; these commits remove the system calls only and do not fix it.
 
+The full check of 2026-11-16 (first tags, Debian suites, Ubuntu series, existing reports, process) is in `propagation-20261116.md`.
+
 1. **One Launchpad bug** on `systemd (Ubuntu)`: the title and the text of `bug-description.md`. Attach
    the reproducer (with `compare-frozen.sh`) and `evidence.md`. Nominate it for Noble.
 2. **The change itself, one route:** the debdiff attached to the bug, with `ubuntu-sponsors`

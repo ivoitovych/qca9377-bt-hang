@@ -85,3 +85,11 @@ The series: patch 1 plus the **non-sleeping** patch 2 from `../review-fixes-2026
   v2 alone. The older "27 of 30" came from a series with the mismatch patch, so it does not carry over.
 
 Raw logs and the bot-CI logs are kept privately with SHA256SUMS.
+
+## Counts behind the statements above (added 2026-12-22 from the 12-03 work's own README)
+
+Debug-delay reproducer, 44 cases, 3 runs per kernel, base `738af1958d2e`: late park: base 37 pass / 7 fail, v1 patches 1-3 42 / 2, v2 patches 1-2 42 / 2 (identical verdicts in every case). Early park (the worker parked before it reads the holder count; debug-only): base 35 / 7 (one run with a stalled guest), v1 37 / 5, v2 40 / 2. v1 fails three cases v2 passes in 3 of 3 runs because those cases expect -ECONNABORTED and v1 lets the connect succeed on the live link. Whether such a socket stays connected was not checked. Old base `da3cc02587c6`: sleeping 2/2 and v1 as sent hang 3 of 3, the non-sleeping 2/2 does not (one run cut off at 250 s by a starved guest after the case passed), base does not.
+
+CO-30 RFC on v2, 46 cases, 3 runs: all cases v2 alone 33 pass / 13 fail (two runs; the third a stalled guest), v2 + RFC 41, 41, 42 pass; second socket gets its own link 0 of 20 against 22 of 30; retry case fail 3/3 against pass 3/3. The earlier "27 of 30" belongs to the sleeping 2/2 with the mismatch patch and does not transfer.
+
+The planned 3 GB l2cap-tester run was not made (the guest still had 256 MB). Local commits: `cd596c26d166` (1/2), `94b0407cf1b9` (2/2), `06ca711dd1bc` (RFC).

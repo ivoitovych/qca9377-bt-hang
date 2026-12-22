@@ -69,3 +69,9 @@ $ python3 -I contributions/CO-38-read-adv-features-hidden-instances/laptop-20261
 - No discovery or scan check was run.
 - The daily-use check is the normal use of the laptop on this boot: headset calls and music.
 - One controller, one kernel, one run; the multi-tree QEMU tests are the breadth (the patch's notes).
+
+## Build record of the module (added 2026-12-22 from the build work area)
+
+Control and patched `bluetooth.ko` for 7.0.0-44-generic were built from `linux-hwe-7.0 7.0.0-44.44~24.04.1` (v7.0 plus Ubuntu's diff for `drivers/bluetooth`, `include/net/bluetooth`, `net/bluetooth`; the `.diff.gz` hash matched the `.dsc`, whose signature was not checked). Control: srcversion `9FF259F9F22159F1DBD28F0`, SHA-256 `c59a0c95dae41d739e96872ab682a61f8098ed3faeb0444098fb7f3db89e553b`. Patched: srcversion `CA64890CE90A328C6EAC1BF`, SHA-256 `63ebc95780c49f3ebedf1c2094fbcfb37c0fe462279fc1ec7c7968824d0327e9`. The patch applied with an offset of -390 lines; the two source trees differ by exactly one line in `read_adv_features()` (`adv_instance->instance <= hdev->adv_instance_cnt` against `<= hdev->le_num_of_adv_sets`).
+Source check (the srcversion of a self-built module does not equal the stock one, so it cannot serve as a gate): 30 files under `net/bluetooth` and `include/net/bluetooth` differ from v7.0.14, all of them touched by Ubuntu's diff, none unexpectedly; 16 further files changed by the 7.0.x stable series also differ in the tree and were not inspected line by line. The list was printed by the check script and not saved.
+An earlier attempt for 7.0.0-43 (source from the Launchpad librarian; control build only, srcversion `9C7EE8D0C3BC3EC8243BE14` against the running `585A17E26A09081072E4FEC`, control SHA-256 `8afdb75878e3d3fc303ff8bd888c760e235c9df50ab219aca2b8d349ea8715fd`) was stopped before the patched build and superseded by the -44 build the same day.

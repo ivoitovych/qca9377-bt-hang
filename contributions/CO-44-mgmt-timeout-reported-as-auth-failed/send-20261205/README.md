@@ -40,3 +40,9 @@ copy was brought up to date on 2026-12-05 at 08:56 (0 differences, 716 files).
 
 `Cc: stable` is the open question of the research document
 (`reviews/2026-12-05T0300Z-co44-complete-record-and-stable-research.md`).
+
+## Additional checks recorded 2026-12-22
+
+- `make check` for `tools/mgmt-tester.c`: the list bot's checks skip MakeCheck for this file, so it was run separately in the bot's image on a clean clone of the commit the patch makes (BlueZ master `736384fcdc45`): TOTAL 44, PASS 43, SKIP 1, FAIL 0, ERROR 0, for the round-1 test (patch-id `bbaee42142c9`) and the final test (patch-id `2653a1e97353`).
+- Why the sanitizer builds of round 1 and round 2 differ although the code is the same: the stripped binaries have the same `.text` (1,360,529 bytes); only `.note.gnu.build-id`, `.rodata`, `.data` and `.rela.dyn` differ, because the sanitizer build stores source line numbers as data (for example `param:13188` against `param:13191`, +3 after the three added lines). A build without `-fsanitize` and with `-g0` gives byte-identical objects.
+- A first revision of the round-1 test that removed the hook with `hciemu_del_hook` was built and never run on a kernel; it was dropped for the persistent hook.

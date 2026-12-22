@@ -45,3 +45,5 @@ repository `cache/linux`).
    before). Acceptable for a stable fix, with a drain under the lock as later work?
 4. Is the paragraph on the earlier proposal right in tone and length?
 5. `Closes:` before syzbot has tested it: keep, or add it only after a `#syz test`?
+
+Note 2026-11-02: case 3 of the ownership runs shows a free racing the submitter's reply, a path different from the double queue that question 1 asks about; see the addendum in `experiments/results-2026-10-29.md`.

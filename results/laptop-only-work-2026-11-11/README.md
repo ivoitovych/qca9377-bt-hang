@@ -50,3 +50,7 @@ SHA-256 `6204f47e30c99ad7d3bc0230136638f282278d824a27ea16dfa04d670418f5e5`,
 ## Left out of this copy
 
 The publishing scan refuses text shaped like an address, so these stay only in `<work area>/laptop-*-20261111/`: `lsinitramfs-42.txt`, `make-ci-mails.py`, the hook tests' `lib.sh` and four of its logs (`s2`, `s4`, `s5`, `s9`). `patterns_final.tsv` here omits the apport hook's own lines, so it differs from the hash in `SHA256SUMS`.
+
+## Decode test of the microphone direction (recordings mining)
+
+Decode test of the microphone direction (2026-11-11 01:27): the mSBC frames of one direction of SCO data were cut out of three capture windows with `msbc_dump.py` and decoded with the ffmpeg mSBC decoder, the output measured with `rms.py` (samples, RMS, peak, share of non-zero samples). The three windows, the decoder's output and the RMS values were not kept; the statement that the microphone frames decode, or do not, rests on nothing recoverable and is not used by any register entry. A repetition needs the three windows to be chosen again.

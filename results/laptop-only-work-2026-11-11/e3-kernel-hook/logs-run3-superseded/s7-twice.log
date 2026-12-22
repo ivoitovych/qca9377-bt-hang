@@ -1,0 +1,125 @@
+
+=== before (00:58:19)
+-rw-r--r-- 1 root root 1439000 2026-11-11 00:52:19.000000000 +0000 /lib/modules/7.0.0-42-generic/updates/btusb.ko
+c55c98e46c197755ce5f4bddb958cfc79d361042921d24c4954b81feba0ec824  /lib/modules/7.0.0-42-generic/updates/btusb.ko
+
+=== dpkg-reconfigure linux-image-7.0.0-42-generic (real postinst, runs the hooks) (00:58:19)
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]
+/etc/kernel/postinst.d/initramfs-tools:
+update-initramfs: Generating /boot/initrd.img-7.0.0-42-generic
+/etc/kernel/postinst.d/zz-update-grub:
+Sourcing file `/etc/default/grub'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-7.0.0-42-generic
+Found initrd image: /boot/initrd.img-7.0.0-42-generic
+Found linux image: /boot/vmlinuz-7.0.0-38-generic
+Found initrd image: /boot/initrd.img-7.0.0-38-generic
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+
+=== by hand, second time (00:58:27)
+btusb-e3: hook postinst.d for 7.0.0-42-generic starts
+btusb-e3: 7.0.0-42-generic: already built by this tool for package 7.0.0-42.42~24.04.1: nothing to do
+btusb-e3: no pin needed: newest installed kernel 7.0.0-42-generic has the entry (updates)
+btusb-e3: btusb-e3 status 2026-11-11 00:58:27
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]
+exit code 0
+
+=== after (00:58:28)
+-rw-r--r-- 1 root root 1439000 2026-11-11 00:52:19.000000000 +0000 /lib/modules/7.0.0-42-generic/updates/btusb.ko
+c55c98e46c197755ce5f4bddb958cfc79d361042921d24c4954b81feba0ec824  /lib/modules/7.0.0-42-generic/updates/btusb.ko
+--- grub
+dropin: cat: /etc/default/grub.d/90-btusb-e3-pin.cfg: No such file or directory
+24:   set default="${next_entry}"
+29:   set default="0"
+152:menuentry 'Ubuntu' --class ubuntu --class gnu-linux --class gnu --class os
+169:submenu 'Advanced options for Ubuntu'
+2
+--- /var/log/btusb-e3.log
+2026-11-11 00:49:37 hook header_postinst.d for 7.0.0-38-generic starts
+2026-11-11 00:49:37 7.0.0-38-generic: package 7.0.0-38.38~24.04.4, source linux-hwe-7.0 7.0.0-38.38~24.04.4
+2026-11-11 00:49:37 source tree for linux-hwe-7.0 7.0.0-38.38~24.04.4: cached (/var/cache/btusb-e3/tree/linux-hwe-7.0_7.0.0-38.38~24.04.4)
+2026-11-11 00:49:37 7.0.0-38-generic: patch: patching file drivers/bluetooth/btusb.c | Hunk #1 succeeded at 298 (offset 1 line).
+2026-11-11 00:49:41 7.0.0-38-generic: INSTALLED /lib/modules/7.0.0-38-generic/updates/btusb.ko  srcversion D1DEA96A0C95BFAB05CEE01  sha256 206fdc735b105bae1395dcf804cd70272a983a1abba650ac96d17cb94115c01e  CRCs 134 used, 0 mismatched; depmod -a 7.0.0-38-generic done; no initrd yet or no lsinitramfs: nothing to check
+2026-11-11 00:49:41 no pin needed: newest installed kernel 7.0.0-38-generic has the entry (updates)
+2026-11-11 00:49:41 btusb-e3 status 2026-11-11 00:49:41
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-38-generic has the entry (updates)]
+2026-11-11 00:49:49 hook postinst.d for 7.0.0-38-generic starts
+2026-11-11 00:49:49 7.0.0-38-generic: already built by this tool for package 7.0.0-38.38~24.04.4: nothing to do
+2026-11-11 00:49:49 no pin needed: newest installed kernel 7.0.0-38-generic has the entry (updates)
+2026-11-11 00:49:49 btusb-e3 status 2026-11-11 00:49:49
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-38-generic has the entry (updates)]
+2026-11-11 00:50:20 hook header_postinst.d for 7.0.0-42-generic starts
+2026-11-11 00:50:20 7.0.0-42-generic: package 7.0.0-42.42~24.04.1, source linux-hwe-7.0 7.0.0-42.42~24.04.1
+2026-11-11 00:50:20 7.0.0-42-generic: FAILED (failed): source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source
+2026-11-11 00:50:20 PINNED default boot entry to 7.0.0-38-generic via /etc/default/grub.d/90-btusb-e3-pin.cfg (newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry))
+2026-11-11 00:50:20 update-grub rc 0
+2026-11-11 00:50:20 btusb-e3 status 2026-11-11 00:50:20
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry NO  via stock-lacks-entry  record: failed (source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source)
+  default boot pin: -> 7.0.0-38-generic   [newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry)]
+2026-11-11 00:50:29 hook postinst.d for 7.0.0-42-generic starts
+2026-11-11 00:50:29 7.0.0-42-generic: package 7.0.0-42.42~24.04.1, source linux-hwe-7.0 7.0.0-42.42~24.04.1
+2026-11-11 00:50:29 7.0.0-42-generic: FAILED (failed): source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source
+2026-11-11 00:50:29 pin unchanged: default boot entry 7.0.0-38-generic (newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry))
+2026-11-11 00:50:29 btusb-e3 status 2026-11-11 00:50:29
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry NO  via stock-lacks-entry  record: failed (source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source)
+  default boot pin: -> 7.0.0-38-generic   [newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry)]
+2026-11-11 00:50:43 retry: 7.0.0-42-generic
+2026-11-11 00:50:44 7.0.0-42-generic: package 7.0.0-42.42~24.04.1, source linux-hwe-7.0 7.0.0-42.42~24.04.1
+2026-11-11 00:50:44 7.0.0-42-generic: FAILED (failed): source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source
+2026-11-11 00:50:44 pin unchanged: default boot entry 7.0.0-38-generic (newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry))
+2026-11-11 00:50:44 btusb-e3 status 2026-11-11 00:50:44
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry NO  via stock-lacks-entry  record: failed (source package linux-hwe-7.0 7.0.0-42.42~24.04.1 not found: 8 of 8 archive index fetches failed (last: download of https://security.ubuntu.com/ubuntu/dists/noble-proposed/InRelease failed: <urlopen error [Errno -3] Temporary failure in name re); if none failed, the archive no longer lists this source)
+  default boot pin: -> 7.0.0-38-generic   [newest installed kernel 7.0.0-42-generic lacks the entry (stock-lacks-entry)]
+2026-11-11 00:50:53 retry: 7.0.0-42-generic
+2026-11-11 00:50:53 7.0.0-42-generic: package 7.0.0-42.42~24.04.1, source linux-hwe-7.0 7.0.0-42.42~24.04.1
+2026-11-11 00:50:54 linux-hwe-7.0_7.0.0-42.42~24.04.1.diff.gz: downloading (6129873 bytes) from https://archive.ubuntu.com/ubuntu/pool/main/l/linux-hwe-7.0
+2026-11-11 00:50:55 linux-hwe-7.0_7.0.0.orig.tar.gz: downloading (254937830 bytes) from https://archive.ubuntu.com/ubuntu/pool/main/l/linux-hwe-7.0
+2026-11-11 00:52:15 source tree for linux-hwe-7.0 7.0.0-42.42~24.04.1: 32 diff sections applied; diff sha256 ab5b2722d3d4bd00, orig sha256 c6343795c8c7e4fe
+2026-11-11 00:52:15 7.0.0-42-generic: patch: patching file drivers/bluetooth/btusb.c | Hunk #1 succeeded at 309 (offset 12 lines).
+2026-11-11 00:52:30 7.0.0-42-generic: INSTALLED /lib/modules/7.0.0-42-generic/updates/btusb.ko  srcversion DDB92562D1890FC3D262993  sha256 c55c98e46c197755ce5f4bddb958cfc79d361042921d24c4954b81feba0ec824  CRCs 139 used, 0 mismatched; depmod -a 7.0.0-42-generic done; initrd already contains btusb.ko; initramfs-tools runs after this hook and will pick updates/
+2026-11-11 00:52:30 pin removed: newest installed kernel 7.0.0-42-generic has the entry (updates)
+2026-11-11 00:52:30 update-grub rc 0
+2026-11-11 00:52:30 btusb-e3 status 2026-11-11 00:52:30
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]
+2026-11-11 00:58:22 hook postinst.d for 7.0.0-42-generic starts
+2026-11-11 00:58:22 7.0.0-42-generic: already built by this tool for package 7.0.0-42.42~24.04.1: nothing to do
+2026-11-11 00:58:22 no pin needed: newest installed kernel 7.0.0-42-generic has the entry (updates)
+2026-11-11 00:58:22 btusb-e3 status 2026-11-11 00:58:22
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]
+2026-11-11 00:58:27 hook postinst.d for 7.0.0-42-generic starts
+2026-11-11 00:58:27 7.0.0-42-generic: already built by this tool for package 7.0.0-42.42~24.04.1: nothing to do
+2026-11-11 00:58:27 no pin needed: newest installed kernel 7.0.0-42-generic has the entry (updates)
+2026-11-11 00:58:27 btusb-e3 status 2026-11-11 00:58:27
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry YES via updates            record: ok-built
+  7.0.0-42-generic               entry YES via updates            record: ok-built
+  default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]
+--- STATUS
+btusb-e3 status 2026-11-11 00:58:27
+running kernel: 7.0.0-30-generic
+7.0.0-38-generic               entry YES via updates            record: ok-built
+7.0.0-42-generic               entry YES via updates            record: ok-built
+default boot pin: none   [newest installed kernel 7.0.0-42-generic has the entry (updates)]

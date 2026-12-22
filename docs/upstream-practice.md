@@ -485,3 +485,5 @@ One line each: claim, then source.
 - The reading in `reviews/2026-11-12T1508Z-upstream-contributions-status.md` section 3 that the bot closes only series patchwork no longer lists as `new`: refuted by `cleanup_pr.py` ("closed only after more than 14 days") and by pull request 1009, closed with the series still `new` (`gh api repos/bluetooth-next/pulls/1009`, 2026-11-15).
 - 's characterisation of `Fixes:` plus `Cc: stable` as "the normal form": superseded, not refuted; S-5 counts 14 of about 100 November `Fixes:` commits with the Cc.
 - 's "two to three weeks not found in the tree": corrected; `submitting-patches.rst:369` says "typically 2-3".
+
+Candidate rows of the 2026-11-23 collection that are not cited above are in `upstream-practice-appendix-uncited-rows.md`.

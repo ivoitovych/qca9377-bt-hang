@@ -1,0 +1,25 @@
+--- PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ set -e
++ command -v update-grub
++ type systemd-detect-virt
++ systemd-detect-virt --quiet --container
++ set -- configure
++ mode=configure
++ mode=configure
++ [ -e /boot/grub/grub.cfg ]
++ exec update-grub
+Sourcing file `/etc/default/grub'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-7.0.0-38-generic
+Found initrd image: /boot/initrd.img-7.0.0-38-generic
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+rc=0
+--- as dpkg would: env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin
++ set -e
++ command -v update-grub
++ type systemd-detect-virt
++ systemd-detect-virt --quiet --container
++ exit 0
+rc=0
+/usr/local/bin/systemd-detect-virt

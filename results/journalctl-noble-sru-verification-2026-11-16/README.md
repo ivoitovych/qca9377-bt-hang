@@ -68,3 +68,5 @@ logs, raw guest outputs), `verify/results`, `pkgx` (unpacked stock and test pack
 In the committed copies of file listings (`FIXTURE-SHA256.txt`, `verify-*.txt`, `4D-gen.txt`) the `@` of journal file names (between `system` and
 the file number) is written `-`, and in a few scripts a glob `[@]` stands for it, so that the repository scan does not
 mistake the names for addresses; the data and logic are otherwise as run. Work-area paths are written `<work dir>`.
+
+The inventory of the work area's bulk (what each directory held, how to regenerate it, that none of it is derived from the laptop's real journal) and what was deleted on 2026-11-26 is in `E1-deletion-list.md`.

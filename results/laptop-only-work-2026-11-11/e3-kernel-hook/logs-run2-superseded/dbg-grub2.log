@@ -1,0 +1,61 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  linux-main-modules-v4l2loopback-7.0.0-38-generic
+  linux-main-modules-zfs-7.0.0-38-generic linux-modules-7.0.0-38-generic
+  wireless-regdb
+Suggested packages:
+  linux-hwe-7.0-tools linux-headers-7.0.0-38-generic
+Recommended packages:
+  grub-pc | grub-efi-amd64 | grub-efi-ia32 | grub | lilo
+The following NEW packages will be installed:
+  linux-image-7.0.0-38-generic
+  linux-main-modules-v4l2loopback-7.0.0-38-generic
+  linux-main-modules-zfs-7.0.0-38-generic linux-modules-7.0.0-38-generic
+  wireless-regdb
+debconf: delaying package configuration, since apt-utils is not installed
+0 upgraded, 5 newly installed, 0 to remove and 4 not upgraded.
+Need to get 0 B/185 MB of archives.
+After this operation, 184 MB of additional disk space will be used.
+Selecting previously unselected package linux-main-modules-zfs-7.0.0-38-generic.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14466 files and directories currently installed.)
+Preparing to unpack .../linux-main-modules-zfs-7.0.0-38-generic_7.0.0-38.38~24.04.4_amd64.deb ...
+Unpacking linux-main-modules-zfs-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Selecting previously unselected package linux-main-modules-v4l2loopback-7.0.0-38-generic.
+Preparing to unpack .../linux-main-modules-v4l2loopback-7.0.0-38-generic_7.0.0-38.38~24.04.4_amd64.deb ...
+Unpacking linux-main-modules-v4l2loopback-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Selecting previously unselected package wireless-regdb.
+Preparing to unpack .../wireless-regdb_2026.05.30-0ubuntu1~24.04.1_all.deb ...
+Unpacking wireless-regdb (2026.05.30-0ubuntu1~24.04.1) ...
+Selecting previously unselected package linux-modules-7.0.0-38-generic.
+Preparing to unpack .../linux-modules-7.0.0-38-generic_7.0.0-38.38~24.04.4_amd64.deb ...
+Unpacking linux-modules-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Selecting previously unselected package linux-image-7.0.0-38-generic.
+Preparing to unpack .../linux-image-7.0.0-38-generic_7.0.0-38.38~24.04.4_amd64.deb ...
+Unpacking linux-image-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Setting up wireless-regdb (2026.05.30-0ubuntu1~24.04.1) ...
+Setting up linux-main-modules-v4l2loopback-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Setting up linux-modules-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Setting up linux-image-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+I: /boot/vmlinuz.old is now a symlink to vmlinuz-7.0.0-38-generic
+I: /boot/initrd.img.old is now a symlink to initrd.img-7.0.0-38-generic
+I: /boot/vmlinuz is now a symlink to vmlinuz-7.0.0-38-generic
+I: /boot/initrd.img is now a symlink to initrd.img-7.0.0-38-generic
+Setting up linux-main-modules-zfs-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+Processing triggers for linux-image-7.0.0-38-generic (7.0.0-38.38~24.04.4) ...
+/etc/kernel/postinst.d/00-dbg:
+DBG DEB_MAINT_PARAMS=[configure ] arg0=/etc/kernel/postinst.d/00-dbg args=7.0.0-38-generic /boot/vmlinuz-7.0.0-38-generic
+/etc/kernel/postinst.d/50-btusb-e3:
+btusb-e3: hook postinst.d for 7.0.0-38-generic starts
+btusb-e3: 7.0.0-38-generic: /etc/btusb-e3.disabled exists: hook disabled, nothing done
+btusb-e3: no pin needed: newest installed kernel 7.0.0-38-generic lacks the entry and no installed kernel has it: cannot pin
+btusb-e3: btusb-e3 status 2026-11-11 00:48:48
+  running kernel: 7.0.0-30-generic
+  7.0.0-38-generic               entry NO  via stock-lacks-entry  record: -
+  default boot pin: none   [newest installed kernel 7.0.0-38-generic lacks the entry and no installed kernel has it: cannot pin]
+/etc/kernel/postinst.d/initramfs-tools:
+update-initramfs: Generating /boot/initrd.img-7.0.0-38-generic
+apt-get install exit code: 0
+--- grub.cfg ids
+0
