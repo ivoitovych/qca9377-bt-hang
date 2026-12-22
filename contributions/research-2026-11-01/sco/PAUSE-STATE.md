@@ -1,5 +1,8 @@
 # research-sco: pause state (2026-11-01, about 01:35 local)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 **Resumed 03:3x and finished 03:52:44.** The matrix is complete (`results/run-summary-2026-11-01.txt`),
 and the report was delivered. This file is kept as the record of the pause.
 

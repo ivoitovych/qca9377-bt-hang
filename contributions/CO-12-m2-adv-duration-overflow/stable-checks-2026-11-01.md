@@ -1,0 +1,13 @@
+# CO-12: the stable-branch apply and compile checks of 2026-11-01
+
+From the work area `co12-rework-20261101` (archived, see `docs/work-area-archives.md`; folder `evidence/`). The README says the series was checked on 7.3.y to 5.10.y; this file gives the per-branch result and the variants. Apply checks are `git apply --check` of the patch against the stable tip of each line on 2026-11-01 (Linux 7.3.1, 7.2.15, 6.18.60, 6.12.115, 6.6.161, 6.1.191, 5.15.224, 5.10.273).
+
+| patch variant | file it changes | lines where it applies | lines where it does not |
+|---|---|---|---|
+| the main patch (`hci_sync`), as for 7.3.y | `net/bluetooth/hci_sync.c` | 7.3.y, 7.2.y, 6.18.y (offset -8), 6.12.y (offset -8), 6.6.y, 6.1.y | 5.15.y and 5.10.y: the file does not exist there |
+| the 5.x variant `stable-5.x.y` (same fix in `hci_request.c`) | `net/bluetooth/hci_request.c` | 5.15.y, 5.10.y (hunk at offset -84 on 5.10) | not applicable to the newer lines |
+| the list fix on the clamp (`Bluetooth: MGMT: Fix Read Advertising Features hiding instances`, the CO-38 fix, applied on the CO-12 clamp) | `net/bluetooth/mgmt.c` | 7.3.y (offset -65), 6.18.y (-186), 6.12.y (-108), 6.6.y, 6.1.y | 5.15.y fails |
+
+Compile checks (built with the stable tree's own configuration for the object only): the 5.15.y variant compiles `net/bluetooth/hci_request.o` with return code 0 and no warnings, before and after the patch (identical object size 82,984 bytes both times, from the log's file listing). The first compile of the 7.3.y object (`hci_sync.o`) failed with rc 2 for the control and the patched tree alike because the build directory was missing (a harness error, `pathspec` on a detached head); the rerun ("run2") gave rc 0, no warnings, for both. Whether 7.2.y, 6.18.y, 6.12.y, 6.6.y and 6.1.y were compiled is not in these files (only apply checks).
+
+Other files of the folder (not read for this note, only listed; their results are those of `log.md` and the README): files on the order of applying the clamp and the series (`order-clamp-then-series-*.txt`, `order-series-then-clamp-conflict.txt`, `orders-tree-compare.txt`, `orders-tree-ids.txt`; the names say one order conflicts); the history of the two origin commits (`history-10bbffa3e88e.txt`, `history-f16a491c65d9.txt`, `history-tags.txt`); the checkpatch outputs; the BlueZ tester variants v1, v2, v3 and their summaries (`summary-v1-base-clamp.txt`, `summary-v3-new-cases.txt`, `summary-v3-mesh.txt`); the other author's mbox (patch 14927631, 14927632 and series 1197214) used for the conflict check. These are in the archive; their results are those of `log.md` and the README.

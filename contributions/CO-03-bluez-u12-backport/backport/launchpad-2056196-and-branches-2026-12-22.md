@@ -1,0 +1,12 @@
+# CO-03: Launchpad 2056196 as captured, and the branches that no longer exist
+
+From the work area `co03` (archived, see `docs/work-area-archives.md`; `review-20261101/launchpad/bug-2056196/` and the README of the area).
+
+## The Launchpad capture (2026-11-01), beyond the conclusion in `README.md`
+- Bug 2056196, "BT headset is disconnected when remotely changing from A2DP to HSP", filed 2024-03-05 15:26 UTC on `bluez 5.72-0ubuntu1`, kernel 6.8.0-11, tags amd64, apport-bug, noble, wayland-session. One affected user, 2 messages (the report and the apport data), a single task `bluez (Ubuntu)`: New, importance Undecided; never updated after the day it was filed (date last updated equals date created).
+- The reporter's words: the headset changed from A2DP to HSP when a call arrived on another device (the headset connects to several devices); he expected the system to adapt; instead the headset was disconnected completely. The line he points to: `src/profile.c:ext_io_disconnected() Unable to get io data for Hands-Free Voice gateway: getpeername: Transport endpoint is not connected (107)`.
+- Attachments (16, all apport data): CurrentDmesg, Dependencies, Lspci, Lspci-vt, Lsusb, Lsusb-t, Lsusb-v, ProcCpuinfo, ProcCpuinfoMinimal, ProcInterrupts, ProcModules, UdevDb, acpidump, getfacl, rfkill, syslog. The syslog is the only file with Bluetooth daemon lines; as the README says, it has no debug lines and no Acquire, Release or abort trace, so the report neither shows nor rules out U12.
+- So the capture adds nothing about the A2DP Acquire/Release race: its only use is as the nearest public report of a profile switch ending in a disconnect on 5.72.
+
+## The four branch refs of the work
+The working copy `src/bluez` held the branches `co03/u12-backport` (on the noble package `5.72-0ubuntu5.8`: the five-commit backport), `co03/bt7-only` (its first two commits), `co03/test-fixture-sink` (the test-only remote; never part of the backport) and the tag `import/5.72-0ubuntu5.8`. The working copy no longer exists (checked 2026-12-22). The commits are kept as patch files: `format-patch/0001` to `0005` of the area (the `backport/` folder of this dossier holds the same patches), `debian-patches/`, `test-fixture-patch/`, and the saved local-commit patch lists of the area's working copies; the tag was the import of the source package, which is the Ubuntu archive's `bluez_5.72-0ubuntu5.8` source.

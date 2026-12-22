@@ -1,5 +1,8 @@
 # CO-12 log
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Append-only. Newest last.
 
 ## Before 2026-10-13 (mesh work) — noted

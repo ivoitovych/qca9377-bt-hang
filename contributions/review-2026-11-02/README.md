@@ -1,5 +1,8 @@
 # Review round 2026-11-02: the submissions package and its follow-ups
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 - `review-package.md` — every package that was ready to send or ready for review on 2026-11-02,
   explained in full and self-contained (no links, every patch and mail verbatim, tests with
   numbers, open questions). Built for outside reviewers; it is not what goes to any list.

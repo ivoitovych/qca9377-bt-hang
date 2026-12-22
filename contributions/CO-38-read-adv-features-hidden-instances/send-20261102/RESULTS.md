@@ -1,5 +1,8 @@
 # CO-38 kernel fix and BlueZ test series: results (2026-11-02)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Nothing was sent. Area: /root/exp/agent-work/co38-ready-20261102/ (below "area"). Claims are marked
 [measured] (a command's output, logs listed in SHA256SUMS), [source] (read from a file) or [inferred].
 

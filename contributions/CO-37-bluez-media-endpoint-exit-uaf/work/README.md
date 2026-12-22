@@ -1,5 +1,8 @@
 # Two AddressSanitizer reports at bluetoothd exit: upstream status, reproduction, fix
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 State 2026-11-01, builds and runs from 2026-10-31 22:59:58 to
 2026-11-01 00:23:14 (`progress.log`, local time; guest log timestamps are
 UTC). Nothing sent, posted or filed. Every

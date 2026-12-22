@@ -1,5 +1,8 @@
 # U29 in the emulator, 2026-11-07
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Two experiments on the laptop's own BlueZ tree: Ubuntu `5.72-0ubuntu5.5` plus `a734b06059cb` and
 `0bed9886cff3`, built from `cache/bluez-5.72-0ubuntu5.5-laptop/`. They ran in QEMU/KVM guests on
 emulated `btvirt` controllers (`co03-noble-vm:1`). Nothing ran on the laptop's Bluetooth. Each

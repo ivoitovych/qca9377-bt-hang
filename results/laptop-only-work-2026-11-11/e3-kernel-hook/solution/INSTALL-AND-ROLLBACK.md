@@ -1,5 +1,8 @@
 # btusb E3 kernel hook: install and rollback (operator commands; NOT run by anyone yet)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Files (paths are relative to the work directory `<work area>/laptop-e3-autobuild-20261111/solution`):
 
 | file | installs to |

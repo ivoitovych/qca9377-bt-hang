@@ -1,5 +1,8 @@
 # X1 — audio CD in Totem: the player's stream underflows every 16 s (off-topic, not Bluetooth)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 **Claim.** Playing an audio CD in Ubuntu 24.04's standard player (Totem, opened from the file
 manager) gives an audible interruption about every 16 s. PipeWire records each one as an
 `UNDERFLOW` on Totem's own playback stream, i.e. the player had no audio ready to hand over. The

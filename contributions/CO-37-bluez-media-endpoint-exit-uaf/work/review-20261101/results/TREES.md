@@ -1,5 +1,8 @@
 # Run trees (2026-11-01)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 All trees: clone of `../repo`, base BlueZ master `14bd6ab65`, commits
 cherry-picked in order, built in `bluez-action-ci:60348956fc7b` with
 `bootstrap-configure --disable-lsan --enable-asan --enable-ubsan`

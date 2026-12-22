@@ -1,5 +1,8 @@
 # CO-11a: dca0f10fd560 for tenacious, stonking and resolute - results, 2026-11-02
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Every claim is marked: (measured) = a command ran and its output is in this file or in the named log;
 (from source) = read from a file; (inferred) = reasoning from those. Nothing was filed or sent.
 All builds and runs happened in containers (docker); nothing was installed on the host and nothing

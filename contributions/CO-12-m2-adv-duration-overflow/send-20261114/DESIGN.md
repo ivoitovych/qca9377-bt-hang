@@ -1,5 +1,8 @@
 # CO-12: what a long-duration design needs (2026-11-14)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Kernel references are bluetooth-next `da3cc02587c6` unless a path says otherwise. Marks: [source] read from the code, [measured] from a test log, [inferred] my reasoning, not run.
 
 ## 1. The defect and what the clamp does

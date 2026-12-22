@@ -1,5 +1,8 @@
 # CO-11 log
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Append-only. Newest last.
 
 ## 2026-10-18 — the flake measured

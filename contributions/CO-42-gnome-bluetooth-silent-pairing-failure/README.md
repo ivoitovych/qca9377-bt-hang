@@ -1,5 +1,8 @@
 # CO-42 — gnome-bluetooth: a failed setup shows the user nothing (U29, U13)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 **What:** `create_callback()` in `lib/bluetooth-settings-widget.c` handles a failed `Pair()` with
 FIXME comments only. On master `adf070af`:
 - `AuthenticationRejected` (U29) gives one `g_warning`;

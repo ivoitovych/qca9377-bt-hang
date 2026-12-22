@@ -1,5 +1,8 @@
 # CO-38: the patched kernel on the laptop. Plan and state (2026-11-26)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 **Goal:** run the CO-38 fix on the real QCA9377, so the patch's notes can say the bug is gone on hardware, not only
 that it shows there.
 

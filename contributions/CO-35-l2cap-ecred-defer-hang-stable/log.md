@@ -1,5 +1,8 @@
 # CO-35 — log
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 ## 2026-10-23 — the hang (before the dossier)
 Found in CO-02's and CO-10's full runs; swept on five kernels with `tmp/l2cap-hang/sweep-images.sh`
 (STATUS, BT-10).

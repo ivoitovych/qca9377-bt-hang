@@ -1,5 +1,8 @@
 # CO-22 stable request, v4 (2026-11-23)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 It replaces `../refresh-20261114/mail/stable-request-asus-rome-v3.eml` after the outside review of
 2026-11-23 (`../../../../reviews/2026-11-23T0404Z-five-kernel-submissions-review-findings-and-checks.md`,
 finding 18).

@@ -1,5 +1,8 @@
 # Research on the parked contributions, 2026-11-01
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Six research passes covered every item parked as "idea" or "blocked": CO-01, CO-06 to CO-08,
 CO-12 to CO-18, CO-20 to CO-22, CO-24 and CO-30. Each item got:
 - its record;

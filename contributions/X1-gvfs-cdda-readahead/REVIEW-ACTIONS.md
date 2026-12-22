@@ -1,5 +1,8 @@
 # X1 — outside review round on patch 1 (2026-11-03): findings and actions
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 The reviewers saw only the patch (`patch1/0001-…patch`, commit `954268f324f5`), as a maintainer
 would. Their findings are opinions; the "check" column says what was verified here and how.
 Reviewers are numbered in the order their reviews arrived.

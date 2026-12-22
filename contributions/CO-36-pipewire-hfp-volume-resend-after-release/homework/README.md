@@ -1,5 +1,8 @@
 # CO-36 homework: reproduce, then test fix variants
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Before asking the maintainers which lifetime the delayed volume resend
 should have, reproduce the problem on current master in PipeWire's own
 Bluetooth VM tests, then run every candidate fix through the same tests.

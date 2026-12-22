@@ -1,5 +1,8 @@
 # CO-20 log
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Append-only. Newest last.
 
 ## 2026-10-13 — first noted

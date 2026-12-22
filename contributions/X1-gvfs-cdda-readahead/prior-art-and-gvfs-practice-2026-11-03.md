@@ -1,0 +1,39 @@
+# X1: prior art for the periodic stall, and how the gvfs maintainer handles merge requests (read 2026-11-03)
+
+Two research notes written on 2026-11-03 for the review round R6 (the full texts are in the work-area archive of 2026-12-21, work area `x1-review6-files`). This file keeps the facts that are not in `REVIEW-ACTIONS.md` (which has F27 on the 2009 history and Launchpad 1967258). Marks: [read] means the page or source was read in that session; [not fetched] means only the title was seen.
+
+## 1. The stall has been reported before, in every consumer of the 1200-sector cache model
+1,200 sectors / 75 sectors per second = 16.0 s of audio; every "every 16 seconds" report matches one refill. The cache model came with cdparanoia 10.2 (2008); earlier versions used 150 sectors (2 s).
+
+| report | what | outcome |
+|---|---|---|
+| Red Hat Bugzilla 507453 (2009-06-22), sound-juicer pauses every 16 s | playback through GStreamer's cdparanoia source; fixed by taking two gst-plugins-base commits and recommending paranoia mode 0 | closed errata |
+| GNOME Bugzilla 582528 (2009-05-13), playbin2 CD playback | "lowering the sector cache size from 1200 to the previous 150 results in correct playback"; fix: the decoder bin adds a queue after cdda sources (commit f11edb62, 2009-05-19) | fixed (0.10.24); duplicates 583721 and 593021 |
+| GNOME Bugzilla 586331 (2009-06) | commits 9daee1f (expose the cache size; "previous versions used 150") and 4e1086f (guess playback or ripping from the paranoia mode) | fixed (0.10.24); page not fetchable, mail archive copy [read] |
+| Debian BTS 629158 (2011-06), mplayer pauses every 15 s | same symptom | [not fetched] |
+| mpv issue 1282 | "~1 s gap every ~15 s" with libcdio-paranoia 10.2+0.93+1, fine with 0.90 | no fix recorded in the thread |
+| Launchpad 1967258 (totem 3.34) | pause when playing the WAV tracks of an audio CD in Totem (the gvfs path); not reproducible in Rhythmbox, which reads directly; sink underflow lines in the log | new, unassigned, 1 affected |
+| Red Hat Bugzilla 473499 (2008-11-28) | gvfsd-cdda playback slow to start, seek and change tracks (about 5 s) | closed WONTFIX (end of life) |
+| libcdio-paranoia issue 33 | drive revs up and down during reads; the drive analysis reports a read-ahead of 219 sectors past the read position | open |
+
+Not found: any gvfs issue, Arch forum thread or distribution bug that describes the periodic stall against gvfsd-cdda; a search of the GNOME GitLab restricted to cdda found nothing for gvfs. So the gvfs patch would be the first fix at the gvfs layer.
+
+## 2. What others do around paranoia (sources read 2026-11-03)
+- GStreamer's cdparanoia source: default paranoia mode "fragment"; for a mode at or below fragment it sets the cache model to 150 sectors (2 s) for playback, otherwise it keeps the library default; it serializes calls to the paranoia read with a global mutex. The fix of 2009 was a smaller cache, not a thread.
+- Rhythmbox's audio-CD plugin sets paranoia mode 0 and read speed 1 for playback and leaves the cache size to the source's 150 heuristic.
+- KDE audiocd-kio: a synchronous loop over the limited read (default level 2, full and never skip); no cache-model call, no thread, no read-ahead; its documentation says real-time playback may not work at that level.
+- mpv's CD stream: calls the paranoia read, no cache-model call; its demuxer cache absorbs stalls (not verified).
+- libcdio-paranoia itself: no read-ahead option, no threads; "readahead" appears only in stale comments (`paranoia.c:2586`, `:2706`) about a field that does not exist.
+- Conclusion of the note: nobody has put a read-ahead thread around paranoia; the established mitigation is the 150-sector cache model for playback plus a downstream queue. gvfs uses `PARANOIA_MODE_DISABLE` and never calls the cache-model function, so it stays on the 1,200-sector default. The one-line 150-sector call is the prior-art alternative to the thread and can be combined with it. (Later runs: the dossier's runs 8 and 9 measured the 150-sector call alone, see REVIEW-ACTIONS A1.)
+
+## 3. How the gvfs maintainer handles merge requests (from git history, because the GNOME GitLab pages showed no discussion text when fetched; every row of the note says which evidence it rests on)
+- Stated rules: merge requests on the GNOME GitLab; linear history without merge commits; commit messages as in the GNOME handbook (subject under 72 characters, imperative, a reason in the body, references such as `Closes`/`Fixes` in a last block); no written style guide (GNU/GLib style); the mailing list is defunct (Discourse is the channel). Continuous integration runs with `--werror` but is allowed to fail, so a red pipeline does not block a merge.
+- Backports: not written down. Observed: the maintainer cherry-picks bug fixes and security fixes himself to the current `gnome-NN` branch (no `cherry picked from` trailer in recent years), refactors and optimisations stay on master; in 2026 he cut every stable point release himself. A read-ahead change is a performance change, so by this pattern it ships on master (next 1.6x cycle), unless it is accepted as a fix for a user-visible playback defect.
+- Response time is bimodal: small fixes land in 0 to 5 days when he is active; he made no commits from March to October 2025 and the backlog (contributor commits waiting 100 to 415 days) was merged in two batches (August 2025 by the merge bot, January 2026 by him). A 2026-05 Discourse thread shows contributors pinging after two weeks.
+- Three merge modes: he rebases and commits locally (335 of about 420 non-translation commits since 2022; he edits subject and body into his own style, adds a co-author trailer when he changed the code, fixes author identity); the merge bot (35, series and CI-gated); fast-forward with the author as committer (about 35, for commits already in the house style).
+- Of 122 non-translation contributor commits since 2022: median change 9 lines, 75th percentile 23, 90th percentile 71; 108 have a body; 30 reference an issue (an issue first is not required).
+- Habits of the maintainer's own messages: subject `area: Imperative sentence` (median 43 characters); the body opens with the current state (94 of 296 begin "Currently,") and "Let's ..." (180 of 296); trailers with full URLs.
+- One topic per commit: series are split finely (a refactor in 11 commits; a fix, an optimisation and a revert as three). A reproducer or a real-device statement is what he responds to: a 2025 cdda track-duration fix was reverted four months later because it "did not fix the problem encountered with the supplied test case".
+- Threads in backends: he added a worker thread to the trash backend himself (2023) and later fixed the race that introduced (2026, a list mutated from two threads); a thread is not a red flag, but he will look for list or hash mutation from two threads, monitor lifetime, and teardown against `do_close_read` and unmount. He also writes bounds-validation commits for data from devices, so a ring buffer fed by libcdio will be read for sector-index bounds, requested against served size and error propagation.
+- The cdda backend: `daemon/gvfsbackendcdda.c`, 1,038 lines, 44 commits in its life; the 2007 header still lists "Sector cache? Might be useful to maintain a cache of previously read sectors" (a hook for a merge-request description); `-Dcdda` defaults to true and is not deprecated; 2016 to 2024 three commits, 2025 to 2026 five (two contributor attempts at the track-duration issue 812, one revert, one optimisation, one security fix). The most knowledgeable reviewers besides the maintainer: the author of the 2008 CD-Text support and of the 2025 duration fix.
+- Limits: tone in merge-request threads was not observable; rows for rejected or ignored requests rest on "the code never reached master" plus the issue number, with reasons inferred.

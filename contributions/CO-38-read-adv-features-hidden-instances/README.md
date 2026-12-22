@@ -1,5 +1,8 @@
 # CO-38 — MGMT Read Advertising Features hides advertising instances
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 > **Note of 2026-11-16 (newer than the state below):** the packages to send are in
 > `send-20261114/` (2026-11-14, rebased on `da3cc02587c6`): the kernel patch in
 > `send-20261114/patch/`, and the BlueZ tests as the split in `bluez-split-20261114/series-a/`

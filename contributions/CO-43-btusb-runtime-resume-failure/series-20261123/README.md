@@ -1,5 +1,8 @@
 # CO-43 three-patch series of 2026-11-23
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 This is the work order `../SERIES-PLAN-20261123.md`, carried out. It replaces `../send-20261113/E/` and
 `../send-bt24-bt25-20261114/` (both marked SUPERSEDED on 2026-11-23, after the reruns below).
 

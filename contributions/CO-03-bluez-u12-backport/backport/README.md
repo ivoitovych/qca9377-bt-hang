@@ -1,5 +1,8 @@
 # CO-03: Ubuntu 24.04 BlueZ 5.72, Release() during a pending A2DP Acquire()
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Backport of upstream BlueZ `a14d59725` ("transport: don't disconnect A2DP
 if canceling Acquire() with Release()", first in 5.80) to Ubuntu 24.04's
 `bluez 5.72-0ubuntu5.8`, with the two BT-7 crash fixes, built as an Ubuntu

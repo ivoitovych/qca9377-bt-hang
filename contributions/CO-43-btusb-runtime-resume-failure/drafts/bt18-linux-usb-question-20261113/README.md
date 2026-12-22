@@ -1,5 +1,8 @@
 # BT-18: the question to linux-usb (draft, not sent)
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 The review plan (CO-43 README, "Open before any send", item 5, D) sends BT-18 to linux-usb as a
 USB core question first, with D as btusb's fallback. This folder is that question, drafted
 2026-11-13 from the 2014 and 2026 threads.

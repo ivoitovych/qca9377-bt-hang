@@ -1,5 +1,8 @@
 # gnome-bluetooth: a failed `Pair()` shows nothing — current master, and open MR !137
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Run 2026-11-07 by a separate worker; the checks marked **[checked]** were repeated here against
 the logs and screenshots.
 

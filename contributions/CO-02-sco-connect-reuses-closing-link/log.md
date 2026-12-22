@@ -1,5 +1,8 @@
 # CO-02 log
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Append-only. Newest last.
 
 ## 2026-09-29 — U7 found

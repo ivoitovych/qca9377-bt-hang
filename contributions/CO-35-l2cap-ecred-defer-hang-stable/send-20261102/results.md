@@ -1,5 +1,8 @@
 # CO-35 ready-to-send package: results, 2026-11-02
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Work area: /root/exp/agent-work/co35-ready-20261102/ (scripts at its top level, raw logs in logs/, images in img/).
 Every number below is MEASURED today unless marked "from source" or "inferred". Nothing was sent.
 Mail files: this directory (request-v3.eml, request-sci-7.3.y.eml, 6.18.y/, 6.12.y/, 6.6.y/); diffs against the

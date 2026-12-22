@@ -1,0 +1,15 @@
+# X1 / gvfs !369: the three `gvfsd-cdda` builds made for the real-drive test of 2026-12-02
+
+Written 2026-12-22 from the work area `gvfs-369-20261127` (archived, see `docs/work-area-archives.md`; folders `laptop-test-20261202`, `-c`, `-d` and `cases/`). All three were built the same way: Ubuntu's gvfs source `1.54.4-0ubuntu1~24.04.5` with its own patches applied by `apt-get source`, then !368 as merged on gvfs master (`cb179822`, "cdda: Limit paranoia read-ahead to avoid playback stalls"), then one revision of the !369 commit; in an `ubuntu:24.04` container with `--werror`, only the cdda and gudev back ends enabled, `--prefix=/usr --libexecdir=lib/gvfs`; the RUNPATH is not set (the install script sets it). Build tools of the first: gcc 13.3.0, glib 2.80.0, libcdio 2.1.0, libcdio-paranoia package 10.2+2.0.1-1.1build2 (pkg-config 10.2+2.0.0). Meson and ninja exited 0 with 0 warnings in each. Nothing was run on the host.
+
+| folder | !369 revision | SHA-256 of `gvfsd-cdda` | size |
+|---|---|---|---|
+| `laptop-test-20261202` | the 12-02b revision (the Track 0 exception; branch `track0`) | `b267781c18d12a9fc9c62a55644ec1b2a27c0bd6e105ce1f757629595a6e68e6` | 122,904 bytes |
+| `laptop-test-20261202c` | the final amendments, branch `final`, commit `a4b465ea` | `460e0c0d780eb99bc88833e6b16378e063a5a7fa34bd2f1b0474f3f284da21eb` | 123,040 bytes |
+| `laptop-test-20261202d` | the round-3 edits, branch `final2`, commit `f11b5795` | `a82e4d2b27c3ea8c9be89864e91d69dcadfc6f46edb995f1bbfd26fc6ef677fa` | 123,040 bytes |
+
+Patch application: !368 applied at offsets -16 and -15, the !369 commit with hunks 1 to 7 all at offset -16, no fuzz (for c and d). Build c differs from the first by the final amendments; build d differs from c only in two comments (no functional change). The result summary of the d build is `revision-369-20261202d/results/summary.txt`.
+
+## `cases/` and `facts-ask4.md`
+- `cases/` held the two simulated-drive programs (`gvfs-cdda-track-test.py` and `gvfs-cdda-listing-test.py`) and three empty folders `base`, `patch1`, `revised`: there are no case snapshots in the area; the programs are the ones recorded in the dossier (`patch-track/track-test/` and the 12-02 test sections). The listing test compiles the back end's own code from `get_track_num_from_name()` to `do_seek_on_read()` and from `set_info_for_track()` to `do_query_fs_info()` against a fake drive with three tracks numbered FIRST to FIRST+2 (optionally with a data track), runs `do_enumerate()` and `do_query_info()` for "Track 0.wav" to "Track FIRST+4.wav", and passes (exit 0) when exactly the audio tracks are listed, every listed track and no other can be queried, and each carries its own title.
+- `facts-ask4.md` ("can an audio CD's first track number be other than 1?", 2026-11-27) is recorded as `revision-369-20261127/facts-ask4.md`; the two files differ only in that the record gives the ECMA-130 clauses as "22.3.3, item 1" and "22.3.4, item 2" where the area copy gave the clause numbers with one more level (clause, sub-clause and item as a single number). The record's wording is the corrected one.

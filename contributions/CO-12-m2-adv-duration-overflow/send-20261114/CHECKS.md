@@ -1,5 +1,8 @@
 # CO-12 clamp, rebased 2026-11-14: checks
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Nothing was sent. [measured] = command output, logs in `logs/` (SHA256SUMS). Draft = `contributions/CO-12-m2-adv-duration-overflow/patch/draft-2026-11-01/`.
 
 ## Trees and upstream

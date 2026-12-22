@@ -1,5 +1,8 @@
 # Headset session checklist
 
+(The work area named here is archived: see `docs/work-area-archives.md`.)
+
+
 Prepared 2026-11-11 for one short supervised session with the laptop and four headsets
 (Sennheiser MOMENTUM 4, Shure AONIC 50, the Lenovo earbuds, the Tronsmart T8 speaker).
 No test in this file has been run on a headset and nothing has been installed on the laptop;
