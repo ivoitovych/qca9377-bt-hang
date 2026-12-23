@@ -461,7 +461,7 @@ partition (index: `archive/OFFLOADED.tsv`), which brought the capture archive ba
 refused new captures from 2026-12-20 17:29). All 74 old work areas were archived there too and then removed
 (`docs/work-area-archives.md`). On 2026-12-23 both sets were copied to the backup folder on the owner's cloud
 drive and compared by checksum: 521 matching files and 76 matching files, 0 differences. The copies on the
-second partition are still in place. The cloud sign-in no longer expires weekly (the access client was
+second partition were deleted later that day, on the owner's word, after the comparison was repeated with the same result; the cloud folder now holds the only copy of those 521 capture archives and of the whole-area archives. The cloud sign-in no longer expires weekly (the access client was
 published on 2026-12-23; it can only see files it created itself).
 
 Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recovery/`.
