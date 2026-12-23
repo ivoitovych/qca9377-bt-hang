@@ -455,6 +455,15 @@ also the CO-02 series' `bluetooth.ko` (the two lines below are about that period
 
 ## Evidence storage (changed 2026-12-03 on the operator's word)
 
+**2026-12-21 to 12-23, on the owner's word:** 521 more capture archives (12.4 GiB, captures of 2026-11-21 to
+12-07 that no project file names) were moved from `archive/` to the backup folder on the laptop's second
+partition (index: `archive/OFFLOADED.tsv`), which brought the capture archive back under its budget (it had
+refused new captures from 2026-12-20 17:29). All 74 old work areas were archived there too and then removed
+(`docs/work-area-archives.md`). On 2026-12-23 both sets were copied to the backup folder on the owner's cloud
+drive and compared by checksum: 521 matching files and 76 matching files, 0 differences. The copies on the
+second partition are still in place. The cloud sign-in no longer expires weekly (the access client was
+published on 2026-12-23; it can only see files it created itself).
+
 Every step was verified by SHA-256; scripts and logs are in `tmp/evidence-recovery/`.
 - **D-4 done, as a copy:** the rotated text logs (`syslog.2.gz`, `kern.log.2.gz`, `syslog.1`, `kern.log.1`, covering
   2026-11-15 to 11-29) are stored in `/root/bt-journal-archive/text-logs/` (zstd -19 --long=27, decompress-verified,

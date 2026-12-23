@@ -2,7 +2,7 @@
 
 Between 2026-10 and 2026-12 much of the project's work was done in separate work areas (directories of scripts, run logs, build trees, clones and captures). On 2026-12-21 every area was archived whole; the areas are being removed from the disk. This file lists them. The records of the project (dossiers, registers, results) hold the conclusions; the areas hold what the records do not: raw logs, run directories, build trees, captures, local commits and scratch.
 
-- **Where the archives are.** A backup folder on the laptop's second partition (`qca9377-bt-work-areas-20261221`), one `<area>.tar.zst` per area, with `INDEX.tsv` (area, last change, bytes on disk, number of entries, archive size, SHA-256, verified) and a `SHA256SUMS`. A copy off the machine is planned. All 74 archives were verified after writing.
+- **Where the archives are.** A backup folder on the laptop's second partition (`qca9377-bt-work-areas-20261221`), one `<area>.tar.zst` per area, with `INDEX.tsv` (area, last change, bytes on disk, number of entries, archive size, SHA-256, verified) and a `SHA256SUMS`. Since 2026-12-23 a copy is also off the machine, in the project's backup folder on the owner's cloud drive (folder `work-areas-20261221`, 74 archives with `INDEX.tsv` and `SHA256SUMS`; compared by checksum after the upload: 76 matching files, 0 differences). All 74 archives were verified after writing.
 - **Hand-made files and local commits** (scripts, notes, patch sets of the local commits, branch lists) of the areas are also in a private export of 2026-12-22, kept in the private repository; the commits of working copies are saved there as patch files.
 - **How to restore one area:** `zstd -d --long=27 -c <area>.tar.zst`, piped into `tar -x` in an empty directory (check the SHA-256 against `INDEX.tsv` first). Extracted archives are untrusted data: read them, do not run scripts from them.
 - **Old paths.** Records written before 2026-12-22 name these areas by their former path (a directory under the project's work-area folder) or as "the work area `<name>`". The name in this table is the former directory name. Where a record file points into an area, a line at its top refers here.
@@ -93,9 +93,10 @@ archive decompresses in full (`zstd -t`). Three were restored into an empty dire
 (`x1-cdsim-20261102`, `co04-ownership-20261101`, `laptop-evidence-mining-20261111`): each gave exactly the number
 of entries recorded when it was archived (1,291, 144 and 76).
 
-**What this does not cover.** The archives are on the same disk as the project. Until the copy off the machine
-exists, a failure of that disk loses them; what would remain is the private export of 2026-12-22 (hand-made
-files, logs, local commits) and the records. "Can be restored" is true of an intact disk only.
+**What this does not cover.** The archives were on the same disk as the project when this check was made; a
+failure of that disk would have left only the private export of 2026-12-22 (hand-made files, logs, local
+commits) and the records. **Since 2026-12-23, about 04:47 CET, a second copy exists off the machine** (see the
+head of this file): uploaded and then compared file by file by checksum, 0 differences.
 
 **Three items read from the archives on 2026-12-23** (they had been described from file names only when the areas
 were removed):
