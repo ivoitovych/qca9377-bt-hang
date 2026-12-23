@@ -85,3 +85,30 @@ Between 2026-10 and 2026-12 much of the project's work was done in separate work
 | `x1-review6-files` | files for review round 6 of X1: prior art, gvfs MR patterns, fallback fix | X1 | 2026-11-03 | 63.6 KB | six files (now summarized in the dossier) |
 | `x1-review7-final` | final probes and archive for review round 7 of X1 | X1 | 2026-11-03 | 423.0 KB | probe sources, 16 probe logs, distro matrix logs |
 | `x1-review7-probes` | probe harness for review round 7 | X1 | 2026-11-03 | 22.2 KB | harness, two raw result files, candidate.diff |
+
+## Checks of 2026-12-23
+
+**Integrity.** All 74 archives were checked again on 2026-12-23: every SHA-256 equals `SHA256SUMS`, and every
+archive decompresses in full (`zstd -t`). Three were restored into an empty directory as a test
+(`x1-cdsim-20261102`, `co04-ownership-20261101`, `laptop-evidence-mining-20261111`): each gave exactly the number
+of entries recorded when it was archived (1,291, 144 and 76).
+
+**What this does not cover.** The archives are on the same disk as the project. Until the copy off the machine
+exists, a failure of that disk loses them; what would remain is the private export of 2026-12-22 (hand-made
+files, logs, local commits) and the records. "Can be restored" is true of an intact disk only.
+
+**Three items read from the archives on 2026-12-23** (they had been described from file names only when the areas
+were removed):
+
+- `co20-diag-20261101`, patch variant `var-a` ("Bluetooth: hci_core: Log SCO data after the last SCO link at
+  debug level"): when no SCO or eSCO link is left, the "SCO packet for unknown connection handle" message goes to
+  debug level; while any such link is up, the rate-limited error stays. Its message gives the measurement behind
+  it: in one set of captures all 220 such packets came 0 to 20 ms after the Disconnection Complete of their own
+  handle. The patch `bluez-residue` is test-side research, not for submission: the emulator can send SCO data for
+  any handle, and `sco-tester` gets four cases (last link closed; another link still up; an unknown handle while a
+  link is up; the handle reused by a new link). The kernel-report scan of that area's 80 run logs is clean.
+- `co12-rework-20261101`, the order check: applying the series and the clamp patch in either order gives the same
+  tree (`d70e2ca6…`); each order needs one conflict resolved by hand (the two conflict records are in the
+  archive).
+- `co03`, the per-test list of the package check: 30 unit tests pass and two fail (`unit/test-mesh-crypto`,
+  `unit/test-vcp`), identically for the stock package and the backport package.

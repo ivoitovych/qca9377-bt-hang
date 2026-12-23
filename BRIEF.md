@@ -94,7 +94,7 @@ Recent detail may be shortened. Settled state is never dropped.
   on review findings, each with a dated state: send conditions, not operator decisions unless the
   state says he settled one. The 11-16 list's D1 is CO-46's route; he decided D-4 (STATUS) and D-6 (12-01 hand-off).
 - **Which record is current:** `docs/STATUS.md`'s submission rows for every upstream state; its
-  issue rows and the list below follow them.
+  issue rows and the list below follow them. What is prepared and not yet sent is in the contribution's dossier and its newest reviews page; a test result is in the run's own record; what the owner decided is in his dated words. "Unanswered upstream" and "answer prepared" can both be true.
 
 **The state at a glance (2026-10-28; machine lines 2026-10-30; stale lines corrected 2026-11-15 where marked; the submission rows of `docs/STATUS.md` win):**
 - **BT-1's fix in stable:** released in 7.2.10 and 6.18.56 (10-11), 6.12.113 (10-15), 6.6.160
@@ -247,7 +247,7 @@ ConnectProfile for the A2DP sink). No tip hash: it rotted within hours (`R2-13`)
 >   dated pages; the owner leans to dropping that entry (asked 12-09, not yet confirmed).
 > - **New issues:** U34 (A2DP lost in a setup collision; BlueZ patch to write; `8d20a6266` of 12-09 may help, untested),
 >   U35 (headset battery never becomes a warning; UPower patch to write), X9, BT-31, U36 (suspended 12-18). **THE WORK IN HAND since 12-18 is gvfs !369 with a
->   libcdio fix (the gvfs maintainer waits since 12-10): read `reviews/2026-12-21T0437Z-project-knowledge-review.md` and its addendum first.**
+>   libcdio fix (the gvfs maintainer waits since 12-10): read `reviews/2026-12-21T0437Z-project-knowledge-review.md` and its addendum first; the state after it (answer ready, UNSENT, all texts) is in `reviews/2026-12-21T1637Z-gvfs-369-libcdio-round10-findings-and-final-texts.md`; the old work areas are archived (`docs/work-area-archives.md`).**
 > - **The laptop:** stopped abruptly 2026-12-12 20:08:56, booted 20:10:29. A trial `stock-fixed` #1 is open again
 >   since then; the rows of the two boots before it are not checked. STATUS's machine section does not have this yet.
 > - **Corrected 12-13 on the owner's word** (record fixes proposed 12-08): STATUS's two cut tables and its header;
