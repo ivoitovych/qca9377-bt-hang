@@ -5426,6 +5426,48 @@ not the intended ones for this part, linked a commit with a QCA9377 rampatch and
   claimed more than had been checked. The limits are being closed by experiment; the next request will ask in
   neutral words.
 
+## Thirteen answers and no defect, four days of storage, and "we need to move forward" (2026-12-21 → 12-25)
+
+**What happened.** The answer to the gvfs maintainer's review of 12-10 went through two more review rounds on
+12-21 (seven answers, then six). Neither found a defect in the five commits. Both found sentences of ours that
+were wrong or too wide, and each was put to a run before the text changed: the libcdio fix refuses track numbers
+above 99 where the old code did so only above the count; the signed overflow at the end of the function can be
+reached through the FreeBSD driver; gvfs master lists tracks 2 and 3 on a disc numbered 2 to 4, not nothing; a
+documentation error in `make check` was our own set-up. The libcdio work grew from one commit to three (the fix,
+a test with a small driver, an unsigned subtraction). The real daemon was run on a virtual drive in a guest.
+
+Then the disk. The capture archive had reached its budget on 12-20 and the archiver was refusing captures; free
+space was 15 GB. In four days: 521 older capture archives moved off; all 74 old work areas archived whole,
+audited for knowledge that was in no record, the gaps recorded, the hand-made files exported, the areas removed;
+92 commits on side branches that were on no remote pushed to the private repository; the cloud backup made to
+work again (its sign-in had ended every week because the access client had been left in a testing state; it was
+published on 12-23 at the owner's request); every archive copied there and compared; the copies on the second
+partition and 574 raw captures already archived deleted on the owner's word. Free space on 12-25: 106 GB.
+
+On 12-25 the owner said the project had been stuck in housekeeping and asked for documents he could give to
+reviewers who know nothing of the earlier rounds. libcdio's main had moved by 37 commits in four days, most of
+them in the BIN/CUE driver our test uses. The three commits rebased without conflict; every libcdio test was run
+again with the same results; a new self-contained request was written
+(`reviews/2026-12-25T0529Z-gvfs-369-and-libcdio-answer-to-maintainer-review-fresh-round11-selfcontained.md`).
+
+**What was believed, and why it was wrong.**
+- That a review round could start while we still had gaps of our own to close, and that it could be worded as a
+  choice between two answers. The owner objected to both; the round found things anyway, which is the argument
+  for open wording, not against waiting.
+- That "the work areas are recorded": most were not when the owner said so. The audit found a handful of real
+  gaps (a stopped test run never written down, a decision sheet in no record) among many leads that were wrong.
+- That "ported to the main line" meant "backed up": the side branches' own commits were on no remote.
+- That nothing was lost while the capture archive was full: written before it was checked.
+- That a finished, reviewed answer stays finished: its base moved by 37 commits while it waited.
+
+**What changed.** A review request is now checked the way its reader will use it: every patch in the page is
+taken out and applied to a fresh upstream tree. The hand-off says which question each record answers, since
+"unanswered upstream" and "answer prepared" were both true and stood in different files. `docs/work-area-archives.md`
+indexes the archived areas. The registers gained X14 and X15. The knowledge of the stretch is in
+`reviews/2026-12-25T0728Z-project-knowledge-review.md` and its addendum, which also records what is open: the
+capture archive is again at 86 % of its budget, the answer to the gvfs maintainer is unsent after fifteen days,
+and nothing new has been submitted since 11-26.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
