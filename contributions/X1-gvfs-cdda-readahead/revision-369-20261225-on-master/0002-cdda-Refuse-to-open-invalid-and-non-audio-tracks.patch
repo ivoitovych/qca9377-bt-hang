@@ -1,0 +1,312 @@
+From 9f9370f08b43ecc950168a1ee04642c582b858ae Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Fri, 18 Dec 2026 05:43:56 +0100
+Subject: [PATCH 2/2] cdda: Refuse to open invalid and non-audio tracks
+
+With a 13-track disc in a USB drive, `gio cat` of Track 99.wav kept
+the drive busy for more than five minutes until it was stopped, and
+Track 257.wav returned track 1.
+
+do_open_for_read() passes whatever number sscanf() finds in the file
+name to libcdio without checking it. For a track that is not on the
+disc, libcdio returns a negative error code where a sector number is
+expected, and the first read that needs disc data sends paranoia
+there. libcdio's track number is 8 bits wide, so 257 becomes 1.
+Track 0 opens too; when the disc has no initial pregap, its sector
+lookup also returns an error code. Nothing checks that a track is
+audio either, so the data tracks of a mixed-mode disc would open as
+well.
+
+Parse the number with g_ascii_string_to_unsigned(), accepting 0 to 99
+without signs or trailing characters. Leading zeros still work:
+Track 01.wav is track 1. query_info uses the same parser, so a name
+such as Track 1junk.wav, which it treated as track 1, is now refused
+there too.
+
+Open only audio tracks between the disc's first and last track
+numbers; the first need not be 1. Check this in one helper shared
+with do_query_info(), which used the track count as its upper bound.
+Reject track access when libcdio cannot report the first or last
+track number, or they are outside 1 to 99 or in the wrong order. If
+libcdio still reports a bad sector range when a track is opened, fail
+with an error naming libcdio instead of reading.
+
+Keep direct reads of Track 0, which libcdio-paranoia uses for the
+initial pregap before the first track, when the disc has valid track
+numbers, such a pregap, and an audio first track. libcdio-paranoia
+gives Track 0 a sector range whenever the first track starts above
+sector 0, also when that track is data; in a disc image with INDEX 00
+before a data first track, those data sectors were returned as a WAV
+stream.
+Track 0 remains unlisted, but query_info now answers for it, so that a
+client which checks a file before opening it can reach it. On a disc
+image with an initial pregap before an audio track, it returns the
+same audio as master.
+
+Look the sectors of a track up once for an open and once for its file
+info, and pass them on.
+
+As the first track need not be 1, list the tracks from the first to
+the last track number in do_enumerate(), and look up the metadata of a
+track by its offset from the first track in set_info_for_track(). A
+disc numbered above 1 was not at hand, so listing and file info were
+checked against a simulated drive and, with the backend mounted, on a
+virtual drive.
+
+On that 13-track disc, which has no initial pregap, Track 0, 14, 99,
+257 and 1junk fail at once with "No such file", and Track 1 to 13
+read as before. A disc with an initial pregap was not at hand, so
+Track 0 was checked with simulated drives, disc images and, with the
+backend mounted, on a virtual drive.
+
+Fixes: https://gitlab.gnome.org/GNOME/gvfs/-/work_items/894
+---
+ daemon/gvfsbackendcdda.c | 139 ++++++++++++++++++++++++++++++++-------
+ 1 file changed, 117 insertions(+), 22 deletions(-)
+
+diff --git a/daemon/gvfsbackendcdda.c b/daemon/gvfsbackendcdda.c
+index b5c490ca..05bf3e69 100644
+--- a/daemon/gvfsbackendcdda.c
++++ b/daemon/gvfsbackendcdda.c
+@@ -447,19 +447,69 @@ do_unmount (GVfsBackend *backend,
+ static int
+ get_track_num_from_name (const char *filename)
+ {
+-  int n;
++  guint64 n;
+   char *basename;
++  int track_num = -1;
+ 
+   basename = g_path_get_basename (filename);
+-  if (sscanf (basename, "Track %d.wav", &n) == 1 &&
++  if (g_str_has_prefix (basename, "Track ") &&
+       g_str_has_suffix (basename, ".wav"))
+     {
+-      g_free (basename);
+-      return n;
++      /* Parse only the number between "Track " and ".wav" */
++      basename[strlen (basename) - strlen (".wav")] = '\0';
++      if (g_ascii_string_to_unsigned (basename + strlen ("Track "), 10,
++                                      0, CDIO_CD_MAX_TRACKS, &n, NULL))
++        track_num = n;
+     }
+ 
+   g_free (basename);
+-  return -1;
++  return track_num;
++}
++
++/* Returns FALSE if libcdio can't tell the track numbers of the disc, or they
++ * are not valid disc track numbers: from 1 to 99 */
++static gboolean
++get_track_range (GVfsBackendCdda *cdda_backend,
++                 track_t *first_track,
++                 track_t *last_track)
++{
++  *first_track = cdio_get_first_track_num (cdda_backend->drive->p_cdio);
++  *last_track = cdio_get_last_track_num (cdda_backend->drive->p_cdio);
++
++  return *first_track != CDIO_INVALID_TRACK &&
++         *last_track != CDIO_INVALID_TRACK &&
++         *first_track >= CDIO_CD_MIN_TRACK_NO &&
++         *first_track <= *last_track &&
++         *last_track <= CDIO_CD_MAX_TRACKS;
++}
++
++/* Only accept audio tracks within the disc's track-number range. The first
++ * track number need not be 1. */
++static gboolean
++is_audio_track (GVfsBackendCdda *cdda_backend,
++                int track_num)
++{
++  track_t first_track, last_track;
++
++  return get_track_range (cdda_backend, &first_track, &last_track) &&
++         track_num >= first_track && track_num <= last_track &&
++         cdio_cddap_track_audiop (cdda_backend->drive, track_num);
++}
++
++/* Track 0 is libcdio-paranoia's initial pregap before the first track. Accept
++ * it only when the disc has valid track numbers, an audio first track and a
++ * valid sector range for track 0, which the caller passes. It can be opened
++ * and queried; it is not listed */
++static gboolean
++has_pregap (GVfsBackendCdda *cdda_backend,
++            long first_sector,
++            long last_sector)
++{
++  track_t first_track, last_track;
++
++  return get_track_range (cdda_backend, &first_track, &last_track) &&
++         cdio_cddap_track_audiop (cdda_backend->drive, first_track) &&
++         first_sector >= 0 && last_sector >= first_sector;
+ }
+ 
+ typedef struct {
+@@ -610,6 +660,7 @@ do_open_for_read (GVfsBackend *backend,
+                   const char *filename)
+ {
+   int track_num;
++  gboolean found;
+   ReadHandle *read_handle;
+   GVfsBackendCdda *cdda_backend = G_VFS_BACKEND_CDDA (backend);
+ 
+@@ -618,7 +669,20 @@ do_open_for_read (GVfsBackend *backend,
+   read_handle = g_new0 (ReadHandle, 1);
+ 
+   track_num = get_track_num_from_name (job->filename);
+-  if (track_num == -1)
++
++  /* Track 0 is looked up to learn whether the disc has an initial pregap */
++  found = track_num == 0 || is_audio_track (cdda_backend, track_num);
++  if (found)
++    {
++      read_handle->first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, track_num);
++      read_handle->last_sector = cdio_cddap_track_lastsector (cdda_backend->drive, track_num);
++
++      if (track_num == 0)
++        found = has_pregap (cdda_backend, read_handle->first_sector,
++                            read_handle->last_sector);
++    }
++
++  if (!found)
+     {
+       g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                         _("No such file %s on drive %s"), job->filename, cdda_backend->device_path);
+@@ -626,9 +690,17 @@ do_open_for_read (GVfsBackend *backend,
+       return;
+     }
+ 
++  /* libcdio returns negative error codes on failure */
++  if (read_handle->first_sector < 0 ||
++      read_handle->last_sector < read_handle->first_sector)
++    {
++      g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_FAILED,
++                        /* Translators: libcdio is the name of the cd access library */
++                        _("Error from “libcdio” on drive %s"), cdda_backend->device_path);
++      free_read_handle (read_handle);
++      return;
++    }
+ 
+-  read_handle->first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, track_num);
+-  read_handle->last_sector = cdio_cddap_track_lastsector (cdda_backend->drive, track_num);
+   read_handle->sector_cursor = -1;
+ 
+   read_handle->cursor = 0;
+@@ -827,18 +899,19 @@ do_close_read (GVfsBackend *backend,
+ }
+ 
+ static void
+-set_info_for_track (GVfsBackendCdda *cdda_backend, GFileInfo *info, int track_num)
++set_info_for_track (GVfsBackendCdda *cdda_backend,
++                    GFileInfo *info,
++                    int track_num,
++                    long first,
++                    long last)
+ {
+   char *header;
+-  long first;
+-  long last;
+   long header_size;
+   long content_size;
+   GIcon *icon;
+   GVfsBackendCddaTrack *track;
++  int first_track;
+ 
+-  first = cdio_cddap_track_firstsector (cdda_backend->drive, track_num);
+-  last = cdio_cddap_track_lastsector (cdda_backend->drive, track_num);
+   content_size = (last - first + 1) * CDIO_CD_FRAMESIZE_RAW;
+ 
+   header = create_header (cdda_backend, &header_size, content_size);
+@@ -856,7 +929,12 @@ set_info_for_track (GVfsBackendCdda *cdda_backend, GFileInfo *info, int track_nu
+   g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_TRASH, FALSE);
+   g_file_info_set_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_RENAME, FALSE); 
+ 
+-  track = g_list_nth_data (cdda_backend->tracks, track_num - 1);
++  /* The list starts with the first track of the disc, which need not be 1.
++   * Track 0, the initial pregap, has no entry */
++  first_track = cdio_get_first_track_num (cdda_backend->drive->p_cdio);
++  track = track_num >= first_track
++            ? g_list_nth_data (cdda_backend->tracks, track_num - first_track)
++            : NULL;
+   if (track) {
+     if (track->title)
+       g_file_info_set_attribute_string (info, "xattr::org.gnome.audio.title", track->title);
+@@ -883,6 +961,9 @@ do_query_info (GVfsBackend *backend,
+ {
+   GVfsBackendCdda *cdda_backend = G_VFS_BACKEND_CDDA (backend);
+   int track_num;
++  gboolean found;
++  long first_sector = 0;
++  long last_sector = 0;
+ 
+   //g_warning ("get_file_info (%s)", filename);
+ 
+@@ -923,21 +1004,25 @@ do_query_info (GVfsBackend *backend,
+           return;
+         }
+ 
+-      if (track_num > cdda_backend->drive->tracks)
++      /* Track 0 is looked up to learn whether the disc has an initial pregap */
++      found = track_num == 0 || is_audio_track (cdda_backend, track_num);
++      if (found)
+         {
+-          g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+-                            _("File doesn’t exist"));
+-          return;
++          first_sector = cdio_cddap_track_firstsector (cdda_backend->drive, track_num);
++          last_sector = cdio_cddap_track_lastsector (cdda_backend->drive, track_num);
++
++          if (track_num == 0)
++            found = has_pregap (cdda_backend, first_sector, last_sector);
+         }
+ 
+-      if (! cdio_cddap_track_audiop (cdda_backend->drive, track_num))
++      if (!found)
+         {
+           g_vfs_job_failed (G_VFS_JOB (job), G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
+                             _("The file does not exist or isn’t an audio track"));
+           return;
+         }
+ 
+-      set_info_for_track (cdda_backend, info, track_num);
++      set_info_for_track (cdda_backend, info, track_num, first_sector, last_sector);
+     }
+   
+ 
+@@ -954,12 +1039,20 @@ do_enumerate (GVfsBackend *backend,
+   GVfsBackendCdda *cdda_backend = G_VFS_BACKEND_CDDA (backend);
+   GFileInfo *info;
+   GList *l;
++  track_t first_track, last_track;
+   int n;
+ 
+   //g_warning ("enumerate (%s)", filename);
+ 
+   l = NULL;
+-  for (n = 1; n <= cdda_backend->drive->tracks; n++)
++  if (!get_track_range (cdda_backend, &first_track, &last_track))
++    {
++      /* List nothing if libcdio can't tell the track numbers */
++      first_track = 1;
++      last_track = 0;
++    }
++
++  for (n = first_track; n <= last_track; n++)
+     {
+       char *name;
+ 
+@@ -974,7 +1067,9 @@ do_enumerate (GVfsBackend *backend,
+       g_file_info_set_display_name (info, name);
+       g_free (name);
+ 
+-      set_info_for_track (cdda_backend, info, n);
++      set_info_for_track (cdda_backend, info, n,
++                          cdio_cddap_track_firstsector (cdda_backend->drive, n),
++                          cdio_cddap_track_lastsector (cdda_backend->drive, n));
+       
+       l = g_list_append (l, info);
+     }
+-- 
+2.43.0
+
