@@ -3174,6 +3174,68 @@ negative start and `cdio_get_track_sec_count()` answers 2147491396 for it.
 - **State:** observed in a sanitizer build of libcdio main with our three commits; what a negative start leads to
   further on was not examined; named in the X5 pull-request text as "not changed here"; no patch.
 
+## X16 — Off-topic: gvfs cdda, a track's duration is not taken from the sectors it is read from
+
+Found 2026-12-27 by an outside reviewer of the !369 revision; the mechanism confirmed by reading
+`fetch_metadata()` (`daemon/gvfsbackendcdda.c`, lines 209 to 218 of our revision). The duration shown for a track
+is `cdio_get_track_sec_count()` / 75, and for the last track the lead-out minus its start; the bytes a client
+reads come from libcdio-paranoia's first and last sector of the track. The two disagree:
+- on a disc numbered above 1 while libcdio has X5 (durations of a later track, or 0);
+- on an Enhanced CD (audio session, then a data session): the last audio track's count runs up to the data track,
+  so it includes the gap between the sessions. The reviewer's image: a 4 s track shown as 156 s on master and on
+  our revision alike. Not yet run by us; not seen on a physical disc.
+- **The reviewer's remedy:** `set_info_for_track()` already receives the track's sectors since our commit 2;
+  `(last - first + 1) / 75` there gave him right durations with an unfixed libcdio for discs numbered 1, 2 and 5
+  and for the Enhanced CD image.
+- **State:** registered; to be reproduced on the virtual drive, then a merge request of its own after !369.
+
+## X17 — Off-topic: gvfs cdda, two object-lifetime slips in the mount path
+
+Found 2026-12-27 by an outside reviewer, by reading; confirmed by reading (`daemon/gvfsbackendcdda.c` of our
+revision): `do_mount()` calls `g_object_unref (gudev_device)` (line 333) on the result of
+`g_udev_client_query_by_device_file()`, which may be NULL; and `gudev_client`, created at line 301, has its signal
+handler disconnected (lines 245, 439) but is never released.
+- **State:** read, not run; whether the first can happen in practice (a device file udev does not know) is not
+  examined; no patch.
+
+## X18 — Off-topic: libcdio, `cdio_lsn_to_lba()` adds 150 to a signed value without a check
+
+Found 2026-12-27 by an outside reviewer (a sanitizer report, his run); confirmed by reading: `lib/driver/sector.c`
+line 117 at `de2cb63a` returns `lsn + CDIO_PREGAP_SECTORS`, which overflows for a start within 150 of the largest
+value. The FreeBSD driver passes 32-bit values from the drive through it, so on that path it comes before the
+subtraction X5's third commit makes unsigned.
+- **State:** read, not run by us; named in the X5 pull-request text as "not changed here"; no patch.
+
+## X19 — Off-topic: the first track's performer is lost from CD-TEXT on a disc numbered above 1 (cause not located)
+
+Found 2026-12-27 in the run that checked each track's own metadata with the real `gvfsd-cdda` on a CDemu virtual
+drive (three audio tracks with their own TITLE and PERFORMER, numbered 1 to 3, 2 to 4 and 5 to 7). On the discs
+numbered 2 to 4 and 5 to 7 the first track has its title and no artist; every other track has both; on the disc
+numbered 1 to 3 all three have both. The same with libcdio main, with our X5 commits and with Ubuntu's 2.1.0, and
+with our gvfs revision before and after its last change. The drive does send the string: the raw packs show it
+after the end of the album artist, in a pack whose header names track 0.
+- **Cause located the same day (a decoder experiment in a container, the drive's raw packs fed to the real
+  `lib/driver/cdtext.c` of libcdio main `de2cb63a`):** `cdtext_data_init()` takes the track number from each
+  pack's header and adds one at every end of string. After the disc's own string (track 0) it therefore numbers
+  the next string 1, also when the disc's first track is 2 or 5; the first track number it has read from the
+  block-size pack is not used for this. A string that starts and ends inside the pack that also holds the end of
+  the disc's string is stored under track 1 (here the first track's performer); one that runs on into the next
+  pack is put right by that pack's header (here the first track's title). With `cur_track` set to the first
+  track number at that step, all three discs decode right and the disc numbered 1 to 3 is unchanged.
+- **Not checked:** CDemu's encoder source and the wording of the standard (the pack headers as sent agree with the
+  real track numbers and with how the decoder treats every other pack, so the packing is taken to be right);
+  several language blocks, double-byte text; libcdio's own CD-TEXT test with the change; a pressed disc.
+- **State:** observed on the virtual drive and in the decoder experiment; a patch candidate of a few lines
+  exists, untested in the library's suite; a contribution of its own after X5.
+
+## X20 — Off-topic: `gvfsd-fuse` crashes at start when no gvfs daemon of the session is running yet
+
+Found 2026-12-27 while reading `Track 0.wav` through the FUSE path in a guest: started before any gvfs daemon of
+the session, `gvfsd-fuse` ends with a segmentation fault (reported as a NULL bus connection in the volume
+monitor); Ubuntu's own 1.54.4 binary does the same; started after a daemon, it works.
+- **State:** observed in the guest, in a session started by hand; whether a normal desktop session can reach
+  that order is not examined; no backtrace kept; no patch.
+
 ## X10, measured 2026-12-21
 
 The leak of X10 was measured in the real daemon under a leak checker: 72 bytes in 3 objects per mount of a

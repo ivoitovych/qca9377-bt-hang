@@ -1,0 +1,14 @@
+
+== disc A, r14 daemon + libcdio B
+  Track 1junk.wav  info rc2 size None | cat rc2 0.010s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%201junk.wav: No such file /Track 1junk.wav on drive /dev/sr1
+  Track 257.wav    info rc2 size None | cat rc2 0.010s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%20257.wav: No such file /Track 257.wav on drive /dev/sr1
+  Track +1.wav     info rc2 size None | cat rc2 0.011s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%20+1.wav: No such file /Track +1.wav on drive /dev/sr1
+  Track 99.wav     info rc2 size None | cat rc2 0.012s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%2099.wav: No such file /Track 99.wav on drive /dev/sr1
+  Track 0.wav      info rc2 size None | cat rc2 0.009s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%200.wav: No such file /Track 0.wav on drive /dev/sr1
+  Track 1.wav      info rc0 size 705712 | cat rc0 0.107s  705712B pcm 9326b63a06255ae6 wedged=False size==bytes True | 
+
+== disc B, r14 daemon + libcdio B
+  Track 0.wav      info rc0 size 1764112 | cat rc0 0.223s 1764112B pcm 7849864605200500 wedged=False size==bytes True | 
+  Track 1.wav      info rc0 size 705712 | cat rc0 0.138s  705712B pcm 9326b63a06255ae6 wedged=False size==bytes True | 
+  Track 1junk.wav  info rc2 size None | cat rc2 0.015s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%201junk.wav: No such file /Track 1junk.wav on drive /dev/sr1
+  Track +1.wav     info rc2 size None | cat rc2 0.014s       0B pcm None wedged=False size==bytes n/a | gio: cdda://sr1/Track%20+1.wav: No such file /Track +1.wav on drive /dev/sr1
