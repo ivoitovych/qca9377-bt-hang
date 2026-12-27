@@ -1,0 +1,7 @@
+sector ranges: [1: 0..1499] [2: 1500..1498] [3: 1499..4499]
+enumerate lists 3 entries: [Track 1.wav size 3528114 (signed 3528114), can-read TRUE] [Track 2.wav size 18446744073709549378 (signed -2238), can-read TRUE] [Track 3.wav size 7058466 (signed 7058466), can-read TRUE]
+Track 1: query_info ok, size 3528114 (signed 3528114), can-read TRUE; open ok sectors 0..1499 size 3528114
+Track 2: query_info ok, size 18446744073709549378 (signed -2238), can-read TRUE; open refused G_IO_ERROR_FAILED "Error from “libcdio” on drive fixture"
+Track 3: query_info ok, size 7058466 (signed 7058466), can-read TRUE; open ok sectors 1499..4499 size 7058466
+exit 0
+(script exit 0)

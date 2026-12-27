@@ -1,0 +1,39 @@
+++ WARN: 0 fewer than pregap (150) sectors in track 2
+libcdio 2.2.0 x86_64-pc-linux-gnu, libcdio-paranoia headers (see versions file)
+tracks: first 5, last 7, count 3
+sector ranges (cdio_cddap_track_firstsector / lastsector): [0: 0..749] [1: -401..-401] [2: -401..-401] [3: -401..-401] [4: -401..-401] [5: 750..749] [6: 750..1349] [7: 1350..1799] [8: 1800..-401]
+enumerate lists 2 entries:
+  listed Track 6.wav: size 1411314 (as signed 1411314), can-read TRUE
+  listed Track 7.wav: size 1058514 (as signed 1058514), can-read TRUE
+== Track 0.wav
+  query_info ok: size 1764114 (as signed 1764114), can-read TRUE
+  open_for_read ok: sectors 0 to 749, size 1764114
+== Track 1.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "The file does not exist or isn’t an audio track"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 1.wav on drive image"
+== Track 2.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "The file does not exist or isn’t an audio track"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 2.wav on drive image"
+== Track 3.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "The file does not exist or isn’t an audio track"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 3.wav on drive image"
+== Track 4.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "The file does not exist or isn’t an audio track"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 4.wav on drive image"
+== Track 5.wav
+  query_info refused: G_IO_ERROR_FAILED, "Error from “libcdio” on drive image"
+  open_for_read refused: G_IO_ERROR_FAILED, "Error from “libcdio” on drive image"
+== Track 6.wav
+  query_info ok: size 1411314 (as signed 1411314), can-read TRUE
+  open_for_read ok: sectors 750 to 1349, size 1411314
+== Track 7.wav
+  query_info ok: size 1058514 (as signed 1058514), can-read TRUE
+  open_for_read ok: sectors 1350 to 1799, size 1058514
+== Track 8.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "The file does not exist or isn’t an audio track"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 8.wav on drive image"
+== Track 1junk.wav
+  query_info refused: G_IO_ERROR_NOT_FOUND, "No such file"
+  open_for_read refused: G_IO_ERROR_NOT_FOUND, "No such file /Track 1junk.wav on drive image"
+exit 0
+(script exit 0)

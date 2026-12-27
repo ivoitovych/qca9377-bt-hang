@@ -3222,6 +3222,19 @@ after the end of the album artist, in a pack whose header names track 0.
   the disc's string is stored under track 1 (here the first track's performer); one that runs on into the next
   pack is put right by that pack's header (here the first track's title). With `cur_track` set to the first
   track number at that step, all three discs decode right and the disc numbered 1 to 3 is unchanged.
+- **Wider than the first track's performer (2026-12-27, two outside reviewers with their own packs; repeated by
+  us with the real decoder).** The rule the runs support: every string that *ends* in the pack in which the disc's
+  own string ends is stored under 1, 2, 3 … instead of the first track number onward; a string that only starts
+  there and ends in a later pack is right. So with short strings a title can be lost or moved as well, and a
+  misnumbered string can overwrite a real track's entry. Cases for a disc numbered 2 to 4: album "Album", titles
+  One/Two/Three, artists A1/A2/A3 gave track 2 no title and artist A2, track 3 "Two" and no artist; one-letter
+  strings gave tracks 2 and 3 the next track's text and track 4 none. A sweep of 1,302 generated discs (disc
+  string 0 to 30 bytes, track strings 1 to 14, first track 1, 2, 5): the original decoder is right on all 434
+  numbered from 1 and wrong on 159 of 434 numbered from 2 and 159 of 434 from 5; a model of the rule matched its
+  output on all. Two candidate one-statement fixes (ours and a reviewer's) are right on every case and every
+  swept disc, identical to each other, and change nothing for discs numbered from 1; libcdio's Meson suite passes
+  with either (56 tests there, none failing). Our encoder reproduces the drive's packs of the three test discs
+  byte for byte.
 - **Not checked:** CDemu's encoder source and the wording of the standard (the pack headers as sent agree with the
   real track numbers and with how the decoder treats every other pack, so the packing is taken to be right);
   several language blocks, double-byte text; libcdio's own CD-TEXT test with the change; a pressed disc.
@@ -3235,6 +3248,16 @@ the session, `gvfsd-fuse` ends with a segmentation fault (reported as a NULL bus
 monitor); Ubuntu's own 1.54.4 binary does the same; started after a daemon, it works.
 - **State:** observed in the guest, in a session started by hand; whether a normal desktop session can reach
   that order is not examined; no backtrace kept; no patch.
+
+## X21 — Off-topic: libcdio, the Solaris driver takes the last track number for the track count
+
+Found 2026-12-27 by an outside reviewer, by reading; confirmed by reading `lib/driver/solaris.c` at `df3f8427`:
+`read_toc_solaris()` sets `gen.i_tracks = tochdr.cdth_trk1` (line 688), the *last track number*, and the driver
+registers the generic track-count getter (line 1404), which returns that field. For a disc numbered 5 to 7 the
+library would see first track 5 and a count of 7, so a last track of 11. `get_track_msf_solaris()` indexes its
+table with `i_track - 1` (line 1102) while the table is filled relative to the first track.
+- **State:** read, not run (no Solaris system); to be named with the FreeBSD driver (X14) in the X5 pull-request
+  text as a back end with its own numbering assumptions; no patch.
 
 ## X10, measured 2026-12-21
 
