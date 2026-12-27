@@ -5,8 +5,8 @@ Written 2026-12-27, 16:24 UTC, for reviewers who have read
 commit `876a5df4` of this repository. This page holds only the differences against that version. Nothing has been
 pushed, posted or opened upstream.
 
-**It is interim.** Two runs are not finished (section 5). A full page will follow when they are; it will hold
-nothing that is not announced here, unless those runs or your answers change something.
+**It is interim only in form:** every run it names is finished (section 5); the full page with these changes
+folded in follows. It will hold nothing that is not announced here, unless your answers change something.
 
 ## What we ask of you
 
@@ -305,15 +305,33 @@ Not checked: CDemu's encoder, the standard's wording, a pressed disc. (`docs/iss
 Section 3.7 of the page quoted a reviewer's 161,799; it was wrong. Recounted by us over all combinations with a
 count below 255: 4,851 where the computed last track is 255, and 156,849 where it exceeds 255 and wraps.
 
-## 5. Not finished
+## 5. The libcdio runs on `df3f8427`
 
-- **libcdio on `df3f8427`:** the full set (each commit under autotools and Meson, the three "fails without the
-  change" checks, both suites under sanitizers, the sanitizer grid, the 27 images, the out-of-tree build, FreeBSD,
-  NetBSD, Wine) is running on the rebased commits as they were before the change of 3.1.
-- **The change of 3.1:** its own run follows that one: both commits under both build systems, the two existing
-  "fails without" checks, and a new one in which the library is made to use the lead-out for every track, to
-  show what the tightened driver catches.
-- The daemon on the virtual drive was not run again with the change of 2.1.
+- **The rebased series before the change of 3.1** (identical library code): main and each of the three commits
+  checked out exactly: `make check` exit 0 (driver tests 23: 15 pass, 8 skipped) and `meson test` 64 tests: 49 ok,
+  1 expected failure, 14 skipped. The defect on main (300, 600, 0 and 0, 0, 0) and its correction by commit 1.
+  Without each change: `bincue` fails with eight lines; `track` fails with eight lines; with the clang-ubsan flags
+  `make check` exits 2 on the overflow at `track.c:442`, and 0 with the change. Both suites under ASan and UBSan
+  on main and on the tip (gcc): no report, no failure. The sanitizer grid (4 x 13,824) and the 27 images: equal,
+  case by case, to the earlier runs. Out-of-tree build: the six tests pass. FreeBSD 15.1, NetBSD 11.1, Wine: our
+  tests pass (FreeBSD `mmc_read` and `mmc_write` fail for lack of a drive, as before).
+- **With the change of 3.1:** commits 2 and 3 checked out exactly, both build systems: the same totals. Guard
+  removed: `track` fails with eight lines. Commit-3 change reverted under the clang-ubsan flags: exit 2 with the
+  same report; with it 0; gcc without a sanitizer passes both ways. Both suites under ASan and UBSan on the tip:
+  no report. Out-of-tree, FreeBSD, NetBSD, Wine: `track` passes.
+- **What the tightened driver adds, measured.** The library was made to use the lead-out for every track
+  (`if (u_track == u_last_track)` replaced by `if (1)`). The ordinary cases of the test already catch that in both
+  versions (104 failing lines). The extreme case on its own passes with the old driver and fails with the new one
+  (one line, "has 0 sectors, not 2147483648"). So the tightening makes the extreme case able to catch such a
+  mistake by itself; it does not make the test as a whole catch something it missed.
+- **A reviewer's point about Meson, confirmed:** `-Db_sanitize` alone does not add `-fno-sanitize-recover`. In
+  our Meson runs it came from explicit `c_args` (157 of 160 compile lines; the other three are C++ files) and
+  `UBSAN_OPTIONS=halt_on_error=1` was set for the tests.
+- **A reviewer's report that `make distcheck` fails on plain main for a data file missing from a list:** not
+  supported by reading: `test/data/Makefile.am` does not list `cdda2.cue`, but the top-level `Makefile.am` has
+  `EXTRA_DIST` with `$(wildcard test/data/*.cue)`. We did not run `distcheck`.
+- **Not run:** the sanitizer grid and the 27 images after the change of 3.1 (it touches only the test driver);
+  clang with Meson; `make dist` and `distcheck`; the daemon on the virtual drive with the change of 2.1.
 
 ## 6. The texts to post: sentences that change
 
