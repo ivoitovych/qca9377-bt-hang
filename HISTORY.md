@@ -5468,6 +5468,52 @@ indexes the archived areas. The registers gained X14 and X15. The knowledge of t
 capture archive is again at 86 % of its budget, the answer to the gvfs maintainer is unsent after fifteen days,
 and nothing new has been submitted since 11-26.
 
+## Fresh eyes, a page cut in three, and the disc read once more (2026-12-25 → 12-30)
+
+**What happened.** The answer to the gvfs maintainer was given to reviewers who had seen none of the earlier
+rounds, as a self-contained page, and then three more times in two days: after their first answers, as a short
+page holding only the differences, and after their answers to that. One reviewer could not take the page at all;
+cut into three parts that can each be read alone (gvfs; the libcdio numbering fix; the libcdio test and
+subtraction), it went through, and that reviewer then found the one real code point of the whole exercise.
+
+No reviewer found a defect in the five commits as they stood. What the rounds changed in code:
+- gvfs: a name that does not parse is refused before the drive's table is consulted (three driver calls before,
+  none after); and file info and the listing refuse a track whose sector range is broken, as open already did.
+  The second was the split page's finding: our own listing by the disc's numbers had made such a track visible on
+  discs where master showed nothing, with a size of 114 bytes, or a negative size shown as a huge number, and
+  "can read", for a file that open refuses.
+- libcdio: the test commit became one file, including the private header the way upstream's own newer tests do;
+  its small driver was tightened so that the extreme case cannot pass when the wrong end of a track is asked for.
+  The library change itself did not move after 12-21.
+
+What they changed in what we know: master on a disc numbered 2 to 4 gives each listed track the metadata entry of
+the next (seen on the real daemon after two reviewers read it in the code); both fixes together give every track
+its own title and duration; `Track 0.wav` works through the FUSE path; both libcdio suites are clean under
+sanitizers; releases 2.3.0 and 2.4.0 carry the faulty form. Seven defects outside the work were registered (X16
+to X21 and the widened X19: libcdio's CD-TEXT decoder numbers the strings that end in the disc string's pack from
+1, wrong on 159 of 434 generated discs numbered from 2).
+
+The 13-track disc was read again on 12-27 with the final code, because the comment to be posted said "with the
+two commits" of a run made before the last change. The backend was built in a container by the recipe of 12-18,
+which first reproduced the 12-18 binary bit for bit; 13 of 13 tracks were identical to direct reads. Upstream moved
+four times under the work (libcdio by about sixty commits since 12-21); each time the commits were rebased
+without conflict and the tests run again.
+
+**What was believed, and why it was wrong.**
+- That "file info for a broken sector range" was an old behaviour to leave for later. It was old only for discs
+  numbered from 1; on the others our commit introduced it.
+- That the first track's artist is what CD-TEXT loses on discs numbered above 1. It was what our two test discs
+  lost; the rule is about where strings end in the packs, and titles go too.
+- A reviewer's count (161,799) quoted on our page unchecked; the recount gives 156,849. A reviewer's report that
+  `make distcheck` fails on plain main, later withdrawn by the same reviewer. And our own first real-disc run of
+  12-27, which failed on every name because installing the new backend had unmounted the disc.
+
+**What changed in method.** A page for reviewers is now checked as its reader uses it (every patch taken out and
+applied); a long page can be cut into parts that stand alone; after a round the reviewers get the differences,
+not the whole again. A sentence that says "tested with these commits" is made true by running the test again,
+not by narrowing the sentence, when the test can be run. And the owner's two reminders of these days stand as
+written: a count of opinions settles nothing, and what we can check ourselves is not left to the maintainer.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*

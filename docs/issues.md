@@ -3206,7 +3206,7 @@ value. The FreeBSD driver passes 32-bit values from the drive through it, so on 
 subtraction X5's third commit makes unsigned.
 - **State:** read, not run by us; named in the X5 pull-request text as "not changed here"; no patch.
 
-## X19 — Off-topic: the first track's performer is lost from CD-TEXT on a disc numbered above 1 (cause not located)
+## X19 — Off-topic: libcdio's CD-TEXT decoder misnumbers strings on a disc numbered above 1 (first seen as a lost performer)
 
 Found 2026-12-27 in the run that checked each track's own metadata with the real `gvfsd-cdda` on a CDemu virtual
 drive (three audio tracks with their own TITLE and PERFORMER, numbered 1 to 3, 2 to 4 and 5 to 7). On the discs
@@ -3238,8 +3238,9 @@ after the end of the album artist, in a pack whose header names track 0.
 - **Not checked:** CDemu's encoder source and the wording of the standard (the pack headers as sent agree with the
   real track numbers and with how the decoder treats every other pack, so the packing is taken to be right);
   several language blocks, double-byte text; libcdio's own CD-TEXT test with the change; a pressed disc.
-- **State:** observed on the virtual drive and in the decoder experiment; a patch candidate of a few lines
-  exists, untested in the library's suite; a contribution of its own after X5.
+- **State:** observed on the virtual drive and in the decoder experiment; two equivalent one-statement fix
+  candidates, each run through libcdio's Meson suite without a failure (2026-12-27); a misnumbered string can
+  land on any other track, not only a neighbour; a contribution of its own after X5.
 
 ## X20 — Off-topic: `gvfsd-fuse` crashes at start when no gvfs daemon of the session is running yet
 
@@ -3256,8 +3257,21 @@ Found 2026-12-27 by an outside reviewer, by reading; confirmed by reading `lib/d
 registers the generic track-count getter (line 1404), which returns that field. For a disc numbered 5 to 7 the
 library would see first track 5 and a count of 7, so a last track of 11. `get_track_msf_solaris()` indexes its
 table with `i_track - 1` (line 1102) while the table is filled relative to the first track.
-- **State:** read, not run (no Solaris system); to be named with the FreeBSD driver (X14) in the X5 pull-request
-  text as a back end with its own numbering assumptions; no patch.
+- **Its index arithmetic run in a harness, 2026-12-30** (the way `read_toc_solaris()` fills its table, at
+  `number - first`, and the way the driver reads it, at `number - 1`, copied into a small driver and linked with the
+  real `track.c`; the ioctls replaced by a supplied table): three tracks of 300, 150 and 450 sectors numbered 2 to
+  4 give 150, 0, 0 on libcdio main `80ee09c2` and 150, 0, 1050 with the X5 commits; numbered 5 to 7, 0, 0, 0 and
+  0, 0, 1050. So the X5 fix changes the last track's count on this driver from 0 to another wrong value; the X5
+  pull-request text says so. Tables: `contributions/X5-libcdio-track-sec-count-first-track/patch-r18-three-commits-on-80ee09c2/sol-main.txt`
+  and `sol-tip.txt`.
+- **State:** read, and its arithmetic run; nothing on a Solaris system or a drive; no patch.
+
+## X22 — Off-topic: `cd-paranoia -Q` crashes on a disc whose two tracks have the same start
+
+Found 2026-12-30 in the guest of the virtual-drive runs: Ubuntu's `cd-paranoia -Q` (libcdio-paranoia with libcdio
+2.1.0) ends with a segmentation fault on each of four CDemu discs made from sheets in which two tracks have the
+same start (so that one track has no length).
+- **State:** seen four times in the guest; no backtrace, not tried with a newer libcdio, not examined.
 
 ## X10, measured 2026-12-21
 

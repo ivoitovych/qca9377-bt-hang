@@ -1,0 +1,127 @@
+From 621c968d5a9e76f57ba6b5fb2e6be0c1a9523916 Mon Sep 17 00:00:00 2001
+From: Iaroslav Voitovych <yaroslav.voytovych@gmail.com>
+Date: Sun, 27 Dec 2026 11:38:46 +0100
+Subject: [PATCH 2/3] test: check cdio_get_track_sec_count() with out-of-range
+ track numbers
+
+The image drivers refuse track numbers outside 1 to 99, so a test with
+BIN/CUE images can't tell whether cdio_get_track_sec_count() answers 0
+for such a track when a driver reports it, as the check on u_track
+against CDIO_CD_MIN_TRACK_NO and CDIO_CD_MAX_TRACKS makes it do.
+
+Add a small driver to test/driver/track.c that reports the first track
+and the number of tracks it is told to, and check every track number
+from 0 to 255 on discs that start at track 1, 0, 2 and 97, and on one
+that starts at 250. Tracks 1 to 99 of the driver's range have their
+length, any other track has 0.
+
+These checks need no image driver, so they run before the part of the
+test that is skipped without one. The driver is set up as in
+mmc_timeout.c and mmc_blocksize.c, with cdio_private.h included by its
+relative path.
+---
+ test/driver/track.c | 72 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 72 insertions(+)
+
+diff --git a/test/driver/track.c b/test/driver/track.c
+index 7a2cf791..0930de77 100644
+--- a/test/driver/track.c
++++ b/test/driver/track.c
+@@ -43,6 +43,7 @@ gcc -g3 -Wall -DHAVE_CONFIG_H -I../.. -I../../include track.c ../../lib/driver/.
+ #include <cdio/cdio.h>
+ #include <cdio/cd_types.h>
+ #include <cdio/logging.h>
++#include "../../lib/driver/cdio_private.h"
+ 
+ #ifndef DATA_DIR
+ #define DATA_DIR "../data"
+@@ -60,15 +61,86 @@ log_handler (cdio_log_level_t level, const char message[])
+   }
+ }
+ 
++/* A driver that reports the first track and the number of tracks it is
++   told to. Its tracks are 100 sectors long, and it only answers for the
++   tracks it reports and for the lead-out. */
++static track_t fake_first, fake_num;
++
++static track_t
++fake_get_first_track_num(void *p_env)
++{
++  return fake_first;
++}
++
++static track_t
++fake_get_num_tracks(void *p_env)
++{
++  return fake_num;
++}
++
++static lba_t
++fake_get_track_lba(void *p_env, track_t i_track)
++{
++  if (CDIO_CDROM_LEADOUT_TRACK == i_track)
++    return 100 * fake_num;
++  if (i_track < fake_first || i_track >= fake_first + fake_num)
++    return CDIO_INVALID_LBA;
++  return 100 * (i_track - fake_first);
++}
++
++/* A CD has tracks 1 to 99, so the sector count of any other track number
++   is 0 even if a driver reports it; the tracks that the driver reports
++   within 1 to 99 have their length, wherever the numbering starts */
++static int
++check_sec_count(track_t i_first, track_t i_num)
++{
++  CdIo_t cdio;
++  unsigned int u;
++  int ret = 0;
++
++  memset(&cdio, 0, sizeof(cdio));
++  cdio.op.get_first_track_num = fake_get_first_track_num;
++  cdio.op.get_num_tracks = fake_get_num_tracks;
++  cdio.op.get_track_lba = fake_get_track_lba;
++  fake_first = i_first;
++  fake_num = i_num;
++
++  for (u = 0; u < 256; u++) {
++    unsigned int want = (u >= 1 && u <= 99 && u >= i_first
++                         && u < (unsigned int) i_first + i_num) ? 100 : 0;
++    unsigned int got = cdio_get_track_sec_count(&cdio, u);
++
++    if (got != want) {
++      printf("Incorrect: track %u of a disc with %u tracks from %u has %u "
++             "sectors, not %u.\n", u, (unsigned int) i_num,
++             (unsigned int) i_first, got, want);
++      ret = 1;
++    }
++  }
++  return ret;
++}
++
+ int
+ main(int argc, const char *argv[])
+ {
+   CdIo_t *cdObj;
+   track_t i_track;
+   lsn_t lsn;
++  int ret;
+ 
+   cdio_log_set_handler (log_handler);
+ 
++  /* These need no image driver, so they come before the test that is
++     skipped without one: first track 0, the first track above 1, and
++     numbers above 99 */
++  ret = check_sec_count(1, 3);
++  ret |= check_sec_count(0, 3);
++  ret |= check_sec_count(2, 99);
++  ret |= check_sec_count(97, 4);
++  ret |= check_sec_count(250, 5);
++  if (ret)
++    return 5;
++
+   if (cdio_have_driver(DRIVER_BINCUE)) {
+       cdObj = cdio_open(DATA_DIR "/cdda.cue", DRIVER_UNKNOWN);
+   } else if (cdio_have_driver(DRIVER_CDRDAO)) {
+-- 
+2.43.0
+
