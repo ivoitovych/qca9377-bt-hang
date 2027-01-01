@@ -3273,6 +3273,32 @@ Found 2026-12-30 in the guest of the virtual-drive runs: Ubuntu's `cd-paranoia -
 same start (so that one track has no length).
 - **State:** seen four times in the guest; no backtrace, not tried with a newer libcdio, not examined.
 
+## X23 — Off-topic: GLib, `g_ascii_string_to_unsigned()` accepts a leading vertical tab, and a sign after it
+
+Found 2027-01-01 by an outside reviewer of the gvfs !369 revision, who ran it; repeated by us. The function is
+documented to refuse leading whitespace and signs. It tests the first character with `g_ascii_isspace()`, which
+does not count the vertical tab (0x0B), and then converts with the C library, which skips it; its sign check
+looks at the first character only. So `"\v1"` gives 1, `"\v+1"` gives 1, `"\v-0"` gives 0. Of all single bytes
+before `1` only 0x0B and the digits are accepted; the same on GLib 2.80.0, 2.88.0 and 2.91.0 (run in containers).
+- **What it did to us:** with the gvfs revision of 2026-12-30, `Track \v1.wav` read the whole of track 1 on the
+  13-track disc (54,503,010 bytes), through the real daemon on the virtual drive and through the FUSE path.
+  Fixed in our commit by requiring the number to start with a digit.
+- **State:** observed; GLib's source not read by us (the cause as the reviewer gave it); no report to GLib yet.
+
+## X24 — Off-topic: gvfs cdda, a track name under any path is accepted
+
+Noted 2027-01-01 by two outside reviewers (run in their harness; the same on master): `get_track_num_from_name()`
+parses the basename, so `/x/y/Track 7.wav` and `/Track 7.wav/` are taken for track 7.
+- **State:** their observation, not run by us; unchanged by !369 and listed in its limits; no patch.
+
+## X25 — Note: old libcdio-paranoia releases and discs numbered above 1
+
+gvfs's build accepts libcdio-paranoia from 0.78.2. Run 2027-01-01 in containers with a BIN/CUE image of three
+audio tracks numbered 2 to 4: release 10.2+0.90 opens it and reports the sector ranges 0 to 449, 300 to 449 and
+450 to 449; releases 0.93+1, 0.94+1 and 0.94+2 fail to open it; 2.0.0 is the first tested release that is right,
+and Ubuntu 24.04's 2.0.1 and Fedora's 2.0.2 are right. Nothing to fix upstream (it is fixed); it limits what the
+gvfs change can promise on a system with such an old library, and the !369 texts name the version tested.
+
 ## X10, measured 2026-12-21
 
 The leak of X10 was measured in the real daemon under a leak checker: 72 bytes in 3 objects per mount of a
