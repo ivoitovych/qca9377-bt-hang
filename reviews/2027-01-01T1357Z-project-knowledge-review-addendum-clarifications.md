@@ -72,6 +72,33 @@ maintainer reviewed: 62 added and 29 removed lines for the first two commits, 80
 data the conditional reviewer asked for exist: the cut tree does publish meaningless sizes. The packets run is
 still going.
 
+**Update, 15:20 UTC: the packets run has reported (its raw files not yet read by me).** All eight claims
+reproduce on unmodified libcdio `dac414ae` (and GLib 2.80), in a container, each with its input, commands and
+output. What it adds or corrects:
+
+- `cddb_discid()`: the ids are `10000c03` (numbered 1 to 3), `08000e03` (2 to 4), `00000e03` (5 to 7); the hand
+  calculation gives `10000c03`, so C8 is **confirmed**. The wrong ids were the same in five runs, by chance: a
+  memory checker reports reads of uninitialised values for the two wrong cases, and with the locals pre-filled
+  both come out as another value. `cd-info --no-cddb` does not print the id at all.
+- `cd-info`: numbered 2 to 4 loses the second-session and ISO 9660 lines; numbered 5 to 7 with data first loses
+  all ISO lines and calls the disc "CD-Plus/Extra" where the control says "mixed mode CD". The three images do
+  not reach the check at line 1249; a disc made to reach it prints a different failure.
+- FreeBSD (the driver's code in a harness on Linux): numbered 2 to 4 the driver gives the third track the
+  lead-out's start, so the sector counts stay 300, 600, 0 with our fix: the error is the driver's.
+- Solaris (harness): as before; the real driver's table is zeroed when allocated, which the model assumed.
+- cdrdao: one track cannot overflow; a two-track file with an empty data file is enough, and the quoted operands
+  are the second track's, as a reviewer computed.
+- `cdio_lsn_to_lba()`: overflow from `INT32_MAX - 149` upward.
+- CD-TEXT: libcdio's own `cdtext-raw` example shows the misplaced strings on a disc numbered 2 to 4 (it does
+  not print a track the disc does not have, so the stray entry under track 1 is not visible with it); a "same as
+  previous" mark on the second track makes the decoder reject the whole text; the one-statement fix corrects
+  every case tried.
+- GLib: the conversion is called first and the first-character checks after it (read in the 2.80 source); the
+  installed library converts with the C library's function, which skips the vertical tab; unsigned `"\v-1"`
+  is accepted as 18446744073709551615.
+
+So C6 is closed: both runs have reported.
+
 ### C7. The figure 106: open
 
 Not run. It follows from the counts we have (107 with commit 3's case, which contributes one line), but it is a
@@ -96,7 +123,7 @@ count with merges.
 
 ## State of this addendum
 
-Eleven matters. Confirmed: C1, C2, C3, C4, C5, C9. Corrected: C10. New: C11. Open: C6 (two runs), C7, C8.
+Eleven matters. Confirmed: C1, C2, C3, C4, C5, C9. Corrected: C10. New: C11. Open at first: C6 (two runs), C7, C8; after the two updates above only C7 remains open.
 
 ## How this page and the review are found again
 
