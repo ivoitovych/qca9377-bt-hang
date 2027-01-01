@@ -5514,6 +5514,44 @@ not the whole again. A sentence that says "tested with these commits" is made tr
 not by narrowing the sentence, when the test can be run. And the owner's two reminders of these days stand as
 written: a count of opinions settles nothing, and what we can check ourselves is not left to the maintainer.
 
+## Readers with no history, a vertical tab, and a set grown too heavy (2026-12-30 → 2027-01-01)
+
+**What happened.** The page for reviewers was rewritten to tell the work as it stands, with no reference to this
+repository and no review history, and given to readers who had seen none of it. The owner expected no more
+significant change. Two of them found real things by running code. GLib's strict number conversion lets one byte
+through, a vertical tab, and a sign after it: `Track \v1.wav` read all 54,503,010 bytes of track 1 from the
+13-track disc through the build that was installed. And our libcdio test could not see a missing range
+comparison in the function it tests, because its small driver refused out-of-range tracks by itself; with the
+comparison removed, every test passed. Both were fixed: one condition in the gvfs parser, and a driver that
+answers for every track number (the removal now fails with hundreds of lines). A recheck found one more hole of
+the same kind: no test disc numbered above 1 reached the lead-out branch. One line closed it.
+
+One reader reported, twice, a leak in the first gvfs commit that is not there; reading master and the commit
+settled it both times.
+
+On 2027-01-01 the owner said the set had become too heavy and asked for it to be cut into independent
+contributions. The fact that shapes the cut was found by reading the commit the maintainer had reviewed: it
+already lists a disc by its own track numbers and indexes metadata from the first track. So that work is not an
+addition and stays; against that commit only one piece is both new and independent of his four requests, the
+refusal of a broken sector range in file info and the listing. Nine reviewers answered the plan within hours:
+six would move that piece to a request of its own, one would keep it because the cut tree advertises a file that
+cannot be opened, one would make it a third commit, one would decide by what the cut tree publishes. A
+three-commit branch with the same final tree was built to serve either answer. Nothing was sent.
+
+**What was believed, and why it was wrong.**
+- That a documented guarantee of a well-used library ("refuses leading whitespace and signs") can be relied on
+  without trying it.
+- That a test which passes with the fix and fails without it is a test of the fix's checks. It tested the one
+  removal we had thought of.
+- That "no new translated string" was true: it was true against our own earlier push, not against master.
+- That the listing by the disc's numbers was something we had added since the review.
+- That issue texts which describe a defect are ready to file: the project's own template asks for the input, the
+  output and the environment.
+
+**What changed.** Tests are now judged by deliberate mistakes put into the library. Claims of "new" name their
+baseline, which for !369 is the commit the maintainer reviewed. The knowledge of the stretch is in
+`reviews/2027-01-01T1357Z-project-knowledge-review.md` and its addendum.
+
 ## BRIEF hand-off blocks as they stood on 2026-10-03 (moved here from BRIEF.md, newest first; superseded by docs/STATUS.md and the single block that replaced them)
 
 *(Edited 2026-11-16 for neutral wording: sentences about how the work was organised were reworded or removed; the findings, numbers and references are unchanged.)*
