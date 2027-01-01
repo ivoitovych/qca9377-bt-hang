@@ -60,6 +60,18 @@ Both have written their work directories (the middle-tree run has its kit, image
 a directory for each of eight packets). Neither has reported. **Open** until they do; their results are not in
 the review.
 
+**Update, 14:50 UTC: the middle-tree run has reported (its raw files not yet read by me).** The middle commit
+of the three-commit gvfs branch behaves as the state before the broken-range check plus the digit check, with no
+mismatch: the 70 regression blocks, 12 Track 0 cases and 6 image blocks identical to the final tree and to the
+earlier state; on the image numbered 5 to 7 it lists the broken track with 114 bytes, answers file info, and
+refuses the open; on the simulated drive it publishes a size for every one of nine broken tracks, five of them
+negative (shown as numbers near 1.8e19), one of 114 bytes, three plausible ones (7,999,266; 8,001,618;
+11,524,914); no accepted name that is not digits among 1,173; no driver call for malformed names; no leak
+report; commit 1, commits 1 and 2, and all three build on master with warnings as errors. Against the commit the
+maintainer reviewed: 62 added and 29 removed lines for the first two commits, 80 and 31 for all three. So the
+data the conditional reviewer asked for exist: the cut tree does publish meaningless sizes. The packets run is
+still going.
+
 ### C7. The figure 106: open
 
 Not run. It follows from the counts we have (107 with commit 3's case, which contributes one line), but it is a
