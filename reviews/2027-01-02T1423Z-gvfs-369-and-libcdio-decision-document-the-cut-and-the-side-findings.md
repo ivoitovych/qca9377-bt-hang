@@ -29,9 +29,16 @@ the places are marked in the text.
   (durations) has existed since 2026-12-03, and four findings of that time were missing from the table (rows V6,
   P2, P3 and the corrected V1 row below). V5 may already be fixed on master, and P1 did not reproduce for him.
 - D1 has a fourth option (d), proposed by a reader; the table of 4.2 has a note on which rows a disc can reach.
-- **Open, being run now:** a reader removed the check for an unavailable track count from the fixed libcdio
-  function and every test still passed. A test case for it is being added and run; 4.5's table does not cover
-  that mistake yet.
+- **Closed, 2027-01-02 17:00 UTC:** a reader removed the check for an unavailable track count from the fixed
+  libcdio function and every test still passed. Confirmed by us: 0 failing lines, and a request for track 1 then
+  returned 100 sectors. A case was added to the second commit's test: a driver that reports no track count, or no
+  first track number, must get 0 for every track number from 0 to 255 and must not be asked for any start. With
+  it, removing that check fails 100 lines; the eight counts of 4.5 are unchanged; each commit prefix passes both
+  suites and the sanitizer run is clean. One thing learned on the way: the companion check for an unavailable
+  *first* track number cannot be caught by any test, because the other comparisons already return 0 in that
+  case; it is kept for plain reading.
+- **Being run now:** option d of D1 (does an empty track open and read cleanly; which of the nine ranges of 4.2
+  can a disc reach through libcdio-paranoia).
 
 ## 1. What is asked of you
 
