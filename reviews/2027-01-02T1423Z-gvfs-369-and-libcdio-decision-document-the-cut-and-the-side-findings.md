@@ -9,7 +9,7 @@ The two pieces of code a decision turns on are reproduced below.
 
 ## Corrections of 2027-01-02, after the first answers
 
-Six readers answered within hours. Each point below was checked against the code before it was changed here;
+Seven readers answered within hours. Each point below was checked against the code before it was changed here;
 the places are marked in the text.
 
 - 4.2 said the “libcdio” error string was on master. It is not; the second commit introduces it.
@@ -19,6 +19,10 @@ the places are marked in the text.
 - G1 gave the signed and the unsigned conversion one contract; only the unsigned one refuses a sign.
 - V1 was called small; upstream history of that code says otherwise.
 - D4 said every side finding reproduces from image files; only the ones proposed for fixing do.
+- 4.2 said no report of a broken range on a real disc was known; a reader cites three (not yet read by us).
+- D1 c: the listed-but-refused track appears on discs numbered from 1 too, and already in the reviewed revision.
+- G1, as a reader reports and the mechanism implies (not run by us): after a leading vertical tab any further
+  whitespace passes as well; and `"\v-1"` is accepted only when the caller's maximum allows the result.
 - **Open, being run now:** a reader removed the check for an unavailable track count from the fixed libcdio
   function and every test still passed. A test case for it is being added and run; 4.5's table does not cover
   that mistake yet.
@@ -174,8 +178,11 @@ to the count, and 1 to 3 are not tracks of that disc); on the image numbered 1 t
 header-only size and opening it returns the header and no error.
 
 **Limits.** The image case is real libraries on an image file, not a pressed disc. The simulated drive shows
-what the backend does with such answers, not that a drive gives them. No report of such a disc in the wild is
-known to us. The middle commit was not run as a daemon or on the real drive; the final tree was (4.4).
+what the backend does with such answers, not that a drive gives them. We have not read a report of such a disc ourselves. A reader points to three: a copy-protected disc shown by
+a ripping program with a track of negative length, a 2001 cdparanoia log on a protected disc with negative and
+non-increasing offsets in its table of contents, and a 2004 post about a disc whose track numbers begin at 27.
+We have not yet read them; and none shows whether libcdio-paranoia hands such a range on to gvfs or repairs it
+first. The middle commit was not run as a daemon or on the real drive; the final tree was (4.4).
 
 ### 4.3 Checks of the gvfs code (final tree; the middle commit where stated)
 
@@ -325,7 +332,7 @@ Which of these touch the main contributions:
 |---|---|---|
 | a. Two commits (the piece inside commit 2) | tested longest in this form; fewest things to explain | commit 2 mixes his requests with an unrequested behaviour change |
 | b. Three commits inside !369 | final tree identical to the tested one; commit 2 becomes "his requests plus two small corrections"; he can take or leave commit 3; no intermediate state is shipped | one more commit to review in a request he has already reviewed twice; the middle commit is tested only in the harness |
-| c. Leave it out of !369; a separate request later | smallest answer to his review | until the second request lands, the tree lists tracks it refuses to open, with the sizes of 4.2, on discs where master shows nothing; two requests for one file |
+| c. Leave it out of !369; a separate request later | smallest answer to his review | until the second request lands, the tree lists tracks it refuses to open, with the sizes of 4.2, on discs where master shows nothing, and also on a disc numbered from 1, where master at least agrees with itself (it lists the empty track and opens it); that disagreement is already in the revision he reviewed, which refuses the open; two requests for one file |
 
 ### D2. libcdio
 
