@@ -37,8 +37,26 @@ the places are marked in the text.
   suites and the sanitizer run is clean. One thing learned on the way: the companion check for an unavailable
   *first* track number cannot be caught by any test, because the other comparisons already return 0 in that
   case; it is kept for plain reading.
-- **Being run now:** option d of D1 (does an empty track open and read cleanly; which of the nine ranges of 4.2
-  can a disc reach through libcdio-paranoia).
+- **Run, 2027-01-02 18:10 UTC: option d of D1, and which ranges a disc can reach.** In the harness (Debian, with
+  address sanitizer, no report):
+  - *The empty track with option d:* on both same-start images it is listed with 114 bytes, file info agrees,
+    and open succeeds; reading returns the 114-byte header (data length 0), then end of file with no error; the
+    drive is never read; the output is byte for byte what master returns for that track. Of the 70 regression
+    blocks 69 are identical to the other trees; the one that differs is an empty track in a simulated table,
+    which option d opens. The 12 `Track 0` cases and 6 image cases are identical. No leak in nine cases.
+  - *The other eight ranges of 4.2 with option d:* unchanged from the tree without the piece: listed with those
+    sizes, open refuses.
+  - *Reachability:* 400,000 constructed tables of contents were put through libcdio-paranoia's real identify
+    and open (release 10.2+2.0.2 and its git head, same counts); 175,052 were accepted. Of the 1,883,709
+    in-range tracks after open: start below 0: none; end more than one sector before the start: none; empty
+    (end one sector before start): 925,922; normal: 957,787. With 20,000 random cue sheets: the image driver
+    passed on 10,551 reversed tracks, and after the library's repair there were none.
+  - *By reading libcdio-paranoia* (`lib/cdda_interface/toc.c`): for a track inside the disc's range the two
+    sector functions return no error code after a successful open, as long as the driver's first track and
+    track count stay what they were at open.
+  - *So:* through this library only the empty track reaches gvfs. This agrees with the reader's result. Not
+    shown: what a real drive or the Linux driver returns; what happens if the disc is changed after open; the
+    daemon and a real disc on the option-d tree; the proportions are the generator's, not real discs'.
 
 ## 1. What is asked of you
 
@@ -354,7 +372,7 @@ Which of these touch the main contributions:
 |---|---|---|
 | a. Two commits (the piece inside commit 2) | tested longest in this form; fewest things to explain | commit 2 mixes his requests with an unrequested behaviour change |
 | b. Three commits inside !369 | final tree identical to the tested one; commit 2 becomes "his requests plus two small corrections"; he can take or leave commit 3; no intermediate state is shipped | one more commit to review in a request he has already reviewed twice; the middle commit is tested only in the harness |
-| d. (a reader's proposal, 2027-01-02) Drop the piece and instead let open accept an empty track, as master does: in the open path test `last_sector < first_sector - 1` instead of `last_sector < first_sector` | listing, file info and open then agree on the same-start images, and the empty track is a header-only WAV as on master, so nothing that works on master is taken away; 22 lines and one commit fewer; the reader ran it on the middle tree | changes a line the maintainer has already reviewed; for the other eight ranges of 4.2 listing and open would still disagree, which matters only if a drive or library can return them (the reader says libcdio-paranoia's table repair excludes them; see the note under the table of 4.2); **not yet run by us** |
+| d. (a reader's proposal, 2027-01-02) Drop the piece and instead let open accept an empty track, as master does: in the open path test `last_sector < first_sector - 1` instead of `last_sector < first_sector` | listing, file info and open then agree on the same-start images, and the empty track is a header-only WAV as on master, so nothing that works on master is taken away; 22 lines and one commit fewer; the reader ran it on the middle tree | changes a line the maintainer has already reviewed; for the other eight ranges of 4.2 listing and open would still disagree, which matters only if a drive or library can return them (the reader says libcdio-paranoia's table repair excludes them; see the note under the table of 4.2); run by us in the harness on 2027-01-02 (see the corrections list at the top): the empty track behaves as on master, and through libcdio-paranoia no other broken range reached the backend; not yet run as a daemon or on the real disc |
 | c. Leave it out of !369; a separate request later | smallest answer to his review | until the second request lands, the tree lists tracks it refuses to open, with the sizes of 4.2, on discs where master shows nothing, and also on a disc numbered from 1, where master at least agrees with itself (it lists the empty track and opens it); that disagreement is already in the revision he reviewed, which refuses the open; two requests for one file |
 
 ### D2. libcdio
