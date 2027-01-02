@@ -9,7 +9,7 @@ The two pieces of code a decision turns on are reproduced below.
 
 ## Corrections of 2027-01-02, after the first answers
 
-Seven readers answered within hours. Each point below was checked against the code before it was changed here;
+Eight readers answered within hours. Each point below was checked against the code before it was changed here;
 the places are marked in the text.
 
 - 4.2 said the “libcdio” error string was on master. It is not; the second commit introduces it.
@@ -23,6 +23,12 @@ the places are marked in the text.
 - D1 c: the listed-but-refused track appears on discs numbered from 1 too, and already in the reviewed revision.
 - G1, as a reader reports and the mechanism implies (not run by us): after a leading vertical tab any further
   whitespace passes as well; and `"\v-1"` is accepted only when the caller's maximum allows the result.
+- 4.1 said the reviewed revision shared a helper for a track's sector range; the helper is for the disc's range
+  of track numbers.
+- 4.7 was incomplete and in one row wrong, as a reader showed from our own earlier work: a patch for V1
+  (durations) has existed since 2026-12-03, and four findings of that time were missing from the table (rows V6,
+  P2, P3 and the corrected V1 row below). V5 may already be fixed on master, and P1 did not reproduce for him.
+- D1 has a fourth option (d), proposed by a reader; the table of 4.2 has a note on which rows a disc can reach.
 - **Open, being run now:** a reader removed the check for an unavailable track count from the fixed libcdio
   function and every test still passed. A test case for it is being added and run; 4.5's table does not cover
   that mistake yet.
@@ -68,8 +74,8 @@ aim; a wrong fact found is worth more than a vote.
 
 ### 4.1 What the maintainer has already seen
 
-The revision he reviewed already contained: the strict parser of track names; one helper for a track's sector
-range, shared by open and file info; listing by the disc's own track numbers; the metadata index counted from
+The revision he reviewed already contained: the strict parser of track names; one helper for the disc's
+range of track numbers, shared by open and file info; listing by the disc's own track numbers; the metadata index counted from
 the disc's first track; open failing with an error when the sector range is bad; the leak fixes; `Track 0`
 openable.
 
@@ -168,6 +174,12 @@ readable, with these sizes:
 | 1500..−401 | 18446744073705082930 |
 | −400..4499 | 11,524,914 |
 | 3000..−401 | 18446744073701554930 |
+
+**A reader's result on reachability (not yet repeated by us):** libcdio-paranoia repairs the table of contents
+before gvfs sees it, making track starts non-negative and non-decreasing. Feeding it random and hostile tables,
+he found among 30,648 in-range tracks none negative and none reversed by more than one sector, and 8,218 of zero
+length. If that holds, only the row 1500..1499 can come from a disc through that library; the other eight show
+what the backend does with answers it may never get.
 
 With the piece none of the nine is listed. (Five of the nine are negative sizes; the table shows them as the
 file-size attribute holds them. 114 is the WAV header of this build; its length depends on the library's
@@ -306,15 +318,18 @@ input files, commands and output kept. "Fix" is the drafter's estimate unless a 
 | L3 | `cd-info` analysis report | disc numbered 2 to 4 loses the second-session and ISO 9660 lines; numbered 5 to 7 with data first loses all ISO lines and is called "CD-Plus/Extra" where the same layout numbered from 1 is "mixed mode CD" | yes | small, three places |
 | L4 | libcdio FreeBSD driver | tracks of a disc numbered above 1 get wrong starts; sector counts stay wrong (300, 600, 0) with our fix, so the error is the driver's | the driver's code in a harness on Linux; no FreeBSD drive | not small; cannot be tested on a real drive by us |
 | L5 | libcdio Solaris driver | takes the last track number for the count; wrong starts and counts | harness on Linux; no Solaris system | as L4 |
-| L6 | libcdio cdrdao image driver | adds two signed values without a check (`cdrdao.c:1171`): undefined behaviour on a crafted two-track TOC file; without a sanitizer the image opens with a garbled second track | yes | one check |
+| L6 | libcdio cdrdao image driver | adds two signed values without a check (`cdrdao.c:1171`): undefined behaviour on a crafted two-track TOC file; without a sanitizer the image opens with a garbled second track | yes | not one check: a reader shows a plain `START` beyond the track's length puts track 1 after track 2 with no overflow at all, so the check must be "START lies within the track" |
 | L7 | `cdio_lsn_to_lba()` | adds 150 to a signed value: overflow for values above `INT32_MAX − 150` | yes | one check |
 | G1 | GLib `g_ascii_string_to_unsigned()` / `_to_signed()` | both are documented to refuse leading whitespace, the unsigned one also a sign; a leading vertical tab is accepted by both, and by the unsigned one a sign after it (`"\v-1"` is accepted as unsigned 18446744073709551615). The conversion runs first; the first-character check does not know the vertical tab | yes, GLib 2.80, 2.88, 2.91 | GLib's to decide; gvfs is protected by its own extra condition |
-| V1 | gvfs cdda: durations | a track's duration is not computed from the sectors it is read from | by reading and on the virtual drive | **not small:** master computes the last track's duration differently from the others, after an earlier all-tracks change was reverted upstream (`a0538104`, reverted by `297da298`, replaced by `ad91bff5`, for 99-track discs); any new change must repeat that case. Same file as !369 |
+| V1 | gvfs cdda: durations | a track's duration is not computed from the sectors it is read from | by reading and on the virtual drive | **a patch exists** (2026-12-03; 7 lines added, 16 removed): it takes each duration from the same first and last sectors as the file size, and gave right durations on discs numbered 1 to 3, 2 to 4, 5 to 7 and 11 to 13 with unfixed libcdio. But **not small** to send: master computes the last track's duration differently from the others, after an earlier all-tracks change was reverted upstream (`a0538104`, reverted by `297da298`, replaced by `ad91bff5`, for 99-track discs); any new change must repeat that case. Same file as !369 |
 | V2 | gvfs cdda: `track_free()` | does not free the track structure itself (24 bytes per track on 64-bit) | measured | one line; same file |
 | V3 | gvfs cdda: seek | a seek from the end reports the wrong position | by reading | small; same file |
 | V4 | gvfs cdda: mount path | two object-lifetime slips | by reading | small; same file |
-| V5 | `gvfsd-fuse` | crashes at start when no gvfs daemon of the session is running yet | seen once in the virtual machine | not examined |
-| P1 | `cd-paranoia -Q` | crashes on a disc whose two tracks have the same start | seen | not examined |
+| V5 | `gvfsd-fuse` | crashes at start when no gvfs daemon of the session is running yet | seen once in the virtual machine, on gvfs 1.54.4 | probably fixed already: master has `b9f62334` "fuse: Fix UAF crash and startup deadlock when gvfsd is unreachable"; to be retested on master or dropped |
+| V6 | gvfs cdda: read | a failed seek is ignored and another sector's audio is returned | by reading (found 2026-11) | no patch |
+| P2 | libcdio-paranoia `FixupTOC()` | tests track formats by table index, which assumes numbering from 1 | yes | **a patch with a test exists** (2026-12-03): the test fails without the fix |
+| P3 | libcdio-paranoia | opening the audio before a data first track on a disc numbered above 1 never returns (a CPU spin) | yes, traced | **a patch with a test exists** (2026-12-03) |
+| P1 | `cd-paranoia -Q` | crashes on a disc whose two tracks have the same start | seen once; a reader could not reproduce it with current heads and image files | needs a backtrace before anything is said |
 
 Which of these touch the main contributions:
 
@@ -332,6 +347,7 @@ Which of these touch the main contributions:
 |---|---|---|
 | a. Two commits (the piece inside commit 2) | tested longest in this form; fewest things to explain | commit 2 mixes his requests with an unrequested behaviour change |
 | b. Three commits inside !369 | final tree identical to the tested one; commit 2 becomes "his requests plus two small corrections"; he can take or leave commit 3; no intermediate state is shipped | one more commit to review in a request he has already reviewed twice; the middle commit is tested only in the harness |
+| d. (a reader's proposal, 2027-01-02) Drop the piece and instead let open accept an empty track, as master does: in the open path test `last_sector < first_sector - 1` instead of `last_sector < first_sector` | listing, file info and open then agree on the same-start images, and the empty track is a header-only WAV as on master, so nothing that works on master is taken away; 22 lines and one commit fewer; the reader ran it on the middle tree | changes a line the maintainer has already reviewed; for the other eight ranges of 4.2 listing and open would still disagree, which matters only if a drive or library can return them (the reader says libcdio-paranoia's table repair excludes them; see the note under the table of 4.2); **not yet run by us** |
 | c. Leave it out of !369; a separate request later | smallest answer to his review | until the second request lands, the tree lists tracks it refuses to open, with the sizes of 4.2, on discs where master shows nothing, and also on a disc numbered from 1, where master at least agrees with itself (it lists the empty track and opens it); that disagreement is already in the revision he reviewed, which refuses the open; two requests for one file |
 
 ### D2. libcdio
