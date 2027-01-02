@@ -29,7 +29,7 @@ the places are marked in the text.
   (durations) has existed since 2026-12-03, and four findings of that time were missing from the table (rows V6,
   P2, P3 and the corrected V1 row below). V5 may already be fixed on master, and P1 did not reproduce for him.
 - D1 has a fourth option (d), proposed by a reader; the table of 4.2 has a note on which rows a disc can reach.
-- **Closed, 2027-01-02 17:00 UTC:** a reader removed the check for an unavailable track count from the fixed
+- **Closed, 2027-01-02 14:46 UTC:** a reader removed the check for an unavailable track count from the fixed
   libcdio function and every test still passed. Confirmed by us: 0 failing lines, and a request for track 1 then
   returned 100 sectors. A case was added to the second commit's test: a driver that reports no track count, or no
   first track number, must get 0 for every track number from 0 to 255 and must not be asked for any start. With
@@ -37,7 +37,7 @@ the places are marked in the text.
   suites and the sanitizer run is clean. One thing learned on the way: the companion check for an unavailable
   *first* track number cannot be caught by any test, because the other comparisons already return 0 in that
   case; it is kept for plain reading.
-- **Run, 2027-01-02 18:10 UTC: option d of D1, and which ranges a disc can reach.** In the harness (Debian, with
+- **Run, 2027-01-02 14:52 UTC: option d of D1, and which ranges a disc can reach.** In the harness (Debian, with
   address sanitizer, no report):
   - *The empty track with option d:* on both same-start images it is listed with 114 bytes, file info agrees,
     and open succeeds; reading returns the 114-byte header (data length 0), then end of file with no error; the
@@ -58,9 +58,35 @@ the places are marked in the text.
     shown: what a real drive or the Linux driver returns; what happens if the disc is changed after open; the
     daemon and a real disc on the option-d tree; the proportions are the generator's, not real discs'.
 
+## State after the second round of answers (2027-01-02 15:10 UTC)
+
+Eight readers answered the corrected page. What their answers and our runs establish:
+
+- **Every reader says: send the two main contributions; do not wait for the side findings.**
+- **D1.** Through libcdio-paranoia only the empty track reaches gvfs (our run above; two readers derive it from
+  the library's code: the table repair runs over the tracks and the lead-out, a start of 0 after the first
+  track refuses the disc, and a track's last sector is the next start minus one). Option d then restores what
+  master does for that track. One reader objects that option d would accept ranges such as −401..−402: it does
+  not, the test `first_sector < 0` stays in front. One reader adds an explicit `last_sector < 0` to it, which
+  also refuses 0..−1; that is the form now being tested as a two-commit branch (66 lines added, 31 removed
+  against the reviewed revision). Two readers propose a fifth option, **e**: open and show the empty track, and
+  additionally hide any other broken range in listing and file info (options b and d combined, as a third
+  commit). One reader prefers c: leave the piece out and change nothing in open.
+- **D2.** Unchanged split between one request with three commits and the subtraction later. All agree the
+  request text must not offer the second commit as removable, since the third commit's test uses its driver.
+- **New facts from readers, not yet repeated by us:** the table-repair code is the same in every
+  libcdio-paranoia release from 0.90 to 2.0.2; a 2001 cdparanoia log shows a real disc on which that repair left
+  two tracks of length 0; with track 100 refused by the driver, the reverted gvfs change gives track 99 of a
+  99-track disc 0 s, while master and the V1 patch give 4 s; the V1 patch changes a last track's duration by one
+  second where master drops the frame fields before subtracting (374 sectors: master 5 s, V1 4 s); the P2 patch
+  leaves a layout of one audio track before a data track as it was.
+- **Corrected in this version:** three clock times on this page were written ahead of the clock (the
+  corrections were made between 14:34 and 14:52 UTC); the counts and summaries that the completed table of 4.7
+  had made stale; the wording of V6 and of the durations sentence in 4.4.
+
 ## 1. What is asked of you
 
-The work has grown: one answer to a maintainer's review, one library fix, and about fifteen defects found on the
+The work has grown: one answer to a maintainer's review, one library fix, and seventeen defects found on the
 way. The author has to decide what to send, in what pieces and in what order, and does not feel the facts are
 weighed well enough yet. Please:
 
@@ -92,8 +118,8 @@ aim; a wrong fact found is worth more than a vote.
 |---|---|---|
 | gvfs, two commits on master `7e915c7b` (unchanged today) | 1: leak fixes. 2: everything else | tested (4.3, 4.4) |
 | gvfs, three commits, same final tree | 1: leak fixes. 2: as above without the broken-range check. 3: the broken-range check | each commit built and tested (4.2) |
-| libcdio, three commits | 1: the fix. 2: its test. 3: an unsigned subtraction with its test case | tested on main `dac414ae` and, after main moved on 2027-01-01 to `e073f224` (one commit in the Linux driver, with a new test), rebased without conflict and re-run there on 2027-01-02: both suites pass for each commit, the sanitizer runs are clean on the tip, the table of 4.5 is unchanged (updated 15:10 UTC) |
-| Side findings | reproduction for eight of them on unmodified upstream code; a tested fix for one (CD-TEXT); no fix for the others | 4.7 |
+| libcdio, three commits | 1: the fix. 2: its test. 3: an unsigned subtraction with its test case | tested on main `dac414ae` and, after main moved on 2027-01-01 to `e073f224` (one commit in the Linux driver, with a new test), rebased without conflict and re-run there on 2027-01-02: both suites pass for each commit, the sanitizer runs are clean on the tip, the table of 4.5 is unchanged (updated 14:34 UTC) |
+| Side findings | reproduction for eight of them on unmodified upstream code; a patch or candidate fix for four (L1, V1, P2, P3), at different stages of readiness; none for the others | 4.7 |
 
 ## 4. The facts
 
@@ -245,7 +271,8 @@ Not run: a leak check on Fedora; gvfs master itself as a daemon.
   track first or in the middle, with CD-TEXT, and with two tracks at one start. gvfs takes each track's name, length and metadata entry by the disc's own numbering; on the discs numbered
   above 1 the first track's performer is still missing, which is the decoder defect L1 of 4.7, not gvfs; a data
   track is refused (master hangs reading it); the broken track is omitted.
-  Durations are right only with the fixed libcdio. Whether a pressed disc presents CD-TEXT the way the virtual
+  On the discs numbered above 1, this backend's durations are right only with the fixed libcdio (or with the
+  separate patch of V1); on the disc numbered from 1 they are right with either. Whether a pressed disc presents CD-TEXT the way the virtual
   drive does is not known.
 
 ### 4.5 The libcdio fix
@@ -333,8 +360,9 @@ goes from 0 to 1050 (right would be 450). A caller will trust 1050 where it woul
 
 ### 4.7 The side findings
 
-All reproductions are on unmodified upstream code (libcdio `dac414ae`, GLib 2.80), in a container, each with
-input files, commands and output kept. "Fix" is the drafter's estimate unless a fix is said to exist.
+The reproductions of L1 to L7 and G1 are on unmodified upstream code (libcdio `dac414ae`, GLib 2.80), in a
+container, each with input files, commands and output kept; L4 and L5 there are the drivers' code in a harness.
+The other rows rest on what their own "Reproduced" cell says: reading, the virtual machine, or earlier work. "Fix" is the drafter's estimate unless a fix is said to exist.
 
 | Id | Where | What happens | Reproduced | Fix |
 |---|---|---|---|---|
@@ -351,7 +379,7 @@ input files, commands and output kept. "Fix" is the drafter's estimate unless a 
 | V3 | gvfs cdda: seek | a seek from the end reports the wrong position | by reading | small; same file |
 | V4 | gvfs cdda: mount path | two object-lifetime slips | by reading | small; same file |
 | V5 | `gvfsd-fuse` | crashes at start when no gvfs daemon of the session is running yet | seen once in the virtual machine, on gvfs 1.54.4 | probably fixed already: master has `b9f62334` "fuse: Fix UAF crash and startup deadlock when gvfsd is unreachable"; to be retested on master or dropped |
-| V6 | gvfs cdda: read | a failed seek is ignored and another sector's audio is returned | by reading (found 2026-11) | no patch |
+| V6 | gvfs cdda: read | the result of the seek is ignored and the sector cursor moves on even when the seek failed; what the following read then returns has not been measured | by reading (found 2026-11) | no patch |
 | P2 | libcdio-paranoia `FixupTOC()` | tests track formats by table index, which assumes numbering from 1 | yes | **a patch with a test exists** (2026-12-03): the test fails without the fix |
 | P3 | libcdio-paranoia | opening the audio before a data first track on a disc numbered above 1 never returns (a CPU spin) | yes, traced | **a patch with a test exists** (2026-12-03) |
 | P1 | `cd-paranoia -Q` | crashes on a disc whose two tracks have the same start | seen once; a reader could not reproduce it with current heads and image files | needs a backtrace before anything is said |
@@ -362,7 +390,11 @@ Which of these touch the main contributions:
 - **L4 and L5** limit what our libcdio fix achieves on those two systems: on FreeBSD the wrong results stay as
   they are; on Solaris one result changes from 0 to a wrong positive number (4.5). The fix's commit message says so.
 - **V1 to V4** are in the file !369 changes; fixes would have to be stacked on it or wait for it.
-- **L1, L2, L3, L6, L7, V5, P1** are independent of both contributions.
+- **V6** is in the same file as !369.
+- **P2** can affect the sector range gvfs is given on some multi-session discs numbered above 1. **P3** is the
+  hang that the `Track 0` rule of !369 avoids rather than fixes.
+- **L1, L2, L3, L6, L7, V5, P1** are independent of both contributions (L1 is visible in the metadata test of
+  4.4 as a missing field).
 
 ## 5. The decisions and their options
 
@@ -392,8 +424,10 @@ Which of these touch the main contributions:
 | c. First fix and file what can be fixed in about a day (candidates: L1, L2, L3, L6, L7; G1 as a report), then send the main contributions with links | the main texts can point at finished work; more answers than questions | the answer to the gvfs review waits longer; five more requests to one project at once; "a day" has been underestimated before in this work; each fix needs its own tests and checks to the same standard |
 | d. Send the main contributions now as in (a), do the fixes of (c) in parallel, and file them when each is ready | nothing waits; each side fix is judged alone | two streams of work at once; the first texts cannot link fixes that do not exist yet |
 
-Not proposed for the day under any option: L4 and L5 (no system to test on), V1 to V4 (stack on !369), V5 and P1
-(not examined).
+Not proposed for the day under any option: L4 and L5 (no system to test on; several readers say: report them
+now, so that someone with such a system can confirm), V1 to V4 and V6 (stack on !369), V5 and P1 (not
+reproduced). P2 and P3 go to a third project, libcdio-paranoia, and have patches with tests; two readers would
+put them before L1.
 
 ### D4. Where the side work is done
 
