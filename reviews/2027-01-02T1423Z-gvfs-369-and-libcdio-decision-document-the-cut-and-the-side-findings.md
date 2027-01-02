@@ -41,7 +41,7 @@ aim; a wrong fact found is worth more than a vote.
 |---|---|---|
 | gvfs, two commits on master `7e915c7b` (unchanged today) | 1: leak fixes. 2: everything else | tested (4.3, 4.4) |
 | gvfs, three commits, same final tree | 1: leak fixes. 2: as above without the broken-range check. 3: the broken-range check | each commit built and tested (4.2) |
-| libcdio, three commits | 1: the fix. 2: its test. 3: an unsigned subtraction with its test case | tested on main `dac414ae`; main moved on 2027-01-01 to `e073f224` (one commit in the Linux driver, with a new test); our commits rebase without conflict; **the re-run on the new head is in progress and not reported here** |
+| libcdio, three commits | 1: the fix. 2: its test. 3: an unsigned subtraction with its test case | tested on main `dac414ae` and, after main moved on 2027-01-01 to `e073f224` (one commit in the Linux driver, with a new test), rebased without conflict and re-run there on 2027-01-02: both suites pass for each commit, the sanitizer runs are clean on the tip, the table of 4.5 is unchanged (updated 15:10 UTC) |
 | Side findings | reproduction for eight of them on unmodified upstream code; a tested fix for one (CD-TEXT); no fix for the others | 4.7 |
 
 ## 4. The facts
@@ -228,7 +228,7 @@ Plus comment corrections in two headers. The test commit adds 124 lines to `test
 numbered 5 to 7 it returns 0, 0, 0. With the fix: 300, 150, 450 in all three.
 
 **How the test was judged:** by putting deliberate mistakes into the fixed function and counting failing lines
-of the test (on `dac414ae`):
+of the test (on `dac414ae`, and the same numbers on `e073f224`):
 
 | Mistake | Failing lines |
 |---|---|
@@ -260,7 +260,8 @@ is from the driver's index arithmetic in a harness on Linux, not from a Solaris 
 
 - No pressed disc numbered above 1, with audio before track 1, or with a data first track has been read.
 - No drive on FreeBSD or Solaris; macOS and MSVC builds not run.
-- The libcdio results on today's head `e073f224` (in progress).
+- On today's libcdio head `e073f224`: the FreeBSD, NetBSD and Wine builds, the generated cases and the hand-made
+  images were not repeated; the two suites, the sanitizer runs and the table of mistakes were.
 - What either maintainer prefers: a few larger commits or many small ones. The gvfs maintainer asked for the
   leak fixes to be split out; that is one data point.
 
