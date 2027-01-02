@@ -7,6 +7,22 @@ self-contained, which some readers have seen:
 <https://github.com/ivoitovych/qca9377-bt-hang/blob/2f6d778d/reviews/2027-01-01T0531Z-gvfs-369-and-libcdio-answer-to-maintainer-review-selfcontained.md>.
 The two pieces of code a decision turns on are reproduced below.
 
+## Corrections of 2027-01-02, after the first answers
+
+Six readers answered within hours. Each point below was checked against the code before it was changed here;
+the places are marked in the text.
+
+- 4.2 said the “libcdio” error string was on master. It is not; the second commit introduces it.
+- 4.5 put both libcdio tests in the second commit. The image-file test is in the first.
+- 4.4 said each track gets its own metadata without the limit that L1 leaves a field missing.
+- The reason given for the `Track 0` rule was stated as a fact about discs; it is a conservative rule.
+- G1 gave the signed and the unsigned conversion one contract; only the unsigned one refuses a sign.
+- V1 was called small; upstream history of that code says otherwise.
+- D4 said every side finding reproduces from image files; only the ones proposed for fixing do.
+- **Open, being run now:** a reader removed the check for an unavailable track count from the fixed libcdio
+  function and every test still passed. A test case for it is being added and run; 4.5's table does not cover
+  that mistake yet.
+
 ## 1. What is asked of you
 
 The work has grown: one answer to a maintainer's review, one library fix, and about fifteen defects found on the
@@ -60,7 +76,7 @@ New since his review, measured against that revision (`daemon/gvfsbackendcdda.c`
 | `has_pregap()` takes the sectors | request 1 | yes |
 | file info for `Track 0` | request 2 | yes |
 | leak fixes in their own commit | request 4 | yes |
-| `Track 0` only when the first track is audio | on a disc that starts with a data track, "the audio before the first track" is data | no; follows from request 2 |
+| `Track 0` only when the first track is audio | a conservative rule: a sector range before the first track does not show what the sectors hold; on the tested image with a data first track they were data | no; follows from request 2 |
 | one more condition in the name parser (the character after "Track " must be a digit) | GLib's strict conversion lets a vertical tab, and then a sign, through (4.7, G1): `Track \v1.wav` opened track 1 | no; a defect in the reviewed parser |
 | a track with a broken sector range is not listed and has no file info | open refuses it already; listing and file info did not | no |
 
@@ -118,7 +134,7 @@ of its own it is this (22 lines added, 6 removed):
        l = g_list_append (l, info);
 ```
 
-The error string exists on master already, in the open path; file info is a second use of it.
+Master has only the string naming “paranoia”. The string naming “libcdio” is introduced by the second commit, in the open path; this commit reuses it for file info and adds no further translatable string. (Corrected 2027-01-02: this sentence first said the string was on master.)
 
 **What the tree does without this piece** (the middle commit of the three-commit form; run on 2027-01-01 with
 the backend's functions compiled unchanged against real libcdio and libcdio-paranoia, on Debian and Fedora):
@@ -149,7 +165,9 @@ readable, with these sizes:
 | −400..4499 | 11,524,914 |
 | 3000..−401 | 18446744073701554930 |
 
-With the piece none of the nine is listed.
+With the piece none of the nine is listed. (Five of the nine are negative sizes; the table shows them as the
+file-size attribute holds them. 114 is the WAV header of this build; its length depends on the library's
+version string, and another build gave 112.)
 
 **What master does** in the same cases: on the image numbered 5 to 7 it lists nothing at all (it lists from 1
 to the count, and 1 to 3 are not tracks of that disc); on the image numbered 1 to 3 it lists track 1 with a
@@ -180,8 +198,9 @@ Not run: a leak check on Fedora; gvfs master itself as a daemon.
   about discs numbered above 1, audio before track 1, data tracks, or broken ranges.
 - **A virtual drive** (CDemu in a virtual machine, changed locally in two places because it renumbers tracks
   from 1): discs numbered 1 to 3, 2 to 4, 5 to 7, with and without audio before the first track, with a data
-  track first or in the middle, with CD-TEXT, and with two tracks at one start. Each track gets its own name,
-  length and metadata; a data track is refused (master hangs reading it); the broken track is omitted.
+  track first or in the middle, with CD-TEXT, and with two tracks at one start. gvfs takes each track's name, length and metadata entry by the disc's own numbering; on the discs numbered
+  above 1 the first track's performer is still missing, which is the decoder defect L1 of 4.7, not gvfs; a data
+  track is refused (master hangs reading it); the broken track is omitted.
   Durations are right only with the fixed libcdio. Whether a pressed disc presents CD-TEXT the way the virtual
   drive does is not known.
 
@@ -220,8 +239,11 @@ third commit is the last hunk):
  }
 ```
 
-Plus comment corrections in two headers. The test commit adds 124 lines to `test/driver/track.c` and 54 to
-`test/driver/bincue.c`.
+Plus comment corrections in two headers. How the tests are divided: the first commit carries a regression test
+with image files (54 lines in `test/driver/bincue.c`); the second adds a small test driver to
+`test/driver/track.c` (83 lines), which alone can show that the function itself refuses out-of-range tracks,
+because the image drivers refuse them too; the third adds its extreme case to that file (47 lines added, 3
+removed). (Corrected 2027-01-02: this paragraph first put both tests in the second commit.)
 
 **The defect, in numbers.** Three tracks of 300, 150 and 450 sectors. Numbered 1 to 3 the function returns 300,
 150, 450. Numbered 2 to 4 it returns 300, 600, 0 on releases 2.3.0 and 2.4.0 (300, 150, 0 on 2.1.1 and 2.2.0);
@@ -236,7 +258,7 @@ of the test (on `dac414ae`, and the same numbers on `e073f224`):
 | both range comparisons removed | 485 |
 | only the lower comparison removed | 292 |
 | only the upper comparison removed | 193 |
-| lead-out used for every track | 107 |
+| lead-out used for every track | 107 (one of them from the third commit's case) |
 | lead-out never used | 3 |
 | lead-out used only when the first track is 1 or lower | 1 |
 | lead-out not used for track 99 | 1 |
@@ -244,7 +266,7 @@ of the test (on `dac414ae`, and the same numbers on `e073f224`):
 The third commit reverted, built with clang's undefined-behaviour check: `track.c:442:34: signed integer
 overflow: 2147483647 - -1`; with the commit: clean. Without a sanitizer the result is the same either way.
 
-**Other checks:** each commit alone passes `make check` and `meson test`; both suites under address and
+**Other checks:** each commit prefix (1; 1+2; 1+2+3) passes `make check` and `meson test`; both suites under address and
 undefined-behaviour sanitizers are clean on main and on the tip; 4 × 13,824 generated cases and 27 hand-made
 images give the intended values; builds and the two tests pass on FreeBSD 15.1, NetBSD 11.1 and under Wine.
 
@@ -253,8 +275,8 @@ images give the intended values; builds and the two tests pass on FreeBSD 15.1, 
 only the request that needs a start outside 1..99.
 
 **A consequence to state, not to hide:** on the Solaris driver, which has a numbering defect of its own (4.7,
-L5), the fix changes one wrong answer into another: the last track of the 2-to-4 disc goes from 0 to 1050. This
-is from the driver's index arithmetic in a harness on Linux, not from a Solaris system.
+L5), the fix changes the function's error result into a plausible wrong length: the last track of the 2-to-4 disc
+goes from 0 to 1050 (right would be 450). A caller will trust 1050 where it would not trust 0. This is from the driver's index arithmetic in a harness on Linux, not from a Solaris system.
 
 ### 4.6 What is not known anywhere on this page
 
@@ -279,8 +301,8 @@ input files, commands and output kept. "Fix" is the drafter's estimate unless a 
 | L5 | libcdio Solaris driver | takes the last track number for the count; wrong starts and counts | harness on Linux; no Solaris system | as L4 |
 | L6 | libcdio cdrdao image driver | adds two signed values without a check (`cdrdao.c:1171`): undefined behaviour on a crafted two-track TOC file; without a sanitizer the image opens with a garbled second track | yes | one check |
 | L7 | `cdio_lsn_to_lba()` | adds 150 to a signed value: overflow for values above `INT32_MAX − 150` | yes | one check |
-| G1 | GLib `g_ascii_string_to_unsigned()` / `_to_signed()` | documented to refuse leading whitespace and signs; a leading vertical tab is accepted, and a sign after it (`"\v-1"` is accepted as unsigned 18446744073709551615). The conversion runs first; the first-character check does not know the vertical tab | yes, GLib 2.80, 2.88, 2.91 | GLib's to decide; gvfs is protected by its own extra condition |
-| V1 | gvfs cdda: durations | a track's duration is not computed from the sectors it is read from | by reading and on the virtual drive | small; same file as !369 |
+| G1 | GLib `g_ascii_string_to_unsigned()` / `_to_signed()` | both are documented to refuse leading whitespace, the unsigned one also a sign; a leading vertical tab is accepted by both, and by the unsigned one a sign after it (`"\v-1"` is accepted as unsigned 18446744073709551615). The conversion runs first; the first-character check does not know the vertical tab | yes, GLib 2.80, 2.88, 2.91 | GLib's to decide; gvfs is protected by its own extra condition |
+| V1 | gvfs cdda: durations | a track's duration is not computed from the sectors it is read from | by reading and on the virtual drive | **not small:** master computes the last track's duration differently from the others, after an earlier all-tracks change was reverted upstream (`a0538104`, reverted by `297da298`, replaced by `ad91bff5`, for 99-track discs); any new change must repeat that case. Same file as !369 |
 | V2 | gvfs cdda: `track_free()` | does not free the track structure itself (24 bytes per track on 64-bit) | measured | one line; same file |
 | V3 | gvfs cdda: seek | a seek from the end reports the wrong position | by reading | small; same file |
 | V4 | gvfs cdda: mount path | two object-lifetime slips | by reading | small; same file |
@@ -290,7 +312,8 @@ input files, commands and output kept. "Fix" is the drafter's estimate unless a 
 Which of these touch the main contributions:
 
 - **G1** explains one line of the gvfs change. The change is right whether or not GLib is ever changed.
-- **L4 and L5** change what our libcdio fix returns on those two systems; the fix's commit message says so.
+- **L4 and L5** limit what our libcdio fix achieves on those two systems: on FreeBSD the wrong results stay as
+  they are; on Solaris one result changes from 0 to a wrong positive number (4.5). The fix's commit message says so.
 - **V1 to V4** are in the file !369 changes; fixes would have to be stacked on it or wait for it.
 - **L1, L2, L3, L6, L7, V5, P1** are independent of both contributions.
 
@@ -326,8 +349,10 @@ Not proposed for the day under any option: L4 and L5 (no system to test on), V1 
 
 ### D4. Where the side work is done
 
-A second machine would carry the side fixes while the first finishes the main contributions. Facts: every side
-finding reproduces from image files in containers, so no disc drive is needed for them; the real-disc check of
+A second machine would carry the side fixes while the first finishes the main contributions. Facts: the side
+findings proposed for fixing (L1, L2, L3, L6, L7) and G1 reproduce from image files or plain function calls in
+containers, so no disc drive is needed for them; L4 and L5 are driver code in a harness, V3 and V4 are read
+from source, V5 and P1 were each seen once; the real-disc check of
 the gvfs backend is complete on the first machine; the reproduction material must be copied first.
 
 ## 6. The drafter's view (one opinion, to be tested)
